@@ -1,0 +1,182 @@
+{
+  "date": "2026-10-17",
+  "status": "PASS first actual same-room shared wipe, native reset completion and fresh rearm/movement",
+  "scope": "Independent read-only join; no production/test edits, emulator inputs, process controls or memory writes by reviewer. Driver continues distinct revive/split/promotion cases.",
+  "candidate": 19,
+  "server_sha256": "34aacaf7bc14030c75e3b8ebaacc3cf478998fe32aa43b3e1f19eb587097c30d",
+  "candidate_manifest_sha256": "a9c77d4ac56138fa6402450e95c5be29b111c070ab98fb4f05eae3e3786007c0",
+  "source": {
+    "prefix_sha256": "2c5f9f5517f0141e48c6874062321768e586bc053de37dc19b0dcb449699a64d",
+    "prefix_bytes": 8030806,
+    "frozen_remote_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate19-first-shared-reset",
+    "database_sha256": "507517448bff842bbc1f101568def46ee6aefb3a3c4ea92d19c4286736d60368",
+    "private_input_policy": "Reviewer reused driver-owned local immutable prefix and queried frozen SQLite mode=ro via sudo. No duplicate raw trace or DB copy was made; durable output strips character keys, hardware owners and service tokens."
+  },
+  "clients": {
+    "host": {
+      "connection": 6,
+      "logical_slot": 0,
+      "own_sensor": "4786c0e0:12:5",
+      "withdrawal_frame": 6607,
+      "new_current_frame": 6645,
+      "fresh_F12": {
+        "frame": 6653,
+        "time": 1792273311.5222247,
+        "connection": 6,
+        "direction": "C",
+        "kind": "06",
+        "unknown_header": 2,
+        "sequence": 1,
+        "own_F12": {
+          "epoch": 1,
+          "ordinal": 8,
+          "ready": true,
+          "started": true,
+          "raw0A": false
+        }
+      },
+      "final_Extra0": {
+        "frame": 6691,
+        "time": 1792273314.1565998,
+        "connection": 6,
+        "direction": "C",
+        "kind": "15",
+        "unknown_header": 2,
+        "world": {
+          "extra": {
+            "phase": 0,
+            "epoch": 1,
+            "counter": 7653
+          }
+        }
+      },
+      "rearm_frame": 6696,
+      "playing_lifetime_frame": 6679
+    },
+    "guest": {
+      "connection": 7,
+      "logical_slot": 1,
+      "own_sensor": "4786c0e0:12:6",
+      "withdrawal_frame": 6619,
+      "new_current_frame": 6639,
+      "fresh_F12": {
+        "frame": 6655,
+        "time": 1792273311.5337892,
+        "connection": 7,
+        "direction": "C",
+        "kind": "06",
+        "unknown_header": 1,
+        "sequence": 1,
+        "own_F12": {
+          "epoch": 1,
+          "ordinal": 8,
+          "ready": true,
+          "started": true,
+          "raw0A": false
+        }
+      },
+      "final_Extra0": {
+        "frame": 6697,
+        "time": 1792273314.1629486,
+        "connection": 7,
+        "direction": "C",
+        "kind": "15",
+        "unknown_header": 1,
+        "world": {
+          "extra": {
+            "phase": 0,
+            "epoch": 1,
+            "counter": 7562
+          }
+        }
+      },
+      "rearm_frame": 6702,
+      "playing_lifetime_frame": 6674
+    }
+  },
+  "release_role_truth": {
+    "host": "Pre-reset map8 canonical SIM enabled/owner self/gen1; actual C20frame6597(16bits) then C19frame6598(15bits), header2.",
+    "guest": "Pre-reset map8 SIM disabled/owner host/gen1; actual C19frame6601(5bits), header1. No reset C20. This is not proof that every view emits C19.",
+    "acknowledgements": [
+      {
+        "connection": 6,
+        "release_frames": [
+          6597,
+          6598
+        ],
+        "union_bits": 31,
+        "matching_S18_frames": [
+          6606
+        ]
+      },
+      {
+        "connection": 7,
+        "release_frames": [
+          6601
+        ],
+        "union_bits": 5,
+        "matching_S18_frames": [
+          6622
+        ]
+      }
+    ]
+  },
+  "journal": {
+    "independent_mode_ro_database_query": true,
+    "revision": 27,
+    "exact_retry_type": "strike.checkpoint.retry",
+    "retry_count": 1,
+    "retry_journal_ordinal": 26,
+    "retry_data": {
+      "scene": "lunar",
+      "epoch": 4
+    },
+    "death_reports": 2,
+    "death_journal_ordinals": [
+      22,
+      25
+    ],
+    "final_phase": "deploy_ghost",
+    "sceneEpoch": 4,
+    "observationEpoch": 1,
+    "interrupted": false,
+    "pending_count": 0,
+    "statistics_deaths": 2,
+    "no_legacy_observation_restart_events": true
+  },
+  "native_confirmation": "Both raw probes independently hashed;900/901 samples show restrictedON, real running4-second countdown, resetOFF, freshON. Actual wireF16 Playing/map8 and owned F12epoch1/seq1/ordinal8/ReadyStarted/raw0Afalse precede rearm. Both actual native Extra0 records present, unlike failed14c prefix.",
+  "movement_confirmation": "Driver ordinary inputs after reset measured guest0.4297m/0.3121m and host0.3676m/0.3444m on own Current64 epoch1; positions/bindings retained separately. This corroborates real post-retry control, not only rendering or cached state.",
+  "death_evidence": "Driver reports actual NPC attacks/deaths; independent journal has exactly two admitted combat.report death events and raw owned native dead cores at frames6534guest/6555host. Attacker species/classification is not independently inferred from opaque combat fields here.",
+  "decoder_limits": "Native ELF descriptors decode full C15/S0b and selected ownedF12 bodies with strict padding. One trailing source-qualified F28 record in host dead packet is also decoded. Server S05 framing is maintained parser; F16/F34 fields follow typed production codecs. Source SHA/ELF and decoder snapshots included. Zero selected decoding errors.",
+  "artifacts": {
+    "wire.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/wire.json",
+      "sha256": "c0f1e01afd4f57b848dac08553bc3d1d21afbcb87995963377308a41721ff991"
+    },
+    "database.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/database.json",
+      "sha256": "e8ab507ed0d2cf8ffc997292364ab33aecb00f28886ba28c7fb150928a88909f"
+    },
+    "independent-wire-review.py": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/independent-wire-review.py",
+      "sha256": "a48518176291a3026ba9a09a3382268fdcfdd367c7de912b657b31f67c2d0c12"
+    },
+    "independent-database-query.py": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/independent-database-query.py",
+      "sha256": "9a1e12ac9aef13f14459fa5f19f7a85965ad1f7cde75dbc2f7ec20889d04f8a9"
+    },
+    "native-probe-edges.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/native-probe-edges.json",
+      "sha256": "82cef0228a9fe84cdb7529e991d94fca654786abd3bf947dc32badc001a30da5"
+    },
+    "post-retry-movement.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/post-retry-movement.json",
+      "sha256": "93ed16a0a0c4beadb4f5ca36a97ea6dfe394fb01423e26825459bce89063c965"
+    }
+  },
+  "remaining_boundaries": [
+    "Precommit revive/cancel, split-map fallback, departure/promotion remain separate live driver cases.",
+    "No full mission, rewards or results acceptance is claimed.",
+    "No claim that generic C08 header bitmask authorizes ownership; actual token/admission/current/epoch and published owner facts supply identity."
+  ]
+}

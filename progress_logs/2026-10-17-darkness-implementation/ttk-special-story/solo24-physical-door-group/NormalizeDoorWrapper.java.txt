@@ -1,0 +1,6 @@
+import ghidra.app.script.GhidraScript;
+public class NormalizeDoorWrapper extends GhidraScript {
+ public void run() throws Exception {
+  var f=getFunctionAt(toAddr(0x00c1e008));if(f!=null)f.setNoReturn(false);
+ }
+}

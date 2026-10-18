@@ -1,0 +1,31 @@
+{
+  "scope": "Independent read-only review of test-only cold catalog setup correction after expanded race timeout; production binary unchanged.",
+  "file": "v2/internal/bap/devils_lair_checkpoint_clock_test.go",
+  "file_sha256": "ce6c63d7b7b7fbc04d27b2812ab7c6ae7635660d0c93f1ca8e882b3e1b42076f",
+  "delta": "Five added lines: explanatory comment plus error-checked loadPackageScenes before checkpointWipeSession starts its unchanged10-second context.",
+  "observed_failure": "Owner bounded8-second stack locates direct c.arm in checkpointDefinitionFor/destinationPackageScene/loadPackageScenes/readPackageScenes JSON decoding before first publication; no lifecycle helper reached.",
+  "production_order_proof": [
+    {
+      "path": "v2/internal/bap/activity_phase_scene.go",
+      "line": 85,
+      "fact": "Owned native scene preparation builds destination sensor snapshot."
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "line": 106,
+      "fact": "Snapshot requires destinationPackageScene before scene publication."
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "line": 15,
+      "fact": "destinationPackageScene resolves maintained sync.OnceValues package catalog."
+    },
+    {
+      "path": "v2/internal/bap/activity_phase_scene.go",
+      "line": 169,
+      "fact": "Only later receipt commit marks client scene initialized/active; managed checkpoint participant qualification requires this initialized admission."
+    }
+  ],
+  "review": "Accepted: restore actual admission setup before timing checkpoint publication operation. No deadline increase, assertion deletion, fake readiness, synthesized state or production change.",
+  "validation": "Await exact expanded race and combined candidate receipts; no pass inferred from source review."
+}

@@ -1,0 +1,135 @@
+{
+  "status": "Candidate5 versioned binaries staged only; source review and full-suite blocker pending; no native release",
+  "host": "a3950x",
+  "root": "/home/nickgregory/d1-darkness-ttk-special-20261017",
+  "assigned_identity": "RPCS3_7KCJ0UIUcU",
+  "account_release": "Pending Queen and paired wave, then explicit coordinator release",
+  "network": "d1-darkness-ttk-special-20261017",
+  "subnet": "172.29.133.0/24",
+  "containers": {
+    "server": "d1-darkness-ttk-special-server-20261017",
+    "client": "d1-darkness-ttk-special-client-20261017"
+  },
+  "known_working_template": "a7950x:/home/nickgregory/d1-population-story-venus-20261017; both source containers stopped",
+  "normal_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "private_binary_sha256": "62e697548593d80945971aa718e045030317fd4f5e397b3549ebc3659250ffb3",
+  "database_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "rpcn_public_issuer_matches_fixture": true,
+  "PPU": "LLVM",
+  "SPU": "LLVM",
+  "profile_change": "Root config network118->133 only; private RPCN identity and prior saved profile copied; transient work/shots/RPCS3 logs not reused",
+  "known_working_invocation_comparison": {
+    "server": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "7580e98fd9ffa15e92a997525c29debc0a767caca2692413e9b49d3513f5ab12",
+      "HostConfig_matches_after_isolation": true,
+      "mounts_match_after_isolation": true,
+      "entrypoint": [
+        "/bin/sh"
+      ],
+      "cmd": [
+        "/run/server/start.sh"
+      ],
+      "stopped": true
+    },
+    "client": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "DISPLAY",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "NVIDIA_DRIVER_CAPABILITIES",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "QT_QPA_PLATFORM_PLUGIN_PATH",
+        "RPCS3_BIN",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "8c07184999dbdf742ad3e308ab87b29cf2b5d19cde297ee808cb4a297a3e8b4b",
+      "HostConfig_matches_after_isolation": true,
+      "mounts_match_after_isolation": true,
+      "entrypoint": [
+        "/bin/bash"
+      ],
+      "cmd": [
+        "/run/launch.sh"
+      ],
+      "stopped": true
+    }
+  },
+  "native_probe_sha256": "348d1897651ccc299d716f59e20e4f413ace2922fbd96c62038e1fcfb30ca6b1",
+  "route_sha256": "194830241ea7b77170eae423bf623f9c377efe025e7fabe079961d13fb42f1ae",
+  "boot_or_login": false,
+  "parent_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "parent_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+  "candidate2_binaries_retained": "bin/d1-v2-server.candidate2.{normal,private}",
+  "selected_binary": "bin/d1-v2-server -> d1-v2-server.private -> d1-v2-server.candidate3.private",
+  "private_review": "Independent population_shared_audit candidate3 rebase PASS; exact3010 parent source and4+2 delta, unchanged helper/test/fixture, both early-Started tests",
+  "database_scope": "Exact pre-open49-table migration audit reused. Normal db.Open startup migrations will be separately classified after release.",
+  "final_container_state": {
+    "/d1-darkness-ttk-special-server-20261017": {
+      "status": "created",
+      "running": false,
+      "pid": 0
+    },
+    "/d1-darkness-ttk-special-client-20261017": {
+      "status": "created",
+      "running": false,
+      "pid": 0
+    }
+  },
+  "candidate5_normal_binary_sha256": "b25995dd798f0ebf23544fa1088eb890c678e77c2558809d13cf9787a1ea1701",
+  "candidate5_private_binary_sha256": "8bda1544c127049437617dfa4cbe82f7aaeb18d5638b71e73030c395650b6192",
+  "candidate5_parent_archive_sha256": "8d069ed083488e2c88c6ffd54a2c24e338bd13db09a676681ba698cc8d8b6ad0",
+  "candidate5_parent_manifest_sha256": "0c8b408102a5f2984d01e0ffd8f85974f51aff8d558b9398aa5af6dbc5037ba2",
+  "selected_binary_unchanged": "Candidate3 remains selected; DO NOT BOOT. Candidate5 selection awaits independent review/coordinator source release.",
+  "candidate5_private_review": "Pending; shared reviewer investigating separate full-suite Lair timing failure",
+  "runtime_image_sha256": "31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+  "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "client_game": {
+    "boot_path": "/root/.config/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "same_as_a795_template_EBOOT_BIN": true,
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "explicit_path_required": "a395 shared lower keeps the qualified ELF under its descriptive filename; no EBOOT.BIN alias was added"
+  },
+  "setup_only_correction": "First AST preflight referenced nonexistent rpcs3_player_state.py; corrected to current rpcs3_memory_drive.py before container/network creation. No server or emulator ran.",
+  "candidate5_private_receipt": "cayde-private-preparation/candidate5-preparation.json"
+}

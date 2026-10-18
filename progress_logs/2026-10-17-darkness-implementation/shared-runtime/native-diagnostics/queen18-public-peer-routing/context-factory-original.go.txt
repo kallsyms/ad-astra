@@ -1,0 +1,242 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type departedSnapshotPacket struct {
+	Frame, Connection int
+	Kind              SelectedAccountKind
+	Header            uint32 `json:"unknown_header"`
+	BodyHex           string `json:"body_hex"`
+	BodySHA           string `json:"body_sha256"`
+	CurrentOwner      int    `json:"current_peer_owner_role"`
+}
+
+func departedSnapshotPackets(t *testing.T) []departedSnapshotPacket {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/departed-world-descriptive-snapshot.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Source  string                   `json:"source_prefix_sha256"`
+		Records []departedSnapshotPacket `json:"records"`
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.Source != "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02" || len(fixture.Records) != 20 {
+		t.Fatal("actual Queen18 outer-prefix provenance changed")
+	}
+	return fixture.Records
+}
+
+func (p departedSnapshotPacket) request(t *testing.T, sources map[int]*Session) SelectedAccountRequest {
+	t.Helper()
+	body, err := hex.DecodeString(p.BodyHex)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != p.BodySHA {
+		t.Fatal("snapshot fixture body changed", p.Frame, err)
+	}
+	if p.CurrentOwner != 0 {
+		d, ok := decodeWorldAuthority(body)
+		if !ok || d.Current == nil || d.Current.Peer == nil || d.Current.Peer.Owner != 0 {
+			t.Fatal("normalized peer owner changed")
+		}
+		d.Current.Peer.Owner = binary.BigEndian.Uint64(sources[p.CurrentOwner].serviceToken[:])
+		var w SchemaBitWriter
+		w.WriteBit(true)
+		writeWorldDelta(&w, d)
+		body = w.Bytes()
+	}
+	return NewSelectedAccountRequest(sources[p.Connection].serviceToken, p.Kind, body, p.Header)
+}
+
+// The native siblings have identical C03 identities (ConnectionIdentity0),
+// distinct service leases and distinct correlation IDs. Construct that relation
+// before ordinary C03 admission; no admitted identity or role is rewritten.
+func admitDepartedSnapshotWorld(t *testing.T, main *Session, name string, correlation uint32) *Session {
+	t.Helper()
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{id: name, role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID,
+		lifetime: t.Context(), outbound: make(chan outboundBatch, 8)}
+	startTriggerAdmissionWriter(t, s)
+	main.server.Registry.register(s)
+	if err := s.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	join := SelectedAccountJoin{CorrelationID: correlation, ServiceToken: binary.BigEndian.Uint64(s.serviceToken[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(s.serviceToken, SAJoinRequest, body, 0)
+	if err := s.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runQueenAuxiliaryAccountRequest(t, s, request)
+	if s.selectedCore == nil || !s.selectedCoreOwned || s.selectedCore.Role != SelectedAccountCurrentWorldStream || s.activity != nil || s.restorationSocket != 0 {
+		t.Fatal("ordinary leased C03 did not admit the unbound current-world role")
+	}
+	runQueenAuxiliaryAccountRequest(t, s, NewSelectedAccountRequest(s.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	return s
+}
+
+func snapshotAuthorityRequest(s *Session, d worldAuthority) SelectedAccountRequest {
+	var w SchemaBitWriter
+	w.WriteBit(true)
+	writeWorldDelta(&w, d)
+	return NewSelectedAccountRequest(s.serviceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0)
+}
+
+// Reconstruct the factual pre-leave history: source2 owned224, then both
+// managers described Current32 owned by source3 and Requested224 owned by2.
+// The source2 resident remains224 and is not initialized for foreign32.
+func departedSnapshotTrial(t *testing.T, begin bool) (playerLifecycleTrial, *Session) {
+	t.Helper()
+	if _, err := loadPackageScenes(); err != nil {
+		t.Fatal(err)
+	}
+	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	main.outbound = make(chan outboundBatch, 8)
+	startTriggerAdmissionWriter(t, main)
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE characters SET runtime_key_hex=? WHERE id=?", "2000000011f35ec8", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.server.Store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: account.ID, CharacterID: character.ID, Kind: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.resourceActivity.selectActivity(queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	primary, _ := admitTriggerReporter(t, main, t.Name()+"-primary", 901)
+	runQueenAuxiliaryAccountRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	missionSequenceCurrent(t, primary, 224)
+	trial := playerLifecycleTrial{main: main, primary: primary, activity: main.missionInstance(), fixture: capturedPlayerLifecycle(t)}
+	trial.sense(t, "711")
+	trial.sense(t, "1236")
+	missionSequenceCurrent(t, primary, 32)
+	contextSource := admitDepartedSnapshotWorld(t, main, t.Name()+"-context", 2)
+	public := bubbleReference{Ordinal: 224, Index: 224, Hash: EmptyDefinitionHash, Kind: 1}
+	current := bubbleReference{Ordinal: 32, Index: 32, Hash: 0xee9a1f90, Kind: 1}
+	runQueenAuxiliaryAccountRequest(t, contextSource, snapshotAuthorityRequest(contextSource, worldAuthority{
+		Current: &worldReference{bubbleReference: public, Peer: &worldPeer{Role: 2, Owner: contextSource.selectedCore.Join.ServiceToken}}}))
+	world := admitDepartedSnapshotWorld(t, main, t.Name()+"-world", 3)
+	trial.world = world
+	runQueenAuxiliaryAccountRequest(t, world, snapshotAuthorityRequest(world, worldAuthority{
+		Current:   &worldReference{bubbleReference: public, Peer: &worldPeer{Role: 2, Owner: contextSource.selectedCore.Join.ServiceToken}},
+		Requested: &worldReference{bubbleReference: current, Peer: &worldPeer{Role: 1}}, Flags: resourcePointer(byte(5)), State: resourcePointer(int8(3))}))
+	for _, source := range []*Session{primary, contextSource, world} {
+		runQueenAuxiliaryAccountRequest(t, source, snapshotAuthorityRequest(source, worldAuthority{
+			Current:   &worldReference{bubbleReference: current, Peer: &worldPeer{Role: 2, Owner: world.selectedCore.Join.ServiceToken}},
+			Requested: &worldReference{bubbleReference: public, Peer: &worldPeer{Role: 2, Owner: contextSource.selectedCore.Join.ServiceToken}}, State: resourcePointer(int8(3))}))
+	}
+	if contextSource.selectedCore.Join.Identity != world.selectedCore.Join.Identity || contextSource.serviceToken == world.serviceToken || contextSource.selectedCore.Join.CorrelationID == world.selectedCore.Join.CorrelationID {
+		t.Fatal("fixture does not retain native same-identity sibling topology")
+	}
+	if ref, committed := contextSource.selectedCore.auxiliarySceneReference(nil); committed || ref == nil || ref.bubbleReference != public || contextSource.selectedCore.ClientSceneInitialized || contextSource.towerBubble.active {
+		t.Fatal("foreign Current32 became source2 resident authority")
+	}
+	if ref, committed := world.selectedCore.auxiliarySceneReference(nil); !committed || ref == nil || ref.bubbleReference != current {
+		t.Fatal("source3 lacks actual owned32")
+	}
+	if begin {
+		trial.sense(t, "2506")
+		trial.death(t, world)
+		trial.stopCountdown(t)
+		runPostResetCheckpointAction(t, primary, func() error {
+			trial.activity.mu.Lock()
+			defer trial.activity.mu.Unlock()
+			return trial.activity.checkpoint.beginNow(t.Context(), trial.activity, primary)
+		})
+	}
+	t.Cleanup(func() { trial.activity.mu.Lock(); defer trial.activity.mu.Unlock(); trial.activity.checkpoint.cancel() })
+	return trial, contextSource
+}
+
+// This models the serving read-loop's error retirement instead of accepting an
+// expected handler error and keeping the synthetic transport alive. EOF is a
+// separate event: a valid descriptive tail never keeps a native socket open.
+func retireSnapshotTransport(s *Session) {
+	expiry := s.captureCheckpointAuxiliaryExpiry(s.lifetime, io.EOF)
+	s.closed.Store(true)
+	s.mu.Lock()
+	s.stopSensorIdle()
+	if s.selectedCore != nil {
+		s.selectedCore.Publication.stopScheduling()
+	}
+	s.mu.Unlock()
+	if expiry != nil {
+		s.retireSelectedAccountCoreIfOwned(nil, 0)
+	}
+	s.closeMissionCheckpoint(expiry)
+	s.closeFireteamTarget()
+	s.server.Registry.matchmaker.remove(s)
+	s.closeTowerGeneration()
+	s.server.Registry.unregister(s.id)
+}
+
+func TestDepartedWorldDescriptiveSnapshotFullOuterPrefix(t *testing.T) {
+	trial, contextSource := departedSnapshotTrial(t, true)
+	sources := map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}
+	before := trial.activity.game.Snapshot()
+	for _, packet := range departedSnapshotPackets(t) {
+		s := sources[packet.Connection]
+		if err := s.handleSelectedAccount(s.lifetime, Plaintext{Payload: packet.request(t, sources).Marshal()}); err != nil {
+			retireSnapshotTransport(s)
+			t.Fatalf("actual outer prefix rejected frame%d and retired its transport: %v", packet.Frame, err)
+		}
+		if packet.Frame == 1420 {
+			claim := trial.activity.checkpoint.auxiliaryReloads[trial.world].claim
+			if claim == nil || len(claim.contributions) != 2 {
+				t.Fatal("actual claims missing before context tail")
+			}
+			for _, contribution := range claim.contributions {
+				assertQueenContributionAcknowledgement(t, contribution)
+			}
+		}
+		if packet.Frame == 1422 && (contextSource.selectedCore != nil || contextSource.resourceJoin != nil || contextSource.closed.Load()) {
+			t.Fatal("descriptive tail re-admitted or closed context source")
+		}
+	}
+	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
+	if proof.requested == nil || proof.requested.prepared == nil || !proof.requested.prepared.written {
+		t.Fatal("valid open source3 did not receive whole preload after actual acquisition")
+	}
+	if !reflect.DeepEqual(before, trial.activity.game.Snapshot()) || proof.core.ClientSceneInitialized || proof.core.PhaseScenes.observed || len(trial.events(t, "strike.checkpoint.retry")) != 0 {
+		t.Fatal("descriptive prefix invented Current/readiness/retry or changed earned state")
+	}
+	// Actual native EOF is independent of accepting the snapshot. Retire it
+	// explicitly; this fixture does not claim native100ms expiry was prevented.
+	retireSnapshotTransport(contextSource)
+	retireSnapshotTransport(trial.world)
+}

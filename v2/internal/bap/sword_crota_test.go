@@ -201,6 +201,9 @@ func TestSwordCrotaColdResumeWaitsFreshStartedAndRetriesIdenticalWholePublicatio
 	if err := adapter.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := core.buildDestinationSensorSnapshot(96, true, true); err != nil {
+		t.Fatal("actual cold common-controller admission", err)
+	}
 	cold := maps.Clone(core.MissionAuthority)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()

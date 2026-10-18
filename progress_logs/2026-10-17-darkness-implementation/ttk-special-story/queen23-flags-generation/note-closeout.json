@@ -1,0 +1,17 @@
+{
+  "schema": "d1-c15-request-generation-note-closeout-v1",
+  "date": "2026-10-17",
+  "note": "notes/bubble-transitions.md",
+  "line": 90,
+  "before_sha256": "5509056f0dedb5bc95d8a4000aec6edc3f4f0ecace8dc8023bcea6569e5d5af9",
+  "after_sha256": "7352ed036b075a8bdfd07182502d89fc9502f11eb977c93919f912df7e536915",
+  "change": "Added only the settled C15 request-generation passage beside the existing Flags capture description; same-scene retry, nonzero rollover, GroupStates comparison and separate Extra/Goal/C08 lifetimes. Existing section text is byte-identical after inverse removal.",
+  "source_receipt": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/receipt.json",
+  "source_receipt_sha256": "dfd91f717b6435667248072d6dd388e8ecef13ff59fd214fa4f333d3f07cbfac",
+  "coordination": "Earth notified before edit; combat-checkpoint-protocol.md and paired section untouched.",
+  "checks": [
+    "Exact inverse text reconstructs before hash.",
+    "Linked source receipt exists and exact hash matches.",
+    "No trailing whitespace; documentation-only change, no native or code tests."
+  ]
+}

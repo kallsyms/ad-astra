@@ -119,18 +119,21 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true &&
-            ["entry_clear", "defense"].indexOf(ctx.state.phase) >= 0) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) &&
+            ["entry_clear", "defense"].indexOf(ctx.state.phase) >= 0) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         resumeScene();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
     });
     ctx.on("mission.countdown.elapsed", function() {

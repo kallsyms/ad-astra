@@ -1,0 +1,67 @@
+{
+  "database_sha256": "90728467465c7f7def380b725181890a04d167542aa3f3665008decf806b757e",
+  "revision": 25,
+  "snapshot_sha256": "895d0b21f74a5227e498b2b3e3f9e2e51c4a1d5bd41c002c21a32ff704652b77",
+  "state": {
+    "phase": "deploy_ghost",
+    "scene": "lunar",
+    "sceneEpoch": 4,
+    "observationEpoch": 1,
+    "interrupted": false,
+    "ghost": {},
+    "stats": {
+      "deaths": 2,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "pending_count": 0,
+  "event_type_counts": {
+    "activity.created": 1,
+    "activity.ready": 1,
+    "command.delivered": 8,
+    "strike.scene.ready": 3,
+    "sensor.signal": 3,
+    "interaction.evidence": 4,
+    "combat.death-statistics": 2,
+    "combat.report": 2,
+    "strike.checkpoint.retry": 1
+  },
+  "selected_events": [
+    {
+      "journal_ordinal": 20,
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "solo": false,
+        "teamWipe": false,
+        "checkpointWipe": false
+      }
+    },
+    {
+      "journal_ordinal": 23,
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "solo": false,
+        "teamWipe": true,
+        "checkpointWipe": true,
+        "checkpointTarget": {
+          "epoch": 3,
+          "index": 64,
+          "phase": "enter_hive",
+          "scene": "lunar"
+        }
+      }
+    },
+    {
+      "journal_ordinal": 24,
+      "type": "strike.checkpoint.retry",
+      "data": {
+        "scene": "lunar",
+        "epoch": 4
+      }
+    }
+  ]
+}

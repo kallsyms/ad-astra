@@ -56,11 +56,30 @@ func firstFirewallDefinition() activityDefinition {
 			InitialInsertion: 88, InitialSpawnHash: EmptyDefinitionHash,
 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables(),
 		},
+		RespawnRestriction: firstFirewallRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(firstFirewallSelection, map[string]checkpointEncounter{
 			"vault": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"console", "waves", "boss"}},
 		}, 4*time.Second, firstFirewallLifetime),
 	}
+}
+
+// Qbeezy's original October2015 quest recording8UfpghccoRE at112–115s
+// explicitly enters Seraphim Vault / Darkness Zone before the terminal. The
+// four ordered formations and Kandorak are one enclosing vault encounter.
+func firstFirewallRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || view.SceneIndex != 136 {
+			return -1, false
+		}
+		switch state["phase"] {
+		case "console", "waves", "boss":
+			return 136, true
+		default:
+			return -1, false
+		}
+	}}
 }
 
 func firstFirewallSpec() authoredStrikeSpec {

@@ -1,0 +1,275 @@
+{
+  "result": "Campus readmission/known-floor hops PASS; ordinary exit passage NOT reached within bounded survey; no new ascent/population claim.",
+  "same_thread": "01a1489b-1bc0-7e51-9756-8e18986a05a3",
+  "model": "gpt-5.6-luna fast/low",
+  "first_attempt": {
+    "status": "harness_error",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "navigation_telemetry": true,
+    "preview_width": null,
+    "reasoning_effort": "low",
+    "compact_tokens": 98304,
+    "compact_scope": "total",
+    "resumed_from": null,
+    "session_note": "Begin only Campus exit passage, after two successful guarded known-floor hops; current168 at595,-188,13.385, yaw0 east. Stop once actual current104 is reached for supervisor squad/state observations. No replay of earned fights, no boss/summit entry yet.",
+    "route": "tools/input_examples/routes/eye_gate_lord_optional_ascent.md",
+    "started_at": 1792219483.349797,
+    "objective_survey": true,
+    "mission_completion_verified": false,
+    "thread_id": "01a1489b-1bc0-7e51-9756-8e18986a05a3",
+    "error": "Command '['codex', 'exec', '--ignore-user-config', '--skip-git-repo-check', '-C', '/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/d1-controller-session-8j_3xjcg', '-s', 'read-only', '-m', 'gpt-5.6-luna', '-c', 'service_tier=\"fast\"', '-c', 'model_reasoning_effort=\"low\"', '-c', 'model_provider=\"rpcs3-driver\"', '-c', 'model_providers.rpcs3-driver={name=\"OpenAI\",wire_api=\"responses\",requires_openai_auth=true,supports_websockets=false}', '-c', 'web_search=\"disabled\"', '-c', 'project_doc_max_bytes=0', '-c', 'model_auto_compact_token_limit=98304', '-c', 'model_auto_compact_token_limit_scope=\"total\"', '--output-schema', '/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/d1-controller-f6mgs5ie/schema.json', '-o', '/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/d1-controller-f6mgs5ie/decision.json', '--json', '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'apps', '--disable', 'multi_agent', '--disable', 'browser_use', '--disable', 'computer_use', '--disable', 'image_generation', '--disable', 'in_app_browser', '--disable', 'code_mode', '--disable', 'code_mode_host', 'resume', '01a1489b-1bc0-7e51-9756-8e18986a05a3', '-i', '/Users/nickgregory/dev/d1/.d1/population-rollout-20261017/gate-lord-live/ascent-driver/004.png', '-']' timed out after 25.0 seconds",
+    "elapsed": 71.0250963694416,
+    "protocol_verified": null
+  },
+  "resumed_attempt": {
+    "status": "budget_exhausted",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "navigation_telemetry": true,
+    "preview_width": null,
+    "reasoning_effort": "low",
+    "compact_tokens": 98304,
+    "compact_scope": "total",
+    "resumed_from": "01a1489b-1bc0-7e51-9756-8e18986a05a3",
+    "session_note": "Same game session and exact thread. Decision4 timed out with no new input sent. Current599.40,-184.04,14.28 stationary at vegetation obstruction. Need visible route correction after repeated north movement stalled; inspect opening/jump and stop after concrete two failed approaches. Still only Campus exit to104.",
+    "route": "tools/input_examples/routes/eye_gate_lord_optional_ascent.md",
+    "started_at": 1792219483.349797,
+    "objective_survey": true,
+    "mission_completion_verified": false,
+    "thread_id": "01a1489b-1bc0-7e51-9756-8e18986a05a3",
+    "elapsed": 190.42122339038178,
+    "protocol_verified": null
+  },
+  "events": [
+    {
+      "step": 0,
+      "elapsed": 8.228602703660727,
+      "latency": 4.879172207787633,
+      "route_sha256": "bbe8a957b4dfbffa772fed3b162f2624e33cf7bd71835fe9df2eb745747fc2f6",
+      "observation": "Current view shows the established exit room facing a rocky wall with a narrow dark passage ahead-left; no menu or disconnect visible.",
+      "memory": "At Campus168 exit near [595,-188,13.4], yaw 0 east. Begin cautious movement toward the visible narrow passage.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 21.00642974441871,
+      "latency": 7.902991000097245,
+      "route_sha256": "bbe8a957b4dfbffa772fed3b162f2624e33cf7bd71835fe9df2eb745747fc2f6",
+      "observation": "Moved east to [598.99,-188.00,13.31] and reached the rock face; the narrow passage is visibly to the left, requiring a northward turn.",
+      "memory": "Campus exit progress: [595,-188,13.4] to [598.99,-188,13.31] with yaw 0. Passage lies left of current view; turning north before advancing.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0,
+          "y": 1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 31.2756769945845,
+      "latency": 4.557712208013982,
+      "route_sha256": "bbe8a957b4dfbffa772fed3b162f2624e33cf7bd71835fe9df2eb745747fc2f6",
+      "observation": "Now facing north at [598.99,-188.00,13.31]. The view shows a vegetation-lined route ahead with no menu or disconnect.",
+      "memory": "Campus exit: turned from yaw 0 to yaw 1.505 (north). Ready to advance through the visible vegetation-lined passage.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 40.516758744604886,
+      "latency": 4.12196350004524,
+      "route_sha256": "bbe8a957b4dfbffa772fed3b162f2624e33cf7bd71835fe9df2eb745747fc2f6",
+      "observation": "Advanced north through the narrow passage to [599.21,-184.23,14.17], gaining elevation; foliage currently obscures the immediate path, with no disconnect or menu.",
+      "memory": "Campus exit passage traversal: [595,-188,13.4] -> [598.99,-188,13.31] -> [599.21,-184.23,14.17], facing north. Continue cautiously uphill.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "step": 0,
+      "elapsed": 111.09180930722505,
+      "latency": 4.289246374741197,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Stationary at [599.40,-184.04,14.28] against dense vegetation; the last north approach had very low displacement, indicating an obstruction. Try a normal forward jump through the opening.",
+      "memory": "Campus exit passage: reached [599.40,-184.04,14.28]. Northward movement is obstructed by dense vegetation; one failed approach recorded. Attempting jump-forward correction.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "press",
+          "control": "cross",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.7
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 120.47792751528323,
+      "latency": 4.485020374879241,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Forward jump produced only 0.06 world units of displacement at [599.45,-184.06,14.26]; dense vegetation remains a concrete obstruction after two northward approaches. Inspecting a different lateral opening.",
+      "memory": "Campus exit passage blocked facing north: approach at [599.40,-184.04,14.28] and jump at [599.45,-184.06,14.26] both failed. Turn east to inspect another visible route.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 131.34728214051574,
+      "latency": 3.863473250064999,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Turned east to yaw -0.011 at [599.45,-184.06,14.26]. The view shows a rock wall immediately ahead with a darker opening along the right edge; testing a short eastward approach.",
+      "memory": "North route blocked after two failed approaches. Current heading east; inspecting the lateral opening near the rock wall.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.8
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 141.54791489057243,
+      "latency": 5.617296874988824,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Eastward route is open: advanced to [602.02,-184.09,14.77] with 2.62 units displacement and elevation gain. Rock wall and vegetation remain close but movement is successful.",
+      "memory": "Campus exit: north obstruction bypassed by turning east. Current [602.02,-184.09,14.77], yaw -0.011; continue along the visible rising route.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "elapsed": 151.44557259837165,
+      "latency": 4.606287874747068,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Eastward movement is now obstructed at [602.15,-184.12,14.87], with only 0.17 units displacement. The close rock wall fills the view; inspect the opposite lateral direction.",
+      "memory": "Campus exit bypass reached [602.02,-184.09,14.77], then east approach stalled at [602.15,-184.12,14.87]. North and east approaches are obstructed; turn south to inspect another opening.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "elapsed": 161.62919234856963,
+      "latency": 4.52259674994275,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Facing south at [602.15,-184.12,14.87], a clear rocky passage opens ahead toward the structures and light. No enemies, menu, or disconnect visible.",
+      "memory": "Campus exit obstruction bypass found: north/east were blocked, but south reveals a clear visible passage. Current yaw 4.692; proceed south cautiously.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "elapsed": 172.26089764060453,
+      "latency": 5.232752958312631,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Advanced through the open passage to [602.06,-188.80,14.82]. The corridor is clear ahead, but route coordinates indicate the Steps direction is northward; turning north to reorient toward the established ascent.",
+      "memory": "Campus exit bypass: south passage successfully moved 4.68 units from [602.15,-184.12,14.87] to [602.06,-188.80,14.82]. Current view is an open rocky corridor; reorienting north toward Steps104.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0,
+          "y": 1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "elapsed": 186.20283884834498,
+      "latency": 5.963212499860674,
+      "route_sha256": "0cfd314ccb9d4a4e1dfac270421d414c3bc384e4540eb4fbd0bfbbad8fd58f7e",
+      "observation": "Facing north at [602.06,-188.80,14.82]. Dense foliage and rock fill the view, but this is the route direction toward Steps; testing a short northward move.",
+      "memory": "Campus exit path reached [602.06,-188.80,14.82] after south corridor traversal. Reoriented north (yaw 1.595); foliage obstruction ahead, no disconnect or menu.",
+      "checkpoint": "",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        }
+      ]
+    }
+  ],
+  "limits": "One25second model decision timeout sent no input. Same conversation resumed with original180second clock; loop completed at190.42s including final decision/input. No guard weakened, no new state/kill/progression writes."
+}

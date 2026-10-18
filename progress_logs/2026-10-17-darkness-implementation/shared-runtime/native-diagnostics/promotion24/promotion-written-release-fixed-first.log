@@ -1,0 +1,9 @@
+=== RUN   TestProduction24PromotionWrittenReleaseDiagnostic
+2026/10/18 04:27:42 INFO mission instance created instance_id=dark-within-ae9c68628616f3b75d8e9898eee3c59b owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:27:42 INFO mission instance created instance_id=dark-within-09cfe1efc023e0e288c2e6fda3c04555 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:27:43 INFO mission fireteam peers reserved instance_id=dark-within-ae9c68628616f3b75d8e9898eee3c59b session=darkness-host participants=1
+    promotion24_reproduction_test.go:69: before release: canonical=22 written=22 generation=2 connected=2 reserved=3 old_retired=false main_bound=true
+    promotion24_reproduction_test.go:88: after release: reserved=2 solo=true
+--- PASS: TestProduction24PromotionWrittenReleaseDiagnostic (1.57s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	1.960s

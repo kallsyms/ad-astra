@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "source_receipt": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/source-overlay.json",
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/game ./v2/internal/bap -run \"Test(ComingWar|CaydeStash|TheDreadnaught|DreadnaughtRestriction|EnemyOfMyEnemy|EnemyTerminalRevive|LostToLight|Promethean|LastRites|Regicide|FirstFirewall|ShadowCall|DreadPatrol|TTK)\" -count=1",
+      "host": "epyc2",
+      "result": "PASS",
+      "packages": {
+        "v2/internal/game": "2.099s",
+        "v2/internal/bap": "8.393s"
+      },
+      "log": "ignored owned remote current-focused2.log"
+    },
+    {
+      "command": "gofmt owned Go files;git diff --check owned files",
+      "result": "PASS"
+    }
+  ],
+  "coverage": [
+    "All11 activity prefix regressions and new earned boundary tests",
+    "6cinematic managed-unrestricted definition policies",
+    "Cayde independent installed boss spawn, actualearned ascent retained, stale actor/cache rejection",
+    "Coming investigate reset republished Playing without future arena allocation",
+    "Enemy terminal scan retry freshness and retained terminal-to-Mausoleum travel recovery",
+    "Lost inbound gates open;actual weakened Baxx\u2192crystal gap nonterminal\u2192escape rearm across3maps;Temple reset retains3earned Grave deposits",
+    "Regicide current Trenchway lifetime while next objective points to Oryx;reset retains5physical bridge wrappers",
+    "Shadowtimeout independent forcedretry andold timer rejection",
+    "All11 exactscene/epoch revive cancellations clear only interruption;LastRites survivaldeadline survives cancellation and restarts on committed reset"
+  ],
+  "native": "Not run;Cayde preparation only until root build+host release",
+  "remaining": "Shared latest integrated full validation;targeted native off/on/death/reset/readiness/spawn proof."
+}

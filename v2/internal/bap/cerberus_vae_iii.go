@@ -28,10 +28,11 @@ func cerberusVaeIIIDefinitionFor(node int16, level uint8) activityDefinition {
 	spec := cerberusSpec()
 	return activityDefinition{
 		Kind: "cerberus-vae-iii", Catalog: "cerberus-vae-iii", Destination: "mars", WorldCatalog: "mars_world",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: cerberusRespawnRestrictionPolicy(false),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"trenchworks": {Scene: checkpointScenePolicy{Index: 80, Registry: cerberusTrenchworks, EntryPhaseIndex: 2}, Phases: []string{"guards", "goliath"}},
+			"trenchworks": {Scene: checkpointScenePolicy{Index: 80, Registry: cerberusTrenchworks, EntryPhaseIndex: 2}, Phases: []string{"guards", "goliath", "travel"}},
 			"land-tank":   {Scene: checkpointScenePolicy{Index: 184, Registry: cerberusLandTank, EntryPhaseIndex: 5}, Phases: []string{"clear-arena", "valus"}},
 		}, 4*time.Second, cerberusLifetime),
 		Global: ActivityGlobalDefinition{BubbleCount: 29, InitialVariables: missionObjectiveVariables(),

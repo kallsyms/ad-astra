@@ -99,7 +99,7 @@ func TestDevilsLairRefineryIndependentFourScope(t *testing.T) {
 				if mode == "death" {
 					report(1, 4, 1, "refinery")
 				}
-				h.send("combat.report", map[string]any{"kind": "death"})
+				h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 				report(2, 4, 1, "refinery")
 				h.send("player.respawned", map[string]any{"scene": "refinery", "epoch": 1})
 			case "checkpoint":

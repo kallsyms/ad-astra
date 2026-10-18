@@ -111,7 +111,8 @@
             common.enterScene(state, event.id);
             restore(ctx);
         } else if (eventType === "strike.checkpoint.retry" && !state.completed && state.interrupted &&
-            event.scene === state.scene && event.epoch === state.sceneEpoch + 1) {
+            event.scene === MissionCommon.checkpointScene(state) && event.epoch === state.sceneEpoch + 1) {
+            if (!MissionCommon.beginCheckpointRetry(state, event)) return;
             common.retry(state);
             state.sceneEpoch = event.epoch;
             restore(ctx);
@@ -154,8 +155,9 @@
         } else if (eventType === "combat.report") {
             if (MissionCommon.accountCombat(state, event, MissionCommon.strikeCombat))
                 MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-            if (!state.completed && event.kind === "death" && event.solo &&
-                state.phase !== "garage" && state.phase !== "travel") state.interrupted = true;
+            if (!state.completed && MissionCommon.isCheckpointWipe(event) &&
+                (state.phase !== "garage" && state.phase !== "travel" || event.checkpointWipe === true &&
+                    MissionCommon.checkpointScene(state, event) === "trenchworks" && state.phase === "travel" && state.gateLordDead)) MissionCommon.interruptCheckpoint(state, event);
         } else if (eventType === "mission.countdown.elapsed" && state.completed && state.phase !== "results") {
             state.phase = "results";
             ctx.emit("activity.results", {id:"cerberus-vae-iii-taken"});
@@ -174,7 +176,15 @@
     ctx.on("mission.countdown.elapsed", function(event) { onEvent("mission.countdown.elapsed", event); });
     ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

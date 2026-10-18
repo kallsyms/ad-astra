@@ -47,7 +47,8 @@ func eyeGateLordDefinition() activityDefinition {
 		InitialPhaseHash: authoredNameHash(gateLordPhases[0]), PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(gateLordPhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "eye-of-a-gate-lord", Catalog: "eye-of-a-gate-lord", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: gateLordRespawnRestriction},
+		Kind:               "eye-of-a-gate-lord", Catalog: "eye-of-a-gate-lord", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -59,7 +60,7 @@ func eyeGateLordDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(eyeGateLordSelection, map[string]checkpointEncounter{
-		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus"}},
+		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus", "find-steps"}},
 		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
 	}, 4*time.Second, gateLordLifetime)
 	return definition
@@ -104,6 +105,8 @@ func eyeGateLordSpec() authoredStrikeSpec {
 		}
 		if route.Map == 13 {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "steps-mid", Registry: gateLordSteps, Name: "pt_mid_stairs", Family: 29},
+				authoredStrikeBinding{ID: "steps-top", Registry: gateLordSteps, Name: "pt_top_hill", Family: 29},
 				authoredStrikeBinding{ID: "top-stairs", Registry: gateLordMission, Name: "phase_northern_tides_ascend_steps.pt_top_stairs", Family: 29},
 				authoredStrikeBinding{ID: "pillar", Registry: gateLordMission, Name: "phase_northern_tides_boss.pf_boss_pillar.pm_volume", Family: 28})
 		}

@@ -1,0 +1,257 @@
+{
+  "date": "2026-10-17",
+  "status": "complete",
+  "scope": {
+    "owned_source": [
+      "v2/internal/bap/mission_player_lifecycle_test.go"
+    ],
+    "production_changes": false,
+    "native_actions": false,
+    "full_repository_checks_by_lane": false
+  },
+  "parent": {
+    "parent": "candidate11",
+    "parent_manifest_sha256": "bb81f4f0a911430e528de19a968803c8b821d0d2b20d28ab70ddf15fb636b37e",
+    "parent_archive_sha256": "14cf6a7c63f25721490568e72337747b4635768952ffeaa46dfbc92d0d68b0e1",
+    "parent_files": 3039,
+    "changed": [
+      "v2/internal/bap/mission_player_lifecycle_test.go"
+    ]
+  },
+  "versions": {
+    "parent_go_tests_sha256": "c5cc22ceca269e7db1ce71e0e961f2b6124d25ece0afb7adf8ae1042dd57b91e",
+    "parent_test_sha256": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "initial_repair_test_sha256": "21b27733a9501e7010e9b4a07edcb7eefc66f0669f60885a805d5ac5af29714c",
+    "final_test_sha256": "0e1f8e233cd64d0e60bfee43866b80bc17b0249489f4b079a2d93d934e71488e"
+  },
+  "repairs": [
+    {
+      "tests": [
+        "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+        "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState"
+      ],
+      "change": "Assert exact checkpointTarget journal before cancellation; explicitly require its absence afterward and compare all remaining state unchanged except interrupted=false. Existing lifetime, stats, publication-failure and deduplication assertions preserved."
+    },
+    {
+      "test": "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+      "observed_old_fixture": [
+        {
+          "boundary": "before death",
+          "occurrence": 0,
+          "dead": false
+        },
+        {
+          "boundary": "after qualification",
+          "occurrence": 0,
+          "dead": true
+        },
+        {
+          "boundary": "first actual F12",
+          "occurrence": 1,
+          "dead": false
+        }
+      ],
+      "cause": "Directly settled Current had no observed occurrence when synthetic death was recorded; first real input correctly established a new occurrence and retired the old native-life scope.",
+      "change": "Establish initial Current64 via normal C15 handler for both participants before death; assert nonzero death occurrence and exact participant stability through dead F12. Original world-witness wait, shared-state preservation and subsequent actual Current assertions preserved."
+    },
+    {
+      "helper": "queenPlayerLifecycleTrial",
+      "change": "Error-check loadPackageScenes before timed requests, following existing Queen auxiliary fixtures.",
+      "deadline_seconds_unchanged": 10,
+      "precedent": "v2/internal/bap/checkpoint_auxiliary_unbound_test.go:97",
+      "confirmed_cold_stack": [
+        "runTriggerAdmissionRequest",
+        "admitSelectedAccountCore",
+        "destinationPackageScene",
+        "loadPackageScenes sync.OnceValues",
+        "readPackageScenes",
+        "encoding/json.Unmarshal/checkValid"
+      ],
+      "diagnostic_global_timeout_seconds": 10,
+      "diagnostic_timeout_purpose": "Intentional failing stack capture only; not a validation pass or production deadline change."
+    }
+  ],
+  "validation": [
+    {
+      "label": "normal",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+        "-count=1",
+        "-v"
+      ],
+      "GOMAXPROCS": 4,
+      "exit_code": 0,
+      "wall_seconds": 27.365,
+      "log_sha256": "05e3c8142b9e139ac6faa341e71e0f6af062dfc9c1fb0f6ba344792451d7b31c",
+      "tests": [
+        "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+        "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+        "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+        "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+        "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+        "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+        "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+        "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+        "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+        "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+        "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+        "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+        "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+        "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+        "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+        "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+      ],
+      "top_level_cases_passed": 16,
+      "package_seconds": 4.326
+    },
+    {
+      "label": "race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+        "-count=1",
+        "-v"
+      ],
+      "GOMAXPROCS": 4,
+      "exit_code": 0,
+      "wall_seconds": 95.55,
+      "log_sha256": "691f2d963807f2b5fd09395ca2863e511fe5c0e1aae4225c98dd281b56436d95",
+      "tests": [
+        "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+        "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+        "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+        "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+        "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+        "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+        "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+        "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+        "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+        "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+        "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+        "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+        "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+        "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+        "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+        "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+      ],
+      "top_level_cases_passed": 16,
+      "package_seconds": 54.089
+    }
+  ],
+  "source_stable_after_validation": true,
+  "formatting": {
+    "gofmt_output_empty": true,
+    "trailing_whitespace_count": 0
+  },
+  "historical_failures_retained": {
+    "parent_full_go": "candidate11-parent-failures.txt",
+    "occurrence_diagnostic": "candidate11-world-respawn-before.log",
+    "pre_prewarm_race": "candidate11-lifecycle-race.log",
+    "exact_first_test_retry": "candidate11-lifecycle-race-retry-first.log",
+    "cold_stack": "candidate11-lifecycle-race-cold-stack.log",
+    "notes": "No timeout or guard was relaxed. Final source was checked normally and under race once after catalog setup was corrected."
+  },
+  "limits": [
+    "Offline focused package validation only; root owns integrated full-suite/static/build validation.",
+    "No production defect was required for the three candidate11 assertion failures.",
+    "No native, account, DB fixture or controller action."
+  ],
+  "artifacts": {
+    "README.md": {
+      "sha256": "dbe465d2ee32ace3abb5b23e78323b821cbea818f08352b27f1d4c56431c67ff",
+      "bytes": 2220
+    },
+    "candidate11-lifecycle-corrected-focus.log": {
+      "sha256": "3a8cc296b0f257e7001d1907939a38ccea03919266c833683159b5591b0461f8",
+      "bytes": 1975
+    },
+    "candidate11-lifecycle-final-normal.log": {
+      "sha256": "05e3c8142b9e139ac6faa341e71e0f6af062dfc9c1fb0f6ba344792451d7b31c",
+      "bytes": 12829
+    },
+    "candidate11-lifecycle-final-race.log": {
+      "sha256": "691f2d963807f2b5fd09395ca2863e511fe5c0e1aae4225c98dd281b56436d95",
+      "bytes": 12832
+    },
+    "candidate11-lifecycle-final-source-after.json.gz": {
+      "sha256": "74f440a6db649b481068a7041423df96c52807a39f02cce9986b6ec0fe2f9bbc",
+      "bytes": 146756
+    },
+    "candidate11-lifecycle-final-source-proof.json.gz": {
+      "sha256": "16ba24a78973a8454750d1f9d418ffd74e96e0786b3fc88e9aa8d00230fd0a52",
+      "bytes": 164264
+    },
+    "candidate11-lifecycle-final-test.patch": {
+      "sha256": "c37d04b1863df6f2496fcb0d9e28fcdb90a4aadb48cb49cdebc03ae2da9d393c",
+      "bytes": 4947
+    },
+    "candidate11-lifecycle-final-validation.json": {
+      "sha256": "337f638538b8ee69ef7a00fb1599f0b9e62f242dc5ef1514232058ee40245ae8",
+      "bytes": 4783
+    },
+    "candidate11-lifecycle-normal.log": {
+      "sha256": "295bf78595aed7c8c4c3f90f08df857539ea22db57f3cf06e519e3af82fd6cac",
+      "bytes": 12829
+    },
+    "candidate11-lifecycle-race-cold-stack.log": {
+      "sha256": "6d18860846cc1f22cb09acf4bee50993f38805af1b2a4cafdd802915fb95f1fe",
+      "bytes": 8902
+    },
+    "candidate11-lifecycle-race-retry-first.log": {
+      "sha256": "d86c12b804319f553a70b541065b3a2ca54d9ef920b8596a51bb8c5b1eb08857",
+      "bytes": 1000
+    },
+    "candidate11-lifecycle-race-retry.json": {
+      "sha256": "7f7769d3ae536cf63799324c11dc188a066d1885187b6c58ec04015184bd3b90",
+      "bytes": 334
+    },
+    "candidate11-lifecycle-race.log": {
+      "sha256": "3acbf2043811faf0c7e11d3dbc937817e2dddadae787429776d028e986f1c86a",
+      "bytes": 12945
+    },
+    "candidate11-lifecycle-source-after.json.gz": {
+      "sha256": "0fb9cca97702fb14ce07679e44fba30c9879fc392e3cb94832923510c241a02d",
+      "bytes": 146759
+    },
+    "candidate11-lifecycle-source-proof.json.gz": {
+      "sha256": "dd73f86db1afcf3d196789b5384711248f63a3c1b305b62d2c30c7fc4de25f17",
+      "bytes": 164265
+    },
+    "candidate11-lifecycle-test.patch": {
+      "sha256": "c2658a894c865fa8b8f4c2011db9b91cbf1df02d8563555e3d565f1feb99ab66",
+      "bytes": 4486
+    },
+    "candidate11-lifecycle-validation.json": {
+      "sha256": "e6b8065dcbadcbaa94f08a436cd1fefc094e08acc2a50c76b0430b88374d2472",
+      "bytes": 4783
+    },
+    "candidate11-lifecycle-version-joins.json": {
+      "sha256": "befd3c49810546a6ccbb89070b34cca8363e417a336500f54afe007c093f4e7c",
+      "bytes": 382
+    },
+    "candidate11-parent-failures.txt": {
+      "sha256": "213dec9c8c52ae3de9dcb32abb8499567ac2cf000cba770ea556b7b05d1ca4e1",
+      "bytes": 3493
+    },
+    "candidate11-world-respawn-before.log": {
+      "sha256": "617abe88823fd98f3ae985eec466fc37e9b10f93f46d661983b852e70be40ca4",
+      "bytes": 1195
+    },
+    "candidate11-world-respawn-diagnostic-source.json": {
+      "sha256": "a3408b6cb496c681b16cd71e2ba114b0f89439c58869230da2773a32c07fd7c1",
+      "bytes": 309
+    },
+    "candidate11-world-respawn-diagnostic.patch": {
+      "sha256": "f143cfc46e753433e09179864db5e4e31d3afa8d2c6adb8c4ac561c8a075d283",
+      "bytes": 1732
+    }
+  }
+}

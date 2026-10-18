@@ -24,6 +24,16 @@ tool dependencies before retiring shared assets; the old tower-pair experiment
 root still supplied a running Moon client when it was deleted. New client
 readiness and mission progress require separate native qualification.
 
+Cloning a container's Config, HostConfig and mounts does not copy packages
+installed in its writable layer. Before booting each new client, verify that
+the Python interpreter used by its actual cursor, screenshot, route and flow
+commands can import `PIL` and `yaml`; use the standard tooling environment.
+A route can finish its guarded memory write before an optional image preview
+fails on a missing dependency. Check its write journal and actual player state
+instead of repeating the write. After a stopped-container restart, verify the
+owned display process before removing a stale Xvfb lock; never remove another
+trial's display files.
+
 ## Story mission travel
 
 The current user direction, clarified on 2026-10-12, is to use guarded teleports
@@ -102,6 +112,17 @@ limit. Do not contract the threshold while waiting for Results departure or
 write to a retired lifetime. The Exclusion Zone
 [native vent record](../progress_logs/2026-10-12-exclusion-zone.md)
 separates its autonomous restoration during readmission from later owned stop.
+
+For a death/checkpoint trial, supervise the first completed reset or second
+death as an explicit stopping point. A long read-only probe duration is not a
+reason to leave an exposed character unattended. Check restriction clear,
+actual Current/Requested convergence, a fresh alive player epoch, intended
+restriction rearm and ordinary movement promptly. Repeated new-life enemy
+deaths can be legitimate, but they add little evidence and do not replace the
+movement check. Distinguish scene indices, native map identities and named spawn
+fields when recording the reset. The
+[Cayde lifecycle review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/native-cayde-candidate9/independent-lifecycle-review.json)
+illustrates this distinction and the limits of unattended sampling.
 
 ## Visual driver
 

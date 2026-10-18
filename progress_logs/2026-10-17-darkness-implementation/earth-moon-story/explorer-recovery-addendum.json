@@ -1,0 +1,23 @@
+{
+  "status": "single requested mutation-test adaptation passed; no production change",
+  "file": "v2/internal/missionexplore/explore_test.go",
+  "sha256": "8cd9f4197d8ae235c3c76d5723a180ca76f9620129daa43e27288bda382423c0",
+  "change": "Match the actual LastArray personal-respawn guard including recoveryInterrupted; exercise both historical absent checkpointWipe and modern explicit false ordinary death. Both real definitions must recover one missing-pickup quota while preserving two pickups. Both disabled-respawn mutants must remain trapped in the complete finite graph.",
+  "command": "GOMAXPROCS=4 go test -json ./v2/internal/missionexplore -run TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected -count=1 -timeout=60s",
+  "passed_test_and_subtest_rows": 7,
+  "elapsed_seconds": 0.282,
+  "real_each": {
+    "states": 4,
+    "goals": 2,
+    "trapped": 0,
+    "complete_finite_model": true
+  },
+  "disabled_handler_mutant_each": {
+    "states": 5,
+    "goals": 0,
+    "trapped": 5,
+    "complete_finite_model": true
+  },
+  "raw_result": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/last-array-explorer-recovery.jsonl",
+  "raw_result_sha256": "23daeca69dacfec50e71ccc2e597e6d005cb35f9c5ebb2f3ef779721b3aede77"
+}

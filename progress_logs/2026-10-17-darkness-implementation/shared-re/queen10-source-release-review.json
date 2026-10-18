@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-17",
+  "scope": "Independent read-only source/fixture review, no native control or production edits",
+  "manifest_sha256": "1348528271fb3dcee5a554e8f370e3bdb399d6ea544afb3d5c9a0b7d40b44ea5",
+  "all_six_current_hashes_match": true,
+  "original_trace_sha256": "1e7e3a0aea3e39997ebe1f329137ee362e2aca8b76c7eaa585d2b3dff541a90f",
+  "fixture_rows": [
+    {
+      "frame": 1830,
+      "connection": 3,
+      "kind": 32,
+      "exact_original_schema_body": true,
+      "opaque_c0e_structurally_sanitized": false,
+      "body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f",
+      "original_body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f"
+    },
+    {
+      "frame": 1836,
+      "connection": 3,
+      "kind": 25,
+      "exact_original_schema_body": true,
+      "opaque_c0e_structurally_sanitized": false,
+      "body_sha256": "a1d5dcbcb3b6fb61fdb4ff2b0bef3481667aaf40739247953520b87dc883aebf",
+      "original_body_sha256": "a1d5dcbcb3b6fb61fdb4ff2b0bef3481667aaf40739247953520b87dc883aebf"
+    },
+    {
+      "frame": 1841,
+      "connection": 3,
+      "kind": 14,
+      "exact_original_schema_body": false,
+      "opaque_c0e_structurally_sanitized": true,
+      "body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+      "original_body_sha256": "545f9b16c46b45313648c1af81d9dfe9493c39d65360b141e82fe3a2a8292f91"
+    },
+    {
+      "frame": 1842,
+      "connection": 3,
+      "kind": 21,
+      "exact_original_schema_body": true,
+      "opaque_c0e_structurally_sanitized": false,
+      "body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb",
+      "original_body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb"
+    }
+  ],
+  "review_result": "No actionable defect found in frozen release-proof source/test cut. Existing ownership, committed own-release lineage, operation/core/lease/generation/epoch/occurrence fences retained; no Current/purge/readiness fabrication.",
+  "reviewed_transitions": [
+    "Exact actual C20\u2192C19\u2192C0e\u2192Requested on source3own32, context source2own224 excluded",
+    "C19-first and empty-C20 fragmentation; primary whole acquisition between source fragments",
+    "Failed whole entity write cannot pin proof",
+    "Cancellation/core/lease/epoch/owner-generation/occurrence supersession",
+    "Ordinary departure retires core/join; accepted full-reference change and return invalidates cached proof"
+  ],
+  "validation_at_review": {
+    "focused_package_seconds": 3.127,
+    "broad_package_seconds": 23.056,
+    "old_control": "immutable10 full owner/context topology fails at actual C0e1841; log package1.880s",
+    "race": "owner run pending at review, not claimed here"
+  },
+  "native_limit": "This source cut has no native recovery acceptance. Candidate10 stalled after resetOFF and before final Current/readiness."
+}

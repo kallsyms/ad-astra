@@ -62,6 +62,9 @@ func senseSchemaFields(spans []selectedFieldSpan) map[int]SenseSchemaField {
 }
 
 type StorySenseRecord struct {
+	// LoadEpoch is the C06 manager byte copied from the committed native S05
+	// load tail. It fences delayed records from the preceding true reset.
+	LoadEpoch    byte                     `json:"load_epoch,omitempty"`
 	SchemaFields map[int]SenseSchemaField `json:"schema_fields,omitempty"`
 	// PlayerCore is schema80800540's72-bit live content/readiness metadata.
 	PlayerCore  []byte             `json:"player_core,omitempty"`
@@ -102,7 +105,7 @@ func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 	out := StorySenseUpdate{Prefix: uint16(r.u(10))}
 	// Native builder001decb0 writes a Boolean, an eight-bit manager value
 	// (+0x608), then a literal zero before the record chain. The middle byte
-	// is not restricted to zero; retain all header bits without guessing meaning.
+	// is MembershipLoadState.Epoch. Preserve the other Boolean without naming it.
 	if out.Prefix&1 != 0 {
 		return out, fmt.Errorf("unsupported sense prefix %d", out.Prefix)
 	}
@@ -119,7 +122,7 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 		if len(out.Records) >= limit {
 			return out, fmt.Errorf("sensed record count exceeds message framing")
 		}
-		x := StorySenseRecord{Sensor: StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}}
+		x := StorySenseRecord{Sensor: StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}, LoadEpoch: byte(out.Prefix >> 1)}
 		if !r.bit() {
 			return out, fmt.Errorf("unsupported absent sensed state")
 		}

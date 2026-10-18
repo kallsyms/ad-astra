@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "implementation_manifest": "implementation-manifest2.json",
+  "implementation_manifest_sha256": "69bacb7f3c089ab1aa9ccba5df99309a585b088d908c058d8f1946916e4463bc",
+  "frozen_files": {
+    "v2/internal/bap/checkpoint_public_peer.go": "101f37efe0042296ba46fb130a1d90b634a530d9f7747c018a44fceb4905ecd1",
+    "v2/internal/bap/checkpoint_public_peer_test.go": "33f50f26bb1fa40cd32c5a7e72b358fb9f3c00c9ce05bec36ce77ac6432fdee6",
+    "v2/internal/bap/checkpoint_session.go": "ee61160022cf8e9937dec30b2cbf5e6ec0c7a3e66cf7348c5c84144fdb1f9b57",
+    "v2/internal/bap/selected_account_publication.go": "ed7417ba13269fe2c28df40306072ae229b8579f3fc0ff274bfff6e5daa417bb",
+    "v2/internal/bap/public_world_peers.go": "545bfe65c3e0fb296f6bb1740709ba8ab88af804dfccd5d8a902d5f3e90f55b7"
+  },
+  "base": "candidate19 + explicit VM departed-snapshot three-leaf test dependency",
+  "source_verification": {
+    "parent_leaves": 3054,
+    "unexpected_changed_parent_leaves": 0,
+    "allowed_existing_changes": [
+      "checkpoint_session.go",
+      "selected_account_publication.go",
+      "public_world_peers.go",
+      "selected_account_departure_ack.go (VM)"
+    ]
+  },
+  "validation": [
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run ^TestCheckpointPublicPeer -count=1 -v -timeout=90s",
+      "result": "PASS7.855s",
+      "methods": 11,
+      "scope": "new matrix before added private and real-reselection methods; same final production four-leaf hashes",
+      "log": "public-peer-final.log"
+    },
+    {
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run ^TestCheckpointPublicPeer -count=1 -v -timeout=180s",
+      "result": "PASS41.499s",
+      "methods": 12,
+      "scope": "all original matrix plus private; test leaf0ea6931d5dc36d026990c151281a1f067b7b4bbe8499ccf3aec95336b97adb43",
+      "log": "public-peer-race.log"
+    },
+    {
+      "result": "PASS2.179s",
+      "methods": 4,
+      "scope": "unchanged native77 claim replay, actual20 full outer prefix, privateWill guard and ordinary separate-worlds control",
+      "log": "public-peer-existing-controls.log"
+    },
+    {
+      "result": "PASS2.280s",
+      "methods": 11,
+      "scope": "final real selection/retirement method plus ordinary public-peer, authority, reservation and selected-publication freeze/timer/fatal-close controls",
+      "log": "public-peer-ordinary-controls-final.log"
+    },
+    {
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run ^TestCheckpointPublicPeerNewSelectionRetiresOldEffect$ -count=1 -v -timeout=90s",
+      "result": "PASS17.356s",
+      "methods": 1,
+      "scope": "final33f50f26 test leaf, additional real Queen-to-Dark selection and newly issued primary test",
+      "log": "public-peer-reselection-race.log"
+    },
+    {
+      "result": "PASS",
+      "scope": "gofmt five owned leaves and git diff --check; root owns exact combined fullGo/static/build/fmt checks"
+    }
+  ],
+  "behavior_proved": [
+    "Real same-Join auxiliary siblings expire after1423; actual primary Requested1424 is retained without later1449 resend.",
+    "An actual pre-acquisition timer tick retains the target without publication; actual1441 primary acquisition whole-write gates metadata publication.",
+    "Existing publication timer survives immediate replication becoming idle, activity lock contention, transient DB/attempt cancellation and a caller-canceled acquisition write.",
+    "Only received Requested enters existing ordinary peer selector; no historical Current, new service/C03, descriptor or readiness is fabricated.",
+    "Cancellation inside the proven peerScope DB wait gap, ordinary target change/ABA, real new-selection/primary admission, and stale core/generation/occurrence cannot overwrite newer selection or close replacement.",
+    "Malformed descriptor, unissued owner, auxiliary source, other target, private package scene, and absent peer subsystem do not gain a primary public-selection effect."
+  ],
+  "limits": [
+    "No native controls or new gameplay run in this lane; restoring selector equivalence is not proof of native checkpoint completion.",
+    "Queen18 source3 EOF-before-acquisition is observed;100ms ordinary native expiry is consistent but exact close initiator is not logged.",
+    "No consumer proof restores the same leave-sent manager or cancels its ordinary100ms expiry; old-source auxiliary continuation usefulness remains separate from this primary effect.",
+    "No safe dependency exists to fault post-selector metadata publication without global RNG substitution or invalid state; static revision-before-body ordering plus actual DB dependency retry and ABA tests cover that boundary."
+  ],
+  "test_only_correction": "First real-reselection trial held main publication mutex before top-level C15 admission and deadlocked on the existing admission mutex. Final test completes actual acquisition before taking the mutex for reselection. Production unchanged; failed disposable log retained only in ignored remote working tree.",
+  "artifacts": {
+    "public-peer-final.log": "6aad16e0827818ac8e7472538f27561e46b13f4bc3efec2549baac0478da1b0a",
+    "public-peer-race.log": "333805295219089ae7fce1c0dd01f91bc3cbd4e2c68e10ba8d8461aaa0351fc3",
+    "public-peer-existing-controls.log": "e0ceff2f7c0a36776ed5067eeb29394cd481a01a2daad19d8f614ef0b6c2cc13",
+    "public-peer-ordinary-controls-final.log": "96b705997b5e339281c28be60885c0a3408954953c9a38a075a26ab99313b321",
+    "public-peer-reselection-race.log": "8000775a6fd0a18b26bde0bf62525025be6ed08f38c37ca70e0e65913c0da16f",
+    "parent-leaf-verification.json": "a6d7b2e9deca504f71f229b8993407613bddc203e152dfaa9e3056900046f977"
+  }
+}

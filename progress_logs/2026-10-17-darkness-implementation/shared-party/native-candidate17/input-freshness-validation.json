@@ -1,0 +1,29 @@
+{
+  "status": "11 offline checks passed",
+  "production_changes": false,
+  "active_during_candidate17": false,
+  "spec": {
+    "hold": "Triangle weapon swap then measured short forward/back legs under same per-client controller lock",
+    "exposure_gate": "both real digital and stick actions <=30seconds old, non-future, exact PID/primary/Current/native epoch/canonical instance/binary plus current live own admission",
+    "ownership": "one watcher; route/manual uses external lock and explicit suspend/resume; no hold during intentional-death/transition",
+    "probe_timing": "fresh600s immediately before exposure; preserve remote output, redirect stdout"
+  },
+  "files": {
+    ".d1/darkness-implementation-20261017/pair-harness/bounded/pair_watch.py": {
+      "sha256": "24d552a0fcdb0c77e53826961e22d014a9b21802122b84ea3efa3ecf97d51702",
+      "bytes": 25334
+    },
+    ".d1/darkness-implementation-20261017/pair-harness/bounded/preflight.py": {
+      "sha256": "d65906e6d51d5136412bdad2ea95f4a86a400854eb3adecb28921e330dec150f",
+      "bytes": 10335
+    },
+    ".d1/darkness-implementation-20261017/pair-harness/bounded/README.md": {
+      "sha256": "1299be98cf687f818492864056c8a74f6eee5e138d7eeb031bc0ad7d047418cb",
+      "bytes": 10676
+    },
+    ".d1/darkness-implementation-20261017/pair-native-c17/input-freshness-preflight.txt": {
+      "sha256": "3eef4502a959d7c857c4982cbf669e69fcd9d7e8c3ccb7e3e4e1083494a1f4ab",
+      "bytes": 2241
+    }
+  }
+}

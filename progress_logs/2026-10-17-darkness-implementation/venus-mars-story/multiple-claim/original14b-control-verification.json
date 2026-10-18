@@ -1,0 +1,10 @@
+{
+  "parent_manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6",
+  "unchanged_parent_file_count": 3046,
+  "all_parent_hashes_match": true,
+  "added_control_sha256": "87d2a65d30276ac5253f5247fed5f86c576780a0e7963c910706d54333412b31",
+  "added_fixture_sha256": "59f8754c23785be21a085db1b4d2a2403c5f0af098da1cc89b5cb55b42eaae36",
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenOriginal13SecondClaimControl -count=1 -v",
+  "expected_result": "Valid compile, first S18 whole-written, then failure at actual C1a1453: checkpoint purge includes entities outside its delivered claim",
+  "new_production_types_referenced": false
+}

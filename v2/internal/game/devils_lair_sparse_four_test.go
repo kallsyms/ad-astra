@@ -90,7 +90,7 @@ func TestDevilsLairSparseThreeRejectsOutOfScopeCounts(t *testing.T) {
 				report(1, 1, 2, 1)
 			case "death":
 				report(1, 1, 2, 1)
-				h.send("combat.report", map[string]any{"kind": "death"})
+				h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 				report(2, 4, 2, 1)
 				h.send("player.respawned", map[string]any{"scene": "refinery", "epoch": 1})
 			case "reopened-clear":

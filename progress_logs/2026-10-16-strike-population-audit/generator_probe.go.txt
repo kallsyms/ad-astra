@@ -1,0 +1,145 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"sort"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// One-off research probe: execute production population builders. This is an
+// activation-capability inventory, not a gameplay or event-reachability test.
+func TestPopulationAuditExport(t *testing.T) {
+	type row struct {
+		Catalog  string  `json:"catalog"`
+		Effect   string  `json:"effect"`
+		Registry string  `json:"registry"`
+		Family   int     `json:"family"`
+		Index    int     `json:"index"`
+		Name     string  `json:"name"`
+		Counts   []int16 `json:"counts,omitempty"`
+	}
+	rows := []row{}
+	appendCommands := func(catalog, effect string, commands []storySensorCommand, err error) {
+		if err != nil {
+			t.Fatalf("%s/%s: %v", catalog, effect, err)
+		}
+		for _, command := range commands {
+			positive := false
+			var counts []int16
+			switch state := command.State.(type) {
+			case SquadSensorState:
+				if state.DesiredMemberCounts != nil {
+					counts = *state.DesiredMemberCounts
+					for _, count := range counts {
+						positive = positive || count > 0
+					}
+				}
+			case ActorSensorState:
+				positive = state.Enabled
+			}
+			if !positive {
+				continue
+			}
+			resolveCatalog := catalog
+			if catalog == "sunless-cell-sword-quest" {
+				resolveCatalog = "sunless-cell"
+			}
+			key, err := command.sensorKey(resolveCatalog)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows = append(rows, row{catalog, effect, fmt.Sprintf("%08x", key.Key), command.Family, key.Index, command.Name, counts})
+		}
+	}
+	specs := []authoredStrikeSpec{nexusSpec(), summoningPitsSpec(), cerberusSpec(), sunlessCellSpec()}
+	routes := map[string][]authoredStrikeScene{}
+	for _, spec := range specs {
+		routes[spec.Catalog] = spec.Scenes
+		for _, route := range spec.Scenes {
+			scene, err := destinationPackageScene(spec.Catalog, route.Index)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, commands, err := spec.Initialize(scene)
+			appendCommands(spec.Catalog, "initialize:"+route.ID, commands, err)
+		}
+	}
+	for _, effect := range []string{"nexus_engineering", "nexus_servitors_2", "nexus_dig_site", "nexus_guards", "nexus_boss", "nexus_enforcer", "nexus_adds_1", "nexus_adds_2"} {
+		commands, err := nexusPopulation(effect)
+		appendCommands("nexus", effect, commands, err)
+	}
+	for _, effect := range []string{"gate-approach", "gate-wave-1", "gate-wave-2", "gate-wave-3", "phogoth-chained", "phogoth-reinforcements-1", "phogoth-reinforcements-2", "phogoth-reinforcements-3", "phogoth-reinforcements-4"} {
+		commands, err := summoningPitsEffects(game.Command{Type: "encounter.activate", Objective: effect}, nil)
+		appendCommands("summoning-pits", effect, commands, err)
+	}
+	for effect := range cerberusEncounters {
+		commands, err := cerberusEffects(game.Command{Type: "encounter.activate", Objective: effect}, nil)
+		appendCommands("cerberus-vae-iii", effect, commands, err)
+	}
+	for effect := range sunlessCellEncounters {
+		commands, err := sunlessCellPopulation(effect)
+		appendCommands("sunless-cell", effect, commands, err)
+	}
+	commands, err := sunlessCellPopulation("darkblade")
+	appendCommands("sunless-cell", "darkblade", commands, err)
+	for i := range sunlessCellWardenEncounters {
+		effect := fmt.Sprintf("warden_%d", i)
+		commands, _, err := sunlessCellWardenPopulation(effect)
+		appendCommands("sunless-cell-sword-quest", effect, commands, err)
+	}
+	type ambientRow struct {
+		Catalog           string  `json:"catalog"`
+		Map               int32   `json:"map"`
+		State             int32   `json:"state"`
+		Registry          string  `json:"registry"`
+		Index             int     `json:"index"`
+		Name              string  `json:"name"`
+		Eligible          bool    `json:"eligible"`
+		DefaultSeedCounts []int16 `json:"default_seed_counts,omitempty"`
+	}
+	ambient := []ambientRow{}
+	catalogs, err := publicEncounterCatalogs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, catalog := range []string{"venus_world", "moon_world", "mars_world"} {
+		for _, source := range catalogs[catalog] {
+			scene, err := destinationPackageScene(catalog, source.MapBubble*8+source.StateIndex)
+			if err != nil {
+				t.Fatal(err)
+			}
+			core := &selectedAccountCore{Catalog: catalog, Role: SelectedAccountCurrentWorldStream, PublicWorld: &publicWorldState{}}
+			world, err := core.newPublicScene(scene, 1, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, squad := range source.Squads {
+				definition, err := scene.sensorNamed(squad.Key, squad.Name, 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				key, err := definition.sensorKey()
+				if err != nil {
+					t.Fatal(err)
+				}
+				var counts []int16
+				if state, ok := world.Authority[key].(SquadSensorState); ok && state.DesiredMemberCounts != nil {
+					counts = *state.DesiredMemberCounts
+				}
+				ambient = append(ambient, ambientRow{catalog, scene.MapBubble, scene.StateIndex, squad.Key, squad.Index, squad.Name, ambientSquadName(squad.Name), counts})
+			}
+		}
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		return fmt.Sprint(a.Catalog, a.Effect, a.Registry, a.Index, a.Name) < fmt.Sprint(b.Catalog, b.Effect, b.Registry, b.Index, b.Name)
+	})
+	data, err := json.Marshal(map[string]any{"positive_commands": rows, "ambient": ambient, "script_scenes": routes, "ambient_catalogs": publicEncounterCatalogNames})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log("POPULATION_AUDIT_JSON " + string(data))
+}

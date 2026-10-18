@@ -1,0 +1,10 @@
+=== RUN   TestCheckpointMembershipAvailabilityCoalescedResetStatus
+2026/10/17 23:16:41 INFO mission instance created instance_id=queens-ransom-5bd50c00ac9f4c770f0278a0403cc7fb owner=rpcn-ce1c39596f093838addf319832bff4e2/character-200000000ef38648
+    checkpoint_membership_availability_test.go:225: coalesced State2 wrote1 memberships, want0
+--- FAIL: TestCheckpointMembershipAvailabilityCoalescedResetStatus (1.55s)
+=== RUN   TestCheckpointMembershipAvailabilityFrozenWriteRetry
+    checkpoint_membership_availability_test.go:300: whole availability receipt did not make coalesced retransmission silent <nil>
+--- FAIL: TestCheckpointMembershipAvailabilityFrozenWriteRetry (0.00s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.941s
+FAIL

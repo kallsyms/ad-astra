@@ -184,17 +184,22 @@
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true &&
-            ["office", "atrium", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major"].indexOf(ctx.state.phase) >= 0) ctx.state.interrupted = true;
+        // Preserve the original phase scope when replaying unstamped journals.
+        var legacyPhase = ["office", "atrium", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major"].indexOf(ctx.state.phase) >= 0;
+        if (MissionCommon.isCheckpointWipe(event) && (event.checkpointWipe !== undefined || legacyPhase) &&
+            ["enter-atrium", "office", "atrium", "reach-overwatch", "recon", "room-1", "reach-room-2", "room-2", "reach-room-3", "wave-1", "wave-2", "wave-3", "await-major", "machine"].indexOf(ctx.state.phase) >= 0) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         restoreScene(true);
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
     });
     ctx.on("mission.countdown.elapsed", function() {

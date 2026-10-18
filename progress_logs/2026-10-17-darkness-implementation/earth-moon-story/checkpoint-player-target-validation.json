@@ -1,0 +1,86 @@
+{
+  "status": "Offline validation passed; no native checkpoint/rearm acceptance claimed. Root released immutable candidate17 for a targeted paired trial.",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-source-manifest.json",
+    "sha256": "c11240edee8c0c4126fdba3d28c9b06896d8f867f848097da650a1c6774da26f"
+  },
+  "normal": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestCheckpointPublishedDoorSurvivesResetRefresh|TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission|TestCheckpointSessionNativeFlowAndDeliveryRetry|TestCheckpointOwnedC20WithoutSameSourceAbandonment|TestCheckpointPendingAxesFrozenDeliveryRetry|TestPartyCheckpointMatchingPlayerAndRefreshCannotBorrowWrongMap|TestPartyCheckpointFullNativeEnvelopes\" -count=1 -json",
+    "top_level_pass": 7,
+    "all_pass_rows": 20,
+    "skipped": 0,
+    "failures": 0,
+    "package_seconds": 3.676,
+    "raw_sha256": "40340ec30c9ec07b533623b3edd7adaa7a4dc43620a7801ac3826910fe621f61",
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-map-focus3.jsonl.gz",
+      "sha256": "df1bb3c6c317973300680925b4cbe4ecffe88e40c7ee9e1b51af850136821428",
+      "bytes": 2182
+    }
+  },
+  "race": {
+    "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpointPublishedDoorSurvivesResetRefresh|TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission|TestCheckpointSessionNativeFlowAndDeliveryRetry|TestCheckpointOwnedC20WithoutSameSourceAbandonment|TestCheckpointPendingAxesFrozenDeliveryRetry|TestPartyCheckpoint\" -count=1 -json",
+    "top_level_pass": 19,
+    "all_pass_rows": 45,
+    "skipped": 0,
+    "failures": 0,
+    "race_reports": 0,
+    "package_seconds": 94.296,
+    "raw_sha256": "640cbd602f88c2d3ad5157a91c87d8da79fc8295f3e315473ee3fc5736c2c8e3",
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-map-race.jsonl.gz",
+      "sha256": "7d32a5ef411f8a1a9acc60b55bcbf2a05e34b91cbda13de2703d5a2704b29a19",
+      "bytes": 6212
+    }
+  },
+  "before_fix_negative": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestPartyCheckpointMatchingPlayerAndRefreshCannotBorrowWrongMap$\" -count=1 -json",
+    "source": "Byte-identical immutable16 production; only appended negative test differs. Independently compared all7119 files by TTK reviewer.",
+    "expected_failure_detected": true,
+    "package_seconds": 2.022,
+    "raw_sha256": "01252e27ecad7858cc726e0adc8a776ec3bcf197ea45f8cdda0f0c89628bd54d",
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-envelope-matching-map-negative.jsonl.gz",
+      "sha256": "4a4c8c752393ee887280c7d3aeb01d5d9945dc2ea0b1d00e3a2467e5f5401835",
+      "bytes": 667
+    }
+  },
+  "source_equality": {
+    "before": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-map-before.json",
+      "sha256": "1a2454e60d166487a0f04e6cf313d7a3b8e963a5b9028bd2d714e3c6e8193a8f",
+      "bytes": 2876
+    },
+    "after_race": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-map-after-race.json",
+      "sha256": "1a2454e60d166487a0f04e6cf313d7a3b8e963a5b9028bd2d714e3c6e8193a8f",
+      "bytes": 2876
+    },
+    "same_regular_file_set": 7119,
+    "changed_vs_16": 7,
+    "before_after_aggregate": "69ff53be6b7f71453be1632700244e51fc8d1e15d644d2971b98f1d5874c2f6f",
+    "root17_runtime_join": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation/pair-map-root17-source-join.json",
+      "sha256": "0885cef7a2e87513d6ffee5477f0dbd6a6fdea8d45a55d1212453a4da076b4f2",
+      "bytes": 186
+    },
+    "runtime_files_compared": 3050,
+    "mismatches": 0
+  },
+  "root_integration": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate17.json",
+    "source_manifest_sha256": "db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+    "full_go_status": "PASS",
+    "full_go_seconds_reported": 189.221,
+    "full_go_log_sha256": "097707c42ed6104de91a5d747a6affb06e120a1e727fa283fa10200737b56a4f",
+    "staticcheck": "PASS",
+    "build": "PASS",
+    "format": "PASS",
+    "server_sha256": "c6a603f5d120ddf85c3c99b6f99582a6de0e72d0871e2f01ad415da8603e125c"
+  },
+  "independent_source_review": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair14c-independent-review/candidate17-source-review.json",
+  "limits": [
+    "Original actual14c reset-control slice ends without Extra0. The corrected offline path reaches Load4 and one retry; real completed reset, movement and rearm await the separately controlled native trial.",
+    "Auxiliary lost-wake implementation is a separate later overlay; no such source is included here."
+  ]
+}

@@ -1,6 +1,7 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
     var guards = ["guard-rifle", "guard-blade-1", "guard-blade-2"];
+    var lairSupport = ["sq_den_ledge01", "sq_ledge_sniper01"];
     var groups = {
         dock: ["sq_den_entrance", "sq_dock01", "sq_dock_anchor"],
         boarding: ["sq_bridge01", "sq_bridge02", "sq_bay01", "sq_bay_captain", "sq_bay_vandals"],
@@ -46,6 +47,7 @@
         if (ctx.state.scene === "lair" && !ctx.state.guardsCleared) {
             ctx.state.phase = "kell-guard";
             effect("kell-guard");
+            if (ctx.state.lairSupportActive) effect("lair-support");
             objective("kell-guard");
         } else if (ctx.state.scene === "cinders" && ctx.state.guardsCleared) {
             if (ctx.state.boardingCleared) {
@@ -82,6 +84,7 @@
         ctx.state.clearedGroups = {};
         ctx.state.clearedActors = {};
         ctx.state.guardsCleared = false;
+        ctx.state.lairSupportActive = false;
         ctx.state.dockReached = false;
         ctx.state.boardingCleared = false;
         ctx.state.ketchEntered = false;
@@ -106,7 +109,11 @@
         // The shared dispatcher admits only the owned enabled controller on
         // its current reporter; the event carries that scoped occurrence.
         if (!common.accept(ctx.state, event)) return;
-        if (ctx.state.scene === "cinders" && ctx.state.guardsCleared && ctx.state.phase === "find-draksis" && event.name === "dock" && !ctx.state.dockReached) {
+        if (ctx.state.scene === "lair" && ctx.state.phase === "kell-guard" && !ctx.state.guardsCleared &&
+            event.name === "lair-bottom" && !ctx.state.lairSupportActive) {
+            ctx.state.lairSupportActive = true;
+            effect("lair-support");
+        } else if (ctx.state.scene === "cinders" && ctx.state.guardsCleared && ctx.state.phase === "find-draksis" && event.name === "dock" && !ctx.state.dockReached) {
             ctx.state.dockReached = true;
             effect("dock");
         } else if (ctx.state.scene === "ketch" && ctx.state.boardingCleared && ctx.state.phase === "assault-throne") {
@@ -121,6 +128,11 @@
         advance();
     });
     ctx.on("strike.squad", function(event) {
+        if (ctx.state.scene === "lair" && ctx.state.phase === "kell-guard" && ctx.state.lairSupportActive &&
+            lairSupport.indexOf(event.name) >= 0) {
+            if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
+            return;
+        }
         var expected = ctx.state.scene === "cinders" && ctx.state.phase === "find-draksis" ? groups.dock :
             ctx.state.scene === "cinders" && ctx.state.phase === "storm-ketch" ? groups.boarding :
             ctx.state.scene === "ketch" && ctx.state.phase === "assault-throne" && ctx.state.ketchEntered ? groups.interior : [];
@@ -148,17 +160,20 @@
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && ["kell-guard", "find-draksis", "storm-ketch", "assault-throne", "kill-draksis"].indexOf(ctx.state.phase) >= 0)
-            ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) && ["kell-guard", "find-draksis", "storm-ketch", "assault-throne", "kill-draksis"].indexOf(ctx.state.phase) >= 0)
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         restoreScene();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
     });
     ctx.on("mission.countdown.elapsed", function() {

@@ -1,0 +1,88 @@
+{
+  "time_utc": "2026-10-17T18:21:44.631813+00:00",
+  "status": "scoped_validation_pass_integrated_fullGo_six_failures_under_independent_review",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-source-manifest-final.json",
+    "sha256": "8534d6218711da0eb17bf82d9ca29da2a34764782379a12d012ac8cdc5c93528"
+  },
+  "owner_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-validation.json",
+    "sha256": "14bdf7ef8a7529cb5b4d86471dfe383bb25a6735d7c6ab4be4dac4e8e27e37c2"
+  },
+  "independent_immutable_remote_hashes": {
+    "/home/nickgregory/d1-darkness-earth-moon-20261017/party-ownership-c13-checktree": {
+      "v2/internal/bap/checkpoint_session.go": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+      "v2/internal/bap/mission_checkpoint_party.go": "591894ea3aea6c56d9f40c1abeb997d5c87ded93cbcfcabfa4d79d3dd5c1585d",
+      "v2/internal/bap/mission_checkpoint_party_ownership.go": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+      "v2/internal/bap/checkpoint_auxiliary_requested.go": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089",
+      "v2/internal/bap/checkpoint_auxiliary_expiry.go": "6c06730ff87f3388a84331e9feb419c1a660fdb90ded5b45c3d6d252cb1195b9",
+      "v2/internal/bap/mission_checkpoint_party_ownership_test.go": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e",
+      "v2/internal/bap/mission_darkness_runtime_test.go": "3c61f51e1f800f8ad1ee8c4b8df73f394cbe379696830e6e11ab16fb90045840",
+      "v2/internal/bap/testdata/dark-within-pair12-deaths.json": "a46230bda5ed42dc0a8f378726550e495d2f413b222069affee7dbaa873e2e50",
+      "v2/internal/bap/devils_lair_checkpoint_clock_test.go": "1384691de237163fc5d39cc76efcb7c23df783eb5dfc9bc05e1c97f2b5fa4df6"
+    },
+    "/home/nickgregory/d1-darkness-integration-20261017/candidate14b/checktree": {
+      "v2/internal/bap/checkpoint_session.go": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+      "v2/internal/bap/mission_checkpoint_party.go": "591894ea3aea6c56d9f40c1abeb997d5c87ded93cbcfcabfa4d79d3dd5c1585d",
+      "v2/internal/bap/mission_checkpoint_party_ownership.go": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+      "v2/internal/bap/checkpoint_auxiliary_requested.go": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089",
+      "v2/internal/bap/checkpoint_auxiliary_expiry.go": "6c06730ff87f3388a84331e9feb419c1a660fdb90ded5b45c3d6d252cb1195b9",
+      "v2/internal/bap/mission_checkpoint_party_ownership_test.go": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e",
+      "v2/internal/bap/mission_darkness_runtime_test.go": "3c61f51e1f800f8ad1ee8c4b8df73f394cbe379696830e6e11ab16fb90045840",
+      "v2/internal/bap/testdata/dark-within-pair12-deaths.json": "a46230bda5ed42dc0a8f378726550e495d2f413b222069affee7dbaa873e2e50",
+      "v2/internal/bap/devils_lair_checkpoint_clock_test.go": "1384691de237163fc5d39cc76efcb7c23df783eb5dfc9bc05e1c97f2b5fa4df6"
+    }
+  },
+  "logs_independently_parsed": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/broad-final.jsonl",
+      "sha256": "e8c272ad66e913f4f3972de6011a7252d23ac83d89a7c9539a867991138416a1",
+      "elapsed_seconds": 25.518,
+      "top_level_passes": 183,
+      "test_rows_passed": 1424,
+      "data_race_reported": false
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/race-original8.jsonl",
+      "sha256": "87a6b8f8b30bd115f2a37d31a0cd728f4371be30ce3ef70633c5c6c76c60081c",
+      "elapsed_seconds": 40.658,
+      "top_level_passes": 11,
+      "test_rows_passed": 19,
+      "data_race_reported": false
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/race-final.jsonl",
+      "sha256": "2dbcc3e9f302a310140e3013bf79a9331eb7a8b4bea6f2173a279063ab60fd3b",
+      "elapsed_seconds": 44.15,
+      "top_level_passes": 15,
+      "test_rows_passed": 25,
+      "data_race_reported": false
+    }
+  ],
+  "ninth_fixture_review": {
+    "path": "v2/internal/bap/devils_lair_checkpoint_clock_test.go",
+    "sha256": "1384691de237163fc5d39cc76efcb7c23df783eb5dfc9bc05e1c97f2b5fa4df6",
+    "result": "Exact one-line recipient identity123 addition beside existing enabled owner123, compared independently to candidate13. All deadlines/assertions unchanged."
+  },
+  "moving_workspace_excluded": {
+    "path": "v2/internal/bap/checkpoint_auxiliary_requested.go",
+    "current_draft_sha256": "c0b5663f0e873ea2f040765502fc4a34444861583c0cb5d012328391b42e466d",
+    "owner": "VM authorized multi-claim draft; root confirmed outside frozen14b. No rewrite or inclusion by this reviewer."
+  },
+  "fullGo_hold": {
+    "tree": "/home/nickgregory/d1-darkness-integration-20261017/candidate14b/checktree",
+    "log_sha256": "85823c9e9c1092a3e2280304ee0db1b21e07764b98bddabba92288c438fa5e49",
+    "failures": [
+      "TestScopedCheckpointContextCannotRestorePrivateGameplay",
+      "TestScopedExpiryFreshPublicAdmissionDoesNotInheritPrivateSource",
+      "TestScopedExpiryWaitsForPrimaryAcquireWithoutStrandingFreshAdmission",
+      "TestScopedPublicCurrentRequiresItsOwnSuccessfulWrite",
+      "TestDevilsCheckpointKObservedAdmissionArms",
+      "TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot"
+    ],
+    "status": "Earth owns diagnosis/changes. Independent source analysis finds omitted acquire receipt in scoped helper, omitted recipient identity in K fixture, and disabled publisher preventing promoted survivor ownership migration. Actual positive fixes/tests still required; no blanket fixture dismissal."
+  },
+  "reviewer_actions": "Read-only source/remote evidence review; no production edits, test executions, native controls or accounts.",
+  "native_acceptance": false,
+  "native_limit": "Continuously view-only guest actual postarm C20 producer remains unproved; offline reset replay assumes empty per-view C20."
+}

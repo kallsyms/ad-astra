@@ -1,0 +1,71 @@
+{
+  "source_manifest_sha256": "024cf2e607e146d0a5a7a85c1adc08f51c31ff9b6c83e20bf057d5981d573af2",
+  "scope": "Each independent negative mutates only an isolated copy; positive/race source remains frozen. Same exact native full envelope captured-order regression must fail for all three former barriers.",
+  "mutations": [
+    {
+      "mutation": "old-header-selector",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_regression_detected": true,
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ],
+      "log": "/home/nickgregory/d1-darkness-earth-moon-20261017/pair-envelope-negative-old-header-selector.jsonl",
+      "log_sha256": "56ba8175e36fd26c922ecd84d21f023068d968d28b843b6a8f40aedc297706d0"
+    },
+    {
+      "mutation": "view-requires-c20",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_regression_detected": true,
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ],
+      "log": "/home/nickgregory/d1-darkness-earth-moon-20261017/pair-envelope-negative-view-requires-c20.jsonl",
+      "log_sha256": "e3a375bf68c63ad5d238a060988e6b17e54b3e9e3962c94a5f9d064dace28b18"
+    },
+    {
+      "mutation": "same-epoch-discards-f12",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_regression_detected": true,
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ],
+      "log": "/home/nickgregory/d1-darkness-earth-moon-20261017/pair-envelope-negative-same-epoch-discards-f12.jsonl",
+      "log_sha256": "6637db908b3692aab68e9af60e76ac19f460a12a8bd268e1b7346e195f316fd6"
+    }
+  ],
+  "restored": {
+    "v2/internal/bap/checkpoint_session.go": true,
+    "v2/internal/bap/mission_checkpoint_transport.go": true,
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": true
+  }
+}

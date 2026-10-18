@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-17",
+  "schema": "d1-participant-local-recovery-validation-v1",
+  "source_manifest": "participant-local-recovery-source-manifest-final.json",
+  "source_manifest_sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+  "validation_base": "Immutable candidate10 plus frozen C11 auxiliary scope + shared fallback2 + owned source; later VM Queen source-release6 excluded from this isolated lane. Root combined integration joins that independent tranche.",
+  "source_join": {
+    "before_narrow_race_files": 94,
+    "before_mismatches": [],
+    "after_files": 94,
+    "after_mismatches": []
+  },
+  "focused": [
+    {
+      "source": "original93 manifest4140932e52cdbdc8e9f11b1236bf53f2565989b99151ac3672715a9690c91cf0",
+      "result": "PASS",
+      "package_seconds": 4.356,
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestLocalCheckpointTarget|TestCheckpointTarget|TestShadowThiefEarnedBoardingTarget|TestParticipantRestrictionDoesNotFollowPeersCurrent|TestSplitCheckpointFallback|TestMissionGroupInterleavedEntityEpochsAndPrivateClaims|TestMissionGroupOwnershipReceiptAndFailedEpochDelivery|TestMissionGroupNaturalPublicationCannotOvertakeRevocationReceipt|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry\" -count=1",
+      "log_sha256": "a9a9ba2d391a77210ed5507456be4b976255d529a694d2f551d51bea52a2111a"
+    },
+    {
+      "source": "final94",
+      "result": "PASS",
+      "package_seconds": 2.633,
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestArmedCheckpointForeignRelease|TestLocalCheckpointTargetActualNativeReload|TestMissionGroupInterleavedEntityEpochsAndPrivateClaims|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry\" -count=1",
+      "log_sha256": "237a1db87dfc94e095983eb108f041c1b26f859eca23cc1f74686f5a58d3ed71"
+    }
+  ],
+  "race": [
+    {
+      "sha256": "ed5908b8b922bf095c364dc607de20bad03f704ce2d32a1b6913f544919d6c56",
+      "passed_test_rows": 38,
+      "passed_top_level_tests": 21,
+      "failed": [],
+      "race_reports": 0,
+      "package_final": {
+        "Time": "2026-10-17T16:24:57.653533904Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 55.334
+      },
+      "scope": "original93",
+      "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"TestLocalCheckpointTarget|TestCheckpointTarget|TestShadowThiefEarnedBoardingTarget|TestParticipantRestrictionDoesNotFollowPeersCurrent|TestSplitCheckpointFallback|TestMissionGroupInterleavedEntityEpochsAndPrivateClaims|TestMissionGroupOwnershipReceiptAndFailedEpochDelivery|TestMissionGroupNaturalPublicationCannotOvertakeRevocationReceipt|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry\" -count=1"
+    },
+    {
+      "sha256": "e6452e5ebf47ffd3d2c4fed986b8668e05d91d2d1e95086bc863830105a6ed09",
+      "passed_test_rows": 11,
+      "passed_top_level_tests": 4,
+      "failed": [],
+      "race_reports": 0,
+      "package_final": {
+        "Time": "2026-10-17T16:29:46.50304296Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 28.175
+      },
+      "scope": "final94 narrow follow-up",
+      "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"TestArmedCheckpointForeignRelease|TestLocalCheckpointTargetActualNativeReload|TestMissionGroupInterleavedEntityEpochsAndPrivateClaims|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry\" -count=1"
+    }
+  ],
+  "full_game": {
+    "result": "PASS",
+    "package_seconds": 29.13,
+    "command": "GOMAXPROCS=4 go test ./v2/internal/game -count=1",
+    "log_sha256": "5056659351b0fc9df3fd450bf23d5b159f6917dbd0c419eae9dd570106384c33",
+    "qualification": "Stable migrated JS/common semantics; final frozen Lair file differs only corrected comment describing ordinary Resume. No handler or behavior changed after this full-game check."
+  },
+  "independent_review": [
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/local-checkpoint-final-review.json",
+    "progress_logs/2026-10-17-darkness-implementation/strikes/managed-checkpoint-js-review.json",
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/final-validation.json"
+  ],
+  "negative_controls": "participant-local-recovery-negative-controls.json",
+  "accepted_boundaries": [
+    "actual two-primary traversal keeps unchanged restricted64 host ON while peer public56/48 OFF; shared scene/earned Ghost remain factual",
+    "actual admitted peer departure and retained reservation release let remaining64 real death select lunar target while shared scene remains public",
+    "all13 retained reset bodies through outer handler, OFF before fresh actual resetF12, exactlyone retry, final ordinaryC15 and effective rearm",
+    "actual cold OpenDefinition and registered Resume retire obsolete target; original Ghost earned facts and Lair populationWitness/count/sequence/pending commands remain intact",
+    "forced deadline supersession and target-bearing Resume retain independent checkpointRequired recovery; unsupported phase rejects",
+    "actual resurrection cancels pre-arm generator failure without NPC reconstruction; one-shot native death survives failed countdown with no incident repeat",
+    "real Current out/back without interveningF12 cannot reuse prior target/control; frozen restriction demand pins same occurrence",
+    "same-room party once-only retry and ordinary group epoch/crossing controls unchanged; split fallback independently tested and reviewed"
+  ],
+  "limits": [
+    "No new emulator/native gameplay acceptance from this implementation lane. New paired same-room wipe/split ordinary-respawn/survivor recovery remain release gates.",
+    "Root owns whole-repo Go/staticcheck/build on coherent combined source. Candidate11 integration reported unrelated existing lifecycle expected-state/mutation-anchor failures delegated to other owners; this receipt is focused evidence, not a whole-repo pass.",
+    "Historical no-target journal behavior and unmanaged Crota remain separate compatibility paths; exact native private scene and phase definitions remain authoritative."
+  ]
+}

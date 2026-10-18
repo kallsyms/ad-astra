@@ -10,6 +10,16 @@ also accepts normal Continue, automatic Hangar226 playback/retirement, and
 settled Orbit. Assistance, earned continuations and five real deaths remain
 disclosed; healthy111 is retained without a full teardown claim.
 
+The [2026-10-17 Darkness implementation](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/README.md)
+adds an explicit Echo-only restricted-respawn policy and shared boss checkpoint
+at installed spawn `f2714b62`. Upper-climb deaths remain ordinary recovery;
+retail footage independently shows the restriction skull after the actual Echo
+trigger and clears it before the cache. The existing lower, gantry and climb
+named spawns remain separate. Focused actual-adapter tests cover earned ascent,
+boss reset, fresh allocation, stale reports and marked revive cancellation.
+Native death/reset/readiness acceptance for this new policy is pending; the
+earlier full completion, quest credit and exit proofs above remain valid.
+
 The source connection graph is Blast16 → Devil's Lair168 → Spire8. The
 [two-leg independent join](../captures/ps3/analysis/20261011-cayde-stash-source/blast-lair-spire-independent-review.json)
 supersedes the initial interpretation of 168 as a wrong turn. Connection vectors

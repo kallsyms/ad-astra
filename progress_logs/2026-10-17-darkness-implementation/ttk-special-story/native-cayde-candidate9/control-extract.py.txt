@@ -1,0 +1,57 @@
+import datetime
+import json
+from pathlib import Path
+import sys
+sys.path.insert(0, 'tools')
+from analyze_story_sensors import frames, sensor_records
+from audit_mission_scenes import decoded, key
+from audit_story_lifecycle import merge
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+
+root = Path('.d1/darkness-implementation-20261017/ttk-native-candidate9')
+native = NativeSchemaReader(ElfImageClient(Path('.d1/ps3-capture/EBOOT.1.24.elf'), 0x10000))
+state = {}
+rows = []
+def field(values, offset):
+    return next(value['value'] for value in values if value['offset'] == offset)
+for connection, frame in frames(root / 'final-decrypted_bap.jsonl'):
+    if connection != 1 or frame['id'] != 9:
+        continue
+    payload = bytes.fromhex(frame['payload_hex'])
+    if int.from_bytes(payload[9:13], 'big') != 5:
+        continue
+    stream = sensor_records(payload[17:], True)
+    for record in stream['records']:
+        if record['variant'] not in (16, 34):
+            continue
+        identity = key(record)
+        value = decoded(record, native)
+        assert value['remaining_bits'] == 0
+        if value['authority_reset']:
+            state[identity] = None
+        if value['authority_present']:
+            state[identity] = merge(state.get(identity), value['authority'])
+        fields = state[identity]
+        if fields is None:
+            continue
+        if record['variant'] == 34:
+            timer = field(fields, '4')
+            detail = dict(restricted=bool(field(fields, '0')), unknown01=bool(field(fields, '1')),
+                          unknown02=field(fields, '2') - 1,
+                          timer_running=bool(field(timer, '0')),
+                          timer_elapsed_ticks=field(timer, 'c') - 0x80000000,
+                          timer_remaining_ticks=field(timer, '10') - 0x80000000,
+                          timer_sample_tick=field(timer, '14') - 0x80000000)
+        else:
+            phase = field(fields, '0') - 1
+            detail = dict(phase=phase, phase_name={0: 'Initial', 1: 'Ready', 3: 'Playing'}.get(phase),
+                          map_bubble=field(fields, 'c') - 0x80000000,
+                          spawn_override_slice=field(fields, '4c8') - 1,
+                          spawn_point_name=f"{field(fields, '4cc'):08x}")
+        rows.append(dict(frame=frame['frame_order'], time=frame['frame_ts'],
+                         utc=datetime.datetime.fromtimestamp(frame['frame_ts'], datetime.timezone.utc).isoformat(),
+                         stream_epoch=stream['epoch'], key=identity, bits=record['bits'],
+                         reset=value['authority_reset'], remaining_bits=0, **detail))
+(root / 'control-history.json').write_text(json.dumps(rows, indent=2) + '\n')
+print(f'Decoded {len(rows)} complete F16/F34 records, zero remaining bits.')

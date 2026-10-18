@@ -1,0 +1,105 @@
+{
+  "scope": "Independent read-only paired14c reset trace/native producer analysis; no production edits, tests, emulator control or accounts.",
+  "status": "Actual release routing defect confirmed; role-specific fix remains Earth-owned and unvalidated by this receipt.",
+  "input": {
+    "trace_sha256": "82fadfdfff304803181ece25f9d539a89a5c784f88c00bc0a6108b188a7e329c",
+    "trace_bytes": 8928848,
+    "frozen_db_sha256": "3aa5f2ccf0ac3d4413104ed231008b3fc64e2e6403060c4a29de5c22a41d82ce",
+    "primary_connections": {
+      "host": 6,
+      "guest": 7
+    },
+    "integration_source_manifest_sha256": "dd4fdc8439cce25567bbc476214401f339e8f67bd3672083c4494dbf276f85d4"
+  },
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "ghidra_mode": "Existing destiny_v124/EBOOT.elf project, readOnly/noanalysis; changes discarded, batch exited, lock released."
+  },
+  "observed_release": [
+    {
+      "frame": 6578,
+      "time": 1792263329.5296693,
+      "connection": 7,
+      "kind": "19",
+      "unknown_header": 1,
+      "envelope_sha256": "e506f417b3424ef5458e403a9a2204610f743c6d9f45c10a4c1f5394c78ef00a",
+      "schema_body_sha256": "6c904dff98a6f26361b18d1e9b5c17a4d30a6cfd06350b57b0982e3df925daea",
+      "payload_bytes": 1559
+    },
+    {
+      "frame": 6582,
+      "time": 1792263329.556629,
+      "connection": 6,
+      "kind": "20",
+      "unknown_header": 2,
+      "envelope_sha256": "7aa64af6a24db083f8d397ea1589a55a46efdc70de9678bf0fa7301f6736e928",
+      "schema_body_sha256": "3671b4186580aedad618d6a3c4379f36d907f85e3fe13ba36d036370bd945c5b",
+      "payload_bytes": 1558
+    },
+    {
+      "frame": 6590,
+      "time": 1792263329.559021,
+      "connection": 6,
+      "kind": "19",
+      "unknown_header": 2,
+      "envelope_sha256": "3093608d8285edd63fddf59a1f6791cb4f3cac7812fea0a025b9bd6fb4897c2a",
+      "schema_body_sha256": "36b768cc27bba95031f2ab864f4104c0f98f8e8c1e142acb996fd771c2fc62e2",
+      "payload_bytes": 1559
+    }
+  ],
+  "findings": [
+    {
+      "kind": "confirmed_routing_defect",
+      "description": "Actual guest C19 header1 and host C20/C19 header2 are rejected by checkpoint mask-as-selector guards requiring0, then routed through ordinary entity crossing. Earlier tests stripped C08 and reconstructed header0."
+    },
+    {
+      "kind": "native_header_evidence",
+      "description": "Selected-client +6ba4 is a mutable per-index bitmask:00276138 sets/clears bits;0033aed0 calls it using session mode and per-index timestamp/threshold checks. C19 sender00275ac0 and C20 sender00275e88 pass it through transport vtable+18. Narrow bit semantics and direct transport serializer-to-C08+17 join remain unrecovered."
+    },
+    {
+      "kind": "guest_role",
+      "description": "Guest emitted matching-source8 C19 with12 bits and no postarm C20. It was nonSIM through this C19 emission and never previously enabled for8. It later received temporary ordinary SIM grant6589/gen2, revoked6645, with no C20 during/after. Do not claim nonSIM for the entire reset."
+    },
+    {
+      "kind": "reset_stall",
+      "description": "Both original primaries reached own epoch1 seq1 ReadyStarted/alive plus actual Current64/Requested-1/State5. Their Load remained2/Goal0, F16 remained Initial, and B0 remained OFF; no Load3/4 or Extra0 was observed. Fresh player alone did not prove checkpoint continuation."
+    },
+    {
+      "kind": "retry_correction",
+      "description": "No actual checkpoint retry event occurred. Later shared scene/observation epoch changes came with new primary reconnects after the initial stall; do not attribute them to successful checkpoint recovery or to initial premature controller retirement."
+    },
+    {
+      "kind": "c19_optional",
+      "description": "008e8278 scans eligible source entries and calls00275ac0 only when processedAny is true. No eligible entries means no C19. Sender00275ac0 does not require a nonempty mask. There is no count/final fragment marker and no mandatory C19 terminator."
+    },
+    {
+      "kind": "zero_obligation_limit",
+      "description": "Server Allocated is an index-allocation ledger, not a recovered copy of native eligible/held entities. Existing entityReleases records prior release contributions. Neither alone proves zero native eligible entries. A nonSIM view can hold actors, demonstrated by guest12-bit C19."
+    }
+  ],
+  "review_contract": [
+    "Freeze simulator-versus-view abdication obligation from receipt-qualified initial operation ownership; do not change it after temporary normal owner migration.",
+    "Keep Seen19 and Seen20 factual. View no-authored-abdication obligation is not evidence of zero held actors or a synthetic C20.",
+    "Consume and purge real matching-source C19 contributions within the same owned operation, including C15-before-C19 while withdrawn; retain frozen whole-write receipts on failures.",
+    "Acquisition/new allocation must not accept generationless old release masks. Check exact primary/core/generation/source/native occurrence/epoch/operation and stale/departure handling.",
+    "Replay complete actual C08 envelopes in both role orders. C1a caused by old buggy S17 route is conditional on a corrected-path matching S17; do not manufacture a response to an unissued claim.",
+    "Keep native Extra/Goal/current/fresh-own-player and publication receipt requirements; suppress legacy reconstruction only while an exact legitimate party reset still owns that operation."
+  ],
+  "evidence_limits": [
+    "This receipt does not validate a new source fix or native reset recovery.",
+    "Exact C19 source/class/parent eligibility is native state not universally inferred from server allocation.",
+    "Header semantic name remains UnknownHeader.",
+    "No guest C20 exists in this frozen prefix; no Seen20 may be fabricated."
+  ],
+  "artifact_sha256": {
+    "joined.json": "be54c47ed816681941bdb88ecb3bafdcb012b514e58f4165ebdbf8b7a8f024a5",
+    "join14c.py": "abe66b38b0b3dbe37bf461e85082ecf194e42db33d8b41128e29e1e28562f308",
+    "header-native.log": "ebed7a335a27f18d0122fd051a96f64aab62b117b8df6cec933c37ec7fe8e943",
+    "selected-client-producer-unit-ppc.txt": "1cafe415cd792cb0c692453bf0c94506ce80698d4934a870cb8db2334be965cb",
+    "header-mask-caller-ppc.txt": "a3c2ba679629e7c96d2568719be46942bdf1b5bc70cd7ea29be94eed9ef6ad78",
+    "c19-producer-ppc.txt": "5d3dc69967cc67a1d3c0f33faee474f0a15d3a9b9f69b8045a3b2e7ca96ef38b",
+    "c19-producer-tail-ppc.txt": "b58042ef1b1dc8facec0397351de9d347ca302a11ec3a99bbe72ede1c687a162",
+    "envelope-inventory.json": "5fc42592f50d3a1291aca6b3408e09ea4ff8aa0f706e533fef86ef77c41d6199"
+  }
+}

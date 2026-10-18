@@ -13,7 +13,7 @@ func ShrineOryxDefinition() Definition {
 		Activity: "shrine-oryx", Source: AuthoredStrikeScript(shrineOryxSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hellmouth", "baron", "wisdom", "shrine", "hive", "ghost", "sardok", "core"}},
-			{Type: "encounter.activate", Names: []string{"baron", "baron-retired", "wisdom", "shrine-approach", "chamber", "ghost", "sardok", "core"}},
+			{Type: "encounter.activate", Names: []string{"baron", "baron-retired", "wisdom", "shrine-approach", "chamber", "ghost", "sardok", "reinforcements-1", "reinforcements-2", "core"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"shrine-oryx"}},
 			{Type: "activity.results", Names: []string{"shrine-oryx"}},

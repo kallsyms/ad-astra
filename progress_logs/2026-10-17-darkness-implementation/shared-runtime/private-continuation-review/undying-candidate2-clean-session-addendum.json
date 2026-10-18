@@ -1,0 +1,15 @@
+{
+  "scope": "Append-only follow-up to undying-candidate2.json; clean actual ActivitySession fixture before resource/app sequence persistence",
+  "test_only_amendment": "Normal accountProjectionState plus UpsertActivitySession(main) before selection/admission; no production change",
+  "test_sha256": "e263e79d16851082fe72facc96d99a83696dcddbbfe8f0002341c678cd358b9a",
+  "focused_log_sha256": "8ff468fcf185f878ea23fb6d73b9d47cfedb4ab54ce1995be2eb776875a81b1f",
+  "owner_result": "PASS game0.553s and BAP1.939s, no missing-session or FK warnings",
+  "reviewer_reran_go_tests": false,
+  "runtime_binary_and_standalone_database_unchanged": true,
+  "parent_version": "candidate2; candidate3 ordering correction requires owner rebase before native release",
+  "evidence_paths": [
+    "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/focused-tests.json",
+    "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/focused-tests.log",
+    "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/earned_undying_launch_test.go.txt"
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "scope": "Bounded source-only follow-up requested by coordinator; no production edits or native start. Resolves earlier Palace door2 presentation separately from the already reviewed final gate.",
+  "source": {
+    "url": "https://www.youtube.com/watch?v=LY4brD02Xbc",
+    "id": "LY4brD02Xbc",
+    "channel": "ArchiveGamingHD",
+    "title": "Destiny Dust Palace Strike Mission Walkthrough",
+    "upload_date": "2014-09-27",
+    "native_resolution": [
+      1280,
+      720
+    ],
+    "time_convention": "Absolute source seconds; newly retained clips begin160 and380 seconds. Stream136 downloaded without scaling; timestamps are bounded by decoded frames, not retail packets.",
+    "version_limits": "Original launch-era strike route, visible enemies level18. Exact Director selection/modifiers/platform not established by these bounded excerpts; no claim of installed1.24 exact collision planes or Taken parity."
+  },
+  "clips": [
+    {
+      "ignored_path": ".d1/darkness-implementation-20261017/strikes/dust-door1-160-225.mp4",
+      "sha256": "cf9bc814c23d22b38498e1af4e9e38f58122b8df19c53206a96d9ca8fc7cdab8",
+      "bytes": 17140800
+    },
+    {
+      "ignored_path": ".d1/darkness-implementation-20261017/strikes/dust-door2-380-470.mp4",
+      "sha256": "45ec2832a82a1e68cc4cddfcccab9313f7fe59c53211f425a27f4018ddb663c1",
+      "bytes": 23789691
+    }
+  ],
+  "method": "Contact sheets locate transitions only. Findings use inspected original1280x720 frames and unscaled shield crops. A missing whole shield bar, geographic subtitle alone, and overshield color are not treated as off evidence.",
+  "observations": [
+    {
+      "source_seconds": [
+        220,
+        225
+      ],
+      "finding": "First small office/security defense has ended by225, where the next forward objective is active. Restriction skull and shield/overshield remain visible. This is a first-door postclear positive, distinct from the later atrium off interval; it does not prove every later crossing frame stayed on."
+    },
+    {
+      "source_seconds": 420,
+      "finding": "In the tall, orange-windowed atrium after the second defense, Ghost gives the second-door completion line matched by transcript order. Skull remains clearly visible while the player is still on the lower atrium floor."
+    },
+    {
+      "source_seconds": 422,
+      "finding": "Last retained full-resolution positive skull in the same atrium, next to the round pillar."
+    },
+    {
+      "source_seconds": [
+        423,
+        424,
+        430
+      ],
+      "finding": "The full shield bar and colored overshield remain visible without the skull. The player is still on the atrium stair route;430 explicitly targets Overwatch and shows ordinary Dust Palace regional presentation. This is positive ordinary-bar evidence, not a hidden HUD or subtitle-only inference."
+    },
+    {
+      "source_seconds": [
+        435,
+        440,
+        445,
+        450
+      ],
+      "finding": "Navigation continues up the stairs, but the complete shield bar is auto-hidden in sampled frames; these frames are not additional off proof."
+    },
+    {
+      "source_seconds": 451,
+      "finding": "Skull and full shield bar have returned at the top of the staircase before the next office approach."
+    },
+    {
+      "source_seconds": 455,
+      "finding": "Overwatch Darkness Zone banner and skull are both visible before the next office/third-console encounter."
+    }
+  ],
+  "installed_join": {
+    "scenario": {
+      "tag": "80d000cb",
+      "sha256": "1540d70bd8fcc67d107ae69501c92525a4780f63d34bba4f8ba30f7c49d109f5"
+    },
+    "console1": {
+      "registry": "aa6b799a",
+      "current_scene": "palace",
+      "current_index": 0,
+      "map": 0,
+      "object": {
+        "family": 4,
+        "index": 45,
+        "name": "pf_io_door1._object"
+      },
+      "filter": {
+        "family": 33,
+        "index": 48
+      },
+      "device": {
+        "family": 4,
+        "index": 8,
+        "name": "o_dummy_door1"
+      },
+      "objective": {
+        "registry": "b1750ab0",
+        "family": 32,
+        "index": 8,
+        "name": "phase01.pf_io_door1._player_objective"
+      },
+      "serving_transition": "Last gate1 defender sets doorsOpened1, opens door1, then clearApproach(atrium,2), still in palace/clear-approach. This is not the travel phase."
+    },
+    "console2": {
+      "registry": "aa6b799a",
+      "current_scene": "palace",
+      "current_index": 0,
+      "map": 0,
+      "object": {
+        "family": 4,
+        "index": 46,
+        "name": "pf_io_door2._object"
+      },
+      "filter": {
+        "family": 33,
+        "index": 49
+      },
+      "device": {
+        "family": 4,
+        "index": 9,
+        "name": "o_dummy_door2"
+      },
+      "objective": {
+        "registry": "b1750ab0",
+        "family": 32,
+        "index": 15,
+        "name": "phase03.pf_io_door2._player_objective"
+      },
+      "serving_transition": "Last gate2 defender sets doorsOpened2, opens door2, sets palace/travel and activates reach-overwatch (phase4/F16Map17, F32destination17). Explicit managed off is independent of that future-map mismatch."
+    },
+    "overwatch_entry": {
+      "registry": "b9bf56f5",
+      "current_index": 136,
+      "map": 17,
+      "entry_trigger_candidate": {
+        "registry": "b1750ab0",
+        "family": 29,
+        "index": 48,
+        "name": "phase04.pt_penthouse_entrance01"
+      },
+      "console3_object": {
+        "family": 4,
+        "index": 16,
+        "name": "pf_io_door3._object"
+      },
+      "objective": {
+        "registry": "b1750ab0",
+        "family": 32,
+        "index": 18,
+        "name": "phase04.pf_io_door3._player_objective"
+      },
+      "serving_transition": "Actual current-scene admission with doorsOpened2 enters clearApproach(overwatch,3) and enables the managed restriction only with shared current/readiness/F16 qualification."
+    },
+    "join_evidence": "Installed names/ownership, distinct office versus tall atrium geometry, objective order and transcript first/second-door completion order support the semantic join. Numeric scene indices are source/current-code identities; the public recording does not expose C15 packets.",
+    "nonproof_candidate": {
+      "registry": "b1750ab0",
+      "family": 26,
+      "index": 11,
+      "name": "phase03.hw_phase04",
+      "sense_schema": "808029a9",
+      "auth_schema": "8080272c",
+      "limit": "Nearby original phase metadata only; no F26-to-F34 writer/control connection is claimed."
+    }
+  },
+  "references": [
+    {
+      "url": "https://www.ishtar-collective.net/transcripts/the-dust-palace",
+      "role": "Recorded2017 transcript corroborates distinct first-door and second-door completion order followed by Overwatch. Narrative ordering only; not installed control timing."
+    },
+    {
+      "url": "https://www.destinypedia.com/Dust_Palace_(strike)/Walkthrough",
+      "role": "Route structure cross-reference: first security room, tall second defense room, then Overwatch last security door. Wiki is secondary and does not establish restriction semantics."
+    }
+  ],
+  "judgment": "Earlier Palace door2 travel off is now supported by primary retail HUD frames: on422, ordinary bar423\u2013430, rearmed451/455. Existing explicit Palace/travel off and Overwatch/clear-approach on need no policy rewrite. First-door postclear positive225 keeps that separate from gate2 travel. This closes the prior lack of earlier-door presentation evidence, not every original producer/coordinate or mode variant.",
+  "remaining_limits": [
+    "No original F34 writer or exact collision plane recovered. The HUD switch occurs during earned movement shortly after the second-door completion; its precise server tick cannot be equated to the final defender event.",
+    "No ordinary personal death/respawn sampled inside this short retail off interval.",
+    "Taken and later1.24 exact interval parity are not independently measured.",
+    "Public source can contain creator cuts; no global claim of uninterrupted entire-video recording."
+  ],
+  "production_files_unchanged_sha256": {
+    "v2/internal/bap/dust_palace.go": "63c7d1a900739f721d1650d7eab48f248dc92ff2d03e7387655502395ce2a56a",
+    "v2/internal/game/scripts/dust_palace.js": "19b0f581b1d01cbe99a91c646a569257fb5e21ab6c31ec6bf9aac4877a701841",
+    "v2/internal/bap/strike_respawn_restriction.go": "d401f367046b12df40f43f2a2fc0309a0deeba2e4879c960551c9b0a1d9cd5dd",
+    "v2/internal/bap/content/dust-palace_sensor_catalog.json": "f310510255827e874fc11846bf3e4951ba7e4d70d507744b1bbf5ba59f731957"
+  },
+  "native_started": false,
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-220.jpg",
+      "sha256": "90c47892b81879f73269f5d97ae3d5167394a584c05d5ec23d31af28ce44f2ff",
+      "bytes": 86151,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-225.jpg",
+      "sha256": "e1c928f8e44085af551905b768434541e90929d6e9316d6da460da37a93f519d",
+      "bytes": 54518,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-420.jpg",
+      "sha256": "202f1f6a28303abc5db7c7a60ef4c8c7d74d79aaf419d4b760a7f6986fda0cb9",
+      "bytes": 92937,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-422.jpg",
+      "sha256": "279c851f1534c5dbd1788ca3c4ca20ac00178c22fb90b021c5ad87433cb117dd",
+      "bytes": 89551,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-423.jpg",
+      "sha256": "66897495ebb160987e5054b761a36b279f23949ed6527204febd0ad9cc65b49f",
+      "bytes": 66222,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-424.jpg",
+      "sha256": "75dbee57e188c62426e60f08232cdb352e908ded6285ef0a28a56ad1865cf099",
+      "bytes": 85871,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-430.jpg",
+      "sha256": "6e97ab441d535da9e9ab28b6e688eaa897b3a6c35138d1c88491ad30d80604b2",
+      "bytes": 87195,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-451.jpg",
+      "sha256": "4ce71db7af26a43c72cf1f48dd9f30db8bf3852721b2da1acb9a0a68a68b70fc",
+      "bytes": 56376,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/evidence/retail-support/dust-door2/source-455.jpg",
+      "sha256": "ef855fc450ced57e3d95742d1d3c9c4d0e4fa3980d212440540854b993af9a03",
+      "bytes": 90891,
+      "resolution": [
+        1280,
+        720
+      ]
+    }
+  ]
+}

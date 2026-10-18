@@ -121,7 +121,7 @@ type publicEncounterScene struct {
 	Squads     []publicSquadDefinition `json:"squads"`
 }
 
-var publicEncounterCatalogNames = []string{"patrol_world", "moon_world", "venus_world", "mars_world"}
+var publicEncounterCatalogNames = []string{"patrol_world", "moon_world", "venus_world", "mars_world", "dreadnaught_world"}
 
 func hasPublicEncounters(catalog string) bool {
 	return slices.Contains(publicEncounterCatalogNames, catalog)
@@ -309,12 +309,20 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 	if err != nil {
 		return nil, err
 	}
-	var candidates []publicSquadDefinition
+	type ambientCandidate struct {
+		squad  publicSquadDefinition
+		policy *publicAmbientSquadPolicy
+	}
+	var candidates []ambientCandidate
 	for _, authored := range catalogs[core.Catalog] {
 		if authored.MapBubble == scene.MapBubble && authored.StateIndex == scene.StateIndex && authored.StateHash == scene.StateHash {
 			for _, squad := range authored.Squads {
-				if ambientSquadName(squad.Name) {
-					candidates = append(candidates, squad)
+				policy, err := reviewedPublicAmbientPolicy(core.Catalog, scene, squad)
+				if err != nil {
+					return nil, err
+				}
+				if policy != nil || ambientSquadName(squad.Name) {
+					candidates = append(candidates, ambientCandidate{squad, policy})
 				}
 			}
 		}
@@ -332,15 +340,18 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		return StorySensorKey{uint32(k), 1, s.Index}
 	}
 	sort.Slice(candidates, func(i, j int) bool {
-		return owned.missionSpawnSeed(squadKey(candidates[i]), 1) < owned.missionSpawnSeed(squadKey(candidates[j]), 1)
+		return owned.missionSpawnSeed(squadKey(candidates[i].squad), 1) < owned.missionSpawnSeed(squadKey(candidates[j].squad), 1)
 	})
-	for _, squad := range candidates {
+	for _, candidate := range candidates {
+		squad := candidate.squad
 		def, err := scene.sensorNamed(squad.Key, squad.Name, 1)
 		if err != nil || !sensorResourceScopeAllows(def, core.Role) {
 			return nil, fmt.Errorf("public squad outside authored scope: %s", squad.Name)
 		}
-		objectiveName := strings.TrimSuffix(squad.Name, "._squad[0]") + "._objective"
-		objective, err := scene.sensorNamed(squad.Key, objectiveName, 3)
+		if squad.AIObjective == nil {
+			return nil, fmt.Errorf("missing authored public AI objective: %s", squad.Name)
+		}
+		objective, err := scene.sensorNamed(squad.AIObjective.Key, squad.AIObjective.Name, 3)
 		if err != nil {
 			return nil, err
 		}
@@ -353,6 +364,14 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		active := false
 		if budget > 0 {
 			for member, category := range squad.Members {
+				if candidate.policy != nil {
+					if len(category.Alternatives[candidate.policy.CandidateSet]) > 0 && budget > 0 {
+						counts[member] = 1
+						budget--
+						active = true
+					}
+					continue
+				}
 				for _, alternatives := range category.Alternatives {
 					if len(alternatives) > 0 && budget > 0 {
 						counts[member] = 1
@@ -365,6 +384,9 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 		}
 		key := squadKey(squad)
 		command := SquadSensorState{AIObjective: resourcePointer(SensorReference{objectiveKey.Key, 3, int16(objectiveKey.Index)}), DesiredMemberCounts: &counts, Unknown68: resourcePointer(int32(-1)), ObjectiveAttachment: resourcePointer(policyRow)}
+		if candidate.policy != nil {
+			command.MemberSelection = resourcePointer(SquadMemberSelection{CandidateSet: candidate.policy.CandidateSet})
+		}
 		_, application, err := owned.applyMissionSensorCommand(key, command, true, core.MissionClock)
 		if err != nil {
 			return nil, err

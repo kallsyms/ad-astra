@@ -1,0 +1,166 @@
+{
+  "trace_sha256": "c305146f54f0c399bc5fb8823f67d829f5cfa4b607399b731d4b87fb2d36a109",
+  "trace_bytes": 8279651,
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "connections": {
+    "4": {
+      "slot": 0,
+      "ownership_edges": [
+        {
+          "frame": 3238,
+          "time": 1792257364.0601661,
+          "epoch": 0,
+          "enabled": false,
+          "owner_is_host": false,
+          "owner_is_guest": false,
+          "owner_is_recipient": false
+        },
+        {
+          "frame": 3245,
+          "time": 1792257364.1613524,
+          "epoch": 0,
+          "enabled": true,
+          "generation": 1,
+          "ready": false,
+          "owner_is_host": true,
+          "owner_is_guest": false,
+          "owner_is_recipient": true
+        },
+        {
+          "frame": 3260,
+          "time": 1792257364.714189,
+          "epoch": 0,
+          "enabled": false,
+          "generation": 1,
+          "ready": false,
+          "owner_is_host": true,
+          "owner_is_guest": false,
+          "owner_is_recipient": true
+        },
+        {
+          "frame": 3261,
+          "time": 1792257364.7142715,
+          "epoch": 0,
+          "enabled": false,
+          "generation": 0,
+          "ready": false,
+          "owner_is_host": false,
+          "owner_is_guest": false,
+          "owner_is_recipient": false
+        },
+        {
+          "frame": 4687,
+          "time": 1792257465.699844,
+          "epoch": 0,
+          "enabled": true,
+          "generation": 1,
+          "ready": false,
+          "owner_is_host": true,
+          "owner_is_guest": false,
+          "owner_is_recipient": true
+        }
+      ],
+      "f34": [
+        {
+          "frame": 8937,
+          "time": 1792258030.0276804,
+          "epoch": 0,
+          "reset": 1,
+          "state": {
+            "restricted": true,
+            "unknown01": true,
+            "unknown02": 0,
+            "running": true,
+            "min_ticks": -630719960,
+            "max_ticks": 630720040,
+            "elapsed_ticks": 0,
+            "remaining_ticks": 40,
+            "sample_tick": 6661
+          }
+        }
+      ],
+      "post_failure_membership": [
+        {
+          "frame": 8939,
+          "time": 1792258030.0290594,
+          "revision": 96,
+          "groups_generation": 1,
+          "connected_mask": 1,
+          "reserved_mask": 3,
+          "recipient_mask": 1
+        },
+        {
+          "frame": 9417,
+          "time": 1792258091.7955134,
+          "revision": 97,
+          "groups_generation": 1,
+          "connected_mask": null,
+          "reserved_mask": null,
+          "recipient_mask": null
+        },
+        {
+          "frame": 9420,
+          "time": 1792258091.7965567,
+          "revision": 98,
+          "groups_generation": 1,
+          "connected_mask": 1,
+          "reserved_mask": 3,
+          "recipient_mask": 1
+        }
+      ],
+      "client_reset_reports_after_failure": [
+        {
+          "frame": 9410,
+          "time": 1792258091.2929616,
+          "kind": "C15",
+          "authority_prefix": {
+            "identity": {
+              "6": 2147483649,
+              "7": 2147483649
+            }
+          }
+        }
+      ],
+      "join_frame": 3236,
+      "hardware_sha256": "4dded7f40d748f5e4e648a0711987156185881b7473da896c53a4a03de1f0cde"
+    },
+    "5": {
+      "slot": 1,
+      "ownership_edges": [
+        {
+          "frame": 3273,
+          "time": 1792257368.6716821,
+          "epoch": 0,
+          "enabled": false,
+          "generation": 0,
+          "ready": false,
+          "owner_is_host": false,
+          "owner_is_guest": false,
+          "owner_is_recipient": false
+        },
+        {
+          "frame": 4688,
+          "time": 1792257465.6999521,
+          "epoch": 0,
+          "enabled": false,
+          "generation": 1,
+          "ready": false,
+          "owner_is_host": true,
+          "owner_is_guest": false,
+          "owner_is_recipient": false
+        }
+      ],
+      "f34": [],
+      "post_failure_membership": [],
+      "client_reset_reports_after_failure": [],
+      "join_frame": 3271,
+      "hardware_sha256": "33880fc18e32a6dd4907154a2fe067eae9a08db94d4022645ab84e480be45dfe"
+    }
+  },
+  "errors": [],
+  "invariants": {
+    "different_authenticated_hardware": true,
+    "map8_final_owner_host_on_both_views": true,
+    "host_enabled_guest_disabled": true
+  }
+}

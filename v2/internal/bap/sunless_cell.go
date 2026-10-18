@@ -40,12 +40,14 @@ func sunlessCellActivityDefinition(node int16, level uint8, swordQuest bool) act
 	spec := sunlessCellVariantSpec(swordQuest)
 	return activityDefinition{
 		Kind: "sunless-cell", Catalog: "sunless-cell", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		RespawnRestriction: sunlessCellRespawnRestrictionPolicy(),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_pandora", BubbleCount: 20, DisabledBubbles: []int{7},
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0xb8780178, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
+			"founts": {Scene: checkpointScenePolicy{Index: 0, Registry: sunlessFounts, EntryPhaseIndex: 0}, Phases: []string{"founts", "approach"}},
 			"asylum": {Scene: checkpointScenePolicy{Index: 17 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"runes", "defense", "travel"}},
 			"crypts": {Scene: checkpointScenePolicy{Index: 3 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 5}, Phases: []string{"cell_intro", "darkblade"}},
 		}, 4*time.Second, sunlessCellLifetime),
@@ -229,7 +231,7 @@ func sunlessCellEffects(command game.Command, state map[string]any) ([]storySens
 	case "objective.activate":
 		return sunlessCellObjectiveState(command.Objective, state)
 	case "encounter.activate":
-		return sunlessCellPopulation(command.Objective)
+		return sunlessCellPopulation(command.Objective, state)
 	default:
 		return nil, fmt.Errorf("unsupported Sunless Cell projection %s/%s", command.Type, command.Objective)
 	}
@@ -288,7 +290,16 @@ func sunlessCellObjectiveState(id string, mission map[string]any) ([]storySensor
 				state.Completed, state.Required = resourcePointer(completed), resourcePointer(int32(2))
 				state.Waypoints = objectiveWaypoints(markers...)
 			}
-			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, sunlessCellLifetime(objective.phase)))
+			life := sunlessCellLifetime(objective.phase)
+			if id == "asylum" && mission["scene"] == "founts" && mission["fountsComplete"] == true {
+				// Retail keeps the skull through the earned Founts exit.
+				life.MapBubble = 0
+			} else if id == "crypts" && mission["scene"] == "asylum" && mission["asylumComplete"] == true {
+				// Track the Darkblade remains restricted in the old Asylum
+				// hallway, before the actual Hanging Crypts admission.
+				life.MapBubble = 17
+			}
+			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, life))
 		}
 		commands = append(commands, primarySensorCommand(sunlessMission, objective.name, 32, state))
 	}

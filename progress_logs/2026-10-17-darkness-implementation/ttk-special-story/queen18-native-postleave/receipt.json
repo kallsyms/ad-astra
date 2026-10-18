@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "date": "2026-10-17",
+  "status": "Bounded native descriptive-tail producer review complete; replacement/handoff is separate followup",
+  "scope": "Queen18 source2 C0e then sparse C15 Requested32; no production edit or native input/control",
+  "native_provenance": {
+    "project": ".d1/ghidra-v124-headless/destiny_v124",
+    "program": "EBOOT.elf",
+    "program_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "access": "Ghidra12.0.4 analyzeHeadless readOnly/noanalysis; temporary register-save normalization discarded on close",
+    "ca_analysis_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_provenance": [
+      "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+      "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+    ],
+    "code_join": "Nine inspected native ranges are independently byte-equal in pristine and CA ELF. CA patch changes TLS bundle only; the listed runtime netctl/SignOn patches do not overlap these ranges. No live-client memory was inspected."
+  },
+  "capture_join": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-transport-lifecycle/receipt.json",
+    "identity_proof": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-transport-lifecycle/join-provenance.json",
+    "prefix_sha256": "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02",
+    "facts": "Source2 owned224 but described foreignCurrent32/owner3 before leave. Actual source2/3 Join.Identity equal, with distinct service/correlation. Source2 C0e1398 then emptyC20_1401 then Requested32/Flags6/opaqueidentity0 sparseC15_1422; source3 C0e1411 then sameRequested32/Flags6 but identityabsentC15_1414. These are two managers, not duplicate packets on one manager.",
+    "privacy": "Only frame ordinals/relationship facts retained. No raw C03, service/correlation, peer descriptor or authentication payload copied."
+  },
+  "native_chain": [
+    {
+      "entry": "003351fc and00335620",
+      "finding": "For managerstate6, selected-accountflag8 and ready transport, callC0esender002743fc then storemanager+4e0=7. This transition does not itself immediately clear selected-account authority snapshots or close the transport."
+    },
+    {
+      "entry": "0033bde0",
+      "finding": "General activity-state snapshot builder loops three slot records. Its gates include a live mapped selected-account handle and external session modes4..10, but no requirement to remain in managerstate5 and no explicitstate7 exclusion. It obtains the current activity-view records through003509d8 and copies their Current/Requested state independently of the service owning a particular map."
+    },
+    {
+      "entry": "003509d8",
+      "finding": "Returns the global activity-view structure plus0x90; the builder copies view+10 and+B0 records into its snapshot. This is not a lookup authorizing the reporting service as simulator of both references."
+    },
+    {
+      "entry": "00273e50",
+      "finding": "Feeds new0x220-byte snapshot, sentbaseline+66e0 and per-schema dirtymask+6b20 into generic delta helper001db578; if changed, copies new snapshot to+6900. No new transport/service/connection setup is invoked by this setter."
+    },
+    {
+      "entry": "0027203c",
+      "finding": "Builds C15 body through schema delta serializer001db1cc overbaseline+66e0/newcache+6900/dirtymask+6b20."
+    },
+    {
+      "entry": "002720e4..002721bc",
+      "finding": "Sends selected-accountkind15 through existing transport+df0/vtable+18, with sender mask+6ba4. Its send operation is distinct from BeginSelectedAccountActivityConnection."
+    },
+    {
+      "entry": "002723d4..0027244c",
+      "finding": "Normal flush requires dirty state and transport/session gates, calls002720e4, then copies+6900 to+66e0 and clears dirty bits after successful send. Sparse Current/Requested/Flags/State omission is consistent with general change-mask encoding."
+    },
+    {
+      "entry": "0033aba4 state7",
+      "finding": "Initializes timer-kind+540=7/start+548; compares elapsed native clock with config00126bf4()+2c, then queues0092c4d4 and setsstate8. No checkpoint gate exists in this leave timer."
+    }
+  ],
+  "classification": {
+    "supported": "Post-C0e C15 can be a general descriptive sparse snapshot of the client desired activity state while the old transport remains briefly alive. Requested32 alone is neither new service admission nor evidence that source2 owns32.",
+    "not_supported": "The bytes contain a nonempty desired reference, so do not call it a fully cleared terminal packet. Native code does not prove it was a pre-leave queued packet, that Flags6 means terminal, or that every postleaveRequested is inert.",
+    "implementation_boundary": "A no-op can be grounded in an exact completed-leave receipt plus the prior source/foreign-reference relationship, exact authenticated service/core/generation/main/selection, canonical empty peer and absence of lifecycle/admission proof. Do not key solely on captured32, Flags6, zeroJoin.ConnectionIdentity or checkpoint naming. No readmission/preload/gameplay authority follows.",
+    "general_vs_checkpoint": "The producer/cache/leave timer are general activity lifecycle. A narrowly validated checkpoint-owned receipt is an implementation scope choice, not a recovered native checkpoint-only packet meaning."
+  },
+  "transport_lifetime": {
+    "existing_proof": "captures/ps3/analysis/20261009-checkpoint-release/peer-leave-transport-expiry.json",
+    "existing_native_export_sha256": "0a30b6cd2757c129fff8108a854481e4f6955e94161a0e0d27c151bed4d6421b",
+    "prior_observed_config_ms": 100,
+    "queen18_source2_c0e_to_close_ms": 104.8643,
+    "queen18_source3_c0e_to_close_ms": 115.157,
+    "interpretation": "Both delays fit independent native leave expiry. Source2 server rejection does close source2, but42ms-later source3close is not by itself proof of cascade. Exact Queen18 timeout callback/socketclose was not sampled; this remains an alternative causal path, not exclusive runtime attribution.",
+    "consequence": "Consuming source2 sparse tail cannot guarantee oldsource3 remains alive6.070739seconds until primary acquisition. Expired manager replacement/handoff must be examined separately."
+  },
+  "rejected_or_bounded_attempts": [
+    "One generic001db578 decompile used a provisional range and stopped at a misclassified memset noreturn; no semantic claim relies on that output.",
+    "An initial002720e4 end included the following leaf; exact assembly epilogue/next-entry corrected final function boundary to002721bc.",
+    "First code-range verifier assumed ELF32 and asserted before output; corrected to ELF64 MSB and rechecked all nine ranges.",
+    "The exact original manager instruction sequence executing at Queen18 packet time is not instrumented; static permitted paths and captured packet relationships are joined without inventing runtime hits."
+  ],
+  "next_followup": "Bounded expired unbound current-world manager replacement trigger, coordinated withcheckpoint_native_review andVM; no old-transport lifetime extension assumed.",
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/native-evidence.txt",
+      "sha256": "fb19e01e4e65b4e3107230dc2eae7718afe0cfe01258713e5718d14490508516",
+      "bytes": 16007
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/code-range-verification.json",
+      "sha256": "f75a484484154d3386b9a1ffb25a79549db7887cbf979135589054850def7f12",
+      "bytes": 2545
+    },
+    {
+      "path": "tools/GhidraDecompileFunction.java",
+      "sha256": "4549758c8e78be7741c8404aad456c5bb9ae85209371ce281dff55534e02d698",
+      "bytes": 2877
+    },
+    {
+      "path": "tools/GhidraDecompileRanges.java",
+      "sha256": "3cb2749de18e89f7fe59c20abba4f0e3f274d244e115aea9daa56345d7c6a105",
+      "bytes": 4965
+    },
+    {
+      "path": "tools/GhidraDumpRange.java",
+      "sha256": "b090aa80fe931d9b1dead8a053d555ee04f9399ec5e80599945d34795f23468b",
+      "bytes": 3000
+    },
+    {
+      "path": "tools/GhidraFindScalarInstructions.java",
+      "sha256": "752aa5c8e9b33d329d2bc62c757adee4e35a71b9d82a38f7d859feda2bfe44a2",
+      "bytes": 2887
+    }
+  ]
+}

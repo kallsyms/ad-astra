@@ -1,0 +1,33 @@
+{
+  "status": "focused integration validation passed",
+  "change": "All12 checkpoint-capable owned story scripts handle exact marked precommit cancellation without restarting observations, NPCs, actors, doors, objectives or earned state. Restoration/Warmind preserve live witnesses during qualified wipe and accept surviving-party final clears; historical and modern solo ordinary personal-respawn holds remain. Guardian remains solo-only and managed unrestricted.",
+  "independent_review": "pending",
+  "validation": {
+    "command": "GOMAXPROCS=4 go test -json ./v2/internal/bap ./v2/internal/game -run \"Test(.*(Restoration|DarkWithin|Warmind|LastArray|DarkBeyond|WorldsGrave|SwordCrota|ChamberNight|ShrineOryx|FistOfCrota|SiegeOfTheWarmind|TheWakening|Wakening|Guardian|EarthMoon|LegacyEarth|EarthLegacy|MoonWholeZone|LegacyReplacement|LegacyPrivateGhost|NewFistApproach).*)\" -count=1 -timeout=120s",
+    "passed_test_and_subtest_rows": 699,
+    "failed_rows": 0,
+    "package_elapsed_seconds": {
+      "bap": 17.905,
+      "game": 6.198
+    },
+    "raw_result": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/earth-moon-cancellation-final.jsonl",
+    "raw_result_sha256": "dc4a002b3b1fe78a5e75c16d4c848831d01c458908af7de7d86a6aeed17bae73",
+    "owned_files_exact_remote_hash_match": 36
+  },
+  "new_regressions": [
+    "Exact scene/epoch marked cancellation across new8 handlers and older Fist boss/approach, Array terminal/defense, Siege Vault, Wakening Chamber",
+    "Restoration initial omitted-generation support and explicit-generation refill live active/clear state survives precommit cancellation; surviving peer final support clear completes original gate or releases queued optional refill",
+    "Warmind pipe room plus reinforcement cohort and final defense member clear remain accepted while another participant is dead; pending-wipe cleanup cannot replace their pre-countdown witnesses",
+    "Original historical personal-respawn cleanup/reentry tests still pass, including nil player.respawned payloads"
+  ],
+  "guardian_capability_evidence": {
+    "registration": "v2/internal/bap/activity_definitions.go guardianActivity StoryProtocol:false",
+    "capacity": "v2/internal/bap/mission_group_admission.go playerLimit returns1 unless StoryProtocol && story ActivityType",
+    "reservation": "v2/internal/bap/mission_group.go rejects playerLimit<2 before cooperative admission"
+  },
+  "native_acceptance": false,
+  "limits": [
+    "No native restriction/HUD/reset or party validation claimed.",
+    "Same-epoch/identity reused observations retain previously documented admission/sequence limits; no fabricated lifetime generation."
+  ]
+}

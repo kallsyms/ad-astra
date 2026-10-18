@@ -1,0 +1,38 @@
+{
+  "v2/internal/bap/activity.go": [
+    [
+      "\t\tid := kind + \"-\" + hex.EncodeToString(nonce[:])\n",
+      "\t\tid := kind + \"-\" + hex.EncodeToString(nonce[:])\n\t\tid, err := s.earnedCaydeStashLaunchID(ctx, selection, owner, id)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif id == earnedCaydeStashInstanceID {\n\t\t\tdefinition.Mission = earnedCaydeStashAdapter(definition.Mission)\n\t\t}\n"
+    ]
+  ],
+  "v2/internal/bap/generated_mission_binding.go": [
+    [
+      "\tif a.sockets[0] != nil && a.sockets[0] != s {\n\t\treturn fmt.Errorf(\"mission primary was not transferred by validated admission\")\n\t}\n",
+      "\tif a.sockets[0] != nil && a.sockets[0] != s {\n\t\treturn fmt.Errorf(\"mission primary was not transferred by validated admission\")\n\t}\n\tif err := s.restartEarnedCaydeStashObservations(a, core); err != nil {\n\t\treturn err\n\t}\n"
+    ],
+    [
+      "\tcore.Definition = old.Definition\n",
+      "\tcore.earnedCaydeStashRestore = old.earnedCaydeStashRestore\n\tcore.earnedCaydeStashStats = old.earnedCaydeStashStats\n\tcore.earnedCaydeStashInitialized = old.earnedCaydeStashInitialized\n\tcore.Definition = old.Definition\n"
+    ]
+  ],
+  "v2/internal/bap/mission_adapter.go": [
+    [
+      "\tif definition, ok := activityDefinitions[core.Selection]; ok && definition.Catalog == core.Catalog {\n",
+      "\tif definition, ok := activityDefinitions[core.Selection]; ok && definition.Catalog == core.Catalog {\n\t\tif core.earnedCaydeStashRestore && definition.Kind == \"cayde-stash\" && core.Role == SelectedAccountPrimaryStream {\n\t\t\treturn earnedCaydeStashAdapter(definition.Mission)\n\t\t}\n"
+    ]
+  ],
+  "v2/internal/bap/selected_account_core.go": [
+    [
+      "type selectedAccountCore struct {\n",
+      "type selectedAccountCore struct {\n\tearnedCaydeStashRestore bool // Disposable continuation only; never a production option.\n\tearnedCaydeStashStats missionStats // Derived from the actual loaded saved runtime.\n\tearnedCaydeStashInitialized bool\n"
+    ],
+    [
+      "\tglobal, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})\n",
+      "\trestoredCaydeStash, restoredStats, err := s.earnedCaydeStashAdmission(selection, &definition)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tglobal, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})\n"
+    ],
+    [
+      "\tcore.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)\n",
+      "\tcore.earnedCaydeStashRestore = restoredCaydeStash\n\tcore.earnedCaydeStashStats = restoredStats\n\tcore.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)\n"
+    ]
+  ]
+}

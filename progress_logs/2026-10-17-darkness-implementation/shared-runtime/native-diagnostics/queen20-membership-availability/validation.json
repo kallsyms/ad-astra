@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "base": "candidate21 exact3061-leaf snapshot",
+  "manifest_sha256": "630fc6beb184f5282694dac50a8e306853c35499ceac3572b682a9cf1c248de0",
+  "files": {
+    "v2/internal/bap/checkpoint.go": "5761f4e82e3851b1d8880937d58e8818760b1458e645ec4e8f06f387e690cc4b",
+    "v2/internal/bap/bubble.go": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "5121c0ca8c8ef51329d81f43d0f6d57758ce9e8105c73893d18faf6dde7e2fb4",
+    "v2/internal/bap/selected_account_departure_snapshot_test.go": "3a4d3199293dcaff33995fec9aa24ca1fd54f47e5bffe4ce55491b13feac7288"
+  },
+  "production_scope": [
+    "Factor preexisting ordinary State3/4 membership-ready predicate with unchanged ordinary behavior.",
+    "Set only acquired target member availability from exact validated State2/3/4 status;State2false.",
+    "Reconcile later explicit acquired-target status through normal frozen checkpoint membership; omittedstatus preserves; coalesced same-reset status cannot hide availability."
+  ],
+  "independent_native_contract": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+  "independent_native_contract_sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593",
+  "wire_comparison_sha256": "2c023065f0a64fcbf7887aa97b2873020c571a1bb02a950afbe4f687e4445e55",
+  "tests": [
+    {
+      "log": "old-negative.log",
+      "sha256": "616d1755232e78458b8e28cc2b24691c94414bbc73074bd35a7c46831d6a7207",
+      "methods_passed": 0,
+      "nested_passes": 0,
+      "result": "FAIL\n"
+    },
+    {
+      "log": "availability-focused.log",
+      "sha256": "39cdf4e398d70688dc13e154504e79a6a8dc5552f134a8f23adfd2944560cde1",
+      "methods_passed": 10,
+      "nested_passes": 385,
+      "result": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t3.580s"
+    },
+    {
+      "log": "availability-race.log",
+      "sha256": "e2cccc135df6e0d06ebe65beb27d5b2aedb97dcb55e3ef51c11eb86c9ef6a0e2",
+      "methods_passed": 19,
+      "nested_passes": 395,
+      "result": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t44.962s"
+    },
+    {
+      "log": "availability-convergence.log",
+      "sha256": "c0cc37f7885b423f0e22a886998aec2516e18d4a94bb898a8dd81ed479c829db",
+      "methods_passed": 6,
+      "nested_passes": 150,
+      "result": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.873s"
+    }
+  ],
+  "guards": [
+    "Real same-identity issued auxiliary leases and full request/response envelopes; both old transports explicitly expire before primary acquisition.",
+    "CapturedState3 and capturedState4-first transport-order control; lowerState2false; omitted status retains prior bit; later3/4 and same-reset coalescing update availability.",
+    "Existing360split/coalesced field orders and20invalid lifetime/target/release/epoch/tick/generation boundaries.",
+    "Actual partial whole acquisition write keeps planner/load/receipt uncommitted and retries exact frozen message batch.",
+    "Existing canceled acquisition waiter, real activity reselection/new primary, scope cancellation and native mission/cohort delivery controls.",
+    "Independent reset/Goal convergence and unrelated member/recipient-mask invariants remain passing.",
+    "No fresh Current/F12 player readiness/Extra0/respawn or shared retry is synthesized by member availability."
+  ],
+  "parent_verification": {
+    "leaves": 3061,
+    "unexpected_existing_changes": 0,
+    "allowed_changes": [
+      "checkpoint.go",
+      "bubble.go",
+      "selected_account_departure_snapshot_test.go"
+    ],
+    "new_test": "checkpoint_membership_availability_test.go"
+  },
+  "formatting": "gofmt and git diff --check passed",
+  "limits": [
+    "No native rerun in this lane. Native normal creator has additional live gates not measured in frozen20.",
+    "Metadata-only checkpoint public-peer effect remains separate: no production BAP/resource consumer found; removal recommended independently, not performed in this frozen overlay.",
+    "Parent owns final combined build/static/fullGo and native release after account ownership gates."
+  ]
+}

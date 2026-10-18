@@ -1,0 +1,138 @@
+{
+  "schema": "d1-owned-overlay-validation-v1",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim-source-manifest.json",
+  "source_manifest_sha256": "1545f47817ebff30b673d5269216057ac12c808bf95108b3673e88a87044eae3",
+  "parent": {
+    "tree": "epyc2:~/d1-darkness-integration-20261017/candidate14b/checktree",
+    "source_manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6",
+    "source_file_count": 3046,
+    "production_dependency": "candidate14b includes Earth primarySceneAcquired accessor delegation; preserved exactly in primaryAcquired caller. Candidate14c adds only three separately manifested test repairs."
+  },
+  "isolated_tree": "epyc2:~/d1-darkness-story-venus-20261017/queen-multiple-claim-candidate14",
+  "commands": {
+    "focus": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestCheckpointQueen(Claim|MultipleClaims)\" -count=1 -v",
+    "broad_initial14b": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"Checkpoint|EntityAuthority|EntityPurge|PrivateBubble\" -count=1 -v",
+    "race": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpoint(Queen(Claim|MultipleClaims|SourceRelease|Unbound)|Unbound|BoundRequested)\" -count=1 -v",
+    "old_control": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenOriginal13SecondClaimControl -count=1 -v",
+    "format": "gofmt -l all seven owned Go files; no output. Tracked and new owned Go diffs have no whitespace errors."
+  },
+  "results": {
+    "focus": "PASS7.237s; all21 top-level claim methods",
+    "race": "PASS183.203s; no race or failed/missing method",
+    "broad_initial14b": "FAIL28.157s; only two known baseline fixture failures, separately repaired in14c; no production change",
+    "old_control": "Valid compile; first S18 whole-written; expected FAIL at captured source3 C1a1453 in1.908s",
+    "format": "PASS"
+  },
+  "broad_initial_failures": [
+    "TestScopedCheckpointContextCannotRestorePrivateGameplay",
+    "TestDevilsCheckpointKObservedAdmissionArms"
+  ],
+  "integration_successor": {
+    "owner": "root",
+    "candidate": 15,
+    "scope": "immutable14c plus exact frozen eight-leaf overlay;14c contains three approved test-only fixture repairs",
+    "status": "root fullGo running; join its final receipt separately, no redundant broad rerun requested",
+    "test_repair_manifest": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-14b-test-repair-manifest.json",
+    "test_repair_manifest_sha256": "c81adeca111fa503990e35b046413443f3b0c21568c561c33e2cfad1046cbc24"
+  },
+  "race_methods": [
+    "TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition",
+    "TestCheckpointBoundRequestedPartialWriteRetainsOnePublication",
+    "TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent",
+    "TestCheckpointBoundRequestedCancellationRetiresFailedReceipt",
+    "TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner",
+    "TestCheckpointBoundRequestedFollowsCompletedSourcePublication",
+    "TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher",
+    "TestCheckpointQueenClaimFullOuterPrefixAndNoInventedReadiness",
+    "TestCheckpointQueenClaimFailedS18RetriesBeforeAcquisition",
+    "TestCheckpointQueenClaimRetainedBeforePriorPublicationFailure",
+    "TestCheckpointQueenClaimIndependentAcquisitionAndAckOrdering",
+    "TestCheckpointQueenClaimRejectsForeignOrChangedAcknowledgement",
+    "TestCheckpointQueenClaimCoalescedProjectionRejectsLifecycleOrForeignScope",
+    "TestCheckpointQueenClaimQueuedWriterRejectsRetiredOwnership",
+    "TestCheckpointQueenClaimRejectsStaleOperation",
+    "TestCheckpointQueenClaimOrdinaryClaimProvenanceAndPurgeRemainIndependent",
+    "TestCheckpointQueenClaimProjectionRequiresWithdrawnProof",
+    "TestCheckpointQueenMultipleClaimsFullNativePrefix",
+    "TestCheckpointQueenMultipleClaimsOrdinaryNativeOracle",
+    "TestCheckpointQueenMultipleClaimsIndependentAckOrderAndSubset",
+    "TestCheckpointQueenMultipleClaimsFailedSecondAckAndCompletedDuplicate",
+    "TestCheckpointQueenMultipleClaimsFirstAckBeforeWithdrawal",
+    "TestCheckpointQueenMultipleClaimsRejectUnbackedUnion",
+    "TestCheckpointQueenMultipleClaimsFailedContributionIsNotDelivered",
+    "TestCheckpointQueenMultipleClaimsSecondQueuedReceiptRetiresWithOperation",
+    "TestCheckpointQueenMultipleClaimsHistoryKeepsOnlyEmittedOverlapDelta",
+    "TestCheckpointQueenMultipleClaimsCompletedFirstAllowsLaterCurrentWithoutSecondPurge",
+    "TestCheckpointQueenMultipleClaimsPendingOrAbsentFirstCannotTransferPurge",
+    "TestCheckpointQueenSourceReleaseFullNativePrefix",
+    "TestCheckpointQueenSourceReleaseIndependentOrdering",
+    "TestCheckpointQueenSourceReleaseFailedWholeWriteCannotPin",
+    "TestCheckpointQueenSourceReleaseRejectsSupersededScope",
+    "TestCheckpointQueenSourceReleaseOrdinaryDepartureAndActualCurrent",
+    "TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate",
+    "TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards",
+    "TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication",
+    "TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner",
+    "TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested",
+    "TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission",
+    "TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference",
+    "TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls",
+    "TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication",
+    "TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal",
+    "TestCheckpointQueenUnboundAuxiliaryCapturedDeparture"
+  ],
+  "race_method_count": 44,
+  "race_subtest_pass_count": 100,
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/broad-initial14b.log": {
+      "sha256": "9ccdbb7d0d8c9d2783c470f2cda18252b51d833498df60abeb60c0bf53aceede",
+      "bytes": 358207
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/focus.log": {
+      "sha256": "ab867023e96a3a40bd41f825fee6144f9c87c6a55f01d321a216dcf51ed4fc21",
+      "bytes": 23449
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/original14b-control-verification.json": {
+      "sha256": "99e7d6d230b72a175263a4642d2bdfb771b18b9fed2e8f3c3a9e8fa468792022",
+      "bytes": 684
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/original14b-control.go.txt": {
+      "sha256": "87d2a65d30276ac5253f5247fed5f86c576780a0e7963c910706d54333412b31",
+      "bytes": 2312
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/original14b-negative.log": {
+      "sha256": "ccf8a762c952af531ebea27b87f352a23a2efe9243a0adfa314d1f91947feb53",
+      "bytes": 529
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/race.log": {
+      "sha256": "b9fdd63cf3e1ef64183a2a5de0e3fcd9199e069b489e23c146fb438ad7aa9a59",
+      "bytes": 48104
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim/tree-verification.json": {
+      "sha256": "f1f2d8dcd505190a19e46ee33848ddd94d3a48ad7d176adcd5d64ffff0a56c9d",
+      "bytes": 1447
+    }
+  },
+  "old_control_scope": "Standalone19-control outer-prefix test plus sanitized fixture on all3046 unchanged14b parent files. It references only original types, asserts the first whole S18, and fails at1453 rather than compilation; its .go.txt source is retained.",
+  "fixture": {
+    "path": "v2/internal/bap/testdata/queen-checkpoint-multiple-claims.json",
+    "sha256": "59f8754c23785be21a085db1b4d2a2403c5f0af098da1cc89b5cb55b42eaae36",
+    "records": 23,
+    "exact_bodies": 20,
+    "sanitized": "Two structural C0e bodies zeroed; primary1459 only security-bearing descriptor/owner replaced; original hashes and transformations retained."
+  },
+  "independent_review": {
+    "source": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen13-multiple-claim-source-review.json",
+    "source_sha256": "584c15dbded046541970fc25ab7d86e24ace4274c9e4d52c98cf9a81e545a079",
+    "fixture": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen13-multiple-fixture-independent-join.json",
+    "fixture_sha256": "dce40814827ab271267e6565a69f1563d081db60875bb0903b7fa8a55d172cc4"
+  },
+  "limits": [
+    "Native Queen13 delivered first oldclaim S18 but failed second; no full native recovery pass.",
+    "Full native tail stops without final Current32/State5/emptyRequested or fresh epoch1 player; no retry, restriction rearm or movement is invented.",
+    "Later received Current regression is a valid-protocol positive, not a captured native resend.",
+    "Source2 owns224/context32; its ordinary teardown is preserved and native dynamic public-slot consequences remain unproved."
+  ],
+  "source_changed_after_freeze": false,
+  "native_controls_or_accounts_active": false
+}

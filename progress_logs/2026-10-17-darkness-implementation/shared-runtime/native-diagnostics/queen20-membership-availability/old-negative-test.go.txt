@@ -1,0 +1,104 @@
+package bap
+
+import (
+	"bufio"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+type checkpointAvailabilityTrial struct {
+	checkpointPeerTrial
+	trace string
+}
+
+func newCheckpointAvailabilityTrial(t *testing.T) checkpointAvailabilityTrial {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "availability.jsonl")
+	tracer, err := NewFrameTracer(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = tracer.Close() })
+	trial, contextSource := departedSnapshotTrial(t, true, tracer)
+	result := checkpointAvailabilityTrial{checkpointPeerTrial{trial,
+		map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}, departedSnapshotPackets(t)}, path}
+	result.replay(t, 0, 1435)
+	return result
+}
+
+func (trial checkpointAvailabilityTrial) status(t *testing.T, status int8) {
+	t.Helper()
+	// Actual Queen State3/State4 bodies contain only State. State2 is the
+	// independent lower-status control; no Requested/Current is supplied here.
+	request := snapshotAuthorityRequest(trial.primary, worldAuthority{State: &status})
+	if err := trial.primary.handleSelectedAccount(trial.primary.lifetime, Plaintext{Payload: request.Marshal()}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (trial checkpointAvailabilityTrial) outgoingTarget(t *testing.T) bubbleMember {
+	t.Helper()
+	file, err := os.Open(trial.trace)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	var found *bubbleMember
+	for scanner.Scan() {
+		var frame traceFrame
+		if err := json.Unmarshal(scanner.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Direction != "server_to_client" || frame.ID != int(MsgSelectedAccountResp) {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := ParseSelectedAccountResponse(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response.ServiceToken != trial.primary.serviceToken || response.RowKind != SAReplicateMembership {
+			continue
+		}
+		membership, ok := decodeTowerMembership(response.Body)
+		if !ok {
+			t.Fatal("invalid outgoing membership envelope")
+		}
+		for _, member := range membership.Members {
+			if member.Index == 32 {
+				copy := member
+				found = &copy
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if found == nil {
+		t.Fatal("no whole outgoing primary target membership")
+	}
+	return *found
+}
+
+func TestCheckpointMembershipAvailabilityCapturedStateThree(t *testing.T) {
+	trial := newCheckpointAvailabilityTrial(t)
+	trial.replay(t, 1435, 1441) // Original full C15 envelope/actual State3 body.
+	member := trial.outgoingTarget(t)
+	if !member.Ready || member.Owner != 1 || member.Count != 1 || member.GroupStates[0] != 6 {
+		t.Fatalf("validated State3 did not publish ordinary target availability: ready=%t owner=%d count=%d version=%d", member.Ready, member.Owner, member.Count, member.GroupStates[0])
+	}
+	trial.activity.mu.Lock()
+	defer trial.activity.mu.Unlock()
+	c := &trial.activity.checkpoint
+	if c.state.step != 3 || c.state.playerReadyAck || c.playerReady() || len(trial.events(t, "strike.checkpoint.retry")) != 0 {
+		t.Fatal("member availability fabricated player readiness or checkpoint completion")
+	}
+}

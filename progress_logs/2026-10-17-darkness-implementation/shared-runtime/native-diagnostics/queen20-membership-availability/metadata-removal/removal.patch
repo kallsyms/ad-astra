@@ -1,0 +1,924 @@
+--- a/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
++++ b/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
+@@ -218,7 +218,7 @@
+ 		contextSource.activity != nil || contextSource.restorationSocket != 0 || retained || !leaseUnchanged ||
+ 		!reflect.DeepEqual(beforeTail, contextSource.Snapshot()) || len(contextSource.outbound) != 0 ||
+ 		contextCore.Allocated != allocated || !reflect.DeepEqual(contextCore.Membership, membership) ||
+-		publication.timer != nil || publication.continuation != nil || publication.checkpointPeer != nil || publication.prepared != nil {
++		publication.timer != nil || publication.continuation != nil || publication.prepared != nil {
+ 		t.Fatal("foreign Current borrowed another manager's source checkpoint authority")
+ 	}
+ 	for _, source := range sources[:1] {
+--- a/v2/internal/bap/checkpoint_membership_availability_test.go
++++ b/v2/internal/bap/checkpoint_membership_availability_test.go
+@@ -10,9 +10,11 @@
+ )
+ 
+ type checkpointAvailabilityTrial struct {
+-	checkpointPeerTrial
+-	trace  string
+-	tracer *FrameTracer
++	playerLifecycleTrial
++	sources map[int]*Session
++	packets []departedSnapshotPacket
++	trace   string
++	tracer  *FrameTracer
+ }
+ 
+ func newCheckpointAvailabilityTrial(t *testing.T) checkpointAvailabilityTrial {
+@@ -24,10 +26,27 @@
+ 	}
+ 	t.Cleanup(func() { _ = tracer.Close() })
+ 	trial, contextSource := departedSnapshotTrial(t, true, tracer)
+-	result := checkpointAvailabilityTrial{checkpointPeerTrial{trial,
+-		map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}, departedSnapshotPackets(t)}, path, tracer}
++	result := checkpointAvailabilityTrial{trial,
++		map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}, departedSnapshotPackets(t), path, tracer}
+ 	result.replay(t, 0, 1435)
+ 	return result
++}
++
++func (trial checkpointAvailabilityTrial) replay(t *testing.T, after, through int) {
++	t.Helper()
++	for _, packet := range trial.packets {
++		if packet.Frame <= after || packet.Frame > through {
++			continue
++		}
++		s := trial.sources[packet.Connection]
++		if err := s.handleSelectedAccount(s.lifetime, Plaintext{Payload: packet.request(t, trial.sources).Marshal()}); err != nil {
++			t.Fatalf("actual frame%d: %v", packet.Frame, err)
++		}
++		if packet.Frame == 1423 {
++			retireSnapshotTransport(trial.sources[2])
++			retireSnapshotTransport(trial.world)
++		}
++	}
+ }
+ 
+ func (trial checkpointAvailabilityTrial) status(t *testing.T, status int8) {
+--- a/v2/internal/bap/checkpoint_public_peer.go
++++ /dev/null
+@@ -1,217 +0,0 @@
+-package bap
+-
+-import (
+-	"context"
+-	"fmt"
+-	"sync/atomic"
+-)
+-
+-// An armed primary still selects its public world through ordinary peer
+-// publication. Retain only a genuinely received Requested, never the reset's
+-// historical Current or another manager's post-leave snapshot. This is one
+-// effect of the existing frozen checkpoint delivery, not another request queue.
+-// The activity lock protects the effect and its delivery; the publication
+-// worker reads only its immutable scope and atomic retirement.
+-type checkpointPublicPeerPublication struct {
+-	activity     *activityInstance
+-	main         *Session
+-	primary      *Session
+-	core         *selectedAccountCore
+-	generation   uint64
+-	peerRevision uint64
+-	serial       uint64
+-	occurrence   uint64
+-	epoch        byte
+-	current      bubbleReference
+-	requested    *worldReference
+-	delivery     *checkpointDelivery
+-	retired      atomic.Bool
+-}
+-
+-// Caller holds a.mu after the pure checkpoint planner accepted this input.
+-// Public/private metadata is immutable package policy, not a native readiness
+-// observation. A private Current needs no auxiliary peer-selection effect.
+-func (c *checkpointSession) preparePublicPeer(a *activityInstance, s *Session, authority *worldAuthority) *checkpointPublicPeerPublication {
+-	if s.server == nil || s.server.Store == nil || s.server.WorldHosts == nil ||
+-		c.state == nil || authority == nil || authority.Requested == nil ||
+-		!checkpointReference(authority.Requested, c.state.current) || s != a.sockets[0] {
+-		return nil
+-	}
+-	main := s.associatedMain()
+-	if main == nil {
+-		return nil
+-	}
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+-	core := s.selectedCore
+-	if core == nil || core != c.admissionCore || core.Role != SelectedAccountPrimaryStream ||
+-		s.resourceJoinGeneration != c.admissionGeneration || s.closed.Load() {
+-		return nil
+-	}
+-	scene, err := destinationPackageScene(core.Catalog, authority.Requested.Index)
+-	if err != nil || scene.Public == nil || !*scene.Public {
+-		return nil
+-	}
+-	if err := s.validatePublicWorldReferences(core, worldAuthority{Requested: authority.Requested}); err != nil {
+-		return nil
+-	}
+-	return &checkpointPublicPeerPublication{activity: a, main: main, primary: s, core: core,
+-		generation: s.resourceJoinGeneration, peerRevision: core.Publication.peerRevision, serial: c.serial, occurrence: core.PhaseScenes.occurrence,
+-		epoch: c.state.epoch, current: c.state.current.bubbleReference, requested: cloneWorldReference(authority.Requested)}
+-}
+-
+-// Caller holds the activity lock. Attach before the target batch can fail its
+-// whole write; a later client resend is not required to recover this effect.
+-func (c *checkpointSession) installPublicPeer(effect *checkpointPublicPeerPublication) {
+-	c.retirePublicPeer(c.publicPeer)
+-	c.publicPeer = effect
+-	s := effect.primary
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+-	if s.selectedCore != effect.core || s.resourceJoinGeneration != effect.generation || s.closed.Load() {
+-		effect.retired.Store(true)
+-		return
+-	}
+-	p := &effect.core.Publication
+-	if p.timer != nil {
+-		p.timer.Stop()
+-		p.timer = nil
+-	}
+-	p.checkpointPeer = effect
+-	s.scheduleSelectedAccountPublication(checkpointPeerContext(s), effect.core)
+-}
+-
+-func checkpointPeerContext(s *Session) context.Context {
+-	if s.lifetime != nil {
+-		return s.lifetime
+-	}
+-	return context.Background()
+-}
+-
+-// Caller holds the activity lock. Cancellation retires exactly this intent;
+-// an old worker cannot remove or stop a replacement's scheduling ownership.
+-func (c *checkpointSession) retirePublicPeer(effect *checkpointPublicPeerPublication) {
+-	if effect == nil {
+-		return
+-	}
+-	effect.retired.Store(true)
+-	if c.publicPeer == effect {
+-		c.publicPeer = nil
+-	}
+-	s := effect.primary
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+-	if s.selectedCore == effect.core && s.resourceJoinGeneration == effect.generation && effect.core.Publication.checkpointPeer == effect {
+-		p := &effect.core.Publication
+-		p.checkpointPeer = nil
+-		if p.timer != nil {
+-			p.timer.Stop()
+-			p.timer = nil
+-		}
+-		s.scheduleSelectedAccountPublication(checkpointPeerContext(s), effect.core)
+-	}
+-}
+-
+-// Caller holds Session.mu. Semantic scope is rechecked under the activity lock
+-// before metadata commits; this check gives the existing timer one exact owner.
+-func (s *Session) ownsCheckpointPublicPeer(core *selectedAccountCore, effect *checkpointPublicPeerPublication) bool {
+-	return effect != nil && effect.primary == s && effect.core == core &&
+-		core.Publication.checkpointPeer == effect && s.selectedCore == core &&
+-		s.resourceJoinGeneration == effect.generation && !core.Publication.leaving && !s.closed.Load() && !effect.retired.Load()
+-}
+-
+-func (s *Session) scheduleCheckpointPublicPeer(effect *checkpointPublicPeerPublication) {
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+-	if s.ownsCheckpointPublicPeer(effect.core, effect) {
+-		s.scheduleSelectedAccountPublication(checkpointPeerContext(s), effect.core)
+-	}
+-}
+-
+-// Caller holds a.mu. The ordinary publication revision prevents a delayed
+-// effect from overwriting a newer target, including Requested-only A->B->A.
+-// Checkpoint membership echoes are not new ordinary client publications.
+-func (effect *checkpointPublicPeerPublication) live(c *checkpointSession) bool {
+-	s, a := effect.primary, effect.activity
+-	if effect.retired.Load() || effect.main == nil || c != &a.checkpoint || c.publicPeer != effect ||
+-		c.state == nil || c.serial != effect.serial || c.admissionCore != effect.core ||
+-		c.admissionGeneration != effect.generation || c.state.epoch != effect.epoch ||
+-		c.state.current.bubbleReference != effect.current || !c.alive(checkpointPeerContext(s), a, s) {
+-		return false
+-	}
+-	s.mu.Lock()
+-	defer s.mu.Unlock()
+-	core, wire := s.selectedCore, s.restorationWire()
+-	if !s.ownsCheckpointPublicPeer(effect.core, effect) || core.PhaseScenes.occurrence != effect.occurrence ||
+-		core.Publication.peerRevision != effect.peerRevision || wire.sensorEpoch != effect.epoch {
+-		return false
+-	}
+-	_, admitted := core.localMembershipGroup()
+-	return admitted && s.validatePublicWorldReferences(core, worldAuthority{Requested: effect.requested}) == nil
+-}
+-
+-// Called by the existing primary publication worker outside Session/activity
+-// locks. Existing checkpoint writes settle before taking the main publication
+-// lock. Account lookup likewise precedes a.mu. The final lock ordering here
+-// is main.resourcePublishMu -> a.mu -> separately acquired session locks.
+-func (s *Session) resumeCheckpointPublicPeer(ctx context.Context, core *selectedAccountCore, effect *checkpointPublicPeerPublication) error {
+-	s.mu.Lock()
+-	owned := s.ownsCheckpointPublicPeer(core, effect)
+-	s.mu.Unlock()
+-	if !owned {
+-		return nil
+-	}
+-	a := effect.activity
+-	if !a.mu.TryLock() {
+-		s.scheduleCheckpointPublicPeer(effect)
+-		return nil
+-	}
+-	c := &a.checkpoint
+-	if !effect.live(c) {
+-		c.retirePublicPeer(effect)
+-		a.mu.Unlock()
+-		return nil
+-	}
+-	if c.pending != nil {
+-		if err := c.flush(ctx, a, s); err != nil {
+-			a.mu.Unlock()
+-			s.scheduleCheckpointPublicPeer(effect)
+-			return fmt.Errorf("%w: checkpoint public target write: %v", errStoryStreamPending, err)
+-		}
+-	}
+-	ready := effect.delivery != nil && effect.delivery.wireDone &&
+-		(effect.delivery.batch == nil || effect.delivery.batch.receipt.written.Load()) && c.primarySceneAcquired(s)
+-	a.mu.Unlock()
+-	if !ready {
+-		s.scheduleCheckpointPublicPeer(effect)
+-		return nil
+-	}
+-	main := effect.main
+-	main.resourcePublishMu.Lock()
+-	defer main.resourcePublishMu.Unlock()
+-	// peerScope reads the account store. Do not move this DB lookup beneath
+-	// a.mu, including when retrying a temporarily unavailable store.
+-	scope, err := s.peerScope(ctx, main)
+-	if err != nil {
+-		s.scheduleCheckpointPublicPeer(effect)
+-		return fmt.Errorf("%w: checkpoint public target scope: %v", errStoryStreamPending, err)
+-	}
+-	a.mu.Lock()
+-	defer a.mu.Unlock()
+-	if !effect.live(c) || scope.Selection != a.selection || scope.Generation != effect.generation || !c.primarySceneAcquired(s) {
+-		c.retirePublicPeer(effect)
+-		return nil
+-	}
+-	// Only this received target enters ordinary selection. A historical
+-	// Current can still name an expired auxiliary and is never replayed here.
+-	if err := s.publishGeneratedWorldPeerLocked(main, core, scope, worldAuthority{Requested: cloneWorldReference(effect.requested)}); err != nil {
+-		if !effect.live(c) {
+-			c.retirePublicPeer(effect)
+-			return nil
+-		}
+-		s.scheduleCheckpointPublicPeer(effect)
+-		return fmt.Errorf("%w: checkpoint public target publication: %v", errStoryStreamPending, err)
+-	}
+-	c.retirePublicPeer(effect)
+-	return nil
+-}
+--- a/v2/internal/bap/checkpoint_public_peer_test.go
++++ /dev/null
+@@ -1,406 +0,0 @@
+-package bap
+-
+-import (
+-	"context"
+-	"errors"
+-	"testing"
+-	"time"
+-
+-	"github.com/kallsyms/ad-astra/v2/internal/db"
+-)
+-
+-// These are the captured Queen18 primary inputs and same-identity sibling
+-// admissions. Both native auxiliary transports expire before acquisition;
+-// none of these cases creates a replacement C03 or replays an old Current.
+-type checkpointPeerTrial struct {
+-	playerLifecycleTrial
+-	sources map[int]*Session
+-	packets []departedSnapshotPacket
+-}
+-
+-func newCheckpointPeerTrial(t *testing.T, through int) checkpointPeerTrial {
+-	t.Helper()
+-	trial, contextSource := departedSnapshotTrial(t, true)
+-	result := checkpointPeerTrial{trial, map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}, departedSnapshotPackets(t)}
+-	if trial.main.server.WorldHosts == nil {
+-		t.Fatal("ordinary world-host directory omitted")
+-	}
+-	result.replay(t, 0, through)
+-	return result
+-}
+-
+-func (trial checkpointPeerTrial) replay(t *testing.T, after, through int) {
+-	t.Helper()
+-	for _, packet := range trial.packets {
+-		if packet.Frame <= after || packet.Frame > through {
+-			continue
+-		}
+-		s := trial.sources[packet.Connection]
+-		if err := s.handleSelectedAccount(s.lifetime, Plaintext{Payload: packet.request(t, trial.sources).Marshal()}); err != nil {
+-			t.Fatalf("actual frame%d: %v", packet.Frame, err)
+-		}
+-		if packet.Frame == 1423 {
+-			retireSnapshotTransport(trial.sources[2])
+-			retireSnapshotTransport(trial.world)
+-		}
+-	}
+-}
+-
+-func (trial checkpointPeerTrial) retained(t *testing.T) *checkpointPublicPeerPublication {
+-	t.Helper()
+-	trial.primary.mu.Lock()
+-	defer trial.primary.mu.Unlock()
+-	if trial.primary.selectedCore == nil || trial.primary.selectedCore.Publication.checkpointPeer == nil {
+-		t.Fatal("actual first Requested1424 was not retained")
+-	}
+-	return trial.primary.selectedCore.Publication.checkpointPeer
+-}
+-
+-func (trial checkpointPeerTrial) preferred() int32 {
+-	trial.main.resourcePublishMu.Lock()
+-	defer trial.main.resourcePublishMu.Unlock()
+-	if trial.main.publicPeers.Requested == nil {
+-		return -999
+-	}
+-	return trial.main.publicPeers.Requested.Index
+-}
+-
+-func awaitCheckpointPeer(t *testing.T, condition func() bool) {
+-	t.Helper()
+-	deadline := time.Now().Add(5 * time.Second)
+-	for !condition() {
+-		if time.Now().After(deadline) {
+-			t.Fatal("existing publication worker did not finish retained target")
+-		}
+-		time.Sleep(10 * time.Millisecond)
+-	}
+-}
+-
+-func TestCheckpointPublicPeerOneShotWaitsForActualAcquisition(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1424)
+-	effect := trial.retained(t)
+-	// Let an actual publication tick pass before any acquisition fields.
+-	time.Sleep(2 * selectedAccountPublicationInterval)
+-	if trial.preferred() != 224 || effect.retired.Load() {
+-		t.Fatal("pre-acquisition target was published or discarded")
+-	}
+-	trial.replay(t, 1424, 1441)
+-	awaitCheckpointPeer(t, func() bool { return trial.preferred() == 32 })
+-	if !effect.delivery.wireDone || effect.delivery.batch != nil && !effect.delivery.batch.receipt.written.Load() || !effect.retired.Load() {
+-		t.Fatal("public target escaped whole-written delivery or failed to retire")
+-	}
+-	trial.activity.mu.Lock()
+-	defer trial.activity.mu.Unlock()
+-	if !trial.activity.checkpoint.primarySceneAcquired(trial.primary) || trial.activity.checkpoint.state.step != 3 ||
+-		len(trial.events(t, "strike.checkpoint.retry")) != 0 {
+-		t.Fatal("target publication invented readiness or retry")
+-	}
+-}
+-
+-func TestCheckpointPublicPeerOrdinaryAndArmedRequested(t *testing.T) {
+-	for _, armed := range []bool{false, true} {
+-		name := "ordinary"
+-		if armed {
+-			name = "armed"
+-		}
+-		t.Run(name, func(t *testing.T) {
+-			trial := newCheckpointPeerTrial(t, 1441)
+-			if !armed {
+-				trial.activity.mu.Lock()
+-				trial.activity.checkpoint.cancel()
+-				trial.activity.mu.Unlock()
+-			}
+-			trial.replay(t, 1441, 1449)
+-			awaitCheckpointPeer(t, func() bool { return trial.preferred() == 32 })
+-		})
+-	}
+-}
+-
+-func TestCheckpointPublicPeerBusyActivityRetainsWake(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	trial.activity.mu.Lock()
+-	if err := trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect); err != nil {
+-		trial.activity.mu.Unlock()
+-		t.Fatal(err)
+-	}
+-	time.Sleep(2 * selectedAccountPublicationInterval)
+-	if effect.retired.Load() {
+-		trial.activity.mu.Unlock()
+-		t.Fatal("busy activity dropped one-shot intent")
+-	}
+-	trial.activity.mu.Unlock()
+-	awaitCheckpointPeer(t, func() bool { return trial.preferred() == 32 })
+-}
+-
+-func TestCheckpointPublicPeerScopeFailureRetriesFromLifetime(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	store := trial.main.server.Store.DB()
+-	store.SetMaxOpenConns(1)
+-	transaction, err := store.BeginTx(t.Context(), nil)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	defer transaction.Rollback()
+-	attempt, cancel := context.WithTimeout(t.Context(), 30*time.Millisecond)
+-	defer cancel()
+-	err = trial.primary.resumeCheckpointPublicPeer(attempt, effect.core, effect)
+-	if !errors.Is(err, errStoryStreamPending) || effect.retired.Load() || trial.preferred() != 224 {
+-		t.Fatalf("transient metadata dependency lost or published target: %v", err)
+-	}
+-	if err := transaction.Rollback(); err != nil {
+-		t.Fatal(err)
+-	}
+-	awaitCheckpointPeer(t, func() bool { return trial.preferred() == 32 })
+-}
+-
+-func TestCheckpointPublicPeerCancelledAcquisitionWaiterKeepsFrozenTarget(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1435)
+-	effect := trial.retained(t)
+-	var acquisition departedSnapshotPacket
+-	for _, packet := range trial.packets {
+-		if packet.Frame == 1441 {
+-			acquisition = packet
+-		}
+-	}
+-	if acquisition.Frame == 0 {
+-		t.Fatal("actual acquisition State3 missing")
+-	}
+-	payload := acquisition.request(t, trial.sources).Marshal()
+-	trial.primary.outboundMu.Lock()
+-	attempt, cancel := context.WithCancel(t.Context())
+-	locked := true
+-	defer func() {
+-		cancel()
+-		if locked {
+-			trial.primary.outboundMu.Unlock()
+-		}
+-	}()
+-	done := make(chan error, 1)
+-	go func() {
+-		done <- trial.primary.handleSelectedAccount(attempt, Plaintext{Payload: payload})
+-	}()
+-	awaitCheckpointPeer(t, func() bool {
+-		trial.primary.mu.Lock()
+-		defer trial.primary.mu.Unlock()
+-		return trial.primary.selectedCore.MissionPublishing
+-	})
+-	if effect.retired.Load() || trial.preferred() != 224 {
+-		t.Fatal("target escaped incomplete acquisition write")
+-	}
+-	cancel()
+-	trial.primary.outboundMu.Unlock()
+-	locked = false
+-	if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
+-		t.Fatal("unexpected interrupted target write", err)
+-	}
+-	// No later C15 settles the frozen acquisition batch or republishes the
+-	// Requested. The same worker owns it through the canceled attempt.
+-	awaitCheckpointPeer(t, func() bool { return trial.preferred() == 32 })
+-}
+-
+-func TestCheckpointPublicPeerCancelWhileScopeLookupBlocked(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	store := trial.main.server.Store.DB()
+-	store.SetMaxOpenConns(1)
+-	transaction, err := store.BeginTx(t.Context(), nil)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	defer transaction.Rollback()
+-	waits := store.Stats().WaitCount
+-	done := make(chan error, 1)
+-	go func() { done <- trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect) }()
+-	// The wait proves the resumer passed its initial operation check and is
+-	// inside peerScope, holding main publication ownership outside a.mu.
+-	awaitCheckpointPeer(t, func() bool { return store.Stats().WaitCount > waits })
+-	trial.activity.mu.Lock()
+-	trial.activity.checkpoint.cancel()
+-	trial.activity.mu.Unlock()
+-	if err := transaction.Rollback(); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := <-done; err != nil {
+-		t.Fatal(err)
+-	}
+-	if trial.preferred() != 224 || !effect.retired.Load() || trial.primary.closed.Load() {
+-		t.Fatal("cancelled effect mutated selector or closed its admitted primary")
+-	}
+-}
+-
+-func TestCheckpointPublicPeerOrdinaryTargetABACannotReviveEffect(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	for _, target := range []int32{224, 32} {
+-		reference := bubbleReference{Ordinal: target, Index: target, Hash: EmptyDefinitionHash, Kind: 1}
+-		if target == 32 {
+-			reference.Hash = 0xee9a1f90
+-		}
+-		if handled, err := trial.primary.publishGeneratedWorldPeer(t.Context(), worldAuthority{Requested: &worldReference{bubbleReference: reference, Peer: &worldPeer{}}}); !handled || err != nil {
+-			t.Fatal("ordinary ABA successor rejected", handled, err)
+-		}
+-	}
+-	trial.main.resourcePublishMu.Lock()
+-	successor := trial.main.publicPeers.Requested
+-	trial.main.resourcePublishMu.Unlock()
+-	if err := trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect); err != nil {
+-		t.Fatal(err)
+-	}
+-	trial.main.resourcePublishMu.Lock()
+-	defer trial.main.resourcePublishMu.Unlock()
+-	if !effect.retired.Load() || trial.main.publicPeers.Requested != successor {
+-		t.Fatal("equal target revived older metadata after ordinary ABA publications")
+-	}
+-}
+-
+-func TestCheckpointPublicPeerRejectsUnownedMetadata(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1423)
+-	for _, malformed := range []string{"owner", "descriptor", "auxiliary", "different target"} {
+-		t.Run(malformed, func(t *testing.T) {
+-			authority := worldAuthority{Requested: &worldReference{bubbleReference: bubbleReference{Ordinal: 32, Index: 32, Hash: 0xee9a1f90, Kind: 1}, Peer: &worldPeer{}}}
+-			source := trial.primary
+-			switch malformed {
+-			case "owner":
+-				authority.Requested.Peer.Owner = 0xfeed
+-			case "descriptor":
+-				authority.Requested.Peer.Record = []byte{1}
+-			case "auxiliary":
+-				source = trial.world
+-			case "different target":
+-				authority.Requested.Index, authority.Requested.Ordinal = 224, 224
+-			}
+-			trial.activity.mu.Lock()
+-			defer trial.activity.mu.Unlock()
+-			if trial.activity.checkpoint.preparePublicPeer(trial.activity, source, &authority) != nil {
+-				t.Fatal("unowned metadata gained a primary publication effect")
+-			}
+-		})
+-	}
+-}
+-
+-func TestCheckpointPublicPeerUnavailableSubsystemDoesNotRetain(t *testing.T) {
+-	// Guard-only fixture: no registry, workers or DB calls are needed when
+-	// the ordinary peer subsystem is absent. Keep a real matching target so
+-	// the no-op is attributable to configuration, not a missing Requested.
+-	reference := worldReference{bubbleReference: bubbleReference{Ordinal: 32, Index: 32, Hash: 0xee9a1f90, Kind: 1}}
+-	for _, server := range []*Server{nil, {}, {Store: &db.Store{}}} {
+-		source := &Session{server: server}
+-		activity := &activityInstance{sockets: [4]*Session{source}}
+-		activity.checkpoint.state = &sceneCheckpoint{current: reference}
+-		if activity.checkpoint.preparePublicPeer(activity, source, &worldAuthority{Requested: &reference}) != nil {
+-			t.Fatal("unavailable ordinary peer subsystem retained a retry timer")
+-		}
+-	}
+-}
+-
+-func TestCheckpointPublicPeerPrivateTargetDoesNotRetain(t *testing.T) {
+-	activity, main, primary, _ := checkpointAuxiliaryTrial(t)
+-	if main.server.WorldHosts == nil {
+-		t.Fatal("private control omitted ordinary peer subsystem")
+-	}
+-	activity.mu.Lock()
+-	defer activity.mu.Unlock()
+-	c := &activity.checkpoint
+-	c.admissionCore, c.admissionGeneration = primary.selectedCore, primary.resourceJoinGeneration
+-	scene, err := destinationPackageScene(primary.selectedCore.Catalog, c.state.current.Index)
+-	if err != nil || scene.Public == nil || *scene.Public {
+-		t.Fatal("Will current72 is not the independent private package scene", err)
+-	}
+-	if c.preparePublicPeer(activity, primary, &worldAuthority{Requested: &c.state.current}) != nil {
+-		t.Fatal("private checkpoint installed a public-world selection effect")
+-	}
+-}
+-
+-func TestCheckpointPublicPeerNewOrdinaryTargetSupersedes(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	// This is an ordinary metadata supersession control. Its accepted target
+-	// is deliberately different; no readiness or native completion is claimed.
+-	authority := worldAuthority{Requested: &worldReference{bubbleReference: bubbleReference{Ordinal: 224, Index: 224, Hash: EmptyDefinitionHash, Kind: 1}, Peer: &worldPeer{}}}
+-	if handled, err := trial.primary.publishGeneratedWorldPeer(t.Context(), authority); !handled || err != nil {
+-		t.Fatal("ordinary successor rejected", handled, err)
+-	}
+-	if err := trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect); err != nil {
+-		t.Fatal(err)
+-	}
+-	if trial.preferred() != 224 || !effect.retired.Load() {
+-		t.Fatal("older operation overwrote newer ordinary Requested")
+-	}
+-}
+-
+-func TestCheckpointPublicPeerRetiredScopeCannotPublish(t *testing.T) {
+-	for _, scope := range []string{"generation", "occurrence", "core"} {
+-		t.Run(scope, func(t *testing.T) {
+-			trial := newCheckpointPeerTrial(t, 1441)
+-			effect := trial.retained(t)
+-			trial.primary.mu.Lock()
+-			switch scope {
+-			case "generation":
+-				trial.primary.resourceJoinGeneration++
+-			case "occurrence":
+-				effect.core.PhaseScenes.occurrence++
+-			case "core":
+-				replacement := *effect.core
+-				replacement.Publication = selectedAccountPublication{}
+-				trial.primary.selectedCore = &replacement
+-			}
+-			trial.primary.mu.Unlock()
+-			if err := trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect); err != nil {
+-				t.Fatal(err)
+-			}
+-			if trial.preferred() != 224 || trial.primary.closed.Load() {
+-				t.Fatal("stale scope mutated selection or closed replacement")
+-			}
+-		})
+-	}
+-}
+-
+-func TestCheckpointPublicPeerNewSelectionRetiresOldEffect(t *testing.T) {
+-	trial := newCheckpointPeerTrial(t, 1441)
+-	effect := trial.retained(t)
+-	trial.main.resourcePublishMu.Lock()
+-	trial.activity.mu.Lock()
+-	acquired := trial.activity.checkpoint.primarySceneAcquired(trial.primary)
+-	trial.activity.mu.Unlock()
+-	if !acquired {
+-		trial.main.resourcePublishMu.Unlock()
+-		t.Fatal("real primary acquisition missing before reselection")
+-	}
+-	trial.main.mu.Lock()
+-	_, err := trial.main.resourceActivity.selectActivity(darkWithinActivity)
+-	trial.main.mu.Unlock()
+-	if err == nil {
+-		err = trial.main.selectMissionInstance(t.Context(), true, 2, darkWithinActivity)
+-	}
+-	trial.main.resourcePublishMu.Unlock()
+-	if err != nil {
+-		t.Fatal("ordinary selection failed", err)
+-	}
+-	fresh, _ := admitTriggerReporter(t, trial.main, t.Name()+"-fresh-primary", 902)
+-	if fresh.selectedCore.Role != SelectedAccountPrimaryStream || fresh.resourceJoinGeneration == effect.generation {
+-		t.Fatal("ordinary C03 did not admit the new generation's primary")
+-	}
+-	scenes, err := loadPackageScenes()
+-	if err != nil || len(scenes[fresh.selectedCore.Catalog]) == 0 {
+-		t.Fatal("new selection lacks authored scenes", err)
+-	}
+-	scene := scenes[fresh.selectedCore.Catalog][0]
+-	reference := phaseSceneReferenceForTest(t, fresh.selectedCore.Catalog, scene.MapBubble*8+scene.StateIndex)
+-	if handled, err := fresh.publishGeneratedWorldPeer(t.Context(), worldAuthority{Requested: &worldReference{bubbleReference: reference}}); !handled || err != nil {
+-		t.Fatal("new primary's ordinary target rejected", handled, err)
+-	}
+-	trial.main.resourcePublishMu.Lock()
+-	successor := trial.main.publicPeers.Requested
+-	trial.main.resourcePublishMu.Unlock()
+-	if err := trial.primary.resumeCheckpointPublicPeer(t.Context(), effect.core, effect); err != nil {
+-		t.Fatal(err)
+-	}
+-	trial.main.resourcePublishMu.Lock()
+-	defer trial.main.resourcePublishMu.Unlock()
+-	if !effect.retired.Load() || trial.main.publicPeers.Generation != fresh.resourceJoinGeneration ||
+-		trial.main.publicPeers.Requested != successor || fresh.closed.Load() {
+-		t.Fatal("old checkpoint escaped real selection retirement or closed new primary")
+-	}
+-}
+--- a/v2/internal/bap/checkpoint_session.go
++++ b/v2/internal/bap/checkpoint_session.go
+@@ -45,7 +45,6 @@
+ 	auxiliaryReloads    map[*Session]checkpointAuxiliaryReload
+ 	expiredAuxiliaries  map[int]*checkpointAuxiliaryExpiry
+ 	party               *missionCheckpointAttempt
+-	publicPeer          *checkpointPublicPeerPublication
+ }
+ type checkpointDelivery struct {
+ 	wipe         checkpointWipePublication
+@@ -70,7 +69,6 @@
+ // cancel retires a completed respawn, launch or closed admission under a.mu.
+ // A completed checkpoint can subsequently arm a new death.
+ func (c *checkpointSession) cancel() {
+-	c.retirePublicPeer(c.publicPeer)
+ 	c.retireCheckpointAuxiliaryRequested()
+ 	if c.timer != nil {
+ 		c.timer.Stop()
+@@ -600,14 +598,10 @@
+ 		plan.Actions = append(plan.Actions, checkpointAction{Kind: "purge", Purge: additionalPurge})
+ 	}
+ 
+-	return true, c.deliverWithPublicPeer(ctx, a, s, plan, c.preparePublicPeer(a, s, report.Authority))
++	return true, c.deliver(ctx, a, s, plan)
+ }
+ 
+ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s *Session, plan checkpointPlan) error {
+-	return c.deliverWithPublicPeer(ctx, a, s, plan, nil)
+-}
+-
+-func (c *checkpointSession) deliverWithPublicPeer(ctx context.Context, a *activityInstance, s *Session, plan checkpointPlan, peer *checkpointPublicPeerPublication) error {
+ 	if c.pending != nil {
+ 		return fmt.Errorf("checkpoint delivery already pending")
+ 	}
+@@ -804,10 +798,6 @@
+ 	*b = copyWire
+ 	s.mu.Unlock()
+ 	c.pending = &checkpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner, resetScene: resetScene}
+-	if peer != nil {
+-		peer.delivery = c.pending
+-		c.installPublicPeer(peer)
+-	}
+ 	return c.flush(ctx, a, s)
+ }
+ 
+--- a/v2/internal/bap/public_world_peers.go
++++ b/v2/internal/bap/public_world_peers.go
+@@ -70,35 +70,13 @@
+ 		return true, err
+ 	}
+ 	s.mu.Lock()
+-	if s.selectedCore == core && core.Role == SelectedAccountPrimaryStream && (authority.Current != nil || authority.Requested != nil) {
+-		if err := s.validatePublicWorldReferences(core, authority); err != nil {
+-			s.mu.Unlock()
+-			return true, err
+-		}
+-		// A validated newer ordinary target supersedes any older checkpoint
+-		// effect even if the following advertisement subsequently fails.
+-		core.Publication.peerRevision++
+-	}
+-	s.mu.Unlock()
+-	return true, s.publishGeneratedWorldPeerLocked(main, core, scope, authority)
+-}
+-
+-// Caller owns main.resourcePublishMu. The scope's account lookup is completed
+-// before entry, so a checkpoint may also hold its activity lock while checking
+-// and committing this metadata. This body performs no BAP write or activity
+-// callback; ordinary and checkpoint targets share the same reference checks.
+-func (s *Session) publishGeneratedWorldPeerLocked(main *Session, core *selectedAccountCore, scope peerPublicationScope, authority worldAuthority) error {
+-	if s.server == nil || s.server.Store == nil || s.server.WorldHosts == nil {
+-		return fmt.Errorf("world peer listener unavailable")
+-	}
+-	s.mu.Lock()
+ 	if s.selectedCore != core {
+ 		s.mu.Unlock()
+-		return fmt.Errorf("world peer admission replaced")
++		return true, fmt.Errorf("world peer admission replaced")
+ 	}
+ 	if err := s.validatePublicWorldReferences(core, authority); err != nil {
+ 		s.mu.Unlock()
+-		return err
++		return true, err
+ 	}
+ 	role, origin := core.Role, core.Join.ServiceToken
+ 	s.mu.Unlock()
+@@ -138,7 +116,7 @@
+ 		}
+ 		descriptor, err := worldwire.ParseJoinDescriptor(reference.Peer.Record)
+ 		if err != nil {
+-			return err
++			return true, err
+ 		}
+ 		key := reference.bubbleReference
+ 		previous, exists := state.References[key]
+@@ -165,20 +143,20 @@
+ 		preferred = state.Requested
+ 	}
+ 	if preferred == nil || preferred.Index < 0 {
+-		return nil
++		return true, nil
+ 	}
+ 	reference, exists := state.References[*preferred]
+ 	if !exists {
+-		return nil
++		return true, nil
+ 	} // Keep the source transport until target is described.
+ 	owner := reference.OwnerService
+ 	if owner == 0 {
+ 		owner = reference.OriginService
+ 	}
+ 	if !live(owner) {
+-		return nil
+-	}
+-	return s.publishOwnedClientPeer(scope, reference.Descriptor.Peer, s.directorPeerNameSnapshot())
++		return true, nil
++	}
++	return true, s.publishOwnedClientPeer(scope, reference.Descriptor.Peer, s.directorPeerNameSnapshot())
+ }
+ 
+ // The selected auxiliary can invalidate an outstanding dial without retiring
+--- a/v2/internal/bap/selected_account_publication.go
++++ b/v2/internal/bap/selected_account_publication.go
+@@ -15,21 +15,19 @@
+ // Contexts and sensor/transport framing are assigned by the owning sender.
+ // This state belongs to one admitted core, never to a reusable socket or room.
+ type selectedAccountPublication struct {
+-	recovery       *selectedAccountReplicationRecovery
+-	leaving        bool                                // Explicit leave drains existing replication without creating load/startup work.
+-	loadBaseline   *selectedAccountPreparedPublication // Replacement baseline must be written before transferred applications.
+-	initial        bool                                // Auxiliary admission owes its first world publication.
+-	entry          bool                                // A published membership owes its private player-entry event.
+-	startup        bool                                // A successful load application must reconsider retained startup input.
+-	loadBacklog    []selectedAccountLoadTransition     // Ordered, unreceived transitions transferred from an earlier manager.
+-	pending        selectedAccountPublicationData
+-	prepared       *selectedAccountPreparedPublication
+-	continuation   *checkpointAuxiliaryContinuation // Optional wake for the same retained checkpoint Requested.
+-	checkpointPeer *checkpointPublicPeerPublication // Same primary target effect, not another publication queue.
+-	peerRevision   uint64                           // Accepted ordinary Current/Requested metadata; checkpoint echoes do not advance it.
+-	timer          *time.Timer
+-	ctx            context.Context
+-	cancel         context.CancelFunc
++	recovery     *selectedAccountReplicationRecovery
++	leaving      bool                                // Explicit leave drains existing replication without creating load/startup work.
++	loadBaseline *selectedAccountPreparedPublication // Replacement baseline must be written before transferred applications.
++	initial      bool                                // Auxiliary admission owes its first world publication.
++	entry        bool                                // A published membership owes its private player-entry event.
++	startup      bool                                // A successful load application must reconsider retained startup input.
++	loadBacklog  []selectedAccountLoadTransition     // Ordered, unreceived transitions transferred from an earlier manager.
++	pending      selectedAccountPublicationData
++	prepared     *selectedAccountPreparedPublication
++	continuation *checkpointAuxiliaryContinuation // Optional wake for the same retained checkpoint Requested.
++	timer        *time.Timer
++	ctx          context.Context
++	cancel       context.CancelFunc
+ }
+ 
+ type selectedAccountPublicationData struct {
+@@ -280,8 +278,6 @@
+ 	p := &core.Publication
+ 	wake := p.continuation
+ 	continuing := s.ownsCheckpointAuxiliaryContinuation(core, wake)
+-	peer := p.checkpointPeer
+-	publishingPeer := s.ownsCheckpointPublicPeer(core, peer)
+ 	if s.selectedCore != core || p.leaving && !continuing || p.prepared != nil && p.prepared.rejected != nil {
+ 		return
+ 	}
+@@ -289,10 +285,6 @@
+ 		// A quarantined source has no ordinary publication context yet. Use
+ 		// its connection lifetime without creating/canceling an ordinary one.
+ 		ctx = wake.ctx
+-	} else if publishingPeer {
+-		// The target may outlive the C15 waiter's context after its frozen
+-		// batch was queued. This wake belongs to the admitted connection.
+-		ctx = checkpointPeerContext(s)
+ 	} else {
+ 		if p.ctx == nil {
+ 			p.ctx, p.cancel = context.WithCancel(ctx)
+@@ -302,7 +294,7 @@
+ 	if p.timer != nil || s.closed.Load() || ctx.Err() != nil {
+ 		return
+ 	}
+-	if !continuing && !publishingPeer && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil {
++	if !continuing && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil {
+ 		return
+ 	}
+ 	delay := selectedAccountPublicationInterval
+@@ -318,12 +310,6 @@
+ 				if p.continuation == wake {
+ 					p.continuation = nil
+ 				}
+-				if p.checkpointPeer == peer {
+-					if peer != nil {
+-						peer.retired.Store(true)
+-					}
+-					p.checkpointPeer = nil
+-				}
+ 			}
+ 			s.mu.Unlock()
+ 			return
+@@ -347,17 +333,6 @@
+ 			s.mu.Unlock()
+ 			if !owned {
+ 				return // Retirement cannot make an old worker close a new owner.
+-			}
+-		}
+-		if publishingPeer {
+-			if err == nil || errors.Is(err, errStoryStreamPending) {
+-				err = s.resumeCheckpointPublicPeer(ctx, core, peer)
+-			}
+-			s.mu.Lock()
+-			owned := s.ownsCheckpointPublicPeer(core, peer)
+-			s.mu.Unlock()
+-			if !owned {
+-				return // A retired worker cannot close a replacement admission.
+ 			}
+ 		}
+ 		if err != nil && !errors.Is(err, errStoryStreamPending) && ctx.Err() == nil && s.conn != nil {
+@@ -697,10 +672,6 @@
+ // Caller holds Session.mu. Retiring this core cancels its scheduling ownership.
+ func (p *selectedAccountPublication) stopScheduling() {
+ 	p.continuation = nil
+-	if p.checkpointPeer != nil {
+-		p.checkpointPeer.retired.Store(true)
+-		p.checkpointPeer = nil
+-	}
+ 	if p.cancel != nil {
+ 		p.cancel()
+ 	}
+@@ -765,7 +736,7 @@
+ 		mergeTowerMembership(earlier, delta)
+ 		delta = *earlier
+ 	}
+-	if p.continuation == nil && p.checkpointPeer == nil && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil && p.timer != nil {
++	if p.continuation == nil && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil && p.timer != nil {
+ 		p.timer.Stop()
+ 		p.timer = nil
+ 	}

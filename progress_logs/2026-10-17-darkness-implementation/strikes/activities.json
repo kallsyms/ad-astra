@@ -1,0 +1,971 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "ordinary_strike_kind_count": 14,
+  "status": "Offline controls/recovery implemented for14 ordinary kinds and existing variants; targeted candidate6 Undying native passed lower restriction plus actual upper death/reset/rearm/control. Other native boundaries and original-writer limits remain explicitly scoped per activity.",
+  "scope": "14 ordinary kinds, four separate Taken catalogs and existing Sleeper/Sword/Chaperone/Hunger variants; difficulty aliases retain existing per-node level/selection/modifiers",
+  "controls": {
+    "restriction": "Named shared managed policy writes proved F34 B0 only. B0 plus current native map==F16 MapBubble selects the installed Darkness respawn delay. Other F34 fields are preserved.",
+    "reset": "Shared runtime owns clear-before-reset, timer separation and fresh-ready/Playing rearm; lane callbacks describe desired encounter state rather than interruption status.",
+    "normal_death": "Every production event has checkpointWipe. Explicit false cannot pause progression even if solo:true or teamWipe:true. Undefined historical fallback stays within original interruption phases; newly covered phases demand explicit true.",
+    "retail_limits": "Private slices, checkpoint registration, visual darkness and minimum respawn scalar do not establish a retail zone. Preserved target-map masks remain visible as uncertainties, not claimed correct retail off.",
+    "difficulty": "PS3 1.24/Taken King: Bungie 2015-08-27 states Nightfall wipes no longer send the fireteam to Orbit. No generic Year1 restart table or blanket Heroic rule applied.",
+    "difficulty_source": "https://www.bungie.net/7/en/News/article/13430/7_Bungie-Weekly-Update---08272015",
+    "cancellation": "Qualified marked revive clears only current-scene/current-epoch interruption; exact live observations, carry authorization, timers and controllers survive. Ordinary teammate respawn preserves the surviving attempt."
+  },
+  "shared_contract": "../shared-re/control-contract.json",
+  "prior_audit": "../../2026-10-17-dialogue-darkness-audit/strikes/activities.json",
+  "source_closure": "../../2026-10-17-dialogue-darkness-audit/source-inventory/source-summary.json",
+  "activities": [
+    {
+      "kind": "blighted-chalice",
+      "title": "Blighted Chalice",
+      "catalog": "blighted-chalice",
+      "ordinary_node": 335,
+      "director_selection": {
+        "activity_hash": "0x78882a7c",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d54fdb",
+      "scenario_sha256": "30f9146f3597c6be49cc903c4ef3e6648a5ddd8880d56e3938ced65f5820a894",
+      "same_catalog_registered_alias_nodes": [
+        87,
+        327,
+        335,
+        336
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "pits",
+          "current_index": 112
+        },
+        {
+          "scene": "wormway",
+          "current_index": 40
+        },
+        {
+          "scene": "wisdom",
+          "current_index": 104
+        },
+        {
+          "scene": "shrine",
+          "current_index": 72
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Circle/wormway40 retains restriction: its geographic subtitle coexists with the shield-bar skull. Hall of Wisdom104/hunt is explicitly on. Hall publication keeps F16 MapBubble13 while retaining phase4/hash/spawn selectors and F32 Shrine target9. Added Circle/Wisdom current-scene checkpoints and earned hunt recovery; three deposited Husks survive retry. Pits earned hunt retains current lifetime map14 after the three Husks/opened door, preserving independent Circle waypoint5; the ordinary Enter the Circle of Bones objective still has a skull before its Circle banner.",
+      "prior_retail_boundary_contract": "No precise installed zone boundary established by reviewed references. Shadow Touched/blight recovery and movement debuffs are not Darkness Zone respawn policy.",
+      "retail_reference": null,
+      "retail_crossrefs": [
+        {
+          "url": "https://www.destinypedia.com/Blighted_Chalice",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "modern April Update D1 article; exact installed timing not implied",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://destinygamewiki.com/wiki/Blighted_Chalice",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "Mechanics account last modified March 16 2017; later SIVA rewards excluded",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=gRMuv8Ikcfw",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "LaserBolt, April 12 2016",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        },
+        {
+          "url": "https://www.forbes.com/sites/davidthier/2016/04/14/grading-destinys-new-strike-the-blighted-chalice/",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "April 14 2016",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        }
+      ],
+      "additional_retail_evidence": "retail-evidence.json",
+      "variants": [],
+      "unresolved": [
+        "Paired retail fullframes and shield crops show continued restriction in Circle and positive Hall entry; exact subtitle-widget-to-B0 code and precise entry volume remain unjoined. Regional caption alone was rejected as off evidence.",
+        "Pits and Shrine exact entry/exit controls beyond the managed phase reconstruction remain unresolved."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche"
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "title": "Cerberus Vae III",
+      "catalog": "cerberus-vae-iii",
+      "ordinary_node": 302,
+      "director_selection": {
+        "activity_hash": "0x030ef565",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d000f1",
+      "scenario_sha256": "9c06093f9bf9ed8d4571e1000295d717d89523a890f1f2ed8050e17ff1e15323",
+      "same_catalog_registered_alias_nodes": [
+        81,
+        302,
+        311
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "trenchworks",
+          "current_index": 80
+        },
+        {
+          "scene": "land-tank",
+          "current_index": 184
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Completed Trenchworks travel explicitly off; 2015 Vanguard Legacy source shows ordinary bar immediately after Goliath and while boarding, then interior skull. Earned ordinary/Taken travel recovery preserves Goliath/Gate Lord and earlier clears.",
+      "prior_retail_boundary_contract": "2014 strike walkthrough explicitly places entry after the access tunnel, when the guard objective begins. Exact exit after Goliath and final-arena reentry are unresolved.",
+      "retail_reference": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-04-mars-26/strike-05-cerberus-vae-iii/",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/cerberus-vae-iii",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-27",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-04-mars-26/strike-05-cerberus-vae-iii/",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [
+        {
+          "catalog": "cerberus-vae-iii-taken",
+          "policy": "separate outpost/lure/Gate Lord path; restriction does not import Goliath gates"
+        }
+      ],
+      "unresolved": [
+        "Original ordinary post-Goliath off and interior on have primary support; exact collision planes and Taken Gate Lord-specific retail parity are unresolved."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../ttk-special-story/strike-retail-support.json"
+    },
+    {
+      "kind": "devils-lair",
+      "title": "Devils\u2019 Lair",
+      "catalog": "devils-lair",
+      "ordinary_node": 299,
+      "director_selection": {
+        "activity_hash": "0xfbfdf050",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80cb80a8",
+      "scenario_sha256": "292b6e2b81aaf7690ee47e333d71715273373fb7fb64a90ba3d2fd771651b8da",
+      "same_catalog_registered_alias_nodes": [
+        78,
+        299,
+        308
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "refinery",
+          "current_index": 152
+        },
+        {
+          "scene": "blast",
+          "current_index": 16
+        },
+        {
+          "scene": "lair",
+          "current_index": 168
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Explicit off during earned reach_blast/reach_lair; defense, Walker and Sepiks entries on. Ordinary retail plain shield bars on both travel legs and subsequent Darkness entries corroborate this ordering. Modern pending death preserves actual squad/health witnesses. Historical direct fixtures use factual solo:true.",
+      "prior_retail_boundary_contract": "Original walkthrough explicitly places entry inside the Refinery before the first crossfire; no exact exit volume or later zone boundaries recovered.",
+      "retail_reference": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-01-earth-26/strike-01-the-devil-s-lair/",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-devils-lair",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2016-05-25",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-01-earth-26/strike-01-the-devil-s-lair/",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "Original Destiny, page dated September 11 2014",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "Exact collision planes/original writer remain unrecovered. Earned travel phases are bounded reconstruction anchors supported by ordinary2014 footage, not exact PS3 1.24 coordinate claims."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../earth-moon-story/strike-retail-support.json"
+    },
+    {
+      "kind": "dust-palace",
+      "title": "Dust Palace",
+      "catalog": "dust-palace",
+      "ordinary_node": 301,
+      "director_selection": {
+        "activity_hash": "0x030ef566",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d000cb",
+      "scenario_sha256": "1540d70bd8fcc67d107ae69501c92525a4780f63d34bba4f8ba30f7c49d109f5",
+      "same_catalog_registered_alias_nodes": [
+        80,
+        301,
+        310
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "palace",
+          "current_index": 0
+        },
+        {
+          "scene": "overwatch",
+          "current_index": 136
+        },
+        {
+          "scene": "cortex",
+          "current_index": 40
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Earned Palace/Overwatch travel recovery preserves door count and restores only current-scene doors, fixing cold Overwatch absent-device failure. Palace/Overwatch travel explicitly off; ordinary primary footage now supports both earlier Palace door2 off/reentry and final Overwatch gate off/Cortex reentry. Separate Taken source path retained; parity remains qualified.",
+      "prior_retail_boundary_contract": "Strike-specific archived guide places a Darkness Zone in the Cortex after opening the gate. Buried City story pages share the map but are explicitly excluded as strike evidence.",
+      "retail_reference": "https://game.lhg100.com/Article/tvgame/allvideogametwo/201512/7504.html",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-dust-palace",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-26",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://blog.playstation.com/2014/09/04/destiny-dust-palace-video-walkthrough/",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=W6eFgqDnK7M",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://www.gamerevolution.com/?p=65396",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://game.lhg100.com/Article/tvgame/allvideogametwo/201512/7504.html",
+          "role": "Strike-specific Darkness Zone wording",
+          "version": "D1 original route; modern/reposted page caveat where stated",
+          "limits": "Qualitative location is not an exact installed volume or wire predicate."
+        }
+      ],
+      "additional_retail_evidence": "dust-palace-door2-followup.json",
+      "variants": [
+        {
+          "catalog": "dust-palace-taken",
+          "policy": "separate installed branch policies and catalog; same restriction factory and earned-door retry"
+        }
+      ],
+      "unresolved": [
+        "Primary source now resolves earlier door2 presentation: skull422 -> full ordinary bars423/424/430 -> Overwatch skull451/Darkness banner455. Finalgate622 -> ordinary623/624 -> Cortex635 remains independently retained. Numeric scene join is semantic/source-qualified, not captured retail C15. Exact original writer/plane and Taken/installed1.24 timing parity remain unresolved."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../venus-mars-story/strike-retail-support.json"
+    },
+    {
+      "kind": "echo-chamber",
+      "title": "Echo Chamber",
+      "catalog": "echo-chamber",
+      "ordinary_node": 294,
+      "director_selection": {
+        "activity_hash": "0x4328fcca",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80fe014b",
+      "scenario_sha256": "e2184d27eddd8c4bd86ad7a30760b614dc20ac81d2ce11542cca05bcffd53b6e",
+      "same_catalog_registered_alias_nodes": [
+        89,
+        283,
+        294,
+        322
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "campus",
+          "current_index": 168
+        },
+        {
+          "scene": "steps",
+          "current_index": 104
+        },
+        {
+          "scene": "tracker",
+          "current_index": 200
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Pending modern wipe preserves actual moving walls and earned damage-window deadline; marked cancellation emits nothing. Fresh C06/earned Playing fixture checks semantic foreign-Current off publication and no native arm under future-map mismatch. Earned Campus and Steps travel explicitly clear managed restriction; final northern discharge/plain route and admitted arena rearm have primary2015 support.",
+      "prior_retail_boundary_contract": "Reviewed D1 guides do not pin an exact Darkness Zone entry. Carry death recovery and moving-wall relocation do not independently prove zone state. Bungie\u2019s current Echo respawn known-issue page explicitly excludes PS3/360, so it is not installed1.24 proof.",
+      "retail_reference": null,
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/echo-chamber",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-31",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-echo-chamber-strike-find-relics-beat-restorative-mind",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=hW721RU7giI",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://help.bungie.net/hc/en-us/articles/360048720912-Legacy-Support-for-Destiny-1-Known-Issues",
+          "role": "Excluded platform mismatch example",
+          "version": "Current Bungie legacy known issues",
+          "limits": "Page explicitly applies to PS4/XboxOne, not PS3/360; Echo gate respawn issue is not proof for installed1.24."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "Final northern discharge503 -> Enter Echo plain520/590 -> arena skull610 is directly source-supported. Southern travel retains prior effective off explicitly; exact first-three deposits and intervening on/off volumes inside the broad carry phase remain unresolved. Carry is not blanket off: source440/480/500 skull positives."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../ttk-special-story/strike-retail-support.json"
+    },
+    {
+      "kind": "fallen-saber",
+      "title": "Fallen S.A.B.E.R.",
+      "catalog": "fallen-saber",
+      "ordinary_node": 285,
+      "director_selection": {
+        "activity_hash": "0x020bca3c",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80cb8512",
+      "scenario_sha256": "39412cc0328046c9feaa2ff5470c3650a561489d05b98c6bc3b822d1548d7935",
+      "same_catalog_registered_alias_nodes": [
+        72,
+        280,
+        285,
+        287,
+        319
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "warsat",
+          "current_index": 120
+        },
+        {
+          "scene": "bunker",
+          "current_index": 128
+        },
+        {
+          "scene": "arena",
+          "current_index": 40
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Positive early Grottos, post-Warsat/hatch and old-Mine post-discharge restriction. After accepted deposit, reach_arena lifetime retains current Mine map16 while F32 crypt target5, phase4/hash and all spawn fields remain authored. Earned Bunker retry keeps exits open without replaying coolant/carry. Modern pending death and ordinary teammate respawn preserve live download/carry authorization.",
+      "prior_retail_boundary_contract": "Reviewed D1 walkthrough/transcript does not fix a precise Darkness Zone entry/exit. Warsat failure deadline, private bunker entry, and boss entry are separate candidate boundaries, not proven restriction switches.",
+      "retail_reference": null,
+      "retail_crossrefs": [
+        {
+          "url": "https://www.destinypedia.com/Fallen_S.A.B.E.R.",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "undated modern D1/D2 composite page; use D1 Zavala/Ghost/Rasputin transcript only",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-fallen-saber-strike-defend-warsat-destroy-saber-2",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "Prima, September 18 2015",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        },
+        {
+          "url": "https://game.lhg100.com/Article/tvgame/allvideogametwo/201512/27447.html",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "2015 TTK walkthrough mirror; later Twinfinite canonical update date is not original publication proof",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        }
+      ],
+      "additional_retail_evidence": "retail-evidence.json",
+      "variants": [
+        {
+          "catalog": "fallen-saber",
+          "nodes": [
+            286
+          ],
+          "policy": "Sleeper quest keeps existing quest requirements; same managed restriction/recovery"
+        }
+      ],
+      "unresolved": [
+        "Exact collision plane between Mine and Bunker WAR4 remains unrecovered; old-scene LOCATE THE BREACH SITE+skull source815s directly grounds continuous post-discharge restriction. Sleeper-specific retail parity is not independently captured."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../earth-moon-story/strike-retail-support.json"
+    },
+    {
+      "kind": "nexus",
+      "title": "The Nexus",
+      "catalog": "nexus",
+      "ordinary_node": 306,
+      "director_selection": {
+        "activity_hash": "0xc43c973a",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80fe00bf",
+      "scenario_sha256": "a9de599f17811666ebc15cb57c31599c506034d906193b2f3a149d3afed54644",
+      "same_catalog_registered_alias_nodes": [
+        85,
+        306,
+        315
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "engineering",
+          "current_index": 56
+        },
+        {
+          "scene": "dig_site",
+          "current_index": 40
+        },
+        {
+          "scene": "ruins",
+          "current_index": 216
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Primary ordinary source supports earned N/GEN travel on with current lifetime map7 while F32 Dig waypoint5 remains. Actual Dig Site travel explicitly off, then Nexus Ruins on. Current Engineering/Dig recovery preserves the three Servitors and rejects stale epochs; completed Engineering scene reentry republishes the earned current-map objective.",
+      "prior_retail_boundary_contract": "2014 walkthrough explicitly places Darkness Zone entry at the large N/Gen Servitor room. Later exact exit/reentry boundaries are unresolved.",
+      "retail_reference": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/strike-04-the-nexus/",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-nexus",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-27",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/strike-04-the-nexus/",
+          "role": "2014 route, Servitor and Darkness-entry cross-check",
+          "version": "2014 original strike",
+          "limits": "Wave differences versus current reconstruction are not cue IDs."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "Exact source collision planes remain unrecovered; room admission/earned phases reconstruct primary ordinary skull/plain-bar ordering."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../venus-mars-story/strike-retail-support.json"
+    },
+    {
+      "kind": "shadow-thief",
+      "title": "The Shadow Thief",
+      "catalog": "shadow-thief",
+      "ordinary_node": 305,
+      "director_selection": {
+        "activity_hash": "0xb89b6528",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d4c0bc",
+      "scenario_sha256": "09068a2ef32052653716287d730621dc84a8c4b0e393bc2a8a5057e1a9e19560",
+      "same_catalog_registered_alias_nodes": [
+        84,
+        284,
+        305,
+        314,
+        326
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "launch-tubes",
+          "current_index": 24
+        },
+        {
+          "scene": "warrens",
+          "current_index": 64
+        },
+        {
+          "scene": "ketch",
+          "current_index": 56
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Added launch-tubes/approach current-scene checkpoint at installed phase0. New interruption requires explicit checkpointWipe:true; retry uses the existing launch encounter constructor.",
+      "prior_retail_boundary_contract": "Reviewed original strike guide/transcript supplies encounter order but not a reliable exact zone boundary. Boarding/retreat checkpoints cannot be relabelled as Darkness switches.",
+      "retail_reference": null,
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-shadow-thief",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-28",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.tentonhammer.com/guides/shadow-thief-strike-guide-and-tips-destiny",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "May 28 2015, updated March 13 2016",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "No exact original restriction producer or Taniks/Walker off volume recovered. Optional-cohort gates and Ketch scene ownership are not restriction evidence."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche"
+    },
+    {
+      "kind": "shield-brothers",
+      "title": "Shield Brothers",
+      "catalog": "shield-brothers",
+      "ordinary_node": 291,
+      "director_selection": {
+        "activity_hash": "0xbdbb8a41",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "8127009f",
+      "scenario_sha256": "8233bb64a471e198359cd40383e4543d7cea8202d06d49552afc63fc3a13cfee",
+      "same_catalog_registered_alias_nodes": [
+        74,
+        282,
+        291,
+        293,
+        321
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "hold",
+          "current_index": 96
+        },
+        {
+          "scene": "deck",
+          "current_index": 88
+        },
+        {
+          "scene": "narthex",
+          "current_index": 80
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Primary2015 first-room and post-tank skull presentation supports continuous travel. Hold deck-objective uses current map12; deck arena-objective current map11; all phase/hash/spawn fields and F32 targets preserved. Deck recovery retains tank clear.",
+      "prior_retail_boundary_contract": "D1-specific walkthrough calls the first Dantalion ship room a Darkness Zone. This is modern secondary evidence, not an exact installed entry volume. Fire gate damage and Narthex explosives are separate systems.",
+      "retail_reference": "https://www.destinypedia.com/Shield_Brothers",
+      "retail_crossrefs": [
+        {
+          "url": "https://commons.ishtar-collective.net/t/shield-brothers/396",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-05-08; Commons community transcript, not curated Ishtar entry",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-shield-brothers-strike-destroy-goliath-kill-bond-brothers",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://www.destinypedia.com/Shield_Brothers",
+          "role": "Strike-specific Darkness Zone wording",
+          "version": "D1 original route; modern/reposted page caveat where stated",
+          "limits": "Qualitative location is not an exact installed volume or wire predicate."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [
+        {
+          "catalog": "shield-brothers",
+          "nodes": [
+            292
+          ],
+          "policy": "Chaperone keeps shotgun qualification; same managed restriction/recovery"
+        }
+      ],
+      "unresolved": [
+        "Exact collision plane and Chaperone-specific retail presentation are not independently captured."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "retail-evidence.json"
+    },
+    {
+      "kind": "summoning-pits",
+      "title": "The Summoning Pits",
+      "catalog": "summoning-pits",
+      "ordinary_node": 304,
+      "director_selection": {
+        "activity_hash": "0x0ca436da",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d4c07f",
+      "scenario_sha256": "5c369d428a399ac58e9c23457fdfa0fad1de9beed1b8f911a464afd19080859d",
+      "same_catalog_registered_alias_nodes": [
+        83,
+        304,
+        313
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "gatehouse",
+          "current_index": 96
+        },
+        {
+          "scene": "route-5",
+          "current_index": 40
+        },
+        {
+          "scene": "pits",
+          "current_index": 112
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Pre-Ghost deploy-ghost explicitly off; earned Ghost-defense on corroborated by primary ordinary tutorial/skull/banner. Gatehouse/lower-hall recovery preserves earned gate. Map5 uses actual common registry.",
+      "prior_retail_boundary_contract": "D1 walkthrough places the first Darkness Zone after the early leveled-enemy room, near the Gatehouse lock. This is a later wiki account; numeric entry/exit volumes remain unresolved.",
+      "retail_reference": "https://www.destinypedia.com/The_Summoning_Pits/Walkthrough",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-summoning-pits",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2016-03-15",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-02-the-moon-26/strike-02-the-summoning-pits/",
+          "role": "2014 gate/Phogoth order cross-check",
+          "version": "2014 original strike",
+          "limits": "Does not explicitly name a Darkness boundary."
+        },
+        {
+          "url": "https://www.destinypedia.com/The_Summoning_Pits/Walkthrough",
+          "role": "Strike-specific Darkness Zone wording",
+          "version": "D1 original route; modern/reposted page caveat where stated",
+          "limits": "Qualitative location is not an exact installed volume or wire predicate."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "Exact pre-Ghost interaction-versus-volume producer remains unrecovered. Post-gate old-room skull directly corroborates existing phase2/Map12 reach-phogoth; only actual route5 admission uses phase3/Map5 reach-pits."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "retail-evidence.json"
+    },
+    {
+      "kind": "sunless-cell",
+      "title": "The Sunless Cell",
+      "catalog": "sunless-cell",
+      "ordinary_node": 288,
+      "director_selection": {
+        "activity_hash": "0x920d685b",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "81270086",
+      "scenario_sha256": "6143506075496b29521a1abf87e7439958e8ac25b0ce55349f8daf2fa0b8b974",
+      "same_catalog_registered_alias_nodes": [
+        73,
+        281,
+        288,
+        290,
+        320
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "founts",
+          "current_index": 0
+        },
+        {
+          "scene": "asylum",
+          "current_index": 136
+        },
+        {
+          "scene": "crypts",
+          "current_index": 24
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Founts phase0 recovery covers ordinary/Sword. Earned Founts approach keeps current lifetime0 and earned Asylum travel current17; complete phase/hash/spawn fields and all F32 rows unchanged. Completed Founts retry/reentry now reopens earned door AND republishes earned Playing objective, fixing a cold reset left at Initial. Cleared Wizards/runes/defense stay earned.",
+      "prior_retail_boundary_contract": "Darkblade\u2019s unlit arena is visual darkness, not independent evidence for Darkness Zone entry. Reviewed ordinary guide/transcript gives no exact restriction boundary.",
+      "retail_reference": null,
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-sunless-cell",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-03-17",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-sunless-cell-strike-beat-darkblade",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [
+        {
+          "catalog": "sunless-cell",
+          "nodes": [
+            289
+          ],
+          "policy": "Sword quest keeps Warden/Alak-Hul credit policy; Founts recovery tested independently"
+        }
+      ],
+      "unresolved": [
+        "Primary2015 source shows continued skull through Founts exit300/310 and completed Asylum Track the Darkblade770/door800/Crypts830. Exact planes and Sword-specific retail parity are not independently captured. Native trial6 independently places completed Asylum travel at Current136."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "retail-evidence.json"
+    },
+    {
+      "kind": "undying-mind",
+      "title": "The Undying Mind",
+      "catalog": "undying-mind",
+      "ordinary_node": 303,
+      "director_selection": {
+        "activity_hash": "0x030ef564",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80d0013b",
+      "scenario_sha256": "ce0f1963e5b9cfeca1e017b844841119962cb741ee5308d8fda4c5ade225b464",
+      "same_catalog_registered_alias_nodes": [
+        82,
+        303,
+        312
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "lower",
+          "current_index": 104
+        },
+        {
+          "scene": "upper",
+          "current_index": 200
+        },
+        {
+          "scene": "boss-room",
+          "current_index": 88
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Restriction continues through earned lower travel; its F16 current map stays13 while F32 target remains25. Added lower travel recovery at the existing lower default spawn: restore open earned gate and upper objective, no replayed lower waves. Corroborated Oculator terminal clears restriction; independently earned final-room admission rearms before preboss Vex.",
+      "prior_retail_boundary_contract": "Original Prima guide explicitly says the zone ends after the Divisive Oculator dies, then resumes just before the final-room Vex fight. This gives a strong off/on contract; the installed producer and numeric volumes remain unknown.",
+      "retail_reference": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/expansion-i-dark-below/strikes/strike-the-undying-mind",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-undying-mind",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-28",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/expansion-i-dark-below/strikes/strike-the-undying-mind",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": "Dark Below guide text, currently republished archive",
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://gameinformer.com/b/features/archive/2014/12/07/full-video-playthrough-of-destiny-39-s-the-undying-mind-strike",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": null,
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [
+        {
+          "catalog": "undying-mind-taken",
+          "nodes": [
+            298
+          ],
+          "policy": "own polyps/necromancer progression; same bounded Oculator off/final on reconstruction"
+        },
+        {
+          "catalog": "undying-mind-taken",
+          "nodes": [
+            297
+          ],
+          "policy": "Hunger Pangs preserves required Morgath quest terminal and credits; no ordinary-route claim"
+        }
+      ],
+      "unresolved": [
+        "Original retail writer opcode/volume remains unrecovered. Source admission reconstructs guide final entry. Native lower restriction and upper death/reset/rearm/control passed; actual lower death, Oculator OFF and final-room ON remain pending.",
+        "Taken/Hunger use their own source catalogs and actor requirements; ordinary guide off/on is an explicit shared reconstruction policy, not independently captured Taken retail parity."
+      ],
+      "native_status": "Candidate6 targeted native PASS for lower104 restriction and actual upper200 enemy death/reset/rearm/control. Oculator OFF/final ON and actual lower death remain untested; no fullstrike replay.",
+      "native_evidence": [
+        "native-undying-run1/receipt.json",
+        "native-undying-run2/receipt.json"
+      ]
+    },
+    {
+      "kind": "will-of-crota",
+      "title": "Will of Crota",
+      "catalog": "will-of-crota",
+      "ordinary_node": 300,
+      "director_selection": {
+        "activity_hash": "0xfbfdf053",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80cb8120",
+      "scenario_sha256": "e42e4bfa3336eed5f3b4c86044058e37fce306741e5a5a47df6bebb914749d0e",
+      "same_catalog_registered_alias_nodes": [
+        79,
+        279,
+        300,
+        309,
+        318
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "terrestrial",
+          "current_index": 72
+        },
+        {
+          "scene": "jovian",
+          "current_index": 80
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Verified public Skywatch route clears; earned Terrestrial reach_jovian explicitly clears, supported by full visible plain bar in old return corridor. Jovian entry on before closed roller door is positively shown. Existing quest/pursuit reconstruction retains its source requirements.",
+      "prior_retail_boundary_contract": "Original Dark Below walkthrough explicitly places entry inside Terrestrial Complex. Skywatch is a distinct public travel interval; no exact installed zone-off/on producer recovered.",
+      "retail_reference": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-i-the-dark-below-26/strike-01-the-will-of-crota/",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/will-of-crota",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-29",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-i-the-dark-below-26/strike-01-the-will-of-crota/",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "Dark Below account; site date predates DLC and is not a reliable publication date",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=XQb48jXmVfE",
+          "role": "Original/TTK encounter ordering cross-check reused from population audit",
+          "version": "Rifle Gaming, December 10 2014",
+          "limits": "No numeric cue mapping; do not transfer quest, Heroic or later-version timing."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [],
+      "unresolved": [
+        "Plain-bar return corridor corroborates completed Terrestrial travel off; source also suggests an earlier outdoor off interval, still under bracket review. Exact source collision plane remains unrecovered."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "../earth-moon-story/strike-retail-support.json"
+    },
+    {
+      "kind": "winters-run",
+      "title": "Winter\u2019s Run",
+      "catalog": "winters-run",
+      "ordinary_node": 307,
+      "director_selection": {
+        "activity_hash": "0xc43c9739",
+        "activity_type": "0xf502dd07"
+      },
+      "scenario": "80fe00e1",
+      "scenario_sha256": "b404353db3de7a3c124fe4d51f776f5cce1cab70c828509e0878136d19fd02b0",
+      "same_catalog_registered_alias_nodes": [
+        86,
+        307,
+        316
+      ],
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "managed_scene_candidates": [
+        {
+          "scene": "winters_lair",
+          "current_index": 184
+        },
+        {
+          "scene": "dock",
+          "current_index": 48
+        },
+        {
+          "scene": "ash_coves",
+          "current_index": 8
+        },
+        {
+          "scene": "arena",
+          "current_index": 176
+        }
+      ],
+      "phase_contract": "Exact phase predicates are named in the policy source; shared runtime also requires actual current scene, admission/epoch/readiness and matching F16 map. Scene membership alone never turns restriction on.",
+      "implementation": "Incoming lair_approach24 off; actual first cave fight winters_lair184 on with current lifetime map23, preserving complete phase/hash/spawn and waypoint fields. Actual cave/Ash and Taken completed-dock recovery retain earned gates.",
+      "prior_retail_boundary_contract": "D1 walkthrough explicitly places the first zone inside the caves before Cinders. Modern page also contains a separate Taken route; only the original section is used.",
+      "retail_reference": "https://www.destinypedia.com/Winter's_Run/Walkthrough",
+      "retail_crossrefs": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/winters-run",
+          "role": "Paraphrased dialogue order and event anchors",
+          "version": "2017-01-27",
+          "limits": "Order, alternatives and rough narrative anchors only; no exact delay, numeric controller or installed1.24 media identity. Later recordings require original-version cross-check."
+        },
+        {
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/strike-winters-run",
+          "role": "Contemporary/original encounter ordering cross-check reused from population audit",
+          "version": "Original Destiny Signature Series guide, currently republished archive",
+          "limits": "Guide mechanics are not recovered original script or audio scheduling."
+        },
+        {
+          "url": "https://www.destinypedia.com/Winter's_Run/Walkthrough",
+          "role": "Strike-specific Darkness Zone wording",
+          "version": "D1 original route; modern/reposted page caveat where stated",
+          "limits": "Qualitative location is not an exact installed volume or wire predicate."
+        }
+      ],
+      "additional_retail_evidence": null,
+      "variants": [
+        {
+          "catalog": "winters-run-taken",
+          "nodes": [
+            88,
+            328,
+            337
+          ],
+          "policy": "own Taken populations, Nixis and optional arena_taken phase; same explicit managed recovery rules"
+        }
+      ],
+      "unresolved": [
+        "Ordinary source shows active dock skull680, earned Track the Archon Priest visible plain bar690/695, Ash Coves skull730. Completed dock travel explicitly off; actual Ash on. Exact planes and Taken-specific retail parity remain unresolved."
+      ],
+      "native_status": "pending root-approved integrated candidate and targeted reservation; no native run performed for this implementation tranche",
+      "retail_support_receipt": "retail-evidence.json"
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+PS3 1.24 bounded C15 Flags producer and same-target retry evidence. Read-only/noanalysis; project changes discarded.
+Ghidra program SHA e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206.
+Registers-save-call normalization is analysis-only and does not change the inspected ELF bytes.
+
+
+### flags-transition-writer.log
+program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206
+Temporary analysis normalization; discard project changes.
+normalize 00352140 old=48a46989 target=00d98ac8
+normalize 00352144 old=48a469e1 target=00d98b24
+FUNCTION 00352138 END 003525f0
+
+
+### same-target-retry
+FUNCTION 00353a94 END 00353c7c
+
+void inspect_00353a94(int param_1)
+
+{
+  int iVar4;
+  undefined8 uVar1;
+  undefined8 uVar2;
+  int iVar5;
+  int iVar6;
+  longlong lVar3;
+  longlong lVar7;
+  longlong lVar8;
+  char cVar9;
+  undefined1 auStack_50 [4];
+  undefined1 auStack_4c [76];
+
+  cVar9 = '\0';
+  iVar4 = FUN_00213e58(auStack_50);
+  if ((iVar4 != 0) && (*(int *)(iVar4 + 4) == *(int *)PTR_DAT_018f0b70)) {
+    cVar9 = *(char *)(iVar4 + 8);
+  }
+  func_0x003536f8(param_1);
+  func_0x00353248(param_1);
+  uVar1 = FUN_0033502c(1,1);
+  uVar2 = FUN_00335940(1,1);
+  iVar4 = FUN_00126e54();
+  iVar4 = *(int *)(iVar4 + 0x30);
+  iVar5 = FUN_00126e54();
+  lVar7 = *(longlong *)(iVar5 + 0x38);
+  iVar5 = *(int *)(param_1 + 0x1d8);
+  lVar8 = *(longlong *)(param_1 + 0x1e0);
+  if ((*(char *)(param_1 + 0x141) != '\0') && (iVar6 = FUN_00335a54(uVar1), iVar6 != 0)) {
+    if ((iVar4 < 0) || (iVar5 < iVar4)) {
+      if ((-1 < lVar7) && (lVar8 != 0)) {
+        lVar3 = DAT_01a1d678;
+        if (DAT_01a1d670 == '\0') {
+          lVar3 = FUN_00106618();
+        }
+        if (lVar7 <= lVar3 - lVar8) {
+          FUN_00343020(uVar1,uVar2);
+          goto LAB_00353c5c;
+        }
+      }
+      iVar4 = FUN_00126c74();
+      if (((*(char *)(iVar4 + 0x87) == '\0') || (iVar4 = FUN_0035b398(1), iVar4 != 0)) &&
+         (iVar4 = FUN_0035b584(1), iVar4 == 0)) {
+        FUN_00342f08(uVar1,uVar2);
+        FUN_00352138(param_1,*(undefined1 *)(param_1 + 0x89),*(undefined4 *)(param_1 + 0x130),
+                     auStack_4c);
+        *(int *)(param_1 + 0x1d8) = iVar5 + 1;
+        if ((lVar8 == 0) && (lVar8 = DAT_01a1d678, DAT_01a1d670 == '\0')) {
+          lVar8 = FUN_00106618();
+        }
+        *(longlong *)(param_1 + 0x1e0) = lVar8;
+        *(int *)(param_1 + 0x5ac) = (int)uVar1;
+        *(int *)(param_1 + 0x5a8) = *(int *)(param_1 + 0x5a8) + 1;
+      }
+    }
+    else {
+      FUN_00342f94(uVar1,uVar2);
+    }
+  }
+LAB_00353c5c:
+  if (cVar9 == '\0') {
+    func_0x00352968(param_1);
+  }
+  FUN_003525f0(param_1);
+  return;
+}
+
+ (GhidraScript)
+normalize 00353700 old=48a453d1 target=00d98ad0
+normalize 00353704 old=48a45421 target=00d98b24
+
+### exact same mode/index/hash retry arguments
+force_dump 00353b94 00353c94 center=00353c14
+   00353b94  bne 0x00353b9c
+      ref CONDITIONAL_JUMP -> 00353b9c
+   00353b98  bl 0x00106618
+   00353b9c  subfc r3,r28,r3
+   00353ba0  cmpd r3,r25
+   00353ba4  blt 0x00353bb8
+      ref CONDITIONAL_JUMP -> 00353bb8
+   00353ba8  ori r3,r29,0x0
+   00353bac  ori r4,r26,0x0
+   00353bb0  bl 0x00343020
+   00353bb4  b 0x00353c5c
+   00353bb8  bl 0x00126c74
+   00353bbc  lbz r3,0x87(r3)
+   00353bc0  cmpwi r3,0x0
+   00353bc4  beq 0x00353bd8
+      ref CONDITIONAL_JUMP -> 00353bd8
+   00353bc8  li r3,0x1
+   00353bcc  bl 0x0035b398
+   00353bd0  cmpwi r3,0x0
+   00353bd4  beq 0x00353c5c
+   00353bd8  li r3,0x1
+   00353bdc  bl 0x0035b584
+   00353be0  cmpwi r3,0x0
+   00353be4  bne 0x00353c5c
+   00353be8  ori r4,r26,0x0
+   00353bec  ori r3,r29,0x0
+   00353bf0  bl 0x00342f08
+   00353bf4  lbz r4,0x89(r31)
+   00353bf8  lwz r5,0x130(r31)
+   00353bfc  ori r3,r31,0x0
+   00353c00  lwz r7,0x134(r31)
+   00353c04  addic r6,r1,0x74
+   00353c08  extsb r4,r4
+   00353c0c  extsw r5,r5
+   00353c10  stw r7,0x74(r1)
+=> 00353c14  bl 0x00352138
+   00353c18  addic r3,r27,0x1
+   00353c1c  cmpdi r28,0x0
+   00353c20  stw r3,0x1d8(r31)
+   00353c24  bne 0x00353c48
+   00353c28  lis r3,0x1a2
+   00353c2c  subic r4,r3,0x2990
+
+### native retry slot-state predicate
+function FUN_00335a54 @ 00335a54
+
+bool FUN_00335a54(int param_1)
+
+{
+  return 8 < param_1;
+}
+
+ (GhidraScript)
+
+### outgoing Flags/OtherFlags/State copy
+   0033c150  bdnz 0x0033c124
+   0033c154  lbz r4,0x140(r3)
+   0033c158  cmpwi r29,0x7
+   0033c15c  stb r4,0x268(r1)
+   0033c160  lbz r4,0x141(r3)
+   0033c164  stb r4,0x269(r1)
+   0033c168  lbz r3,0x142(r3)
+   0033c16c  stb r7,0x270(r1)
+   0033c170  stb r3,0x26a(r1)
+
+### slice-manager snapshot getter
+INFO  GhidraDecompileFunction.java> function FUN_003509d8 @ 003509d8 (GhidraScript)
+INFO  GhidraDecompileFunction.java>
+longlong FUN_003509d8(void)
+
+{
+  longlong lVar1;
+
+  lVar1 = FUN_00340230();
+  return lVar1 + 0x90;
+}
+
+ (GhidraScript)
+
+
+### full requested-transition installer
+FUNCTION 00352138 END 003525f0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void inspect_00352138(int param_1,undefined8 param_2,undefined4 param_3,undefined4 *param_4)
+
+{
+  bool bVar1;
+  int iVar6;
+  undefined8 uVar2;
+  undefined8 uVar3;
+  undefined4 uVar7;
+  longlong lVar4;
+  longlong lVar5;
+  char cVar9;
+  int *piVar8;
+  undefined1 uVar10;
+  byte bVar11;
+  double dVar12;
+  double dVar13;
+  double dVar14;
+  undefined1 auStack_60 [4];
+  undefined1 auStack_5c [4];
+  undefined1 auStack_58 [4];
+  int iStack_54;
+  undefined1 auStack_50 [80];
+
+  if (*(char *)(param_1 + 0x89) < '\a' && '\0' < *(char *)(param_1 + 0x89)) {
+    iVar6 = FUN_00158e1c(auStack_60,param_1 + 0x130);
+    bVar1 = false;
+    if ((*(int *)(param_1 + 0x490) != -1) &&
+       (bVar1 = false, *(char *)(param_1 + 0x49a) == (char)*(undefined4 *)(param_1 + 0x3b4))) {
+      if (*(char *)(param_1 + 0x499) == '\x01') {
+        bVar1 = true;
+      }
+      else {
+        bVar1 = false;
+        if ((*(char *)(param_1 + 0x499) == '\x02') &&
+           (bVar1 = false, *(char *)(param_1 + 0x498) != *(char *)(param_1 + 0x13e))) {
+          bVar1 = true;
+        }
+      }
+    }
+    uVar10 = *(undefined1 *)(param_1 + 0x498);
+    FUN_0035023c(param_1,"preempted");
+    if ((iVar6 != 0) && (bVar1)) {
+      uVar2 = FUN_00342708();
+      FUN_00347158(uVar2,4);
+      *(undefined1 *)(param_1 + 0x13e) = uVar10;
+    }
+  }
+  uVar2 = FUN_00342708();
+  uVar3 = FUN_0014b560();
+  FUN_0014cb70(auStack_5c,uVar3,*(undefined4 *)(param_1 + 0x90));
+  uVar3 = FUN_0014b560();
+  FUN_0014cb70(auStack_58,uVar3,param_3);
+  FUN_00346ca4(uVar2,auStack_5c,auStack_58,param_2);
+  *(char *)(param_1 + 0x89) = (char)param_2;
+  *(undefined4 *)(param_1 + 0x130) = param_3;
+  uVar7 = FUN_000dfa38(auStack_50);
+  *(undefined4 *)(param_1 + 0x138) = uVar7;
+  FUN_000e8bf0(&iStack_54);
+  uVar10 = 0;
+  if (iStack_54 != -1) {
+    iVar6 = FUN_003374c8(iStack_54);
+    uVar10 = 0;
+    if (iVar6 != 0) {
+      uVar10 = 1;
+    }
+  }
+  *(undefined1 *)(param_1 + 0x13c) = uVar10;
+  *(undefined4 *)(param_1 + 0x134) = *param_4;
+  iVar6 = FUN_00359f44();
+  cVar9 = *(char *)(param_1 + 0x1d0);
+  if (iVar6 == 2) {
+    *(undefined1 *)(param_1 + 0x13d) = 1;
+  }
+  else {
+    *(undefined1 *)(param_1 + 0x13d) = 0;
+  }
+  *(char *)(param_1 + 0x1d0) = cVar9 + '\x01';
+  if (cVar9 == -1) {
+    *(undefined1 *)(param_1 + 0x1d0) = 1;
+  }
+  lVar4 = DAT_01a1d678;
+  if (DAT_01a1d670 == '\0') {
+    lVar4 = FUN_00106618();
+  }
+  lVar5 = DAT_01a1d678;
+  cVar9 = DAT_01a1d670;
+  *(longlong *)(param_1 + 0x358) = lVar4;
+  iVar6 = (int)param_2;
+  *(undefined4 *)(param_1 + 0x3b0) = 0xffffffff;
+  if ((((iVar6 == 2) || (iVar6 == 5)) || (iVar6 == 6)) || (iVar6 == 4)) {
+    if (cVar9 == '\0') {
+      lVar5 = FUN_00106618();
+    }
+    dVar14 = (double)DAT_00187da0;
+    dVar13 = (double)(lVar5 - lVar4);
+    dVar12 = (double)FUN_0019e13c();
+    dVar12 = -(double)(float)(dVar13 * dVar14 - dVar12);
+    lVar4 = FUN_0028a7a4();
+    lVar4 = SUB168(SEXT816(_UNK_012f6e44) * SEXT816(lVar4),8);
+    bVar11 = 4;
+7) - (lVar4 >> 0x3f)));
+    if ((((double)DAT_00187da4 < dVar12) &&
+        (((*(char *)(param_1 + 0x13c) != '\0' || (*(int *)(param_1 + 0x490) == -1)) ||
+         (*(char *)(param_1 + *(int *)(param_1 + 0x3b4) + 0x4c8) != *(char *)(param_1 + 0x1d0)))))
+       && ((*(char *)(param_1 + 0x13c) != '\x01' || (*(char *)(param_1 + 0x141) != '\x02')))) {
+      dVar13 = (double)FUN_0019e18c();
+      bVar11 = 2;
+      if (dVar12 <= dVar13) {
+        bVar11 = 3;
+      }
+    }
+    lVar5 = *(longlong *)(param_1 + 0x358);
+    lVar4 = DAT_01a1d678;
+    if (DAT_01a1d670 == '\0') {
+      lVar4 = FUN_00106618();
+    }
+    iVar6 = FUN_00126e54();
+    iVar6 = *(int *)(iVar6 + 0x28);
+    cVar9 = *(char *)(param_1 + 0x89);
+    if (cVar9 == '\x02') {
+      iVar6 = FUN_00126e54();
+      iVar6 = *(int *)(iVar6 + 0x2c);
+      cVar9 = *(char *)(param_1 + 0x89);
+    }
+    if ((((2 < bVar11) && (lVar4 - lVar5 < (longlong)iVar6)) &&
+        (*(char *)(param_1 + 0x13c) == '\x01')) &&
+3 & 1) != 0)) ||
+4 & 1) != 0)))) {
+      bVar11 = 2;
+    }
+    if (*(byte *)(param_1 + 0x1d2) != bVar11) {
+      if (cVar9 < '\a' && '\0' < cVar9) {
+        uVar2 = FUN_00342708();
+        FUN_00346e78(uVar2,bVar11);
+      }
+      if (1 < bVar11) {
+        piVar8 = (int *)FUN_0048eb7c();
+        (*(code *)**(undefined4 **)(*piVar8 + 0x50))(piVar8,2,1);
+      }
+    }
+    *(byte *)(param_1 + 0x1d2) = bVar11;
+  }
+  else {
+    if (cVar9 == '\0') {
+      FUN_00106618();
+    }
+    FUN_00126e54();
+    cVar9 = *(char *)(param_1 + 0x89);
+    if (cVar9 == '\x02') {
+      FUN_00126e54();
+      cVar9 = *(char *)(param_1 + 0x89);
+    }
+    if ((*(char *)(param_1 + 0x1d2) != '\x01') && (cVar9 < '\a' && '\0' < cVar9)) {
+      uVar2 = FUN_00342708();
+      FUN_00346e78(uVar2,1);
+    }
+    *(undefined1 *)(param_1 + 0x1d2) = 1;
+  }
+  FUN_00d98b64();
+  return;
+}
+
+ (GhidraScript)
+
+### exact Flags increment and skip-zero bytes
+  003522ec  lbz r7,0x1d0(r29)  func=inspect_00352138 @ 00352138
+  003522f0  bne 0x00352300  func=inspect_00352138 @ 00352138 refs_from=[CONDITIONAL_JUMP:00352300]
+  003522f4  li r3,0x1  func=inspect_00352138 @ 00352138
+  003522f8  stb r3,0x13d(r29)  func=inspect_00352138 @ 00352138
+  003522fc  b 0x00352308  func=inspect_00352138 @ 00352138 refs_from=[UNCONDITIONAL_JUMP:00352308]
+  00352300  li r3,0x0  func=inspect_00352138 @ 00352138
+  00352304  stb r3,0x13d(r29)  func=inspect_00352138 @ 00352138
+  00352308  addic r3,r7,0x1  func=inspect_00352138 @ 00352138
+  0035230c  rlwinm r4,r3,0x0,0x18,0x1f  func=inspect_00352138 @ 00352138
+  00352310  cmpwi r4,0x0  func=inspect_00352138 @ 00352138
+  00352314  stb r3,0x1d0(r29)  func=inspect_00352138 @ 00352138
+  00352318  bgt 0x00352324  func=inspect_00352138 @ 00352138 refs_from=[CONDITIONAL_JUMP:00352324]
+  0035231c  li r3,0x1  func=inspect_00352138 @ 00352138
+  00352320  stb r3,0x1d0(r29)  func=inspect_00352138 @ 00352138

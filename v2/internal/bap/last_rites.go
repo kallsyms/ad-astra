@@ -76,12 +76,32 @@ func lastRitesDefinition() activityDefinition {
 				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
 			}),
 		},
+		RespawnRestriction: lastRitesRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(lastRitesSelection, map[string]checkpointEncounter{
 			"abyss": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"abyss"}},
 			"lens": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 				Phases: []string{"key", "deposit", "bridge", "hallway", "funeral", "survive", "extract"}},
 		}, 4*time.Second, lastRitesLifetime),
 	}
+}
+
+// Retail t0xarbgTlNw at943–947s explicitly enters Oversoul Throne / Darkness
+// Zone before the Tomb Husk. Ordinary Abyss death at894s has a short respawn;
+// the Lens death at977–984s instead reaches Last Checkpoint. The bridge and
+// funeral travel remain within this interval through Eris' owned extraction.
+func lastRitesRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || view.SceneIndex != 32 || state["lensEntered"] != true {
+			return -1, false
+		}
+		switch state["phase"] {
+		case "key", "deposit", "bridge", "hallway", "funeral", "survive", "extract":
+			return 32, true
+		default:
+			return -1, false
+		}
+	}}
 }
 
 func lastRitesSpec() authoredStrikeSpec {

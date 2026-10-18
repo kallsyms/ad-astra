@@ -1,0 +1,250 @@
+{
+  "status": "partial: cold-entry/restriction PASS; actual death observed; checkpoint recovery FAIL and not accepted",
+  "binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+  "trial": "a7950x:~/d1-darkness-queen3-20261017",
+  "network": "172.29.130.0/24",
+  "account": "RPCS3_7KCJ0UIUcU /397255",
+  "character": "generated-destination:titan-light8",
+  "fixture": "Existing level40/light300 unlocked Titan; all49 original cold logical tables preserved; no Queen checkpoint or invented progress.",
+  "variant": "Normal Director215 level24",
+  "assists": "None; only already qualified current-map travel hops and controller heading/movement. No health/enemy/mission sensor writes.",
+  "restart": "First candidate3 launch stalled before Current/C06; preserved separately in candidate3-attempt1-load-stall.json. Root-authorized one clean client restart, same server binary/profile/network; no earned state transferred.",
+  "instance": "queens-ransom-cb89bf0d66b69188213a345c59d4f48d",
+  "process": [
+    7392,
+    40836732
+  ],
+  "positive_boundary": {
+    "actual_waking224_time": 1792233135.868488,
+    "three_hop_route_pass": 26.830668210983276,
+    "ordinary_current32_time": 1792233279.3458846,
+    "ordinary_final_position": [
+      63.5905647277832,
+      -163.8573455810547,
+      39.001338958740234
+    ],
+    "native_waking_restricted": false,
+    "native_citadel_restricted": true,
+    "sourceF12_started": {
+      "frame": 1236,
+      "time": 1792233279.3279305,
+      "sequence": 3,
+      "loadEpoch": 0,
+      "contentOrdinal": 4,
+      "Ready": true,
+      "Started": true
+    },
+    "Current32_frame": 1250,
+    "PlayingMap4_B0true_frame": 1262,
+    "PlayingMap4_B0true_time": 1792233279.3565574,
+    "independent_wire_receipt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen-candidate3-accepted-entry.json",
+      "sha256": "b19c76d7c72a369d69ac41e9fd971365dfe8ddf4f9d8b5dff24556e465724033"
+    }
+  },
+  "death_failure": {
+    "cause": "Actual Axis Goblin /TorchHammer fire at measured Citadel stairs; no player attacks or kill/progress edits.",
+    "F12": {
+      "frame": 2506,
+      "connection": 3,
+      "time": 1792233666.5121338,
+      "contentOrdinal": 4,
+      "sequence": 4,
+      "loadEpoch": 0,
+      "Ready": true,
+      "Started": true,
+      "Dead": true
+    },
+    "C12": {
+      "frame": 2507,
+      "connection": 5,
+      "time": 1792233666.7596676,
+      "native_death_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ]
+    },
+    "native_restricted_after_death": true,
+    "native_timer_running_after_death": false,
+    "visible_UI": "Guardian Down with normal Square Respawn prompt; no reset accepted.",
+    "persisted_snapshot_revision": 11,
+    "persisted_result": "One actual death statistic; phasecitadel/approach, interruptedfalse, no checkpoint-qualified combat.report or strike.checkpoint.retry, no rewards/completion.",
+    "shared_diagnosis": "Actual death incident arrived on current-world connection5, while primaryconnection3 supplied current F12 Dead witness. Existing ambient fallback records statistics only and never dispatches a qualified checkpoint death. Common fix/retest remains required; no activity policy/source change from this trial.",
+    "held_state": "No Square respawn or retry issued before evidence freeze and teardown."
+  },
+  "private_frozen_evidence": {
+    "entry_prefix_sha256": "46d956fa5f7ebc0e5b782355f1179ca4fe866458805781655cc8beeeaaf6675d",
+    "death_prefix": "a7950x:~/d1-darkness-queen3-20261017/citadel-death-no-reset-prefix.jsonl",
+    "death_prefix_sha256": "42272482c3cb7eb2c7980f085233347b89d13d42f96ba6255603005477c022e1",
+    "DB_backup": "a7950x:~/d1-darkness-queen3-20261017/citadel-death-no-reset.sqlite",
+    "DB_backup_sha256": "6da829259e51ca6974c9660d041e8ff635b6beeaa648c999dd629c8654a2c41e",
+    "scope": "Private full DB/trace remain ignored; no account/auth tables exported into tracked evidence."
+  },
+  "native_probes": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen3-waking-off1.jsonl.gz",
+      "sha256": "3aba7feb83da0a08fbab3506b0af05a05306f751f0f4b8c419ae1b8a162ee05c",
+      "uncompressed_sha256": "91d4dfb34c8027535745312db686a155762c4645a0abbabb499e134b00730688",
+      "samples": 7,
+      "range": [
+        1792233191.2526872,
+        1792233194.260236
+      ],
+      "restricted_values": [
+        false
+      ],
+      "timer_running_values": [
+        false
+      ],
+      "process": [
+        7392,
+        40836732
+      ],
+      "native_schema_guard": "Current cached state only, not widget visibility; tool348d1897 verified before trial."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen3-citadel-on1.jsonl.gz",
+      "sha256": "74abf7ea109ea30f95cf1054580329e612bfb0595dfe6832d1f407c195c63c92",
+      "uncompressed_sha256": "76ff5bc5524eb8a0d20b5b9a490e218ee54965cde69de38731a8f9df4b95dc6c",
+      "samples": 7,
+      "range": [
+        1792233308.603604,
+        1792233311.6119509
+      ],
+      "restricted_values": [
+        true
+      ],
+      "timer_running_values": [
+        false
+      ],
+      "process": [
+        7392,
+        40836732
+      ],
+      "native_schema_guard": "Current cached state only, not widget visibility; tool348d1897 verified before trial."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen3-death-reset1.jsonl.gz",
+      "sha256": "f5ca3d6fca49905d816082fdddcb6de1067d13b2606b284feebb08bf954583bb",
+      "uncompressed_sha256": "bba146b5903dddaf0c53740b6b8b1b62990ad6d42644dd34c6c9578a973b4135",
+      "samples": 176,
+      "range": [
+        1792233436.7196443,
+        1792233481.7271874
+      ],
+      "restricted_values": [
+        true
+      ],
+      "timer_running_values": [
+        false
+      ],
+      "process": [
+        7392,
+        40836732
+      ],
+      "native_schema_guard": "Current cached state only, not widget visibility; tool348d1897 verified before trial."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen3-death-reset2.jsonl.gz",
+      "sha256": "51cdb057ec890f3c4697110d6d72ee0e323705ac2be7eb2c2d4d24443cb0cf31",
+      "uncompressed_sha256": "bce98b30046f5d1df285b5970e7ad266a4eee4652c1da1fdcbf34181b06a5789",
+      "samples": 468,
+      "range": [
+        1792233575.006381,
+        1792233695.0120509
+      ],
+      "restricted_values": [
+        true
+      ],
+      "timer_running_values": [
+        false
+      ],
+      "process": [
+        7392,
+        40836732
+      ],
+      "native_schema_guard": "Current cached state only, not widget visibility; tool348d1897 verified before trial."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen3-after-death1.jsonl.gz",
+      "sha256": "455851500e807169edd631391aad88838eb084255beb0fac7d7ea396a04f566f",
+      "uncompressed_sha256": "7d00855e3045d93267e2f0689cd1ea9d3fa881795f0a337574ad4fbff9482c34",
+      "samples": 33,
+      "range": [
+        1792233746.7375088,
+        1792233754.744061
+      ],
+      "restricted_values": [
+        true
+      ],
+      "timer_running_values": [
+        false
+      ],
+      "process": [
+        7392,
+        40836732
+      ],
+      "native_schema_guard": "Current cached state only, not widget visibility; tool348d1897 verified before trial."
+    }
+  ],
+  "HUD": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate3-citadel-native-skull.png",
+      "sha256": "407346b37f07536453f8ec50c124d27ec71de834e7f495b4b499b45fa76941b9",
+      "source_ignored_path": ".d1/darkness-implementation-20261017/queen3/citadel-floor1.png",
+      "source_sha256": "c873db70a48f0033b67f973406ad94a2c684fb91a61a7602c086456061c286e0",
+      "unscaled_crop_box": [
+        450,
+        45,
+        810,
+        105
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate3-guardian-down.png",
+      "sha256": "8a707d069443a7f3b42866068f9ced3e0dcc6c1caf6871164b5fb6fce40e771d",
+      "source_ignored_path": ".d1/darkness-implementation-20261017/queen3/local-damage1.png",
+      "source_sha256": "71785864fce29c89161dd8e675442b6411b29e3ff4763e5f776c24500d929c23",
+      "unscaled_crop_box": [
+        40,
+        40,
+        1250,
+        145
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate3-death-respawn-prompt.png",
+      "sha256": "7f3287ce497cc6122a52d184475ffc31a22a7fb193e57e117dbaa8fbf804c208",
+      "source_ignored_path": ".d1/darkness-implementation-20261017/queen3/local-damage1.png",
+      "source_sha256": "71785864fce29c89161dd8e675442b6411b29e3ff4763e5f776c24500d929c23",
+      "unscaled_crop_box": [
+        40,
+        610,
+        330,
+        690
+      ]
+    }
+  ],
+  "teardown": {
+    "RPCS3_PID7392_stopped": true,
+    "PINE": "notrunning; processes[]",
+    "owned_containers": [
+      "d1-darkness-queen3-client-20261017",
+      "d1-darkness-queen3-server-20261017"
+    ],
+    "owned_containers_state": "exited/PID0",
+    "guard_monitor_stopped": true,
+    "assists": "none enabled",
+    "7KC_explicitly_released_to": "population_final_review for paired trial network129",
+    "unowned_processes": "preserved",
+    "retained_stopped_profile_for_candidate4": true
+  },
+  "remaining": [
+    "Fresh reviewed shared world-origin death fix, then same bounded normal Citadel death/off/reset/fresh-readiness rearm and regained control.",
+    "Optional earned514 lift-off/Terminus-rearm native continuation not performed; no full mission/rewards/completion claim."
+  ]
+}

@@ -1,0 +1,54 @@
+package bap
+
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "testing"
+)
+
+// Lane-local read-only inventory for the legacy Lair projector. Generic
+// authored adapters have their own shared probe; no gameplay is replayed.
+func TestEarthMoonLairPopulationInventory(t *testing.T) {
+ var request struct { Effects, Entries []string }
+ raw, err := os.ReadFile(os.Getenv("D1_LAIR_REQUESTS"))
+ if err != nil { t.Fatal(err) }
+ if err := json.Unmarshal(raw, &request); err != nil { t.Fatal(err) }
+ var positive []map[string]any
+ add := func(label string, commands []storySensorCommand, err error) {
+  t.Helper()
+  if err != nil { t.Fatal(label, err) }
+  for _, command := range commands {
+   active := false
+   var counts []int16
+   switch state := command.State.(type) {
+   case SquadSensorState:
+    if state.DesiredMemberCounts != nil {
+     counts = *state.DesiredMemberCounts
+     for _, n := range counts { active = active || n > 0 }
+    }
+   case ActorSensorState:
+    active = state.Enabled
+   }
+   if !active { continue }
+   key, err := command.sensorKey("devils-lair")
+   if err != nil { t.Fatal(label, err) }
+   positive = append(positive,map[string]any{"activity_catalog":"devils-lair","catalog":"devils-lair","node":299,
+    "effect":label,"registry":fmt.Sprintf("%08x",key.Key),"family":key.Variant,"index":key.Index,
+    "name":command.Name,"role":command.Role,"counts":counts})
+  }
+ }
+ for _, state := range request.Entries {
+  commands, err := devilsLairEntryCommands(state)
+  add("initialize:"+state,commands,err)
+ }
+ for _, effect := range request.Effects {
+  commands, handled, err := devilsLairLateCommands(effect)
+  if err == nil && !handled { commands,err = devilsLairEffectCommands(effect) }
+  add(effect,commands,err)
+ }
+ encoded, err := json.MarshalIndent(map[string]any{"positive_commands":positive,"unresolved":[]any{},
+  "limitations":[]string{"Legacy typed builder capability only; no natural event reachability, allocation, population count or retail timing claim.","Entry policy cases and explicit effect cases only; private checkpoint variant publication was not treated as a new ordinary activation."}},"","  ")
+ if err != nil { t.Fatal(err) }
+ if err:=os.WriteFile(os.Getenv("D1_LAIR_OUTPUT"),append(encoded,'\n'),0600);err!=nil {t.Fatal(err)}
+}

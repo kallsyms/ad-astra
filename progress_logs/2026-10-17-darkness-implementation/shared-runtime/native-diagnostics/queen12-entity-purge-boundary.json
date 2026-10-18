@@ -1,0 +1,482 @@
+{
+  "schema": "d1-queen12-auxiliary-old-claim-independent-diagnosis-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "result": "Concrete retained-source old-claim acknowledgment gap and coalesced Requested continuation gap; implementation review pending. Native recovery has not passed.",
+  "candidate": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate12.json",
+    "archive_sha256": "3d857a8746f671e2e0d82053ac7e401b074f815c8e95cc97dd30734f6b340b04",
+    "server_sha256": "515504164642fd5649f135313742df7365d3bb88f600a0bb8cf961385b9ef905"
+  },
+  "evidence": {
+    "trace": {
+      "location": "a7950x:~/d1-darkness-queen12-20261017/reset-prefix.jsonl",
+      "sha256": "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8",
+      "bytes": 1004100
+    },
+    "consistent_database": {
+      "location": "a7950x:~/d1-darkness-queen12-20261017/reset.sqlite",
+      "sha256": "38ba4f3e48d5cb894a89d9570663c0d8a9158467330b78e54de0cc408acc6792"
+    },
+    "privacy": "This receipt includes structural metadata, payload hashes and mask comparisons only. Original opaque C0e bytes, identity fields, peer records and service tokens remain ignored; no raw replay payload is included."
+  },
+  "ownership": {
+    "primary_connection": 1,
+    "owned_current32_source_connection": 3,
+    "adjacent224_source_connection": 2,
+    "same_owned_source_current_frame": 808,
+    "primary_current32_frame": 795,
+    "source2_current32_is_context_only": true,
+    "c03_request_outer_equals_join_service_token": {
+      "1": true,
+      "2": true,
+      "3": true
+    },
+    "token_offsets": {
+      "C08_request_outer": "0:8",
+      "C03_join_service_token": "25:33"
+    },
+    "limits": "Source2 owns adjacent224, not32. Its downstream native public-target role is not proven irrelevant."
+  },
+  "old_claim_packets": [
+    {
+      "conn": 3,
+      "frame": 1372,
+      "time": 1792255929.4391255,
+      "direction": "C",
+      "kind": "20",
+      "body_bytes": 1537,
+      "body_sha256": "91f94a7ccb493ae41c8c1ff32f9cb9a06813ea581fca198bbe61d65e64987c0d",
+      "source_slot": 4,
+      "mask_sha256": "2c570e81874a91c3667805f3dcedfb0981ff617270fccd1419aab29cf7788af4",
+      "mask_popcount": 28
+    },
+    {
+      "conn": 3,
+      "frame": 1377,
+      "time": 1792255929.4435716,
+      "direction": "S",
+      "kind": "17",
+      "body_bytes": 1538,
+      "body_sha256": "ea2b0cd376a8de599a2bb3df5f15a77b6b3d3e1558dbf11cd83531a016f117d9",
+      "epoch": 1,
+      "authority_kind": 5,
+      "mask_sha256": "2c570e81874a91c3667805f3dcedfb0981ff617270fccd1419aab29cf7788af4",
+      "mask_popcount": 28
+    },
+    {
+      "conn": 3,
+      "frame": 1378,
+      "time": 1792255929.4436646,
+      "direction": "C",
+      "kind": "19",
+      "body_bytes": 1538,
+      "body_sha256": "8a699370a96972f56a66768807d73c970bedc8793d9447c16b53b850dc0db973",
+      "source_slot": 4,
+      "mask_sha256": "848c0be2bdb8245d2f2bc5984c868064eee6ae9be473c7a064c0bb49dde26a34",
+      "mask_popcount": 28
+    },
+    {
+      "conn": 3,
+      "frame": 1379,
+      "time": 1792255929.4448304,
+      "direction": "S",
+      "kind": "17",
+      "body_bytes": 1538,
+      "body_sha256": "6e510e34544135afbb75fcebab991b08854fc59e98fecb96fc68d72aec8bbbc1",
+      "epoch": 1,
+      "authority_kind": 5,
+      "mask_sha256": "848c0be2bdb8245d2f2bc5984c868064eee6ae9be473c7a064c0bb49dde26a34",
+      "mask_popcount": 28
+    },
+    {
+      "conn": 3,
+      "frame": 1383,
+      "time": 1792255929.4689958,
+      "direction": "C",
+      "kind": "0e",
+      "body_bytes": 20,
+      "body_sha256": "545f9b16c46b45313648c1af81d9dfe9493c39d65360b141e82fe3a2a8292f91"
+    },
+    {
+      "conn": 3,
+      "frame": 1387,
+      "time": 1792255929.4715178,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 35,
+      "body_sha256": "6bf2d1ee0591f4f24e75e74bf5e0d0325ded698b0dc1feee352dd4958030b2fd"
+    },
+    {
+      "conn": 3,
+      "frame": 1391,
+      "time": 1792255929.5389097,
+      "direction": "C",
+      "kind": "1a",
+      "body_bytes": 1537,
+      "body_sha256": "5f8e9c1e894575280a5b09dcf0b2b960698c7d254a001e269a2f7f7e42c5e185",
+      "purge_kind": 5,
+      "mask_sha256": "2c570e81874a91c3667805f3dcedfb0981ff617270fccd1419aab29cf7788af4",
+      "mask_popcount": 28
+    }
+  ],
+  "mask_joins": [
+    {
+      "purge_frame": 1391,
+      "claim_frame": 1377,
+      "intersection_bits": 28,
+      "purge_outside_claim_bits": 0,
+      "equal_masks": true
+    },
+    {
+      "purge_frame": 1391,
+      "claim_frame": 1379,
+      "intersection_bits": 0,
+      "purge_outside_claim_bits": 28,
+      "equal_masks": false
+    }
+  ],
+  "epoch_domains": {
+    "source_sensor_epoch": 0,
+    "primary_reset_sensor_epoch": 1,
+    "whole_written_source_first_claim_entity_epoch": 1,
+    "first_claim_raw_kind_bits": 5,
+    "first_claim_typed_unknown_kind": 4,
+    "ordinary_expected_source_ack_entity_epoch": 2,
+    "limits": "The expected acknowledgment epoch must derive from the exact current source entity counter; first claim emitted epoch is separate immutable provenance, not a replacement for that counter."
+  },
+  "primary_reset_tail": [
+    {
+      "frame": 1363,
+      "kind": "S05",
+      "time": 1792255929.0969808,
+      "sensors": {
+        "epoch": 1,
+        "stream_start": true,
+        "records": 60,
+        "owners": []
+      }
+    },
+    {
+      "frame": 1371,
+      "kind": "C15",
+      "time": 1792255929.4381738,
+      "authority": {
+        "reset": {
+          "phase": 1,
+          "unknown01": 1,
+          "start_tick_wire": 2147488795
+        },
+        "goal": {
+          "phase": 1,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147488795
+        }
+      }
+    },
+    {
+      "frame": 1392,
+      "kind": "C15",
+      "time": 1792255929.7185376,
+      "authority": {
+        "current": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0
+        },
+        "requested": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer_present": true
+        },
+        "flags": 6,
+        "reset": {
+          "phase": 2,
+          "unknown01": 1,
+          "start_tick_wire": 2147488795
+        },
+        "goal": {
+          "phase": 3,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147488795
+        }
+      }
+    },
+    {
+      "frame": 1393,
+      "kind": "S05",
+      "time": 1792255929.7214198,
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "records": 0,
+        "owners": [
+          {
+            "slot": 4,
+            "enabled": false,
+            "generation": null,
+            "ready": false,
+            "owner_present": true
+          }
+        ]
+      }
+    },
+    {
+      "frame": 1395,
+      "kind": "S18",
+      "time": 1792255929.7214675,
+      "entity_purge": {
+        "raw_kind": 2,
+        "epoch": 1
+      }
+    },
+    {
+      "frame": 1396,
+      "kind": "C15",
+      "time": 1792255929.721564,
+      "authority": {
+        "current": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer_present": true
+        }
+      }
+    },
+    {
+      "frame": 1398,
+      "kind": "C15",
+      "time": 1792255929.7232826,
+      "authority": {
+        "current": {
+          "ordinal": -1,
+          "hash": "811c9dc5",
+          "index": -1,
+          "kind": 0,
+          "mode": 0,
+          "peer_present": true
+        },
+        "other_flags": 1,
+        "reset": {
+          "phase": 3,
+          "unknown01": 1,
+          "start_tick_wire": 2147488795
+        }
+      }
+    },
+    {
+      "frame": 1401,
+      "kind": "C15",
+      "time": 1792255932.6686525,
+      "authority": {
+        "reset": {
+          "phase": 4,
+          "unknown01": 1,
+          "start_tick_wire": 2147488795
+        }
+      }
+    },
+    {
+      "frame": 1402,
+      "kind": "S05",
+      "time": 1792255932.7218995,
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "records": 0,
+        "owners": []
+      }
+    },
+    {
+      "frame": 1408,
+      "kind": "C15",
+      "time": 1792255935.7050233,
+      "authority": {
+        "state": 3
+      }
+    },
+    {
+      "frame": 1411,
+      "kind": "S05",
+      "time": 1792255935.7075436,
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "records": 0,
+        "owners": [
+          {
+            "slot": 4,
+            "enabled": true,
+            "generation": 2,
+            "ready": false,
+            "owner_present": true
+          }
+        ]
+      }
+    },
+    {
+      "frame": 1417,
+      "kind": "C15",
+      "time": 1792255936.0567448,
+      "authority": {
+        "requested": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer_present": true
+        },
+        "goal": {
+          "phase": 0,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147488795
+        }
+      }
+    },
+    {
+      "frame": 1419,
+      "kind": "S05",
+      "time": 1792255938.7079542,
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "records": 0,
+        "owners": []
+      }
+    },
+    {
+      "frame": 1422,
+      "kind": "C15",
+      "time": 1792255940.6373005,
+      "authority": {
+        "state": 4
+      }
+    }
+  ],
+  "primary_acquisition": {
+    "state3_frame": 1408,
+    "whole_burst_frames": [
+      1409,
+      1410,
+      1411,
+      1412
+    ],
+    "map_frame": 1411,
+    "slot": 4,
+    "enabled": true,
+    "generation": 2,
+    "ready": false,
+    "earlier1395_is": "Withdrawal entity purge, not acquisition",
+    "goal0_frame": 1417,
+    "goal0_has_restored_current": false,
+    "state4_frame": 1422,
+    "any_primary_c06_after_reset_stream_start": false
+  },
+  "restriction": {
+    "on_frame": 806,
+    "countdown_frame": 1336,
+    "off_frame": 1361,
+    "new_reset_epoch_stream_start_frame": 1363,
+    "off_before_reset": true,
+    "fresh_rearm_observed": false
+  },
+  "source_silence": {
+    "last_source3_frame": 1391,
+    "seconds_through_frozen_prefix_end": 109.0135896,
+    "source3_S18_after1391": false
+  },
+  "durable_state": {
+    "instance_id": "queens-ransom-545af6d80606ca33b8995ab81fd67bf3",
+    "revision": 12,
+    "scene": "citadel",
+    "sceneEpoch": 2,
+    "phase": "approach",
+    "interrupted": true,
+    "checkpointTarget": {
+      "epoch": 2,
+      "index": 32,
+      "phase": "approach",
+      "scene": "citadel"
+    },
+    "stats": {
+      "deaths": 1,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    },
+    "events": [
+      {
+        "revision": 10,
+        "type": "combat.death-statistics",
+        "data": {
+          "kind": "death"
+        }
+      },
+      {
+        "revision": 12,
+        "type": "combat.report",
+        "data": {
+          "checkpointTarget": {
+            "epoch": 2,
+            "index": 32,
+            "phase": "approach",
+            "scene": "citadel"
+          },
+          "checkpointWipe": true,
+          "kind": "death"
+        }
+      }
+    ],
+    "retry_count": 0,
+    "respawn_count": 0
+  },
+  "source_findings": [
+    "The top-level auxiliary reload handler intercepts C1a before ordinary entity handling and rejects a withdrawn source changing entity authority. The captured C1a is completion of its exact previously whole-written first S17, not a new claim.",
+    "C0e replaces the admitted source core and clears ordinary entity release state. Retained proof must preserve immutable first-claim mask/kind/emitted epoch and current entity counter before that teardown.",
+    "Captured source3 C15_1387 includes both old Current32 and Requested32 plus Flags6. Existing Requested-only queue rejects it as an early Current path, so a scoped acknowledgment alone does not preserve the preload demand.",
+    "Native C15 uses schema differences with retained baseline/tracker. No repeated identical Current/Requested report may be assumed after S18.",
+    "A typed semantic projection may retain only exact independently valid Requested/Flags/identity while omitting the old Current under the same operation/source lease. It must never replay that old Current as new admission, advance its occurrence, or fabricate player readiness.",
+    "Requested preload must resume only after the whole primary acquisition at1409..1412; an old-claim S18 does not enable source authority, Current, scene initialization or gameplay readiness."
+  ],
+  "native_sources": [
+    {
+      "path": "captures/ps3/analysis/20261009-checkpoint-release/checkpoint-optional-abandonment-native.txt",
+      "sha256": "8cff5919ec057ec2f4b77187d1cf533b9a9231c1824ebe3209a8cb1cba7d25f1",
+      "join": "S17 consumer008e674c/008e5a68 and C1a producer00275cb8; S18 consumer0092bdd0/008e6c84 handles entity epoch/mask independently of source map."
+    },
+    {
+      "path": "captures/ps3/analysis/20261009-checkpoint-release/peer-leave-control-lifetime.json",
+      "sha256": "1d974c6458f36cbe83c445df2771941a8d20199a468c68a015f480a263b529de",
+      "join": "C0e retains selected-account transport; C15 schema-diff producer00273e50 and sender002720e4. Requested resident preload and committed Current authority remain separate."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/queen9-native-dependency-review.json",
+      "sha256": "8bab78cfe43acfb37a42db134f1e43140daa192877cf370e8587b181f1c16a59",
+      "join": "Selected-index map commit has no all-auxiliary loop, but upstream public-target role/context gates remain; adjacent224 source cannot be declared harmless from static callback alone."
+    }
+  ],
+  "required_implementation_validation": [
+    "Use actual top-level C20/S17 whole publication, C19 delta, C0e, coalesced1387 and C1a1391 sequence; no direct ready/acquisition flags.",
+    "Assert exact S18 kind/mask/next entity epoch on whole receipt; partial writes retain one frozen obligation, no early semantic commit; cancellation/replacement/generation/occurrence revoke queued bytes.",
+    "Continue actual primary tail through1422, prove queued Requested preload publishes after whole acquisition without C15 resend, while no Current/State5/F12/readiness is synthesized.",
+    "A new native trial is still required to show actual restored Current32+State5/fresh reset-epoch player state and one checkpoint retry/rearm; current trace cannot prove that next transition."
+  ],
+  "limits": [
+    "Read-only investigation; no production edits, native controls or account use by reviewer.",
+    "No successful post-reset Queen recovery claim. No generic authority or arbitrary withdrawn C19/C1a admission is supported."
+  ]
+}

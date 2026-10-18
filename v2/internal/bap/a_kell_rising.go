@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -35,7 +36,8 @@ func aKellRisingLifetime(phase int32) ActivityLifetimeState {
 }
 
 func aKellRisingDefinition() activityDefinition {
-	adapter := aKellRisingSpec().adapter()
+	spec := aKellRisingSpec()
+	adapter := spec.adapter()
 	adapter.Input = aKellRisingWalkerTerminalInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: aKellRisingMission,
@@ -43,8 +45,9 @@ func aKellRisingDefinition() activityDefinition {
 		Playable:          WorldLoadReference{Unknown00: 1, Index: 8, Hash: aKellRisingInitialSpawn},
 		InitialPhaseHash:  aKellRisingPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: aKellRisingPhases[0],
 	}
-	return activityDefinition{
-		Kind: "a-kell-rising", Catalog: "a-kell-rising", WorldCatalog: "venus_world", Destination: "venus",
+	definition := activityDefinition{
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: aKellRisingRespawnRestriction},
+		Kind:               "a-kell-rising", Catalog: "a-kell-rising", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 16, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
@@ -55,6 +58,13 @@ func aKellRisingDefinition() activityDefinition {
 			InitialInsertion: 8, InitialSpawnHash: aKellRisingInitialSpawn, InitialVariables: missionObjectiveVariables(),
 		},
 	}
+	// The final cave is the guide-supported restricted encounter. Earlier
+	// Walker and pursuit scenes retain their ordinary respawn behavior.
+	definition.Checkpoints = spec.checkpointPolicy(aKellRisingSelection, map[string]checkpointEncounter{
+		"den": {Scene: checkpointScenePolicy{Index: 184, Registry: storyCommonRegistry, EntryPhaseIndex: 2},
+			Phases: []string{"den-approach", "den-intro", "den-captains", "defense-1", "defense-2", "defense-3"}},
+	}, 4*time.Second, aKellRisingLifetime)
+	return definition
 }
 
 type aKellRisingTrigger struct {

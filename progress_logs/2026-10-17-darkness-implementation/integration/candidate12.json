@@ -1,0 +1,51 @@
+{
+  "candidate": "candidate12",
+  "files": 3040,
+  "archive_sha256": "3d857a8746f671e2e0d82053ac7e401b074f815c8e95cc97dd30734f6b340b04",
+  "manifest_sha256": "e84a3f5e9ffe163ee673de80b0b5f4dddac820ea0f26ee9877eb8d597fd69f39",
+  "source_verified": true,
+  "remote": "epyc2:~/d1-darkness-integration-20261017/candidate12/checktree",
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 178.946,
+      "log_sha256": "0964601f86d59ae0dbee32eac3c69be671ceffcffbcc0bac23c2be8e9ce50c94"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 50.034,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.424,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "515504164642fd5649f135313742df7365d3bb88f600a0bb8cf961385b9ef905"
+    }
+  },
+  "gofmt": "PASS1715 implementation Go files",
+  "diff_check": "PASS",
+  "worker_source_joins": [
+    {
+      "manifest": "earth-moon-story/participant-local-recovery-source-manifest-final.json",
+      "sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+      "matched_files": 94
+    },
+    {
+      "manifest": "venus-mars-story/source-release-source-manifest.json",
+      "sha256": "1348528271fb3dcee5a554e8f370e3bdb399d6ea544afb3d5c9a0b7d40b44ea5",
+      "matched_files": 6
+    },
+    {
+      "manifest": "shared-runtime/fallback-validation/source-manifest-v2.json",
+      "sha256": "749fa68b94bebc1e63ee13c84ed731b5f466fecdeb36397e280ff1b9a84ce088",
+      "matched_files": 2
+    }
+  ],
+  "native_release": true,
+  "native_release_scope": "Queen reset first on vzMF, then remaining paired recovery cases",
+  "subsequent_test_only_delta": "mission_player_lifecycle_test.go immutable catalog prewarm; normal16PASS, final race pending. No production delta."
+}

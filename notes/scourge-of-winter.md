@@ -1,5 +1,21 @@
 # Scourge of Winter
 
+The October 17 population review adds two finite optional lair support squads,
+`sq_den_ledge01` and `sq_ledge_sniper01`, only after the current lower-room
+`993ee7f8:29:22` (`pt_bottom`) report during the Kell's Guard stage. Its source
+reference is `993ee7f8:58:44`, with bounds
+`[-262.451,554.138,65.5]`–`[-228.814,576.932,81.5]` and identity transform.
+The exact category identities and available AI rows are source facts;
+assigning these groups to rows 4/6 and requesting one member each is finite
+reconstruction. The three fixed Guard deaths remain the progression gate.
+Optional clears survive reconnect/retry, repeated entry does not restart them,
+and the Guard clear withdraws their demand. The
+[source fixture](../v2/internal/bap/testdata/scourge-of-winter-optional-lair-source.json)
+and [population review](../progress_logs/2026-10-17-population-rollout/venus-mars-story/guide-timing.json)
+retain the boundaries. Focused source, cold snapshot, lifecycle and old-script
+negative controls pass offline. Native allocation/combat for these two added
+groups remains pending; the existing full-mission acceptance below is retained.
+
 Ordinary Venus node 188 is `caa57e4f`, Story type `648999f4`, installed level 14,
 selector `08cffc95d50c10f4b3a6a406`. Heroic 189 is a separate selection. The
 mission now has actual completion, Results 24 kills / 6 precision / 0 deaths,
@@ -200,3 +216,17 @@ natural gameplay departure, conditionally restored900000ms and passed a separate
 configuration readback. All helpers are absent; the compiled Orbit session is
 retained. Reusable measured Ketch floors are in
 `tools/input_examples/routes/scourge_ketch_combat_measured_floors.json`.
+
+The October17 population extension stages `sq_den_ledge01` and
+`sq_ledge_sniper01` from the current lower-lair `pt_bottom` entry during the
+Guard phase. Source categories and local AI route identities are recovered;
+their finite one-actor demands and assignment to this trigger are reconstructed.
+Their deaths never count toward the three fixed Kell's Guards. Native candidate2
+crossed the exact XYZ volume with ordinary jump/forward input after guarded
+known-floor travel. Both source-native squads changed from zero to one member;
+the same actor handles and entity owners subsequently moved9.10m and15.50m.
+The objective stayed `kell-guard`, all three fixed Guards remained nonretired,
+and no kills were credited. One earlier player death and bounded player vitality
+assistance are disclosed. The owned trial is stopped. This is a narrow spawn/AI
+boundary pass; the earlier complete mission acceptance remains separate.
+[Native population evidence](../progress_logs/2026-10-17-population-rollout/venus-mars-story/native-scourge/receipt.json).

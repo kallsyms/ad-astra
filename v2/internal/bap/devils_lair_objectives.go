@@ -136,7 +136,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 					}
 				}
 			}
-			if sceneID == "refinery" && r.Sensor == b.console && devilsBarrierInteractionSense(r) {
+			if sceneID == "refinery" && r.Sensor == b.console && devilsBarrierInteractionSenseForGeneration(r, a.publishedObjectGeneration(s, r.Sensor)) {
 				if a.devilsInteraction.epoch != epoch {
 					a.devilsInteraction = devilsInteractionEvidence{epoch: epoch}
 				}
@@ -223,5 +223,9 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 // July27 primary4141: owned2934 +2805 incidents and console66 false->true
 // with the two typed Ghost values, before native4142 barrier activation.
 func devilsBarrierInteractionSense(r StorySenseRecord) bool {
-	return r.Sequence > 0 && r.State == 1 && r.Enabled && r.Counter == 0 && r.Words == [2]uint32{1, 0} && len(r.Values) == 2 && r.Values[0].Schema == 0x80802021 && r.Values[0].Bool && r.Values[1].Schema == 0x80802a74
+	return devilsBarrierInteractionSenseForGeneration(r, 1) // Original capture lifetime.
+}
+
+func devilsBarrierInteractionSenseForGeneration(r StorySenseRecord, generation int32) bool {
+	return ghostObjectInteractionSense(r, generation) && r.Counter == 0 && r.Words == [2]uint32{1, 0}
 }

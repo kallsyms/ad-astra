@@ -1,0 +1,98 @@
+{
+  "created_utc": "2026-10-18T00:17:37.594339+00:00",
+  "result": "PASS scoped source and affected validation; original23 expected regression fails meaningfully. Root combined candidate24 full checks/native acceptance remain separate.",
+  "source_manifest_sha256": "df124067524d5eb10f7dd3bd7a9ece6f3b0085ea0dc91df1267a58f8c869d1fb",
+  "production_overlay": {
+    "v2/internal/bap/legacy_earth_checkpoint.go": "22d760720d19e0844c05437425f9191e6726808a15747da79f3ab609d259c646",
+    "v2/internal/bap/legacy_earth_restore.go": "20c41ca04309ca63dd920c152ee5c0c8d9ab1b346e36119788359a7d6045bcc0",
+    "v2/internal/bap/legacy_earth_restore_test.go": "b93de145c7438ccc0ad9ee19d455c5abd6a57979708d04802cd4d9f61324224f"
+  },
+  "parent": {
+    "label": "immutable candidate23",
+    "source_manifest_sha256": "11cbb06504380897c456d0f843af49b9df899d3ae6383f181d18e1678876f7de",
+    "entries": 7129
+  },
+  "tested_tree": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/legacy-restore/checktree",
+  "full_tree_proof": "Before and after tests all7131 regular/symlink entries are identical. Against parent7129 entries exactly the3 frozen leaves differ; no other parent entry changed. Negative tree7130 differs only by extracted standalone control test.",
+  "commands": {
+    "old_negative": {
+      "cwd": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/legacy-restore/negative-final-checktree",
+      "command": "GOMAXPROCS=4 go test -json -count=1 ./v2/internal/bap -run \"^TestLegacyDarkWithinLateJoinRestoresEarnedDoor$\"",
+      "expected_exit": 1,
+      "meaningful_failure": "Both enter_hive and combat actual earned late-guest cases fail: fresh late-join manager kept the closed constructor despite earned Ghost/open-door state.",
+      "test_source_sha256": "b6eeef0a63827969d5087346d3879f0e7013a53a7d22a8384520971616f9f45d",
+      "source_note": "Extracted standalone host/late-guest entry+combat control from final test. It is not the full expanded b93de145 test, which references new helper APIs. Old production remains byte-identical to23."
+    },
+    "focus": {
+      "command": "GOMAXPROCS=4 go test -json -count=1 ./v2/internal/bap -run \"^TestLegacyDarkWithin\"",
+      "top_level": 5,
+      "run_pass_rows": 19,
+      "package_seconds": 3.228
+    },
+    "race": {
+      "command": "GOMAXPROCS=4 go test -race -json -count=1 ./v2/internal/bap -run \"^(TestLegacyDarkWithin|TestGeneratedMissionsBindOnlyCurrentPrimaryLease|TestMissionGroupGuestPrimaryReplacementResetsOnlyOwnPlayerSlot|TestCheckpointTargetColdAdapterResume|TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer|TestSceneObservation)\"",
+      "top_level": 20,
+      "run_pass_rows": 46,
+      "package_seconds": 70.233,
+      "data_race": false
+    }
+  },
+  "behavior_coverage": [
+    "Actual authenticated late slot1 admission after host earned Ghost; both entry/combat stable projection.",
+    "Ready-only/old load/wrong map/dead/foreign Current or occurrence or core/generation/activity negatives; validator leaves readiness latch/arrival proof unchanged.",
+    "Full runtime Snapshot including revision/Seen/outbox unchanged; host and guest F1/F2/F5 unchanged; explicit final stable phase resources only.",
+    "Failed actual writer retains frozen bytes; ordinary publication retry and actual closed-primary/C03 replacement restore missing projection without stuck publication.",
+    "Duplicate sparse/Current silence, unearned early phase untouched, no results/reward/encounter Restart projection."
+  ],
+  "limits": [
+    "Offline admission/adapter regression explicitly completes initial load as a fixture precondition; not full native traversal.",
+    "Direct scope negatives are guard tests, not native stale-write acceptance claims.",
+    "Failed writer is an offline injected fault.",
+    "No script/definition hash change or production saved-instance ID binding.",
+    "No full BAP/repo duplicate: root integrates reviewed Queen source and runs combined candidate24 validation.",
+    "Restoration/Warmind/Lair classification is bounded source review, not newly tested fresh-slot acceptance."
+  ],
+  "iteration_history": "Prior drafting logs remain in the ignored remote work directory: focus1 had a test type mismatch; focus3 ordinary-retry fixture omitted normal server publication-resume prelude, corrected without production gate changes. Final logs/proofs bind the frozen source only.",
+  "artifacts": {
+    "source-manifest.json": {
+      "sha256": "df124067524d5eb10f7dd3bd7a9ece6f3b0085ea0dc91df1267a58f8c869d1fb",
+      "bytes": 512
+    },
+    "independent-source-review.json": {
+      "sha256": "d33c91eb689d8649a62b61c25d564b42324dc5be2dc2d8a7c4c046b33a6661ba",
+      "bytes": 5211
+    },
+    "log-index.json": {
+      "sha256": "2d9241ea4d02c1c8255b9746b4f63419c1af6867d6addbc384cf459ce51cdd11",
+      "bytes": 6113
+    },
+    "legacy-source-before.json": {
+      "sha256": "0a6916e55d00027e3d20f33d2dc1b638a7ae876bf4be5d45da85ce661db64d74",
+      "bytes": 1391
+    },
+    "legacy-source-after.json": {
+      "sha256": "0a6916e55d00027e3d20f33d2dc1b638a7ae876bf4be5d45da85ce661db64d74",
+      "bytes": 1391
+    },
+    "analogous-legacy-paths.json": {
+      "sha256": "8583e564a869ee865a3134b783e2f08cca65215d2a3fc05ca76eb9fbfbcc316d",
+      "bytes": 5776
+    },
+    "old-negative-control_test.go.txt": {
+      "sha256": "b6eeef0a63827969d5087346d3879f0e7013a53a7d22a8384520971616f9f45d",
+      "bytes": 7745
+    },
+    "old-negative-final.jsonl.gz": {
+      "sha256": "d947320a8215df3f7a8ad033df6708f36ff4d1f922e32854987090ce038192e1",
+      "bytes": 909
+    },
+    "focus-final.jsonl.gz": {
+      "sha256": "76767b2ad0af75bf8e1eea1ad532aec8d4d3c3a7cdf330fddea78e2ad73cbbad",
+      "bytes": 2982
+    },
+    "race-final.jsonl.gz": {
+      "sha256": "61e6b9073c996124b73bc9632bed1d07505e2fe90a1d68f6f2e08efc193f636b",
+      "bytes": 6555
+    }
+  }
+}

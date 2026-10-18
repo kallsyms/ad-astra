@@ -179,6 +179,53 @@ The measured N/GEN north-exit chunks are preserved separately in
 teleport/input route has parser validation only.
 
 
+### 2026-10-16 ordinary traversal coverage repair
+
+The ordinary Nexus audit found two omitted private traversal populations: all
+five upper N/GEN squads in registry `97438d09` and the four entrance-cave Goblin
+squads in `9cf47ad5`. Their sensor registrations were retained, but the serving
+mission candidate catalog and positive demand omitted them. The
+[source contract](../captures/ps3/analysis/20261016-nexus-traversal/source-contract.json)
+was independently regenerated after signed-manifest selection and SHA1 checks
+of 34 tags/eight compressed blocks. It records exact controller/candidate
+bindings, named shock-rifle/blade choices, available AI routes and firing areas.
+
+The five upper cohorts now activate after the earned third Servitor, with
+finite reconstructed demand4/1/1/1/3 (rifle/rifle/Shank/Shank/blade). Four separate
+cave Goblin cohorts request one each when map27 arrives. Source routes and
+categories are exact; assignments and counts are explicit reconstruction,
+supported by the [2014 ordinary walkthrough](https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/strike-04-the-nexus/).
+They do not add mandatory clears or select alternate candidate tiers, larger
+arena-wave variants, extra Servitors or warpstorm helpers. Cave geometry is
+above the drop and distinct from the boss arena. These AI coordinates are not
+qualified player landing floors.
+
+Current-generation optional clears survive unload; unfinished upper/Dig Site/
+cave cohorts can reconstruct on re-entry while the Servitor gate remains
+earned. Boss completion retires the optional cave demand. Focused source/adapter/
+script checks preserve the three-Servitor, six-guard, fixed-boss, enforcer,
+retirement, fast-health and retry contracts.
+
+The [native review](../captures/ps3/analysis/20261016-nexus-traversal/native-review.json)
+verified all five upper cohorts allocating4/1/1/1/3 members, moving and attacking.
+Three actual Striker super kills cleared the melee cohort; one primary Shank kill
+cleared a second cohort. Original native incident bodies match the four persisted
+kill facts, with earned statistics7→11 kills and zero deaths. Player vitality/
+super assistance, a guarded source player-floor relocation and camera-assisted
+Shank aiming were disclosed. The [earned continuation](../captures/ps3/analysis/20261016-nexus-traversal/earned-continuation/README.md)
+first reproduced the earlier complete4,431-event Snapshot exactly, then resumed
+only its real post-third-Servitor prefix. No clear or statistic was invented.
+
+All five reviewed Commons ambient rows also have original positive native C06
+allocation feedback in a separate fresh ordinary launch; no owned ambient kill
+is claimed. The N/GEN exit could not pass the unchanged posture/physics guard
+under incoming fire. Neither failed route began a position write. Cave allocation/
+damage and a new native reentry check remain unverified; source/route/catalog and
+offline lifecycle checks cover those groups. The previous assisted ordinary Nexus
+completion remains separate evidence. See the
+[repair log](../progress_logs/2026-10-16-nexus-populations/README.md).
+
+
 ## Original Winter's Run implementation
 
 Resource identities must use the authored scenario-header integers, without
@@ -322,6 +369,20 @@ uses `ebdaafc6` and door registry `2b7394fe`, and the arena uses `9a907e17`.
 The first of each gate's permitted charge locations is deterministic policy,
 not a recovered retail selection algorithm. Cohort counts likewise remain
 explicit reconstruction policy.
+
+Echo's retained2015 footage supports completed-southern travel off, completed-
+Steps travel off and arena rearm. The earlier360s plain bar follows the explicit
+Reach the Endless Steps objective at350s, so it belongs to already-earned
+travel. Serving that objective targets F16 map13 while Campus Current is21;
+effective HUD state alone does not establish an original B0 toggle. The former
+460s carry-off inference is withdrawn: its icon site is washed out by bright
+sky/bloom, while459.5/460.5 show the skull during the same uninterrupted north
+carry. No finer carry-phase switch is proved by those frames. Steps F29:115–121
+bind lower/upper/entry/gate/ammo/cave volumes, all map13, but original restriction
+actions, precise planes and installed-version parity remain unrecovered. No
+new region toggle or lifetime correction follows. See the
+[contrast and phase correction](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/echo-carry-boundary-followup.json)
+and [bounded source review](../progress_logs/2026-10-17-darkness-implementation/strikes/retail-boundary-current-addendum.md).
 
 Campus9's two charge guards gate initial charge admission. The script requires
 current-generation, current-revision native deposit acknowledgement for each
@@ -484,16 +545,20 @@ the sole gameplay target under the current validation scope. Registration does
 not establish native boss shielding, carry destruction replacement or a complete
 strike end state; the twenty-second window remains reconstruction policy.
 
-Echo's declared Campus and Steps checkpoints now mark verified solo deaths
-interrupted, including earned travel before the next scene commits. Retry retains
+Echo's declared Campus and Steps checkpoint capabilities retain earned travel
+before the next scene commits. Modern deaths interrupt only when production
+qualifies `checkpointWipe:true`; current explicitly unrestricted travel sends
+`checkpointWipe:false` and preserves the live attempt on ordinary respawn. Retry retains
 completed southern gates and the northern delivery, reopens their route doors,
 and enables only the next pending charge. Partial southern progress also restores
 its already-open gates after reset or re-entry. Tracker keeps its existing arena
 reset. Scene readiness and retries require the current epochs; a previous source
 cannot rewind the next scene. The
 [checkpoint regressions](../captures/rpcs3/analysis/20261009-echo-checkpoint-consistency/validation.json)
-exercise classified native death, admitted solo arming, generated reset state and
-projected doors. These are production-path checks, not native Echo wipe acceptance
+exercise the older classified-death compatibility path, admitted solo arming,
+generated reset state and projected doors. They establish checkpoint capability,
+not a modern wipe during an explicitly unrestricted travel interval. These are
+production-path checks, not native Echo wipe acceptance
 or evidence for the unrecovered intrinsic shield schedule.
 
 The deposit entity `80feae9f` uses generic interaction runtime `808028db` through

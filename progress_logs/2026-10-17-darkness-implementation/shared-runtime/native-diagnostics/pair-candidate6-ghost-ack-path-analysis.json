@@ -1,0 +1,37 @@
+{
+  "status": "Read-only path analysis; no shared hook added. Actual full-handler host-writer-failure test remains Earth/Moon owned and pending.",
+  "source_fixture": "pair-candidate6-ghost-mixed-role-fixture.json",
+  "source_fixture_sha256": "c523d5cb24c8d399f056535796dadb4fd506d6fdb8414eaab160c4da0d32eb46",
+  "native_frame": {
+    "connection": 6,
+    "frame": 5410,
+    "body_sha256": "9f07fa96584244c71c5e853806152767239d89c7f0de526fdfe012b00608bbf0",
+    "decode_scope": "Existing maintained inspector, exact unchanged single frame; no fixture records synthesized",
+    "sense_batches": 1,
+    "decoded_batches": 1,
+    "total_records": 1,
+    "record_sensor": "41d61614:4:46",
+    "decode_failures": 0
+  },
+  "ordering": [
+    "destinationCoreSensorFeedback validates complete authored scope/load epoch/simulator and commits freshObjectSenses under Session.mu.",
+    "handleSelectedAccountCore next calls sendGeneratedAccountResponses(rows), then publishDestinationStartup, before handleGeneratedStory enters activity input.",
+    "A generic response/startup failure can therefore precede adapter input after observations commit. This alone does not prove a failure for the captured DarkWithin F4-only packet."
+  ],
+  "exact_packet_limits": [
+    "The F4-only record does not change ambient-player or public-squad authority; those methods require F12/F1 respectively.",
+    "Private Lunar Ghost is not a public collectible. No immediate response row is normally generated for this record alone.",
+    "DarkWithin uses legacyEarthCheckpointAdapter without Startup. publishDestinationStartup returns nil immediately when core.Startup is nil.",
+    "A coalesced update or unrelated due public feedback is a distinct case and must be reproduced before expanding shared state/hooks."
+  ],
+  "proposed_gate": "Only add a shared post-commit retention hook if the actual full-handler one-shot failure proves Earth\u2019s existing activity-locked journal cannot receive its already-committed F4. Do not move gameplay/group locks into Session.mu or consume readiness/arrival proof.",
+  "source_sha256": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/destination_sensors.go": "43e14d2c8df04113011677cf11f79117e87f8c21f46c73293bcb5098792ce6b9",
+    "v2/internal/bap/activity_startup_publication.go": "e1a6f5bc41df467dee2330277a0cd9ee031a3d7ad46d33b25b4400d510706d52",
+    "v2/internal/bap/destination_feedback_publication.go": "0aa300fb4e6980f5aa20fbfb90c38baa910d57b7114948fc94d18cd9ca918530",
+    "v2/internal/bap/destination_players.go": "47523195dfa5a3d9baa3967b206659b4bb4814519b22a5015915ba5cadf712c1",
+    "v2/internal/bap/public_world_state.go": "4c919e11f80795b7b8dc5f8b301cbcaecf963115ba582401bef2436f94d57f9a",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "ce9d8d89151279bec7e2552692cf1790848cb57d6138323acb6f62c4aeb673b7"
+  }
+}

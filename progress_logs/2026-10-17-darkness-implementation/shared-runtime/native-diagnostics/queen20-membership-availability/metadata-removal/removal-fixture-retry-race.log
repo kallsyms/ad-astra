@@ -1,0 +1,72 @@
+=== RUN   TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition
+--- PASS: TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition (13.06s)
+=== RUN   TestCheckpointBoundRequestedPartialWriteRetainsOnePublication
+--- PASS: TestCheckpointBoundRequestedPartialWriteRetainsOnePublication (0.77s)
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference
+--- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent (3.97s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5 (0.76s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags (0.79s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset (0.81s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal (0.75s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference (0.85s)
+=== RUN   TestCheckpointBoundRequestedCancellationRetiresFailedReceipt
+--- PASS: TestCheckpointBoundRequestedCancellationRetiresFailedReceipt (0.86s)
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel
+2026/10/17 23:06:44 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed
+2026/10/17 23:06:45 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced
+2026/10/17 23:06:45 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+--- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner (3.42s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity (0.80s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel (0.87s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed (0.86s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced (0.89s)
+=== RUN   TestCheckpointBoundRequestedFollowsCompletedSourcePublication
+--- PASS: TestCheckpointBoundRequestedFollowsCompletedSourcePublication (0.84s)
+=== RUN   TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher
+--- PASS: TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher (0.78s)
+=== RUN   TestCheckpointNativeIndependentAxes
+=== RUN   TestCheckpointNativeIndependentAxes/0
+=== RUN   TestCheckpointNativeIndependentAxes/1
+--- PASS: TestCheckpointNativeIndependentAxes (0.03s)
+    --- PASS: TestCheckpointNativeIndependentAxes/0 (0.01s)
+    --- PASS: TestCheckpointNativeIndependentAxes/1 (0.01s)
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/retry
+2026/10/17 23:06:48 INFO mission instance created instance_id=dark-within-463d5c4c35997ee1cd684274233c4ca8 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:06:48 INFO mission instance created instance_id=dark-within-23b742d9965315f864afd231cc32c6e1 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 23:06:48 INFO mission fireteam peers reserved instance_id=dark-within-463d5c4c35997ee1cd684274233c4ca8 session=darkness-host participants=1
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/cancel
+2026/10/17 23:06:51 INFO mission instance created instance_id=dark-within-36481c9d402b453d12c955d8e6d96c47 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:06:52 INFO mission instance created instance_id=dark-within-a20bd0fe264ed93ec2ffc53ac3fb468c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 23:06:52 INFO mission fireteam peers reserved instance_id=dark-within-36481c9d402b453d12c955d8e6d96c47 session=darkness-host participants=1
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/replacement
+2026/10/17 23:06:53 INFO mission instance created instance_id=dark-within-d9a04246e6991cceaec720914dcb27c3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:06:53 INFO mission instance created instance_id=dark-within-7c0d31095d3fba61136ef30385d67d72 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 23:06:54 INFO mission fireteam peers reserved instance_id=dark-within-d9a04246e6991cceaec720914dcb27c3 session=darkness-host participants=1
+--- PASS: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite (7.03s)
+    --- PASS: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/retry (3.31s)
+    --- PASS: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/cancel (1.84s)
+    --- PASS: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/replacement (1.88s)
+=== RUN   TestCheckpointObjectLifetimeExhaustionPreflightsEntireCohort
+2026/10/17 23:06:55 INFO mission instance created instance_id=dark-within-b34cd51470061879e75c4fbb56f9ac33 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:06:55 INFO mission instance created instance_id=dark-within-ce80684eb8e10511cefccea90f907f59 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 23:06:55 INFO mission fireteam peers reserved instance_id=dark-within-b34cd51470061879e75c4fbb56f9ac33 session=darkness-host participants=1
+--- PASS: TestCheckpointObjectLifetimeExhaustionPreflightsEntireCohort (1.74s)
+=== RUN   TestCheckpointObjectLifetimeFreshGhostWorksThroughActualAdapter
+2026/10/17 23:06:57 INFO mission instance created instance_id=dark-within-23928dc271e575b53a06e88e8d55d407 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:06:57 INFO mission instance created instance_id=dark-within-e4779da4e725ae29cd116e6d6d39442d owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 23:06:57 INFO mission fireteam peers reserved instance_id=dark-within-23928dc271e575b53a06e88e8d55d407 session=darkness-host participants=1
+--- PASS: TestCheckpointObjectLifetimeFreshGhostWorksThroughActualAdapter (3.54s)
+=== RUN   TestDevilsCheckpointNativeRoundtrip
+--- PASS: TestDevilsCheckpointNativeRoundtrip (0.02s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	39.348s

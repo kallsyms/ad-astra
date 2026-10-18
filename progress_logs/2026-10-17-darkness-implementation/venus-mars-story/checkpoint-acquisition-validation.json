@@ -1,0 +1,69 @@
+{
+  "status": "offline_fix_reviewed_and_frozen_native_recovery_pending",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-source-manifest.json",
+  "source_manifest_sha256": "e20e947fe055207faa4d5064f66c324ffa7799a5906430275a39b9bf4c85bc79",
+  "exact_source_files": [
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "f9f1bf7579844b721baaca722ec83fff30ef6467e19b7253c857e9fc0d8ab9d2",
+      "bytes": 26368
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_acquisition_state_test.go",
+      "sha256": "954b6b190dc193c0872def815da3a1f1363c5ce0731765bcbb8c6939bb183c52",
+      "bytes": 12083
+    },
+    {
+      "path": "v2/internal/bap/testdata/queen-checkpoint-acquisition.json",
+      "sha256": "3f7ffc337679064e441a2d1f8c84a018cb40f4a698d277c8de8f9ab8b264389c",
+      "bytes": 6120
+    }
+  ],
+  "test_tree": "epyc2:~/d1-darkness-story-venus-20261017/checkpoint-acquisition-candidate6",
+  "base": "Immutable normal candidate6 checktree, with only these3ownedleaves overlaid; sourcebaseline preserved. GOMAXPROCS4. Shared newer scene/Ghost changes excluded from this lane tree; root candidate9 integration validates combination.",
+  "change": "Accept exactly native World.State2/3/4 at existing begun-operation Goal3 acquisition guard. Nil/0/1/5/6 and all other states remain ineligible. No symbolic names assigned to individual2/3/4 values.",
+  "unchanged": "Independent Extra/Goal start ticks/reference byte, exactrequested/currenthash/index/kind/mode, generation, scene/sensor epochs, release/purge, frozen write/receipt, Goal0/State5 and fresh-player gates. Initialphase-two admission and auxiliary leases unchanged.",
+  "evidence": "progress_logs/2026-10-17-darkness-implementation/shared-re/queen-checkpoint-acquisition.json",
+  "capture": "Seven unchanged selected original Queen6 primary requestbodies; omitted redundant privatepeer report listed onlybyhash. No laterGoal0/freshplayer invented.",
+  "new_coverage": [
+    "Exactnative1602/1605/1618/1624/1631/1634/1644, firstexplicitState3 and laterState4 duplicate",
+    "Omit1634 so original1644 is firstexplicitState4; acquiresonce",
+    "360splitfieldorders plus3coalesced tuples acrossStates2/3/4",
+    "20negativeboundary variants plus3/4initialphase rejection",
+    "Actualdeliver/flush partialfailure retainsplanner+committedLoad+unwrittenreceipt; identical frozen retrybytes; wholewrite commitsoneacquisition/generation; duplicateState3cannotreacquire"
+  ],
+  "old_control_scope": "Oldcandidate6 production executed the same exactcapturetestbody before a later strengthening only of the separate wholewrite test; both capturedsequence variants fail withzeroacquisitions. No synthetic State rebinding used in these two positive/negative capture controls.",
+  "logs": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-old-control.log",
+      "sha256": "bbf509541048346fca9015471fdb04094fb92bde041d75dea0bffaf174557c72",
+      "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenCapturedAcquisitionStates -count=1",
+      "result": "expected_FAIL_both_native_variants_no_acquisition",
+      "package_seconds": 0.384
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-focused.log",
+      "sha256": "05eeeac6beb947dd4a4e4efe142877346c68dc35b554d846ea0ef3e5ac282e61",
+      "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpoint(Queen|AcquisitionState) -count=1",
+      "result": "PASS",
+      "package_seconds": 0.858
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-broad.log",
+      "sha256": "ed6b9dada3503d3bdcfa3825b24246b71d018c7007b5a785df35a59e01f4d869",
+      "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run Checkpoint|WorldState|WorldLoad -count=1",
+      "result": "PASS",
+      "package_seconds": 10.964
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-race.log",
+      "sha256": "97433cb27bd4e10d1ee698a34c1f626a1fe3725f0a4c784b2e37e7c227cf9a72",
+      "command_description": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run TestCheckpoint(Queen|AcquisitionState) -count=1",
+      "result": "PASS",
+      "package_seconds": 8.278
+    }
+  ],
+  "format_and_diff": "gofmt and scoped gitdiff--check PASS",
+  "independent_review": "Finalreviewer separately verified nativecode ranges, allfixturebody hashes+complete C15decode/C20mask, productiondiff and coherenttests; preparedwire remains staged beforeflush, committedLoad/receipt are the verifiedwholewrite boundary.",
+  "native": "No new launch/account/control for this fix. Queen6 remains partialfailure; next runtimeacceptance requires rootreviewed release and assigned account. TTK currently owns7KC."
+}

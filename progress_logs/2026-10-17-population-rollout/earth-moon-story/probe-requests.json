@@ -1,0 +1,174 @@
+{
+  "scenarios": [
+    {
+      "catalog": "guardian",
+      "node": 161,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "restoration",
+      "node": 163,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "dark-within",
+      "node": 165,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "warmind",
+      "node": 167,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "last-array",
+      "node": 169,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "earned-lunar-search",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "lunar-skirmish"
+          },
+          "snapshot": {
+            "scene": "lunar_upper",
+            "ready": true,
+            "lunarReleased": true,
+            "phase": "reach_ghosts"
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "moon",
+      "node": 171,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "worlds-grave",
+      "node": 173,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "sword-crota",
+      "node": 175,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "chamber-night",
+      "node": 177,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "shrine-oryx",
+      "node": 179,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "earned-stage:0",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "sardok"
+          },
+          "snapshot": {
+            "scene": "shrine",
+            "phase": "kill-sardok",
+            "ghostDeployed": true,
+            "reinforcements": 0
+          }
+        },
+        {
+          "label": "earned-stage:1",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "sardok"
+          },
+          "snapshot": {
+            "scene": "shrine",
+            "phase": "kill-sardok",
+            "ghostDeployed": true,
+            "reinforcements": 1
+          }
+        },
+        {
+          "label": "earned-stage:2",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "sardok"
+          },
+          "snapshot": {
+            "scene": "shrine",
+            "phase": "kill-sardok",
+            "ghostDeployed": true,
+            "reinforcements": 2
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "fist-of-crota",
+      "node": 204,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "boss-positive:boss-thrall",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss-thrall"
+          },
+          "snapshot": {
+            "scene": "grotto",
+            "phase": "boss",
+            "bossStarted": true
+          }
+        },
+        {
+          "label": "boss-positive:boss-acolytes",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss-acolytes"
+          },
+          "snapshot": {
+            "scene": "grotto",
+            "phase": "boss",
+            "bossStarted": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "siege-warmind",
+      "node": 206,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "the-wakening",
+      "node": 208,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    }
+  ]
+}

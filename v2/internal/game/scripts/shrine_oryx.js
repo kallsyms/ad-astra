@@ -1,9 +1,20 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
     var chamberGroups = ["sq_chamber_trooper_a", "sq_chamber_trooper_b"];
+    var minionGroups = [
+        ["sq_minions_a_trooper_a", "sq_minions_a_thrall_a"],
+        ["sq_minions_b_trooper_a"], ["sq_minions_c_trooper_a"]
+    ];
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
     function restore() {
+        if (!Number.isInteger(ctx.state.reinforcements)) {
+            // Older earned boss snapshots published every optional cohort,
+            // without observing their clears. Keep that uncertainty explicit
+            // and never recreate those possibly exhausted troops on Resume.
+            ctx.state.reinforcements = ctx.state.ghostDeployed ? 2 : 0;
+            ctx.state.legacyMinionsUnobserved = ctx.state.ghostDeployed === true;
+        }
         if (!ctx.state.frigorisDefeated) {
             if (ctx.state.scene === "gatehouse") {
                 ctx.state.phase = "assassinate-baron";
@@ -52,6 +63,8 @@
         ctx.state.chamberCleared = false;
         ctx.state.ghostDeployed = false;
         ctx.state.sardokDefeated = false;
+        ctx.state.reinforcements = 0;
+        ctx.state.legacyMinionsUnobserved = false;
         ctx.state.clearedGroups = {};
         ctx.state.coreLive = null;
         ctx.state.coreRemovalObserved = false;
@@ -94,8 +107,22 @@
         var boss = ctx.state.scene === "shrine" && ctx.state.phase === "kill-sardok" &&
             ctx.state.ghostDeployed && event.name === "sardok";
         if (!baron && !boss) return;
+        var health = null;
         if (terminal) common.observeKill(ctx.state, event);
-        else common.observeActor(ctx.state, event);
+        else health = common.observeActor(ctx.state, event);
+        // Prima describes additional enemies at 70% and 40%. BODY is a
+        // raw 4-bit observation. Interior code k decodes (k-.5)/14, so 10
+        // (67.86%) and 6 (39.29%) are the first representable crossings.
+        // These are approximations, not recovered script constants. Zero cannot
+        // release an unearned reinforcement round.
+        if (boss && health !== null && health > 0) {
+            [10, 6].forEach(function(threshold, index) {
+                if (health <= threshold && ctx.state.reinforcements <= index) {
+                    ctx.state.reinforcements = index + 1;
+                    effect("reinforcements-" + (index + 1));
+                }
+            });
+        }
         if (!common.actorDead(ctx.state, event.name)) return;
         if (baron) ctx.state.frigorisDefeated = true;
         else ctx.state.sardokDefeated = true;
@@ -104,6 +131,14 @@
     ctx.on("strike.actor", function(event) { actor(event, false); });
     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
     ctx.on("strike.squad", function(event) {
+        if (common.accept(ctx.state, event) && ctx.state.scene === "shrine" &&
+            ctx.state.phase === "kill-sardok") {
+            for (var index = 0; index <= ctx.state.reinforcements; index++) {
+                if (minionGroups[index].indexOf(event.name) >= 0 && common.observeSquad(ctx, event))
+                    ctx.state.clearedGroups[event.name] = true;
+            }
+            return;
+        }
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "shrine" ||
             ctx.state.phase !== "take-out-hive" || chamberGroups.indexOf(event.name) < 0) return;
         if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
@@ -188,6 +223,40 @@
     ctx.on("combat.report", function(event) {
         if (!ctx.state.completed && MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.checkpointWipe === true && MissionCommon.isCheckpointWipe(event) && (MissionCommon.checkpointScene(ctx.state, event) === "wisdom" && ctx.state.phase === "find-shrine" || MissionCommon.checkpointScene(ctx.state, event) === "shrine" && ["find-shrine", "take-out-hive", "weaken-shrine", "kill-sardok", "destroy-shrine"].indexOf(ctx.state.phase) >= 0))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    // A qualified true wipe reconstructs this restricted scene's entry.
+    // Prior scenes, personal statistics and earned movie/scan facts survive.
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        common.retry(ctx.state);
+        ctx.state.coreLive = null;
+        ctx.state.coreRemovalObserved = false;
+        ctx.state.pendingCoreTerminal = null;
+        if (ctx.state.scene === "shrine") {
+            ctx.state.shrineReached = false;
+            ctx.state.chamberCleared = false;
+            ctx.state.ghostDeployed = false;
+            ctx.state.sardokDefeated = false;
+            ctx.state.reinforcements = 0;
+            ctx.state.legacyMinionsUnobserved = false;
+            ctx.state.clearedGroups = {};
+        }
+        restore();
+    });
+    ctx.on("player.respawned", function(event) {
+        event = event || {};
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        common.restartObservations(ctx.state);
+        ctx.state.coreLive = null;
+        ctx.state.coreRemovalObserved = false;
+        ctx.state.pendingCoreTerminal = null;
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

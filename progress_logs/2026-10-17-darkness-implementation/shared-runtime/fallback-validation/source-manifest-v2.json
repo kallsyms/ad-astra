@@ -1,0 +1,37 @@
+{
+  "schema": "d1-split-checkpoint-fallback-source-v2",
+  "date": "2026-10-17",
+  "owner": "/root/population_shared_audit",
+  "source_frozen": true,
+  "supersedes": "source-manifest.json",
+  "files": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback.go",
+      "sha256": "693760704b7797eaa372cb31ee92a1ef9cc4ff5291ed06b812ab4175b06992ff",
+      "bytes": 7173
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback_test.go",
+      "sha256": "a93d903b6ed3f779b1c1180cf691658b2d72ee421aa117e0c53750545ae197b1",
+      "bytes": 24855
+    }
+  ],
+  "existing_file_changes_by_owner": [],
+  "integration_owner": "/root/population_story_earth_moon",
+  "integration_contract": [
+    "missionCheckpointLife.fallback and participant.occurrence use the existing PhaseScenes.observeCurrent occurrence producer",
+    "desired restriction calls checkpointFallbackSuppressed with activity and own Session locks held",
+    "Only successful durable death Dispatch invokes commitCheckpointDeathFallback; qualifier does not install peer fallback",
+    "Only accepted current-life respawn invokes noteCheckpointFallbackRespawn",
+    "Existing restriction publication scope also pins occurrence, including late frozen OFF/snapshot receipts and same-current demand retention"
+  ],
+  "scope": [
+    "Complete positively admitted all-dead roster with incompatible full Current; no missing/alive/reservation inference",
+    "Existing whole-write OFF publication and retry only; no timer, native event, scene observation or resurrection command",
+    "Suppression pins exact session/core/generation/identity/slot/native epoch/full Current/Current occurrence; shared traversal sceneEpoch alone is excluded",
+    "Release requires committed OFF plus accepted actual respawn and newer matching Ready/Started raw0A=false; preserve one-shot live F12 received before incident or fallback install",
+    "New real Current occurrence retires prior dead-life proof even on A\u2192B\u2192A with no intermediate F12",
+    "Unmanaged and independently forced recovery paths remain separate"
+  ],
+  "validation_status": "Initial seven-case normal focus PASS3.001s. New late frozen-OFF occurrence subcase reproduced old-scope failure1.981s; refreshed complete context focus/broad/race pending. No native acceptance."
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "independent-narrow-source-review",
+  "time_utc": "2026-10-17T18:03:24.256048+00:00",
+  "scope": "Primary view-acquisition accessor and the auxiliary Requested/expiry caller adoption only. Earth owns edits; TTK owns whole paired patch review.",
+  "status": "No actionable source finding in the reviewed interface; full paired validation and final freeze are separate.",
+  "candidate13_archive_sha256": "cf28d7f2c9c67964ca46f0042ed5425a8571450ea4d5f31d55a282a20b876899",
+  "candidate13_comparison": [
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_requested.go",
+      "candidate13_sha256": "1442a3cec36b70039cc16183a8badced2f0247a6758badf1c4675c4df800b123",
+      "reviewed_sha256": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089",
+      "unchanged": false
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_expiry.go",
+      "candidate13_sha256": "ca1d5e4763814d97570754c05d3ab7fa62d4090ae4d2ba1a4806032b719c7504",
+      "reviewed_sha256": "6c06730ff87f3388a84331e9feb419c1a660fdb90ded5b45c3d6d252cb1195b9",
+      "unchanged": false
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_claim.go",
+      "candidate13_sha256": "ee4117a07b17f4ab9de01014756e404a3e40e1b5ace4b1259647ee312f84a3d9",
+      "reviewed_sha256": "ee4117a07b17f4ab9de01014756e404a3e40e1b5ace4b1259647ee312f84a3d9",
+      "unchanged": true
+    },
+    {
+      "path": "v2/internal/bap/entity_authority.go",
+      "candidate13_sha256": "0b315c37c54c8cd27fb0c4421fd9b8d1c422b04fe355a62a400fb3c5ca54d022",
+      "reviewed_sha256": "0b315c37c54c8cd27fb0c4421fd9b8d1c422b04fe355a62a400fb3c5ca54d022",
+      "unchanged": true
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_reload.go",
+      "candidate13_sha256": "eb13e17471578fc2d13580ec0ee20928dd8d521ea05b61330fefa41d914a6fc4",
+      "reviewed_sha256": "eb13e17471578fc2d13580ec0ee20928dd8d521ea05b61330fefa41d914a6fc4",
+      "unchanged": true
+    },
+    {
+      "path": "v2/internal/bap/selected_account_publication.go",
+      "candidate13_sha256": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+      "reviewed_sha256": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+      "unchanged": true
+    },
+    {
+      "path": "v2/internal/bap/selected_account_withdrawal.go",
+      "candidate13_sha256": "75fa575aa7a6cd35520f780ba637c09311c632cfcbfd566c9b7b7bdc0598293e",
+      "reviewed_sha256": "75fa575aa7a6cd35520f780ba637c09311c632cfcbfd566c9b7b7bdc0598293e",
+      "unchanged": true
+    }
+  ],
+  "reviewed_dependencies": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party_ownership.go",
+      "sha256": "5333abe89ab7607753a98ef8fa238d91c6a3100e6c560c3f5f29b38aaba76a80"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "sha256": "85d0dbce330b44b7c5924f655420fe4c5afc2b6e3d43d492be6821c0884ce56f"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party.go",
+      "sha256": "650d37357aa9e95d07cdbe972f11e9c0b02a762d70d55078d043bc8f17157148"
+    },
+    {
+      "path": "v2/internal/bap/mission_group_world.go",
+      "sha256": "86f6def43be1dc9c7475ed8cb5b235a903d3a74f4617b7967bc887e36a373949"
+    }
+  ],
+  "checks": [
+    "Requested caller still validates exact operation, source/primary service leases, core, generation, selection and c.alive before acquisition.",
+    "Expiry caller still validates exact retained operation and fresh replacement authentication before acquisition; no departed claim or Requested authority is copied.",
+    "The acquisition marker is installed after sendFrozenStoryBatch returns only with its whole-write publication receipt marked written; pending delivery must also finish.",
+    "The accessor binds the marker to serial, primary core, admission generation, local reset epoch and recipient identity.",
+    "A guest view may preload with local SIM disabled only when owner/generation matches canonical room projection and the canonical owner is an exact still-admitted cohort member.",
+    "Canonical owner/generation can be retained disabled during withdrawal until real Current/residency grants authority. Requiring enabled would couple preload to that later grant. The accessor grants no SIM or Current.",
+    "Retained-room solo uses an exact self canonical owner, reset source and recipient after whole-written acquisition; foreign/non-SIM solo does not qualify.",
+    "Old-claim helper, provenance, coalesced Current/Requested gates, selected-account publication and writer withdrawal guards are byte-identical to frozen13.",
+    "Caller activity event lock plus sequential Session/group snapshots avoid adding nested Session locks or writer acquisition of the activity lock."
+  ],
+  "limits": [
+    "This receipt is source review of a coherent draft, not a final source-freeze or test-validation receipt.",
+    "No tests rerun by this reviewer; owner targeted tests and TTK whole-patch review remain separately owned.",
+    "Native C20 production by a continuously non-SIM guest is unproved. No C20, Current, readiness or reset completion is synthesized or claimed.",
+    "Immutable candidate13 and its released Queen runtime are unchanged by this next-integration review."
+  ],
+  "native_producer_caveat": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/native-producer-consult.json"
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "d1-checkpoint-bound-requested-validation-v1",
+  "candidate": "candidate11",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-source-manifest.json",
+    "sha256": "659137cced3ff4f3a2c3d5048ce5f585ab3094a456de1fb4aaa8e800ee7d7311"
+  },
+  "tree": {
+    "host": "epyc2",
+    "path": "~/d1-darkness-story-venus-20261017/queen-bound-candidate10",
+    "baseline_files_verified": 3027,
+    "unexpected_missing_or_changed": false,
+    "delta": "Five existing production leaves plus two new Go leaves; prior approved candidate10 test-only catalog preload retained. See tree-delta artifact."
+  },
+  "validation": {
+    "normal_focus": "PASS all seven bound tests and nine subcases",
+    "broad_checkpoint_state_departure": "PASS",
+    "race": "PASS both complementary groups; all 19 tests in bound/unbound continuation test files ran, none omitted",
+    "race_test_names": [
+      "TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher",
+      "TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher",
+      "TestCheckpointBoundRequestedCancellationRetiresFailedReceipt",
+      "TestCheckpointBoundRequestedFollowsCompletedSourcePublication",
+      "TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition",
+      "TestCheckpointBoundRequestedPartialWriteRetainsOnePublication",
+      "TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner",
+      "TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent",
+      "TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested",
+      "TestCheckpointQueenUnboundAuxiliaryCapturedDeparture",
+      "TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate",
+      "TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication",
+      "TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner",
+      "TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference",
+      "TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission",
+      "TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication",
+      "TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards",
+      "TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls",
+      "TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal"
+    ],
+    "format_and_diff": "All seven frozen Go leaves gofmt clean; git diff --check PASS",
+    "local_remote_frozen_hashes": "all seven exact"
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-focused.log",
+      "sha256": "856d68cae8113891e6576f388512214d147fc1654e1f8b6816610bd9bfd29e46",
+      "result": "PASS",
+      "package_seconds": 2.469,
+      "command_or_scope": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointBoundRequested -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-broad.log",
+      "sha256": "865baf294be61b59a2821971a31b3bdfcd486275885ab0ae9f1e275f1ba5cf0e",
+      "result": "PASS",
+      "package_seconds": 21.221,
+      "command_or_scope": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"Checkpoint|WorldState|WorldLoad|StoryWorldDeparture|Departed\" -count=1"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-race.log",
+      "sha256": "ba8bb21d4e93ab02eaac144e42fb215247bc85c3e0c384ad855a5e6a9a6cec22",
+      "result": "PASS",
+      "package_seconds": 60.933,
+      "command_or_scope": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpointBoundRequested|TestCheckpointUnbound|TestCheckpointAuxiliaryUnbound\" -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-race-queen.log",
+      "sha256": "1de1fdc37f41bb6424461985b51fc7510d3ecdcd9f87e97436151f970b43c003",
+      "result": "PASS",
+      "package_seconds": 34.442,
+      "command_or_scope": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpointQueenUnbound|TestCheckpointAuxiliaryResumeDoes\" -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-fixture-first-run.log",
+      "sha256": "7057b900beb6da232fd0443ad26d54cc5e295db0e1389cd4d5ea07d4ac6c9af9",
+      "result": "preserved fixture failure",
+      "package_seconds": 2.336,
+      "command_or_scope": "Initial expanded tests expected io.ErrClosedPipe, but actual publication waiter returns missing-whole-write-receipt error; two assertions corrected by test owner. Production unchanged."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/bound-requested/candidate10-old-control.log",
+      "sha256": "07537f91274520cf5020721080cf397da662cd20af91552caeeb60c0cbf4cdaf",
+      "result": "expected failure on immutable candidate10",
+      "scope": "Original one-shot body discarded before primary acquisition; initial actual-handler control, not final new guard test."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-candidate10.diff",
+      "sha256": "fa98fe27063adaf583c491e7f2d6ba0dae0d3ace114a03c8549d5ca06f006a85"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-tree-delta.json",
+      "sha256": "bda30079da2e72d93ca2461d5c4cbc27e9b97503860e6298b1c5a275ef118bb3"
+    }
+  ],
+  "evidence_qualification": [
+    "Original Will1358 exact State2 Requested body is independent; captured primary1356 precedes1358. Test deliberately schedules same body early to verify cross-transport processing without resend.",
+    "The active-source publisher test exercises defensive callback behavior only; it does not invent a fresh-withdrawn MissionPublishing producer.",
+    "Queued negatives use actual Session.writer and verify zero stale bytes. Valid writer succeeds while activity lock is held.",
+    "No new raw fixture or auth/session data added; C0e structural bodies sanitized to20zero bytes in new test."
+  ],
+  "native": {
+    "new_run": false,
+    "acceptance": "none",
+    "remaining": "Queen actual Current/request swap, fresh player/readiness, retry and native rearm/control still require a released targeted trial; contextual manager224 remains separate."
+  },
+  "source_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/bound-auxiliary-source-review.json",
+    "sha256": "7d8eedc09ffe6a34757e185bce5a8212f31e8c148f85fee1351cd8f8a50f26a8"
+  },
+  "ownership": "No native host/account/controller used or reserved; no commit/push."
+}

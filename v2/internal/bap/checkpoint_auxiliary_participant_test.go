@@ -1,6 +1,8 @@
 package bap
 
 import (
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"io"
 	"testing"
@@ -62,6 +64,58 @@ func scopedPublicCheckpointParticipant(t *testing.T) (*activityInstance, *Sessio
 	primary.towerBubble.current = resourcePointer(updates[0].Current.bubbleReference)
 	primary.towerBubble.requested = nil
 	primary.towerBubble.reconcileMembers(resourcePointer(int8(5)))
+	// This fixture is the already-served encounter after the first true reset.
+	// Re-establish its real Playing controller, current native epoch and fresh
+	// player readiness through the production projectors before a second death.
+	primary.towerBubble.active, primary.towerBubble.handoff = true, false
+	primary.selectedCore.Story.Ready, primary.selectedCore.Story.Started = true, true
+	// The first-reset helper above deliberately isolates auxiliary control and
+	// supplies a synthetic source23. This second-life fixture uses a real arm:
+	// publish the source owned by its authenticated C03 before observing death.
+	runPostResetCheckpointAction(t, primary, func() error {
+		primary.mu.Lock()
+		wire := primary.restorationWire()
+		wire.sensorOwner = binary.BigEndian.Uint64(primary.selectedCore.Join.Identity.HardwareID[:])
+		row := wire.sensorMapResponse(primary.serviceToken, 9, true)
+		primary.mu.Unlock()
+		return primary.sendGeneratedAccountResponses(t.Context(), []SelectedAccountResponse{row})
+	})
+	commands, err := willOfCrotaObjective("terrestrial")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var playing []storySensorCommand
+	for _, command := range commands {
+		if command.Family == 16 {
+			playing = append(playing, command)
+		}
+	}
+	runPostResetCheckpointAction(t, primary, func() error {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return a.projectStoryCommands(t.Context(), "scoped-second-life-playing", playing)
+	})
+	playerKey := primary.selectedCore.primaryPlayerSensorKey()
+	sequence := primary.selectedCore.Senses[playerKey].Sequence + 1
+	feedback := startupPlayerSensorRequest(t, NewSelectedAccountRequest(primary.serviceToken, SAKind06, nil, 0),
+		playerKey, 9, sequence, true, true)
+	writeMSBUintBits(feedback.Body, 1, 8, uint64(primary.restorationWire().sensorEpoch))
+	if _, err := primary.destinationCoreSensorFeedback(feedback); err != nil {
+		t.Fatal(err)
+	}
+	runPostResetCheckpointAction(t, primary, func() error {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return a.reconcileRespawnRestriction(t.Context(), a.game.Snapshot().State, true)
+	})
+	if !a.effectiveRespawnRestriction(primary) {
+		primary.mu.Lock()
+		core, wire := primary.selectedCore, primary.restorationWire()
+		player := core.Senses[core.primaryPlayerSensorKey()]
+		ready := respawnRestrictionPlayerReady(core, wire)
+		primary.mu.Unlock()
+		t.Fatalf("second death fixture lacks received native restriction: ready=%t published=%t initialized=%t withdrawn=%t started=%t loadPending=%t scenePending=%t wirePending=%t active=%t handoff=%t floor=%d sequence=%d epoch=%d/%d current=%+v", ready, core.Published, core.ClientSceneInitialized, core.PeerWithdrawn, core.Story.Started, core.Publication.loadPending(), core.PendingMissionSceneLoad != nil, wire.pendingScene != nil, wire.active, wire.handoff, core.respawnRestrictionFloor, player.Sequence, player.LoadEpoch, wire.sensorEpoch, wire.current)
+	}
 	if !a.checkpointSolo(primary) {
 		t.Fatal("actual admitted primary did not prove solo ownership")
 	}
@@ -157,7 +211,7 @@ func TestScopedCheckpointContextCannotRestorePrivateGameplay(t *testing.T) {
 	leave, drain, _ := checkpointAuxiliaryPackets(t)
 	runCheckpointExpiryRequest(t, public, NewSelectedAccountRequest(public.serviceToken, leave.Kind, leave.Body, 0))
 	runCheckpointExpiryRequest(t, public, NewSelectedAccountRequest(public.serviceToken, drain.Kind, drain.Body, 0))
-	checkpointPrimaryAcquired(a, primary)
+	scopedPrimaryAcquiredThroughNativeReset(t, a, primary)
 	private := capturedPostResetPreload(t, public.selectedCore.Join.ServiceToken)[0].Current
 	private.Peer = &worldPeer{Role: 1}
 	for _, control := range []worldAuthority{{Requested: private}, {Current: private}} {
@@ -188,6 +242,13 @@ func TestScopedCheckpointContextCannotRestorePrivateGameplay(t *testing.T) {
 
 func scopedPublicExpiry(t *testing.T) (*activityInstance, *Session, *Session, *checkpointAuxiliaryExpiry) {
 	t.Helper()
+	a, main, primary, expiry := scopedPublicExpiryBeforeAcquire(t)
+	scopedPrimaryAcquiredThroughNativeReset(t, a, primary)
+	return a, main, primary, expiry
+}
+
+func scopedPublicExpiryBeforeAcquire(t *testing.T) (*activityInstance, *Session, *Session, *checkpointAuxiliaryExpiry) {
+	t.Helper()
 	a, main, primary, public := scopedPublicCheckpointParticipant(t)
 	leave, drain, _ := checkpointAuxiliaryPackets(t)
 	runCheckpointExpiryRequest(t, public, NewSelectedAccountRequest(public.serviceToken, leave.Kind, leave.Body, 0))
@@ -197,8 +258,65 @@ func scopedPublicExpiry(t *testing.T) (*activityInstance, *Session, *Session, *c
 		t.Fatal("missing independently scoped orderly expiry")
 	}
 	closeCheckpointExpiryForTest(t, public, expiry)
-	checkpointPrimaryAcquired(a, primary)
 	return a, main, primary, expiry
+}
+
+// Unlike checkpointPrimaryAcquired's synthetic transport-only fixtures, the
+// second owned arm must receive its real source release and Goal3 acquisition
+// and finish the corresponding whole write. Keep its new epoch/counter scope.
+func scopedPrimaryAcquiredThroughNativeReset(t *testing.T, a *activityInstance, primary *Session) {
+	t.Helper()
+	for _, packet := range checkpointAxisSamples(t)[0] {
+		body, err := hex.DecodeString(packet.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if packet.Kind == SAClientAuthoritativeDataUpdate {
+			authority := checkpointAxisAuthority(t, packet)
+			for _, reference := range []*worldReference{authority.Current, authority.Requested} {
+				if reference != nil && reference.Index == a.checkpoint.state.current.Index {
+					reference.Hash = a.checkpoint.state.current.Hash
+				}
+			}
+			if len(authority.SliceTransitionState) != 0 {
+				transition, err := ParseWorldSliceTransitionState(authority.SliceTransitionState)
+				if err != nil {
+					t.Fatal(err)
+				}
+				transition.Reference.Hash = a.checkpoint.state.current.Hash
+				authority.SliceTransitionState = transition.Marshal()
+			}
+			var writer SchemaBitWriter
+			writer.WriteBit(true)
+			writeWorldDelta(&writer, authority)
+			body = writer.Bytes()
+		} else if packet.Kind == 0x20 {
+			mask, err := parseEntityAuthorityMask(body, false)
+			if err != nil || mask.SourceMapSlot != byte(a.checkpoint.state.current.Index>>3) {
+				t.Fatal("native release is outside this primary source", err)
+			}
+			// Numeric entity allocations belong to this admitted manager. Keep
+			// the captured source/order, using its actual allocator result rather
+			// than the capture's unrelated held-entity identities.
+			primary.mu.Lock()
+			allocated := primary.selectedCore.Allocated
+			primary.mu.Unlock()
+			body = make([]byte, 1+entityMaskBytes)
+			body[0] = mask.SourceMapSlot
+			copy(body[1:], allocated[:])
+		}
+		runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(primary.currentServiceToken(), packet.Kind, body, 0))
+		if a.checkpoint.state.step >= 3 {
+			a.mu.Lock()
+			acquired := a.checkpoint.primarySceneAcquired(primary)
+			a.mu.Unlock()
+			if !acquired {
+				t.Fatal("actual source acquisition did not finish its whole write")
+			}
+			return
+		}
+	}
+	t.Fatal("native source sequence did not reach acquisition")
 }
 
 func TestScopedExpiryFreshPublicAdmissionDoesNotInheritPrivateSource(t *testing.T) {
@@ -224,9 +342,7 @@ func TestScopedExpiryFreshPublicAdmissionDoesNotInheritPrivateSource(t *testing.
 }
 
 func TestScopedExpiryWaitsForPrimaryAcquireWithoutStrandingFreshAdmission(t *testing.T) {
-	a, main, primary, expiry := scopedPublicExpiry(t)
-	a.checkpoint.state.step = 1
-	primary.towerBubble.sensorOwners[9].enabled = false
+	a, main, primary, expiry := scopedPublicExpiryBeforeAcquire(t)
 	fresh := admitFreshPreloadServiceNamed(t, main, "early-public-replacement")
 	update := capturedPostResetPreload(t, fresh.selectedCore.Join.ServiceToken)[0]
 	if err := fresh.bindStoryWorld(update); !errors.Is(err, errStoryStreamPending) {
@@ -236,7 +352,7 @@ func TestScopedExpiryWaitsForPrimaryAcquireWithoutStrandingFreshAdmission(t *tes
 		len(a.checkpoint.auxiliaryReloads) != 0 || a.checkpoint.expiredAuxiliaries[4] != expiry {
 		t.Fatal("pending acquire partially installed a stranded replacement")
 	}
-	checkpointPrimaryAcquired(a, primary)
+	scopedPrimaryAcquiredThroughNativeReset(t, a, primary)
 	runCheckpointExpiryRequest(t, fresh, postResetPreloadRequest(fresh, update))
 	if fresh.activity != a || !fresh.selectedCore.PeerWithdrawn || fresh.selectedCore.AuxiliaryTarget == nil ||
 		fresh.selectedCore.AuxiliaryTarget.Index != 88 || fresh.selectedCore.VisitedScenes[72] {

@@ -145,7 +145,7 @@ func TestRestorationNamedBindingsAndDockFixtures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(bindings) != 9 {
+	if len(bindings) != 10 || bindings["riksis"] != (StorySensorKey{0xb41e2f1d, 2, 3}) {
 		t.Fatalf("binding count=%d", len(bindings))
 	}
 	if _, err := loadStoryProjection(); err != nil {

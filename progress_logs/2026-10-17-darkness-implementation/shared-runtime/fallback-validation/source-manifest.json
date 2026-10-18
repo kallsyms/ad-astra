@@ -1,0 +1,34 @@
+{
+  "schema": "d1-split-checkpoint-fallback-source-v1",
+  "date": "2026-10-17",
+  "owner": "/root/population_shared_audit",
+  "source_frozen": true,
+  "files": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback.go",
+      "sha256": "915cfd7fd42b3191b2d8813595904f8d11fad57a208076298a505e3c592b62b8",
+      "bytes": 6985
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback_test.go",
+      "sha256": "700e71c0d113d18435deb9d63be79c45c182de6ec1306d3de430ea12c25d9c91",
+      "bytes": 22844
+    }
+  ],
+  "existing_file_changes_by_owner": [],
+  "integration_owner": "/root/population_story_earth_moon",
+  "integration_contract": [
+    "missionCheckpointLife.fallback field",
+    "desired restriction calls checkpointFallbackSuppressed with activity and own Session locks held",
+    "Only successful durable death Dispatch invokes commitCheckpointDeathFallback; qualifier does not install peer fallback",
+    "Only accepted current-life respawn path invokes noteCheckpointFallbackRespawn"
+  ],
+  "scope": [
+    "Positive complete all-dead admitted roster + incompatible full native Current; missing/alive/reserved peers never authorize fallback",
+    "Existing frozen B0 publisher provides OFF and whole-write retry; no separate countdown, sensor, movement or resurrection command",
+    "Suppression belongs to exact session/core/generation/identity/slot/local Current/native epoch; only shared sceneEpoch is excluded",
+    "Release requires received exact controller OFF plus actual accepted respawn and newer matching Ready/Started raw0A=false; one-shot live F12 may precede incident or fallback install",
+    "Crota/unmanaged and independently forced failures keep original paths"
+  ],
+  "validation_status": "Exact new fallback focus PASS on isolated candidate10+coherent context overlay; broader and race validation pending. No native acceptance."
+}

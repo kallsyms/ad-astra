@@ -1,0 +1,278 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+// Read-only decoding of an immutable prefix, with private identities compared
+// in memory and only their equality relations exported.
+func TestPromotion25FrozenNativeDiagnostic(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("D1_PROMOTION25_PREFIX"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "ac9222552bb4340e063aabfe4ac2c8dbcf7d43bf1b3cead9899d2af1deb33e16" {
+		t.Fatal("frozen prefix changed")
+	}
+	var frames []traceFrame
+	scanner := bufio.NewScanner(bytes.NewReader(raw))
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	for scanner.Scan() {
+		var f traceFrame
+		if err := json.Unmarshal(scanner.Bytes(), &f); err != nil {
+			t.Fatal(err)
+		}
+		if f.Kind == "bap_frame" {
+			frames = append(frames, f)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	joins := map[int]SelectedAccountJoinIdentity{}
+	for _, f := range frames {
+		if f.Direction != "client_to_server" || f.ID != 8 || (f.ConnIndex != 5 && f.ConnIndex != 6) {
+			continue
+		}
+		payload, _ := hex.DecodeString(f.PayloadHex)
+		req, e := ParseSelectedAccountRequest(payload)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if req.Kind == SAJoinRequest {
+			_, join, e := ParseSelectedAccountJoinRequest(payload)
+			if e != nil {
+				t.Fatal(e)
+			}
+			joins[f.ConnIndex] = join.Identity
+		}
+	}
+	if len(joins) != 2 {
+		t.Fatal("missing actual primary joins")
+	}
+	hostIdentity := joins[5]
+	var events []map[string]any
+	add := func(f traceFrame, kind string, v map[string]any) {
+		v["frame"], v["at"], v["connection"], v["kind"] = f.FrameOrder, f.FrameTS, f.ConnIndex, kind
+		events = append(events, v)
+	}
+	ref := func(r *worldReference) any {
+		if r == nil {
+			return nil
+		}
+		return map[string]any{"index": r.Index, "hash": fmt.Sprintf("%08x", r.Hash), "kind": r.Kind, "mode": r.Mode}
+	}
+	rosters := map[int]bapwire.ParticipationRoster{}
+	mainBindings := map[int]string{}
+	memberships := map[int]towerMembership{}
+	packets, records := 0, 0
+	var ownAuthority, release, ownMasks, death, fresh, extra0, current bool
+	for _, f := range frames {
+		payload, e := hex.DecodeString(f.PayloadHex)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if f.Direction == "client_to_server" && f.ID == int(MsgGeneratedRequest) && f.ConnIndex <= 1 {
+			token, ok := GeneratedRequestToken(payload)
+			if !ok {
+				t.Fatal("generated envelope", f.FrameOrder)
+			}
+			switch token {
+			case GeneratedTokenSelectCharacter:
+				q, ok := ParseSelectCharacterRequest(payload)
+				if !ok {
+					t.Fatal("character envelope")
+				}
+				who := "unknown"
+				if q.CharacterKey == joins[5].CharacterKey {
+					who = "host"
+				}
+				if q.CharacterKey == joins[6].CharacterKey {
+					who = "guest"
+				}
+				mainBindings[f.ConnIndex] = who
+				add(f, "select_character", map[string]any{"binding": who})
+			case GeneratedTokenChangeCharacter:
+				q, ok := ParseChangeCharacterRequest(payload)
+				if !ok {
+					t.Fatal("change character envelope")
+				}
+				add(f, "change_character", map[string]any{"binding": mainBindings[f.ConnIndex], "tail": q.Tail, "payload_sha256": fmt.Sprintf("%x", sha256.Sum256(payload))})
+			case GeneratedTokenActivityParticipation:
+				r, e := decodeParticipationRoster(payload[2:], rosters[f.ConnIndex])
+				if e != nil {
+					t.Fatal(f.FrameOrder, e)
+				}
+				rosters[f.ConnIndex] = r
+				if f.FrameTS >= 1792300840 {
+					var reported []map[string]any
+					if r.Members != nil {
+						for slot, m := range r.Members {
+							if m.AccountKey != nil && *m.AccountKey != 0 {
+								reported = append(reported, map[string]any{"slot": slot, "host": *m.AccountKey == joins[5].AccountKey, "guest": *m.AccountKey == joins[6].AccountKey})
+							}
+						}
+					}
+					add(f, "main_roster", map[string]any{"binding": mainBindings[f.ConnIndex], "members": reported, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(payload))})
+				}
+			}
+		}
+		if f.Direction == "client_to_server" && f.ID == 8 && (f.ConnIndex == 5 || f.ConnIndex == 6) {
+			q, e := ParseSelectedAccountRequest(payload)
+			if e != nil {
+				t.Fatal(f.FrameOrder, e)
+			}
+			switch q.Kind {
+			case 0x0d:
+				if len(q.Body) != 16 {
+					t.Fatal("C0d framing")
+				}
+				target := bytes.Equal(q.Body[8:], hostIdentity.HardwareID[:])
+				add(f, "C0d", map[string]any{"generation": binary.BigEndian.Uint32(q.Body), "revision": binary.BigEndian.Uint32(q.Body[4:]), "targets_host": target, "header": q.UnknownHeader, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(q.Body))})
+				release = release || f.ConnIndex == 6 && target
+			case 0x15:
+				if f.FrameTS < 1792300840 {
+					continue
+				}
+				d, ok := decodeWorldAuthority(q.Body)
+				if !ok {
+					t.Fatal("C15 framing", f.FrameOrder)
+				}
+				v := map[string]any{"current": ref(d.Current), "requested": ref(d.Requested), "state": d.State, "flags": d.Flags, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(q.Body))}
+				if len(d.ResetState) > 0 {
+					s, e := ParseWorldResetState(d.ResetState)
+					if e != nil {
+						t.Fatal(e)
+					}
+					v["extra"], v["extra_tick"] = s.Phase, s.StartTick
+					extra0 = extra0 || f.ConnIndex == 6 && s.Phase == 0 && f.FrameTS > 1792300890
+				}
+				if len(d.SliceTransitionState) > 0 {
+					s, e := ParseWorldSliceTransitionState(d.SliceTransitionState)
+					if e != nil {
+						t.Fatal(e)
+					}
+					v["goal"], v["goal_index"] = s.Phase, s.Reference.Index
+				}
+				add(f, "C15", v)
+				current = current || f.ConnIndex == 6 && d.Current != nil && d.Current.Index == 64 && d.State != nil && *d.State == 5 && f.FrameTS > 1792300890
+			case 0x11:
+				if f.FrameTS < 1792300840 {
+					continue
+				}
+				s, e := ParseActivityClientRefresh(q.Body)
+				if e != nil {
+					t.Fatal(e)
+				}
+				add(f, "C11", map[string]any{"map": s.MapBubbleIndex})
+			case 0x06:
+				u, e := DecodeStorySense(q.Body)
+				if e != nil {
+					t.Fatal(f.FrameOrder, e)
+				}
+				packets++
+				records += len(u.Records)
+				for i, r := range u.Records {
+					if r.Sensor.Variant != 12 || len(r.PlayerCore) != 9 {
+						continue
+					}
+					br := newBubbleReader(r.PlayerCore)
+					p := readPlayerCore(br)
+					if br.err != nil {
+						t.Fatal(br.err)
+					}
+					if f.FrameTS >= 1792300840 {
+						add(f, "F12", map[string]any{"record_ordinal": i, "records_in_packet": len(u.Records), "registry": fmt.Sprintf("%08x", r.Sensor.Key), "index": r.Sensor.Index, "epoch": r.LoadEpoch, "sequence": r.Sequence, "map": p.ContentOrdinal, "ready": p.Ready(), "started": p.Started(), "raw0a": p.Unknown0A})
+					}
+					if f.ConnIndex == 6 && r.Sensor.Index == 6 && p.ContentOrdinal == 8 && p.Ready() && p.Started() {
+						death = death || r.LoadEpoch == 0 && p.Unknown0A
+						fresh = fresh || r.LoadEpoch == 1 && !p.Unknown0A
+					}
+				}
+			}
+		}
+		if f.Direction == "server_to_client" && f.ID == 9 && (f.ConnIndex == 5 || f.ConnIndex == 6) {
+			q, e := ParseSelectedAccountResponse(payload)
+			if e != nil {
+				t.Fatal(f.FrameOrder, e)
+			}
+			if q.RowKind == SAReplicateMembership {
+				d, ok := decodeTowerMembership(q.Body)
+				if !ok {
+					t.Fatal("S0b framing", f.FrameOrder)
+				}
+				m := memberships[f.ConnIndex]
+				mergeTowerMembership(&m, d)
+				memberships[f.ConnIndex] = m
+				slot := -1
+				for i, g := range m.Slots {
+					id, e := ParseSelectedAccountJoinIdentity(g.Identity)
+					if e == nil && id == joins[f.ConnIndex] {
+						slot = i
+					}
+				}
+				if f.FrameTS >= 1792300840 {
+					v := map[string]any{"generation": d.Groups, "revision": d.Revision, "own_slot": slot, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(q.Body))}
+					for i, k := range []string{"connected", "reserved", "recipients"} {
+						if m.Counters[i] != nil {
+							v[k] = *m.Counters[i]
+						}
+					}
+					if len(d.Load) > 0 {
+						s, e := ParseMembershipLoadState(d.Load)
+						if e != nil {
+							t.Fatal(e)
+						}
+						v["load_epoch"], v["load_phase"], v["goal_phase"] = s.Epoch, s.Phase, s.GoalPhase
+					}
+					add(f, "S0b", v)
+				}
+				ownMasks = ownMasks || f.ConnIndex == 6 && slot == 1 && m.Counters[0] != nil && m.Counters[1] != nil && m.Counters[2] != nil && *m.Counters[0] == 2 && *m.Counters[1] == 2 && *m.Counters[2] == 2
+			}
+			if q.RowKind == 0x05 {
+				s, e := parseSensorInitializationRecords(q.Body)
+				if e != nil {
+					t.Fatal(f.FrameOrder, e)
+				}
+				for _, r := range s.Records {
+					if r.Key.Variant != 12 {
+						continue
+					}
+					p, e := parsePlayerSensorRecord(r.initialSensorRecord)
+					if e != nil {
+						t.Fatal(e)
+					}
+					if p.Authority != nil && p.Authority.CharacterKey == joins[f.ConnIndex].CharacterKey {
+						ownAuthority = ownAuthority || f.ConnIndex == 6 && r.Key.Index == 6
+						add(f, "own_F12_authority", map[string]any{"index": r.Key.Index, "registry": fmt.Sprintf("%08x", r.Key.Key), "epoch": s.Header.Epoch, "matches_primary_character": true})
+					}
+				}
+			}
+		}
+	}
+	checks := map[string]bool{"own_F12_authority_binding": ownAuthority, "C0d_targets_departed_host": release, "survivor_slot1_masks222": ownMasks, "owned_map8_death": death, "owned_epoch1_map8_fresh_live": fresh, "extra0_after_death": extra0, "current64_state5_after_death": current}
+	for k, v := range checks {
+		if !v {
+			t.Fatal("missing native obligation", k)
+		}
+	}
+	out := map[string]any{"prefix_sha256": fmt.Sprintf("%x", sha256.Sum256(raw)), "prefix_bytes": len(raw), "decoded_primary_C06_packets": packets, "decoded_primary_C06_records": records, "decode_errors": 0, "checks": checks, "main_bindings": mainBindings, "events": events}
+	data, e := json.MarshalIndent(out, "", "  ")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile(os.Getenv("D1_PROMOTION25_DIAGNOSTIC"), append(data, '\n'), 0600); e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("decoded %d packets/%d records, %d safe events", packets, records, len(events))
+}

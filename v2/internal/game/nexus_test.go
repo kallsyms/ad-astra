@@ -90,6 +90,9 @@ func TestNexusWipeRestartsCurrentEncounterButKeepsServitorGateEarned(t *testing.
 		}
 		state := runtime.Snapshot().State
 		data["scene"], data["epoch"], data["observationEpoch"] = state["scene"], state["sceneEpoch"], state["observationEpoch"]
+		if kind == "strike.checkpoint.retry" {
+			data["epoch"] = state["sceneEpoch"].(float64) + 1
+		}
 		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
 			t.Fatal(err)
 		}
@@ -109,6 +112,7 @@ func TestNexusWipeRestartsCurrentEncounterButKeepsServitorGateEarned(t *testing.
 	if runtime.Snapshot().State["phase"] != "boss" {
 		t.Fatal("transport replacement reset earned encounter progress")
 	}
+	send("combat.report", map[string]any{"kind": "death", "checkpointWipe": true})
 	send("strike.checkpoint.retry", nil)
 	state := runtime.Snapshot().State
 	if state["phase"] != "guards" || state["engineeringComplete"] != true {
@@ -195,5 +199,75 @@ func TestNexusLedgeHazardRequiresOccupancyAndCannotRespawnAfterCompletion(t *tes
 	send("strike.enforcer.elapsed", map[string]any{"deadline": deadline, "revision": revision, "atUnixMilli": 50000})
 	if spawns() != 2 || runtime.Snapshot().State["completed"] != true {
 		t.Fatalf("terminal Sekrion death did not stop the optional hazard: spawns=%d state=%#v", spawns(), runtime.Snapshot().State)
+	}
+}
+
+func TestNexusUpperTraversalWaitsForServitorsAndPreservesEarnedClears(t *testing.T) {
+	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", game.NexusDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	serial := 0
+	send := func(kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if data == nil {
+			data = map[string]any{}
+		}
+		state := runtime.Snapshot().State
+		data["scene"], data["epoch"], data["observationEpoch"] = state["scene"], state["sceneEpoch"], state["observationEpoch"]
+		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clear := func(name string, generation int) {
+		t.Helper()
+		send("strike.squad", map[string]any{"name": name, "sequence": serial + 1,
+			"authorityGeneration": 2, "generation": generation, "quota": []int{1}, "consumedByTemplate": []int{1}})
+	}
+	countUpperAdmissions := func() int {
+		count := 0
+		for _, command := range runtime.Snapshot().Pending {
+			if command.Type == "encounter.activate" && command.Objective == "nexus_engineering_clear" {
+				count++
+			}
+		}
+		return count
+	}
+	send("activity.ready", nil)
+	send("strike.scene.ready", map[string]any{"id": "engineering"})
+	clear("optional:sq_floor2_fallen05", 1) // A stale optional clear cannot grant completion.
+	clear("servitor_1", 2)
+	clear("servitor_2", 2)
+	if countUpperAdmissions() != 0 {
+		t.Fatal("upper traversal appeared before the third required Servitor")
+	}
+	clear("servitor_3", 2)
+	if countUpperAdmissions() != 1 || runtime.Snapshot().State["phase"] != "travel" {
+		t.Fatal("earned Servitor gate did not admit the optional upper route")
+	}
+	clear("optional:sq_floor2_fallen05", 2)
+	if runtime.Snapshot().State["phase"] != "travel" {
+		t.Fatal("optional melee Vandals changed progression")
+	}
+	send("strike.scene.ready", map[string]any{"id": "dig_site"})
+	send("strike.scene.ready", map[string]any{"id": "engineering"})
+	state := runtime.Snapshot().State
+	if countUpperAdmissions() != 2 || state["engineeringComplete"] != true || state["phase"] != "travel" {
+		t.Fatal("engineering re-entry reset an earned Servitor gate or failed to restore the upper route", state)
+	}
+	if state["clearedApproachGroups"].(map[string]any)["optional:sq_floor2_fallen05"] != true {
+		t.Fatal("earned optional clear was lost on area unload")
+	}
+	send("strike.scene.ready", map[string]any{"id": "ruins"})
+	clear("optional:sq_ruins_ledge01", 2)
+	if runtime.Snapshot().State["phase"] != "guards" {
+		t.Fatal("cave Goblins substituted for arena guards")
+	}
+	for i := 1; i <= 6; i++ {
+		clear(fmt.Sprintf("guard_%d", i), 2)
+	}
+	if runtime.Snapshot().State["phase"] != "boss" {
+		t.Fatal("optional cave cohorts blocked the six-guard gate")
 	}
 }

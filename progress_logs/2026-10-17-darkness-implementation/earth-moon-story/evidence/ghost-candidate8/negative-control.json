@@ -1,0 +1,40 @@
+{
+  "mutation": "Go overlay only adds core.MissionPublishing rejection to pure participant readiness; source/checktree files unchanged",
+  "expected_result": "All4 writer/order cases lose one-shot proof and fail; parent failure is expected",
+  "failures": [
+    {
+      "test": "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-false/sense-first-false",
+      "output": "    dark_within_ghost_test.go:326: one-shot proof lost while earlier publication remained pending map[2934:true sensed:true]\n"
+    },
+    {
+      "test": "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-false/sense-first-true",
+      "output": "    dark_within_ghost_test.go:326: one-shot proof lost while earlier publication remained pending map[2934:true sensed:true]\n"
+    },
+    {
+      "test": "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-true/sense-first-false",
+      "output": "    dark_within_ghost_test.go:326: one-shot proof lost while earlier publication remained pending map[2934:true]\n"
+    },
+    {
+      "test": "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-true/sense-first-true",
+      "output": "    dark_within_ghost_test.go:326: one-shot proof lost while earlier publication remained pending map[2934:true]\n"
+    }
+  ],
+  "summary": {
+    "log_sha256": "a279f95e5b28834c6216bb1c698ec4aed182b8ceb365ddcbc5791ea8aaf42483",
+    "test_rows_passed": 0,
+    "failed_tests": [
+      "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-false/sense-first-false",
+      "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-false/sense-first-true",
+      "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-true/sense-first-false",
+      "TestDarkWithinOneShotGhostSurvivesFailedPublication/host-fails-true/sense-first-true",
+      "TestDarkWithinOneShotGhostSurvivesFailedPublication"
+    ],
+    "race_reports": 0,
+    "package_final": {
+      "Time": "2026-10-17T12:44:44.04674804Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 2.085
+    }
+  }
+}

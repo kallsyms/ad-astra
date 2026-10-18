@@ -1,0 +1,163 @@
+=== RUN   TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset/warmind
+==================
+WARNING: DATA RACE
+Write at 0x00c0066926f0 by goroutine 40948:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:53 +0x1e5
+
+Previous write at 0x00c0066926f0 by goroutine 40947:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:47 +0x2a6
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:34 +0x246
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleWarmindScan()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_scan.go:34 +0xbc4
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).drain()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/activity.go:216 +0x970
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).warmindObjectiveInput()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_objectives.go:118 +0x22fa
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1.6()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:514 +0x432
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:521 +0x2de8
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Goroutine 40948 (running) created at:
+  time.goFunc()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/time/sleep.go:215 +0x44
+
+Goroutine 40947 (running) created at:
+  testing.(*T).Run()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb12
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:400 +0x3c4
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c006692708 by goroutine 40947:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).cancelMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:87 +0x56
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:33 +0x132
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleWarmindScan()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_scan.go:34 +0xbc4
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).drain()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/activity.go:216 +0x970
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).warmindObjectiveInput()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_objectives.go:118 +0x22fa
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1.6()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:514 +0x432
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:528 +0x3021
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Previous read at 0x00c006692708 by goroutine 40948:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:50 +0x10c
+
+Goroutine 40947 (running) created at:
+  testing.(*T).Run()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb12
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:400 +0x3c4
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Goroutine 40948 (finished) created at:
+  time.goFunc()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/time/sleep.go:215 +0x44
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0066926f8 by goroutine 40947:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).cancelMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:91 +0x108
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:33 +0x132
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleWarmindScan()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_scan.go:34 +0xbc4
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).drain()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/activity.go:216 +0x970
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).warmindObjectiveInput()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_objectives.go:118 +0x22fa
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1.6()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:514 +0x432
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:528 +0x3021
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Previous write at 0x00c0066926f8 by goroutine 40948:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:53 +0x227
+
+Goroutine 40947 (running) created at:
+  testing.(*T).Run()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb12
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:400 +0x3c4
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Goroutine 40948 (finished) created at:
+  time.goFunc()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/time/sleep.go:215 +0x44
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0066926f0 by goroutine 40949:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:53 +0x1e5
+
+Previous write at 0x00c0066926f0 by goroutine 40947:
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).armMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:47 +0x2a6
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleMissionDeadline()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/mission_deadline.go:34 +0x246
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).scheduleWarmindScan()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_scan.go:34 +0xbc4
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).drain()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/activity.go:216 +0x970
+  github.com/kallsyms/ad-astra/v2/internal/bap.(*activityInstance).warmindObjectiveInput()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/warmind_objectives.go:118 +0x22fa
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1.6()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:514 +0x432
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset.func1()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:528 +0x3021
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+
+Goroutine 40949 (running) created at:
+  time.goFunc()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/time/sleep.go:215 +0x44
+
+Goroutine 40947 (running) created at:
+  testing.(*T).Run()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb12
+  github.com/kallsyms/ad-astra/v2/internal/bap.TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset()
+      /home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-checktree/v2/internal/bap/earth_moon_darkness_test.go:400 +0x3c4
+  testing.tRunner()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      /home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x38
+==================
+    testing.go:1712: race detected during execution of test
+--- FAIL: TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset/warmind (1.25s)

@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "fixture_sha256": "f6d84e6a8dd93064ec5aa637d26ee0758535321fe65860410e29205ad2e95573",
+  "source_prefix_sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
+  "records": [
+    {
+      "frame": 1973,
+      "connection": 2,
+      "kind": "0e",
+      "mode": "sanitized_zero_20_byte_structural_body",
+      "original_body_sha256": "00a1f14316e6f007d291ba4a51675646e4f1e3ee254d90b1541835acbb9b2088",
+      "retained_body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90"
+    },
+    {
+      "frame": 1976,
+      "connection": 3,
+      "kind": "20",
+      "mode": "exact_original_schema_body",
+      "original_body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f",
+      "retained_body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f"
+    },
+    {
+      "frame": 1977,
+      "connection": 2,
+      "kind": "20",
+      "mode": "exact_original_schema_body",
+      "original_body_sha256": "7c7bac079c5cb4e2927eefa9e3eb49fb935b7e8705f6719de3613feb345838db",
+      "retained_body_sha256": "7c7bac079c5cb4e2927eefa9e3eb49fb935b7e8705f6719de3613feb345838db"
+    },
+    {
+      "frame": 1981,
+      "connection": 3,
+      "kind": "19",
+      "mode": "exact_original_schema_body",
+      "original_body_sha256": "06207ced621fbea2d7fce6324d9420491c5610d9b87ef45c4152a602ca3ab16d",
+      "retained_body_sha256": "06207ced621fbea2d7fce6324d9420491c5610d9b87ef45c4152a602ca3ab16d"
+    },
+    {
+      "frame": 1985,
+      "connection": 3,
+      "kind": "0e",
+      "mode": "sanitized_zero_20_byte_structural_body",
+      "original_body_sha256": "ca722993df07ab43070e83ab3110bebd43416282bafa1006c727daebe7552aaf",
+      "retained_body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90"
+    },
+    {
+      "frame": 1986,
+      "connection": 3,
+      "kind": "15",
+      "mode": "exact_original_schema_body",
+      "original_body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb",
+      "retained_body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb"
+    },
+    {
+      "frame": 1989,
+      "connection": 2,
+      "kind": "15",
+      "mode": "exact_original_schema_body",
+      "original_body_sha256": "379abcebae9add6f2d80c23de3716434a0ecb8efd75e94eb4715164b4fdf43ce",
+      "retained_body_sha256": "379abcebae9add6f2d80c23de3716434a0ecb8efd75e94eb4715164b4fdf43ce"
+    }
+  ],
+  "privacy": "No raw C0e selector/tail, original peer records, original lease tokens, account/character/RPCN identity or auth data are retained in this fixture. C15 records carry an empty peer and zero owner; original entity-mask bodies remain exact.",
+  "source_manifest_sha256": "56dbaad0103f92dd3448b78791ea44022f08412289f0f62ca811f1b1cd7dd01a",
+  "source_manifest_all_ten_files_match": true,
+  "limit": "Fixture/source review only. Does not establish native checkpoint recovery; conn2 source224 reentry remains distinct from conn3 source32."
+}

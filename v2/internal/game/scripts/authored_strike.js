@@ -1,4 +1,7 @@
 var AuthoredStrikeCommon = {
+    isCheckpointWipe: function(event) {
+        return MissionCommon.isCheckpointWipe(event);
+    },
     initialize: function(state) {
         state.scene = "";
         state.sceneEpoch = 0;
@@ -21,6 +24,7 @@ var AuthoredStrikeCommon = {
         this.retry(state);
     },
     retry: function(state) {
+        delete state.checkpointTarget;
         this.advanceCarryRevisions(state);
         state.sceneEpoch++;
         state.squads = {};
@@ -30,6 +34,7 @@ var AuthoredStrikeCommon = {
         state.interrupted = false;
     },
     restartObservations: function(state) {
+        MissionCommon.retireCheckpointTarget(state);
         this.advanceCarryRevisions(state);
         state.observationEpoch++;
         state.objects = {};

@@ -1,0 +1,1539 @@
+{
+  "format_version": 1,
+  "activity": "queens-ransom",
+  "catalog": "queens-ransom",
+  "normal_node": 215,
+  "scenario": "80fe006c",
+  "scenario_sha256": "4a6b131367441931434a089c2fec9eef646c51262e3a1a91d8db4936b7b4ac60",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80fe006c",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 27,
+    "complete_scene_count": 27,
+    "scenario_sha256": "4a6b131367441931434a089c2fec9eef646c51262e3a1a91d8db4936b7b4ac60",
+    "consumed_source_tag_count": 3667,
+    "consumed_source_hash_manifest_sha256": "1b42de324966f602a6f134ec9ddabc5fc4a245ef4ff265fa446d76763b927f35"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 44,
+      "F2": 22,
+      "F1_classifications": {
+        "activated": 10,
+        "unknown": 34
+      }
+    },
+    "shared": {
+      "F1": 308,
+      "F2": 46,
+      "F1_classifications": {
+        "unknown": 308
+      }
+    }
+  },
+  "verdict": "Preserve the accepted lower clear, lift, timed-platform traversal, upper Captain/Servitors and nonlethal Skolas capture. Do not convert capture to a boss death or load all upper adds together.",
+  "when": "Lower combat precedes the lift console; upper travel and retreating Captain precede two portal Servitors; sufficient damage captures Skolas alive. Boss reinforcement HP/timer mappings are not recovered.",
+  "unused_review": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here.",
+  "guide_sources": {
+    "sources": [
+      "https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/queens-ransom"
+    ],
+    "when": [
+      "Juncture Fallen/Vex combat and the Hydra precede enabling the lift console.",
+      "Timed platforms and upper travel lead to Vandals/Dregs, followed by a retreating Captain and further resistance.",
+      "Two Servitors guard the final portal; Skolas belongs after that approach.",
+      "Sufficient damage captures Skolas alive and ends the mission."
+    ],
+    "limits": [
+      "The existing nonlethal capture policy must remain distinct from a boss death.",
+      "Skiffs, warp-gate helpers and tier2 boss adds are not automatically normal missing ground cohorts; exact timing remains unresolved."
+    ]
+  },
+  "groups": [
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_fallen_btm01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "lower-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_fallen_sniper",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_fallen_reinf_left",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_fallen_reinf_right",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_major_captain",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_major_vandal_blade",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "lower-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_fallen_entrance",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "lower-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_vex_btm01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "lower-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_vex_btm02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_vex_btm03",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "lower-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "253d3c66",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_top_front01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "upper-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_top_side01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_back_platform",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_top_anchor",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_cap_reinf01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_captain",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "upper-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_cap_vandals",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_servitor01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "servitors"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_servitor02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "servitors"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_skiff01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_skiff02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_adds01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_adds01_tier2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_adds02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_adds02_tier2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_shanks_top",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_shanks_mid",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_shanks_btm",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_bridge_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_neck_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_bend_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 39,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_end_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 41,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_mid_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 47,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_a_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 49,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_b_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 51,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_c_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 53,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_d_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 55,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_e_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "8a595800",
+      "family": 1,
+      "index": 57,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_f_prefab._squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#queens-ransom"
+      ],
+      "decision": "34 private rows remain across lower reinforcements, upper support, ships, boss adds/tier2 alternatives, clouds and gate prefabs. The exact verified roster/candidates do not include full entity/template closure: sq_cloud entity80ffaabd is unavailable in that closure, so its non-AI helper claim is not upgraded to proof here."
+    },
+    {
+      "key": "253d3c66",
+      "family": 2,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_major_captain__captain",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "253d3c66",
+      "family": 2,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_major_vandal_blade__vandals",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "253d3c66",
+      "family": 2,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 12,
+      "state_index": 0,
+      "name": "sq_cloud__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff01__skiff",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff02__skiff",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_skiff03__skiff",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_servitor01__servitor",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_servitor02__servitor",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss__ultra_captain",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_skiff01__skiff",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "sq_boss_skiff02__skiff",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_bridge_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_neck_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 38,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_bend_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 40,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_end_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 42,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "cloud_mid_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 48,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_a_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 50,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_b_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 52,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_c_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 54,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_d_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 56,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_e_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "8a595800",
+      "family": 2,
+      "index": 58,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 24,
+      "state_index": 0,
+      "name": "warp_gate_f_prefab._squad__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Recover source boss thresholds, ordinary add choice and template behavior for helper candidates. Current10 of44 parent capabilities is bounded acceptance, not a population-completeness claim."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

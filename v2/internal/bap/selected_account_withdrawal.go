@@ -40,7 +40,7 @@ func (e *selectedAccountEntityPublication) valid(s *Session) bool {
 	}
 	for slot, old := range before.entityReleases {
 		now := b.entityReleases[slot]
-		if now == nil || *now != *old {
+		if now == nil || !sameEntityAuthorityRelease(now, old) {
 			return false
 		}
 	}
@@ -113,6 +113,16 @@ func (s *Session) prepareCompoundWithdrawalLocked(core *selectedAccountCore, tok
 }
 
 func (s *Session) validateSelectedAccountPublication(receipt *selectedAccountPublicationReceipt) error {
+	if receipt != nil && receipt.prepared.checkpointClaim != nil {
+		if err := receipt.prepared.checkpointClaim.validate(s, receipt); err != nil {
+			return err
+		}
+	}
+	if receipt != nil && receipt.prepared.checkpointRequested != nil {
+		if err := receipt.prepared.checkpointRequested.validate(s, receipt); err != nil {
+			return err
+		}
+	}
 	if receipt == nil || receipt.prepared.entity == nil {
 		return nil
 	}
@@ -212,7 +222,7 @@ func retainReplicationRecovery(old *selectedAccountCore) *selectedAccountReplica
 		return nil
 	}
 	prepared := p.prepared
-	if prepared != nil && prepared.entity != nil {
+	if prepared != nil && prepared.entity != nil && prepared.checkpointClaim == nil {
 		e := prepared.entity
 		out.source = e.source
 		mask := e.mask

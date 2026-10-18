@@ -1,0 +1,16 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "./v2/internal/bap",
+    "-run",
+    "^TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle$",
+    "-count=1",
+    "-v"
+  ],
+  "GOMAXPROCS": 4,
+  "exit_code": 1,
+  "wall_seconds": 18.488,
+  "log_sha256": "d86c12b804319f553a70b541065b3a2ca54d9ef920b8596a51bb8c5b1eb08857"
+}

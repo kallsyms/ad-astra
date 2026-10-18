@@ -1,0 +1,22 @@
+--- a/v2/internal/missionexplore/explore_test.go
++++ b/v2/internal/missionexplore/explore_test.go
+@@ -346,7 +346,9 @@
+ 				}
+ 				send("combat.report", death)
+ 			})
+-			anchor := `if ((!ctx.state.interrupted && !ctx.state.recoveryInterrupted) || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;`
++			// Disable the actual recovery handler, independently of whether its
++			// scene guard uses the shared checkpoint-target helper.
++			anchor := `ctx.on("player.respawned", function(event) {`
+ 			if strings.Count(definition.Source, anchor) != 1 {
+ 				t.Fatal("recovery mutation anchor changed")
+ 			}
+@@ -354,7 +356,7 @@
+ 				t.Run(fmt.Sprintf("mutant=%t", mutant), func(t *testing.T) {
+ 					d := definition
+ 					if mutant {
+-						d.Source = strings.Replace(d.Source, anchor, `if (true) return;`, 1)
++						d.Source = strings.Replace(d.Source, anchor, anchor+"\n        return;", 1)
+ 					}
+ 					model := Model{ID: "last-array-respawn", Goal: "recover interrupted supply while retaining two earned pickups", ClosedActionSet: true, Scope: "finite personal-respawn recovery control in public Skywatch (no Darkness checkpoint); synthetic earned-prefix assumptions", Definition: d, Initial: initial, Evaluate: domainAssumption,
+ 						Actions: []Action{{ID: "respawn", Kind: "event", Event: game.Event{Type: "player.respawned"}, Bind: scopeBindings(), MaxUses: 1, Finite: true}, {ID: "restore", Kind: "reopen", MaxUses: 1, Finite: true}, {ID: "repeat-respawn", DuplicateOf: "respawn"}},

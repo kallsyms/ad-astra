@@ -1,0 +1,866 @@
+{
+  "activity": "fallen-saber",
+  "ordinary_node": 285,
+  "date_utc": "2026-10-17",
+  "status": "PASS: finite actual pickup and native Exploder allocation/movement boundary; stopped",
+  "host": "epyc2",
+  "trial_root_ignored": "~/d1-population-earth-strikes-20261017",
+  "candidate2_archive_sha256": "6f9b68ebe977790fd6fb85e46ac9819475d1b22089d828b0df978030dc6eb489",
+  "trial_binary_sha256": "c92a911373394ef32059a7f84771c24f2339ad179bafffda516d1273f6698201",
+  "bootstrap": "Reviewed isolated ignored earned-carry overlay described in native-preflight.json. Fresh native admission, no old core reused; no production source change for trial.",
+  "identity": {
+    "rpcn_name": "RPCS3_vzMFq3fIFZ",
+    "numeric_user_id": 423109,
+    "selected_character_key": "2000000011f35ec8",
+    "level": 40,
+    "light": 300
+  },
+  "runtime": {
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "binary_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "admission": {
+    "selector_hex": "08bc94af101087ba8ba80f",
+    "activity_connection": 1,
+    "native_current": 128,
+    "map": 16,
+    "scene_ready_revision": 5064,
+    "scene_ready_time_ms": 1792218417106,
+    "phase": "carry",
+    "kills": 26,
+    "deaths": 0
+  },
+  "travel": {
+    "kind": "one supported floor relocation using standard actor/physics guards",
+    "source_evidence": "captures/rpcs3/analysis/20261010-saber-carry-native/carry-pickup-player.json",
+    "position": [
+      60.5154914855957,
+      -158.79168701171875,
+      -38.979583740234375
+    ],
+    "angles": [
+      3.9647228717803955,
+      0
+    ],
+    "journal_status": "applied",
+    "write_call_returned": true,
+    "journal_sha256": "2c1481506dcf8b7392811f918fd0fefdfee815b3e085adb6aaf32afef5b8ef9b",
+    "guarded_actor": 1613423696,
+    "guarded_physics": 1614967632,
+    "guarded_entity_owner": 1241219073,
+    "unverified_position_override": false
+  },
+  "pickup": {
+    "prompt": "Pick Up Relic",
+    "input": "Square1.1s",
+    "event_revision": 5067,
+    "event": {
+      "revision": 5067,
+      "event_id": "strike/4/4/1/128/object/seraph_carry/1/2",
+      "type": "strike.object",
+      "data": {
+        "atUnixMilli": 1792218506856,
+        "authorityGeneration": 1,
+        "boundDead": false,
+        "counter": 0,
+        "epoch": 4,
+        "generation": 1,
+        "hasLiveEntity": true,
+        "hasParent": true,
+        "name": "seraph_carry",
+        "observationEpoch": 4,
+        "parentCharacterKey": "2000000011f35ec8",
+        "parentIsSelectedCharacter": true,
+        "parentPlayerSensor": {
+          "family": 12,
+          "index": 4,
+          "registry": 4069663221
+        },
+        "scene": "bunker",
+        "sequence": 2,
+        "words": [
+          1,
+          0
+        ]
+      }
+    },
+    "pre_pickup_native_members": [
+      0,
+      0
+    ],
+    "pre_pickup_state": "revision5066 carry arcHallStarted=false; objects absent from server observation, loose charge qualified by actual pickup prompt (no pre-pickup server parent witness claimed)",
+    "post_pickup_native_members": [
+      4,
+      4
+    ],
+    "phase_unchanged": true
+  },
+  "native_censuses": [
+    {
+      "timestamp": 1792218432.5667365,
+      "pid": 27,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "squads": [
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 71,
+          "activity": 16,
+          "definition": "80cc2793",
+          "resource_address": 1618859568,
+          "member_count": 0,
+          "targets": [],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        },
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 74,
+          "activity": 16,
+          "definition": "80cc2796",
+          "resource_address": 1618862448,
+          "member_count": 0,
+          "targets": [],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        }
+      ]
+    },
+    {
+      "timestamp": 1792218507.9169908,
+      "pid": 27,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "squads": [
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 71,
+          "activity": 16,
+          "definition": "80cc2793",
+          "resource_address": 1618859568,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "3e159149",
+              "actor_handle": "24f58000",
+              "actor_address": 1620949120,
+              "owner": 888897542,
+              "entity_address": 1613424512,
+              "entity_flags": "0009c020",
+              "position": [
+                52.046142578125,
+                -144.2100830078125,
+                -35.01604080200195
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "8d21fd31",
+              "actor_handle": "18f58001",
+              "actor_address": 1620959584,
+              "owner": 1123778563,
+              "entity_address": 1613423936,
+              "entity_flags": "0009c020",
+              "position": [
+                52.08222961425781,
+                -144.72242736816406,
+                -35.32068634033203
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "d1758b51",
+              "actor_handle": "28f58002",
+              "actor_address": 1620970048,
+              "owner": 284917762,
+              "entity_address": 1613423744,
+              "entity_flags": "0009c020",
+              "position": [
+                52.32594680786133,
+                -144.27810668945312,
+                -35.50171661376953
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "40f705f9",
+              "actor_handle": "7cf58003",
+              "actor_address": 1620980512,
+              "owner": 83592222,
+              "entity_address": 1613625728,
+              "entity_flags": "0009c020",
+              "position": [
+                52.14603805541992,
+                -144.0576171875,
+                -35.57197952270508
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        },
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 74,
+          "activity": 16,
+          "definition": "80cc2796",
+          "resource_address": 1618862448,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "42333bf3",
+              "actor_handle": "79f58004",
+              "actor_address": 1620990976,
+              "owner": 50036736,
+              "entity_address": 1613423360,
+              "entity_flags": "0009c020",
+              "position": [
+                62.457969665527344,
+                -152.1989288330078,
+                -37.955299377441406
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "d54177dd",
+              "actor_handle": "6ef58005",
+              "actor_address": 1621001440,
+              "owner": 553354274,
+              "entity_address": 1613626496,
+              "entity_flags": "0009c020",
+              "position": [
+                62.457969665527344,
+                -152.1989288330078,
+                -37.08760070800781
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "8238dbbf",
+              "actor_handle": "5ff58006",
+              "actor_address": 1621011904,
+              "owner": 435913768,
+              "entity_address": 1613627648,
+              "entity_flags": "0009c020",
+              "position": [
+                62.45724105834961,
+                -152.19223022460938,
+                -36.06990051269531
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "55812f5b",
+              "actor_handle": "2df58007",
+              "actor_address": 1621022368,
+              "owner": 1945863204,
+              "entity_address": 1613626880,
+              "entity_flags": "0009cc20",
+              "position": [
+                62.457969665527344,
+                -152.1989288330078,
+                -36.075904846191406
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        }
+      ]
+    },
+    {
+      "timestamp": 1792218539.906191,
+      "pid": 27,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "squads": [
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 71,
+          "activity": 16,
+          "definition": "80cc2793",
+          "resource_address": 1618859568,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "3e159149",
+              "actor_handle": "24f58000",
+              "actor_address": 1620949120,
+              "owner": 888897542,
+              "entity_address": 1613424512,
+              "entity_flags": "0009c020",
+              "position": [
+                139.7682647705078,
+                -81.2683334350586,
+                -32.04142379760742
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "8d21fd31",
+              "actor_handle": "18f58001",
+              "actor_address": 1620959584,
+              "owner": 1123778563,
+              "entity_address": 1613423936,
+              "entity_flags": "0009c020",
+              "position": [
+                141.75169372558594,
+                -83.25170135498047,
+                -31.98914909362793
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "d1758b51",
+              "actor_handle": "28f58002",
+              "actor_address": 1620970048,
+              "owner": 284917762,
+              "entity_address": 1613423744,
+              "entity_flags": "0009c020",
+              "position": [
+                125.13874816894531,
+                -99.19503784179688,
+                -31.985706329345703
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "40f705f9",
+              "actor_handle": "7cf58003",
+              "actor_address": 1620980512,
+              "owner": 83592222,
+              "entity_address": 1613625728,
+              "entity_flags": "0009c020",
+              "position": [
+                122.77091979980469,
+                -85.58361053466797,
+                -32.295249938964844
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        },
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 74,
+          "activity": 16,
+          "definition": "80cc2796",
+          "resource_address": 1618862448,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "42333bf3",
+              "actor_handle": "79f58004",
+              "actor_address": 1620990976,
+              "owner": 50036736,
+              "entity_address": 1613423360,
+              "entity_flags": "0009c020",
+              "position": [
+                126.75,
+                -91.75,
+                -32.06626892089844
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "d54177dd",
+              "actor_handle": "6ef58005",
+              "actor_address": 1621001440,
+              "owner": 553354274,
+              "entity_address": 1613626496,
+              "entity_flags": "0009c020",
+              "position": [
+                129.4609375,
+                -92.87470245361328,
+                -32.109596252441406
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "8238dbbf",
+              "actor_handle": "5ff58006",
+              "actor_address": 1621011904,
+              "owner": 435913768,
+              "entity_address": 1613627648,
+              "entity_flags": "0009c020",
+              "position": [
+                128.26162719726562,
+                -93.58300018310547,
+                -32.13310241699219
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "55812f5b",
+              "actor_handle": "2df58007",
+              "actor_address": 1621022368,
+              "owner": 1945863204,
+              "entity_address": 1613626880,
+              "entity_flags": "0009c020",
+              "position": [
+                134.25,
+                -87.25,
+                -32.078914642333984
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        }
+      ]
+    },
+    {
+      "timestamp": 1792218567.051331,
+      "pid": 27,
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "squads": [
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 71,
+          "activity": 16,
+          "definition": "80cc2793",
+          "resource_address": 1618859568,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "3e159149",
+              "actor_handle": "24f58000",
+              "actor_address": 1620949120,
+              "owner": 888897542,
+              "entity_address": 1613424512,
+              "entity_flags": "0009c020",
+              "position": [
+                139.7682647705078,
+                -81.2683334350586,
+                -32.00084686279297
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "8d21fd31",
+              "actor_handle": "18f58001",
+              "actor_address": 1620959584,
+              "owner": 1123778563,
+              "entity_address": 1613423936,
+              "entity_flags": "0009c020",
+              "position": [
+                141.75169372558594,
+                -83.25170135498047,
+                -31.995929718017578
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "d1758b51",
+              "actor_handle": "28f58002",
+              "actor_address": 1620970048,
+              "owner": 284917762,
+              "entity_address": 1613423744,
+              "entity_flags": "0009c020",
+              "position": [
+                125.13874816894531,
+                -99.19503784179688,
+                -32.02207565307617
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "40f705f9",
+              "actor_handle": "7cf58003",
+              "actor_address": 1620980512,
+              "owner": 83592222,
+              "entity_address": 1613625728,
+              "entity_flags": "0009c020",
+              "position": [
+                122.77091979980469,
+                -85.58361053466797,
+                -32.47296905517578
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        },
+        {
+          "key": "31978f1d",
+          "variant": 1,
+          "index": 74,
+          "activity": 16,
+          "definition": "80cc2796",
+          "resource_address": 1618862448,
+          "member_count": 4,
+          "targets": [
+            {
+              "member": 0,
+              "member_token": "42333bf3",
+              "actor_handle": "79f58004",
+              "actor_address": 1620990976,
+              "owner": 50036736,
+              "entity_address": 1613423360,
+              "entity_flags": "0009c020",
+              "position": [
+                126.75,
+                -91.75,
+                -32.05824279785156
+              ],
+              "alive": null
+            },
+            {
+              "member": 1,
+              "member_token": "d54177dd",
+              "actor_handle": "6ef58005",
+              "actor_address": 1621001440,
+              "owner": 553354274,
+              "entity_address": 1613626496,
+              "entity_flags": "0009c020",
+              "position": [
+                129.4609375,
+                -92.87470245361328,
+                -32.04268264770508
+              ],
+              "alive": null
+            },
+            {
+              "member": 2,
+              "member_token": "8238dbbf",
+              "actor_handle": "5ff58006",
+              "actor_address": 1621011904,
+              "owner": 435913768,
+              "entity_address": 1613627648,
+              "entity_flags": "0009c020",
+              "position": [
+                128.26162719726562,
+                -93.58300018310547,
+                -32.096378326416016
+              ],
+              "alive": null
+            },
+            {
+              "member": 3,
+              "member_token": "55812f5b",
+              "actor_handle": "2df58007",
+              "actor_address": 1621022368,
+              "owner": 1945863204,
+              "entity_address": 1613626880,
+              "entity_flags": "0009c020",
+              "position": [
+                134.25,
+                -87.25,
+                -32.01190185546875
+              ],
+              "alive": null
+            }
+          ],
+          "unresolved": [],
+          "safe_player_landing": false,
+          "alive_status_known": false
+        }
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "index": 71,
+      "count_before": 0,
+      "count_after": 4,
+      "same_actor_and_entity_generations_at_second_and_held_square": true,
+      "movement_metres": [
+        108.00779095758529,
+        108.76746798113315,
+        85.71201471842417,
+        91.74868027502485
+      ],
+      "last_member_count": 4
+    },
+    {
+      "index": 74,
+      "count_before": 0,
+      "count_after": 4,
+      "same_actor_and_entity_generations_at_second_and_held_square": true,
+      "movement_metres": [
+        88.44330862934112,
+        89.63002879895033,
+        88.2086019638891,
+        96.89393637782855
+      ],
+      "last_member_count": 4
+    }
+  ],
+  "duplicate": {
+    "input": "Square0.35s while holding charge",
+    "result": "same eight native actor/entity generations and4+4 members; no new object revision or delivered command",
+    "limits": "This is a held-input negative, not drop/re-pick or reconnect testing."
+  },
+  "journal": {
+    "new_events_by_type": {
+      "strike.scene.ready": 1,
+      "command.delivered": 4,
+      "strike.object": 2,
+      "strike.squad": 73
+    },
+    "relevant_events": [
+      {
+        "revision": 5064,
+        "event_id": "strike/3/4/1/128/scene.ready/bunker",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792218417106,
+          "epoch": 3,
+          "id": "bunker",
+          "index": 128,
+          "observationEpoch": 4,
+          "scene": "bunker"
+        }
+      },
+      {
+        "revision": 5065,
+        "event_id": "strike/3/4/1/128/scene.ready/bunker/0",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 5066,
+        "event_id": "strike/3/4/1/128/scene.ready/bunker/1",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 5067,
+        "event_id": "strike/4/4/1/128/object/seraph_carry/1/2",
+        "type": "strike.object",
+        "data": {
+          "atUnixMilli": 1792218506856,
+          "authorityGeneration": 1,
+          "boundDead": false,
+          "counter": 0,
+          "epoch": 4,
+          "generation": 1,
+          "hasLiveEntity": true,
+          "hasParent": true,
+          "name": "seraph_carry",
+          "observationEpoch": 4,
+          "parentCharacterKey": "2000000011f35ec8",
+          "parentIsSelectedCharacter": true,
+          "parentPlayerSensor": {
+            "family": 12,
+            "index": 4,
+            "registry": 4069663221
+          },
+          "scene": "bunker",
+          "sequence": 2,
+          "words": [
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "revision": 5068,
+        "event_id": "strike/4/4/1/128/object/seraph_carry/1/2/0",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 5069,
+        "event_id": "strike/4/4/1/128/object/seraph_carry/1/2/1",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 5072,
+        "event_id": "strike/4/4/1/128/object/deposit/1/1",
+        "type": "strike.object",
+        "data": {
+          "atUnixMilli": 1792218507259,
+          "authorityGeneration": 1,
+          "authorityInteractionActive": false,
+          "authorityInteractionRevision": 2,
+          "counter": 0,
+          "epoch": 4,
+          "generation": 1,
+          "hasLiveEntity": true,
+          "interactionActive": false,
+          "interactionRevision": 2,
+          "name": "deposit",
+          "observationEpoch": 4,
+          "scene": "bunker",
+          "sequence": 1,
+          "words": [
+            1,
+            0
+          ]
+        }
+      }
+    ],
+    "retention": {
+      "game_events": {
+        "original_count": 5063,
+        "current_count": 5143,
+        "original_rows_retained": true
+      },
+      "game_event_receipts": {
+        "original_count": 4771,
+        "current_count": 4848,
+        "original_rows_retained": true
+      },
+      "activity_awards": {
+        "original_count": 2,
+        "current_count": 2,
+        "original_rows_retained": true
+      }
+    }
+  },
+  "final": {
+    "revision": 5143,
+    "state": {
+      "actors": {},
+      "arcHallCleared": {},
+      "arcHallStarted": true,
+      "bunkerCleared": {
+        "sq_mind_a_fallen": true,
+        "sq_mind_a_fallen_1": true,
+        "sq_mind_a_fallen_anchor": true,
+        "sq_mind_a_fodder": true
+      },
+      "bunkerComplete": false,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {
+        "seraph_carry": 1
+      },
+      "completed": false,
+      "downloadMilliseconds": 205000,
+      "interrupted": false,
+      "objects": {
+        "deposit": {
+          "authorityGeneration": 1,
+          "authorityInteractionRevision": 2,
+          "boundDead": false,
+          "generation": 1,
+          "hasLiveEntity": true,
+          "interactionAccepted": false,
+          "interactionActive": false,
+          "interactionRevision": 2,
+          "sequence": 1
+        },
+        "seraph_carry": {
+          "authorityGeneration": 1,
+          "boundDead": false,
+          "carryIdentity": "1/2000000011f35ec8/4069663221/4",
+          "carryRevision": 1,
+          "generation": 1,
+          "hadLiveEntity": true,
+          "hasLiveEntity": true,
+          "hasParent": true,
+          "interactionAccepted": false,
+          "parentCharacterKey": "2000000011f35ec8",
+          "parentIsSelectedCharacter": true,
+          "parentPlayerSensor": {
+            "family": 12,
+            "index": 4,
+            "registry": 4069663221
+          },
+          "sequence": 2
+        }
+      },
+      "observationEpoch": 4,
+      "phase": "carry",
+      "scene": "bunker",
+      "sceneEpoch": 4,
+      "shoreScanComplete": true,
+      "shoreScanProgress": 1.0111107,
+      "shoreScanRevision": 1,
+      "squads": {
+        "sq_mind_a_arc_hall": {
+          "authorityGeneration": 1,
+          "cleared": false,
+          "generation": 1,
+          "sequence": 41
+        },
+        "sq_mind_a_arc_hall_3": {
+          "authorityGeneration": 1,
+          "cleared": false,
+          "generation": 1,
+          "sequence": 34
+        }
+      },
+      "stats": {
+        "deaths": 0,
+        "kills": 26,
+        "precision": 3,
+        "primary": 9
+      },
+      "warsatComplete": true,
+      "warsatOccupied": false,
+      "warsatRevision": 1,
+      "warsatWave": 3
+    },
+    "pending": []
+  },
+  "teardown": {
+    "owned_rpcs3_pid": 27,
+    "rpcs3_stopped_via_standard_control": true,
+    "post_stop_pine": "RPCS3 is not running",
+    "owned_client_container_stopped": true,
+    "owned_server_container_stopped": true,
+    "integrity": "ok",
+    "foreign_key_violations": 0,
+    "wal_checkpoint": [
+      0,
+      0,
+      0
+    ],
+    "other_processes_untouched": true
+  },
+  "assistance": {
+    "player_vitality": false,
+    "player_super": false,
+    "enemy_health_or_sensors_edited": false
+  },
+  "limits": [
+    "Native allocation, ownership, routing and motion validated; no kill/self-explosion or combat-clear pass claimed.",
+    "Exploders routed away from the pickup; movements85.7\u2013108.8m establish active authored routing, not attack-on-player proof.",
+    "No deposit/final arena/reward/fullstrike replay. Original completion remains prior accepted evidence.",
+    "No native drop/re-pick, reconnect or true reentry trial; focused offline coverage remains applicable.",
+    "Setup failures separately preserved in native-setup-failures.json; no acceptance credit from them."
+  ]
+}

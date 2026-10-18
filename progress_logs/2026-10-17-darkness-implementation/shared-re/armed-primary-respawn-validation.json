@@ -1,0 +1,15 @@
+{
+  "scope": "Independent source/log/receipt validation after narrow trusted-primary continuation fix and test-only admission-setup preload.",
+  "source_manifest": "../shared-runtime/lifecycle/source-manifest-clock-setup.json",
+  "source_manifest_sha256": "c3e3b0cfcbff59a3a3e49cdcbc48a08d400a88610a4f059be5e5b977045af150",
+  "candidate7_source_manifest_sha256": "e890a826d9137a5d12b954949388ae50063bb55993b4b40c0d223ef40acee387",
+  "race_receipt": "../shared-runtime/lifecycle/clock-setup-race-validation.json",
+  "race_receipt_sha256": "c470a7d0eed5a194ae274d8918d2b74fcfe6b56f6e4cb6e2f71fe4606aa55ed0",
+  "exact_eight_before_after_local_candidate7_hash_join": "PASS",
+  "race_log_sha256": "45e4d90a47e9a3b72df6ef7b7f0776b9aca3670792cb1a80d246aa435373af24",
+  "race_seconds": 81.671,
+  "top_level_tests": 28,
+  "result": "Source review and exact expanded race join closed; all original10s clock assertions remain.",
+  "runtime": "Candidate6 production binary ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad released by coordinator; candidate7 changes only the reviewed test setup.",
+  "native": "Four paired recovery cases remain pending actual gameplay."
+}

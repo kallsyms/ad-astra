@@ -1,0 +1,287 @@
+{
+  "schema": "d1-final-darkness-coverage-reconciliation-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_story_ttk_special",
+  "status": "Source coverage reconciled; bounded native acceptance and remaining gates listed separately.",
+  "scope": "Read-only registration, policy and existing-evidence delta review. This receipt adds no production/test changes and runs no Go suite, native process, controller or account action.",
+  "baseline": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-re/independent-coverage-review-candidate2.json",
+    "sha256": "b849cc63dfdd75e0db7d230b1df36ed07a6041ab245746d9dd4580c9031540f5"
+  },
+  "later_declaration_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-source-manifest-final.json",
+    "sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac"
+  },
+  "inventory": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/local-checkpoint-policy-inventory.json",
+    "sha256": "53e15b9588f1fe3fb692dfda56d3891555d76130a26025f493ebf45cfbbc2548"
+  },
+  "registration_and_declaration_join": {
+    "registered_base_gameplay_kinds": 53,
+    "base_story_special_tutorial_kinds": 39,
+    "ordinary_strike_kinds": 14,
+    "distinct_additional_taken_strike_kinds": 4,
+    "managed_gameplay_kinds_including_variants": 57,
+    "indexed_source_paths": 103,
+    "unchanged_from_candidate2": 41,
+    "changed_since_candidate2": 62,
+    "changed_paths_exactly_match_later_reviewed_manifest": true,
+    "registration_roots_unchanged": {
+      "v2/internal/bap/main_story_registration.go": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+      "v2/internal/bap/activity_definitions.go": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+    },
+    "indexed_current_sha256_map_digest": "f3172d2ffd9f2598d836a596054ecd018c9d83f84ec4fbe7590b69058b664d05",
+    "digest_format": "SHA256 of sorted compact JSON path-to-current-SHA256 map over the 103 paths already indexed in the baseline; no new activity inventory is created.",
+    "later_manifest_current_deltas": [
+      {
+        "path": "v2/internal/bap/checkpoint_session.go",
+        "reviewed_sha256": "bbf55e1a25247cd3fa0067a1652971995cd5c7e7b2104c6f9148f6659c5604a1",
+        "observed_sha256": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_party.go",
+        "reviewed_sha256": "0aa650b02402579b7d746aa09d8fc02c21a088f88c1520640088d02b9e92553f",
+        "observed_sha256": "ce2b71aaaa26e4d21e2c1c5563ac82d313740278cb607c57ae9e396e9b513b7b"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_transport.go",
+        "reviewed_sha256": "93cb1f216c01d3d693226ffdd0197e53df0eec6c619a6dc891632df572dc9984",
+        "observed_sha256": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+      },
+      {
+        "path": "v2/internal/bap/mission_darkness_runtime_test.go",
+        "reviewed_sha256": "89808fe7dc296b732b12e34bac54d9f17938a2f6f05bfea6f2184de00b4c8a44",
+        "observed_sha256": "a3a54158c9e1f25530673bb6b7b24aa0423041f6ba19f50e69c6706a1794f90a"
+      }
+    ],
+    "delta_interpretation": "All mission/strike leaf definitions, restriction callbacks and scripts in the later94 review remain exact. Its only current differences are shared session/party/transport and one test, covered by the subsequent ownership, envelope, target-map and lifetime reviews below. No new registration or newly uncovered intended policy interval was found."
+  },
+  "counts": {
+    "mission_strike_checkpoint_kinds": 55,
+    "mission_strike_checkpoint_policy_entries": 59,
+    "mission_strike_checkpoint_aliases": 107,
+    "breakdown": "37 story/special checkpoint kinds plus18 strike kinds; strike variants produce22 policy entries.",
+    "dread_patrol": {
+      "restriction": "explicit managed unrestricted",
+      "checkpoint_kinds": 1,
+      "policy_entries": 1,
+      "aliases": 1,
+      "purpose": "Existing patrol timeout/reconstruction capability is separate from death-triggered Darkness restriction."
+    },
+    "all_managed_checkpoint_capable_gameplay_including_dread": {
+      "kinds": 56,
+      "entries": 60,
+      "aliases": 108
+    },
+    "guardian_intro": "Explicit unrestricted callback; no checkpoint capability is required by the reviewed tutorial contract.",
+    "cinematic_kinds_explicitly_unrestricted": [
+      "awoken",
+      "speaker",
+      "key-awaits",
+      "heroes-return",
+      "hangar-stakes",
+      "city-arrival"
+    ],
+    "unmanaged_raid_reference": {
+      "kinds": [
+        "crotas-end",
+        "crotas-end-hard"
+      ],
+      "restriction": "nil/unmanaged; preserves previous behavior",
+      "checkpoint_entries": 2,
+      "aliases": 2,
+      "limit": "Existing six-scene recovery and reconstructed solo countdown are not a managed raid migration or retail party-wipe acceptance."
+    },
+    "inventory_total_including_dread_and_raid": {
+      "checkpoint_kinds": 58,
+      "entries": 62,
+      "aliases": 110
+    },
+    "qualification": "These counts describe registered source capabilities, not live passes. Checkpoint presence does not prove a restricted interval; explicit unrestricted activities may retain independent timeout recovery."
+  },
+  "policy_contract": [
+    "Intent uses participant-local admitted Current plus shared earned state. Published restriction additionally requires the matching native lifetime map, fresh owned readiness and whole-write authority receipt.",
+    "Actual death qualification, durable interruption/target capture, per-view reset and fresh retry are distinct stages; marked revive cancellation preserves the live encounter and retires transient interruption only after countdown clears.",
+    "Restricted intended phases have concrete registered retry/reset rows in the reviewed matrix. Forced terminal/race/Shadow timeout recovery remains independent of B0 and ordinary death.",
+    "Incompatible positively all-dead local targets use receipt-complete OFF continuation until actual new-life readiness, rather than a fabricated cross-map checkpoint reset.",
+    "Completion, cold admission, scene departure and reset clear restriction under their existing scoped publication guards. F34 B1/enum and native timer semantics remain separate from the recovered B0 predicate."
+  ],
+  "intervening_evidence": [
+    {
+      "change": "Participant-local phase/target migration across all managed checkpoint handlers; earned-state, ordinary Resume and stale target controls.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-validation.json",
+        "sha256": "0e391a726c118fb881792272130311f844c912e32637d0abaf00dbdbcdafb776"
+      },
+      "independent": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/local-checkpoint-final-review.json",
+        "sha256": "e077c91470f2da6871ac2ebe66684625e00801f86b8c569c90fa82544e70689b"
+      }
+    },
+    {
+      "change": "Split-target all-dead fallback, exact Current occurrence/admission and receipt-complete OFF retention.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/split-party-fallback-final-review.json",
+        "sha256": "3f6f9131aca541f7d57ccac1df4032847b4dd75e367a4296e937cd551602bfa9"
+      },
+      "reviewed_result": "Seven focus tests PASS3.040s, related broad PASS5.396s, affected race PASS34.751s; no new run by this reviewer."
+    },
+    {
+      "change": "Canonical simulator versus per-view acquisition, native opaque envelope headers, view C19-only release, first-new-epoch reset invalidation and matching-map player proof.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair14c-independent-review/candidate17-validation-join.json",
+        "sha256": "27a5150570d38c3fad8ae8503a6c861fdcef03559381d318a63145259c87ebd5"
+      },
+      "reviewed_result": "Target-map affected race19 top-level/45 rows PASS94.296s; root candidate17 fullGo/static/build/format passed. Later native pair19 supplies a separate first-wipe positive."
+    },
+    {
+      "change": "Fixed-object reset generation floor above delivered/qualified prior generation, frozen through publication and retry; disabled and later-enabled constructor coverage.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/object-lifetime-generation/independent-validation-review.json",
+        "sha256": "c4ea9024cad8349778bc437e6518ca71f7e1d884834abf202afa678a0f632f33"
+      },
+      "reviewed_result": "136 registered kind/scene constructor cases; focused and affected race passed, old-source compiling negative retained. Native postretry usability remains a separate gate."
+    }
+  ],
+  "latest_validated_integration": {
+    "evidence": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/integration/candidate21b.json",
+      "sha256": "2a2e1c8ebebfc008891e0ce1c5d9691c174cfe21f8a730ef4c3f7457521e842c"
+    },
+    "production_candidate": "candidate21; candidate21b only repairs a test",
+    "binary_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4",
+    "validation": "BAP suite PASS213.651s; remaining packages passed candidate21 with exact test-only successor proof; staticcheck PASS56.820s, formatting1729 Go files and build PASS. These are existing owner/root receipts, not reruns.",
+    "later_pending_integration": {
+      "parent": "candidate21b via candidate22a",
+      "files": 3060,
+      "manifest_sha256": "640cf82a7a4e4f819b710c37314613d89b2e08e46778039c5eb7ded9eb2596ee",
+      "archive_sha256": "0c820f3d349d4671fbb52066a70904b19d1a7de5fd8b08eb90ef2c5dc3d59975",
+      "availability_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/implementation-manifest.json",
+      "removal_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/metadata-removal/implementation-manifest.json",
+      "status": "Staging; full integration checks pending",
+      "native_release": false
+    },
+    "queen_availability_fix": {
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen20-membership-availability/independent-review-final.json",
+        "sha256": "b2e4da13463f5435ebf958b2c861c3b903fdc98ee530e44cdf73b827466e07dc"
+      },
+      "result": "Actual received State3/4 member availability source/focus/race reviewed; State2 remains false, no player readiness fabricated. Combined candidate22 checks and native recovery remain parent-owned."
+    }
+  },
+  "bounded_native_acceptance": [
+    {
+      "kind": "dark-within",
+      "case": "solo candidate2",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/native-dark-within-candidate2.json",
+        "sha256": "dabc3707b0f938a27836b258a998bf6ebbdd57484529dc29039deb1b847a7876"
+      },
+      "accepted": "Entry ON, actual enemy death, countdown/OFF, fresh owned life/retry/rearm, ordinary movement and fresh Ghost/door interaction.",
+      "limits": "One activity/route; no full mission/reward or all-alias claim."
+    },
+    {
+      "kind": "cayde-stash",
+      "case": "private earned continuation candidate9",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/native-cayde-candidate9/receipt.json",
+        "sha256": "2ecf26e230fd7314c563dc4dbd34eb0687bc2b061e243690473b014891b8b3d6"
+      },
+      "accepted": "Climb OFF to earned Echo ON, actual death, explicit reset OFF, fresh owned player/readiness and rearm.",
+      "limits": "Disclosed private earned snapshot and identity fixture; ordinary postreset movement was not tested. Fifteen later distinct new-life deaths during an exposed no-input interval were independently distinguished from replay."
+    },
+    {
+      "kind": "undying-mind",
+      "case": "candidate6 targeted route",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-run2/receipt.json",
+        "sha256": "b6a6bbbfafe9f23e9ba473eaa9134d7e82268f2844794eeaad58fbd90932301c"
+      },
+      "accepted": "Map-qualified entry, actual enemy death, OFF/retry/fresh ON and movement with earned lower-clear state retained.",
+      "limits": "Not every scene, Oculator boundary or Taken variant; prior disclosed health preparation remains part of the original receipt."
+    },
+    {
+      "kind": "dark-within",
+      "case": "paired candidate19 first same-room shared wipe",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/receipt.json",
+        "sha256": "a47e4fd37f7572403a29b577775c77508a22719b446ca5c055c351c8dc3a7d91"
+      },
+      "accepted": "Two real NPC-caused deaths, truthful host C20+C19 and view guest C19-only release, both new Current/own fresh epoch1 player/Extra0, exactly one retry, ON/countdown/OFF/ON and ordinary control on both clients.",
+      "limits": "Postretry centered Ghost use failed. This first reset/control positive does not accept later objective usability, revive/cancel, split-map fallback or departure/promotion."
+    }
+  ],
+  "remaining_gaps": [
+    {
+      "type": "native behavioral acceptance",
+      "activity": "queens-ransom",
+      "current_result": "Latest completed candidate20 death/OFF still stalled before reset completion/retry/rearm.",
+      "next_gate": "Candidate22 source availability correction has a compiling old negative and focused/race positives; integrate and observe native normal world-slot creation and completed reset. Metadata-only public-peer effect is being removed after consumer audit; its old selector parity was not native producer proof.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate20-native.json",
+        "sha256": "3c1f332b0938839c6f9da038839eb82153f61615c1d5b1888ba11cd286ae2af6"
+      }
+    },
+    {
+      "type": "native behavioral acceptance",
+      "activity": "dark-within paired postretry interaction",
+      "current_result": "Candidate19 shared reset/control passed but centered Ghost interaction produced no prompt/report/progress; object authority generation reused prior acknowledged1.",
+      "next_gate": "Source21 generic lifetime floor and read-only applied-state witness reviewed. Pair21 is active under the driver; no result is inferred here.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/object-lifetime-generation/independent-validation-review.json",
+        "sha256": "c4ea9024cad8349778bc437e6518ca71f7e1d884834abf202afa678a0f632f33"
+      }
+    },
+    {
+      "type": "native coverage",
+      "activity": "party and remaining activities",
+      "current_result": "Precommit revive/cancel, split-map ordinary respawn/regrouping and promoted survivor next-life recovery remain offline-covered but not accepted native cases. Current strike admission does not establish production strike fireteam support.",
+      "next_gate": "Bounded assigned native cases only; campaign pair acceptance cannot stand in for all mission/strike aliases."
+    },
+    {
+      "type": "retail schedule uncertainty",
+      "activity": "echo-chamber",
+      "current_result": "Completed southern/Steps travel and arena transition have bounded footage support. Earlier carry OFF inference is withdrawn:360s belongs to already-earned travel;460s contrast is inconclusive with adjacent carry skull-positive frames.",
+      "next_gate": "Original Current/F16/F34 plus region action or precise plane join is missing; no additional carry/region toggle or policy edit is justified.",
+      "evidence": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/echo-carry-boundary-followup.json",
+        "sha256": "3ef2c651f7e8c51aecfd132b8d060a8dbeb29773b6196fead703304ae7cd5952"
+      }
+    },
+    {
+      "type": "retail schedule uncertainty",
+      "activity": "shadow-thief and variants",
+      "current_result": "Exact Walker/Taniks boarding OFF planes and some installed-version/Taken parity remain unrecovered. Existing phase/retry capability is not original producer proof.",
+      "next_gate": "Retain documented reconstructed contracts and precise evidence limits, rather than infer zones from travel, lighting or geographic subtitles."
+    },
+    {
+      "type": "scope boundary",
+      "activity": "crotas-end normal/hard",
+      "current_result": "Unmanaged raid restrictions intentionally retained.",
+      "next_gate": "Separate raid work is needed for managed retail entry/end/party-wipe correctness; this mission/strike source matrix does not claim that work complete."
+    }
+  ],
+  "current_note_review": {
+    "paths": [
+      "notes/combat-checkpoint-protocol.md:496",
+      "notes/combat-checkpoint-protocol.md:680",
+      "notes/combat-checkpoint-protocol.md:699",
+      "notes/venus-strikes.md:373",
+      "notes/global-activity-state.md:976"
+    ],
+    "result": "Reviewed current passages separate candidate19 first-wipe acceptance from failed later Ghost usability and pending party/Queen cases; Echo carry contrast inference is already withdrawn; controller-slot correction is current. No additional actionable overclaim found in these current passages.",
+    "historical_records": "Earlier progress logs and candidate-specific negatives are preserved; their earlier pending/failure statements must be read with linked successor receipts. This new receipt supersedes their status for coverage accounting only."
+  },
+  "retrospective": [
+    "Protocol fixtures that enabled both simulators or stripped native envelopes hid real role/header paths. Current positives use canonical asymmetric ownership and full independent envelopes, with meaningful stale/wrong-map/partial-write negatives.",
+    "A reset can restore movement while leaving an objective unusable. Pair19 first-wipe control remains valid, while fixed-object lifetime usability requires its own witness and interaction.",
+    "Server metadata or a repeated sparse request does not establish a native creator prerequisite. Queen member availability is grounded in the actual received State and native consumer; remaining creator gates must be observed if the next reset still stalls.",
+    "Bounded native supervisors should stop or alert on first completed reset or second death; long exposed no-input intervals complicate otherwise useful lifecycle evidence."
+  ],
+  "limits": [
+    "No original global mission phase/volume to F34 producer graph is recovered. Registered checkpoint and callback coverage does not prove exact retail scheduling.",
+    "No new source defect was found in this registration/policy delta review; known source fixes still require the separately listed integration/native gates.",
+    "No blanket claim that every activity, checkpoint, variant, reward or full mission has been live tested.",
+    "Current workspace shared files may contain separately owned candidate22 staging; this receipt pins coverage leaves and named immutable integration receipts, not an unreviewed combined build."
+  ]
+}

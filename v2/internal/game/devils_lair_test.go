@@ -227,7 +227,7 @@ func TestDevilsLairCheckpointCleanupCannotCompleteBoss(t *testing.T) {
 				phase = "sepiks"
 			}
 			h.state(name, 4)
-			h.send("combat.report", map[string]any{"kind": "death"})
+			h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 			h.state(name, 4)
 			h.state(name, 2)
 			h.phase(phase)
@@ -254,7 +254,7 @@ func TestDevilsLairCheckpointCleanupCannotCompleteBoss(t *testing.T) {
 	h.startRefinery()
 	h.clear(strikeStages[0]...)
 	h.stage("1b")
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "refinery", "epoch": 2})
 	h.phase("barrier")
 	h.send("strike.interaction.completed", map[string]any{"id": "barrier", "epoch": 1})
@@ -283,7 +283,7 @@ func TestDevilsLairDurableDeathWitnessesAndOutbox(t *testing.T) {
 	a, b := strikeStages[0][0], strikeStages[0][1]
 	h.clear(a)
 	h.state(b, 4)
-	death := h.send("combat.report", map[string]any{"kind": "death"})
+	death := h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	reopen()
 	rev := h.i.Snapshot().Revision
 	h.dispatch(death)
@@ -292,14 +292,14 @@ func TestDevilsLairDurableDeathWitnessesAndOutbox(t *testing.T) {
 	}
 	h.state(b, 4)
 	h.state(b, 2)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	reopen()
 	h.stage("1a")
 	respawn := h.send("player.respawned", map[string]any{"scene": "refinery", "epoch": 1})
 	h.state(b, 2)
 	h.stage("1a") // Dead active report did not make a witness.
 	h.state(a, 4)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.state(a, 2)
 	reopen()
 	h.dispatch(respawn)
@@ -360,7 +360,7 @@ func TestDevilsLairSepiksGuardsRequireFreshClearAndIgnoreBoss(t *testing.T) {
 	h.phase("sepiks_guards")
 	h.clear(guards[:3]...)
 	h.phase("sepiks_guards")
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.clear(guards[3])
 	h.phase("sepiks_guards")
 	h.send("player.respawned", map[string]any{"scene": "lair", "epoch": h.epoch})

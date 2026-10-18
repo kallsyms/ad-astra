@@ -121,6 +121,11 @@ func TestCheckpointClockLateWriteKeepsExactAdmission(t *testing.T) {
 
 func checkpointWipeSession(t *testing.T) (*checkpointSession, *activityInstance, *Session, context.Context) {
 	t.Helper()
+	// Native admission resolves the package catalog before gameplay. Keep its
+	// one-time metadata decode outside this publication-operation deadline.
+	if _, err := loadPackageScenes(); err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	t.Cleanup(cancel)
 	g, err := game.OpenDefinition(ctx, "wipe-delivery", "owner", game.Definition{Activity: "devils-lair", Source: `(function(ctx) {
@@ -151,6 +156,7 @@ func checkpointWipeSession(t *testing.T) (*checkpointSession, *activityInstance,
 	policy, _ := missionCheckpointScene("devils-lair", "blast")
 	wire := s.restorationWire()
 	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: checkpointSceneReference(t, policy).Hash}
+	wire.sensorOwner = 123 // This isolated publication fixture bypasses authenticated C03.
 	wire.sensorOwners[policy.Index>>3] = bubbleSensorOwner{owner: 123, enabled: true, generation: 1}
 	wire.sensorSequence = 100
 	t.Cleanup(c.cancel)
@@ -299,9 +305,14 @@ func TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission(t *testing.T)
 				t.Fatal("late countdown writer armed wipe before pending intent drain")
 			}
 			if replace {
-				_, err := c.handle(ctx, a, s, SelectedAccountRequest{})
-				if !errors.Is(err, errStoryStreamPending) || receipt.written.Load() || c.timer != nil || s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 34, 1}] != nil {
-					t.Fatal("old timer affected replacement", err)
+				replacement := s.selectedCore
+				beforeClock, beforeWorld := replacement.publicationGameplayClock()
+				handled, err := c.handle(ctx, a, s, SelectedAccountRequest{})
+				afterClock, afterWorld := replacement.publicationGameplayClock()
+				if handled || err != nil || receipt.written.Load() || !receipt.retired.Load() || c.timer != nil ||
+					c.state != nil || c.pending != nil || s.selectedCore != replacement || beforeClock != afterClock || beforeWorld != afterWorld ||
+					s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 34, 1}] != nil || len(s.outbound) != 0 {
+					t.Fatal("old operation was not retired without affecting replacement", err)
 				}
 				return
 			}

@@ -1,0 +1,95 @@
+{
+  "schema": "d1-validation-receipt-v1",
+  "created_at_utc": "2026-10-17T18:29:51.941962+00:00",
+  "status": "full BAP and affected race PASS on immutable14b plus exact3 test-only replacements",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-14b-test-repair-manifest.json",
+    "sha256": "c81adeca111fa503990e35b046413443f3b0c21568c561c33e2cfad1046cbc24",
+    "bytes": 2101
+  },
+  "parent": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate14b/checktree",
+    "source_manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6"
+  },
+  "whole_tree_before": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/14b-tested-tree-diff.json",
+    "sha256": "4bee2f518699e50b542177b183ed043d3941e2c223004083a0704fc211fb4c5e",
+    "bytes": 1396
+  },
+  "whole_tree_after": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/14b-tested-tree-diff-after.json",
+    "sha256": "da26fd51bdeb3befe0f97179e285ed36454089e89111a842abcd1a5abf7b0be7",
+    "bytes": 1480
+  },
+  "complete_tree_join": {
+    "regular_files_each": 7115,
+    "added": 0,
+    "removed": 0,
+    "changed_files": 3,
+    "only_test_files_changed": true,
+    "all_other_hashes_identical": true,
+    "before_after_inventory_unchanged": true
+  },
+  "full_bap": {
+    "raw_sha256": "ea4ac3066840dc7fa87873ac9fc69ea0da9c627300da4bebe51ba0d0932c9af0",
+    "raw_bytes": 8009342,
+    "gzip_sha256": "4ae591dd240943889b365a862f84d0ec7e9b2d68b648d067e1e33457cb018707",
+    "gzip_bytes": 505169,
+    "top_level_passes": 1807,
+    "pass_rows": 6799,
+    "skip_rows": 0,
+    "failures": 0,
+    "package_elapsed_seconds": 153.528,
+    "all_source_hashes_unchanged": true,
+    "compressed_log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/14b-full-bap-final.jsonl.gz",
+      "sha256": "4ae591dd240943889b365a862f84d0ec7e9b2d68b648d067e1e33457cb018707",
+      "bytes": 505169
+    },
+    "command": "GOMAXPROCS=4 go test -json ./v2/internal/bap -count=1 -timeout 8m"
+  },
+  "affected_focus": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/14b-repair-focus-final.jsonl",
+    "sha256": "37d8e0d72eba15608dfb1d2c85adbb61ea45830d71789f3930ec634992f2cd45",
+    "bytes": 23746,
+    "command": "GOMAXPROCS=4 go test -json ./v2/internal/bap -run \"TestScoped|TestDevilsCheckpointKObservedAdmissionArms|TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot\" -count=1 -timeout 2m",
+    "top_level_passes": 11,
+    "pass_rows": 23,
+    "skip_rows": 0,
+    "package_elapsed_seconds": 3.621,
+    "failures": 0,
+    "data_races": false
+  },
+  "affected_race": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/14b-repair-race-final.jsonl",
+    "sha256": "121cc21f5f710ac644a35c445146b2c055bea4f9ccfa9dbeb9a8aa45bb6e610e",
+    "bytes": 23739,
+    "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"TestScoped|TestDevilsCheckpointKObservedAdmissionArms|TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot\" -count=1 -timeout 4m",
+    "top_level_passes": 11,
+    "pass_rows": 23,
+    "skip_rows": 0,
+    "package_elapsed_seconds": 37.27,
+    "failures": 0,
+    "data_races": false
+  },
+  "original_full_go_failure": {
+    "path": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate14b/go-tests.txt",
+    "sha256": "85823c9e9c1092a3e2280304ee0db1b21e07764b98bddabba92288c438fa5e49",
+    "cases": {
+      "TestScopedCheckpointContextCannotRestorePrivateGameplay": "Synthetic acquire shortcut after real second arm did not have an actual whole-written acquire receipt.",
+      "TestScopedExpiryFreshPublicAdmissionDoesNotInheritPrivateSource": "Same missing actual acquisition receipt.",
+      "TestScopedExpiryWaitsForPrimaryAcquireWithoutStrandingFreshAdmission": "Fixture rewound completed state instead of starting before actual acquisition.",
+      "TestScopedPublicCurrentRequiresItsOwnSuccessfulWrite": "Same missing actual acquisition receipt.",
+      "TestDevilsCheckpointKObservedAdmissionArms": "Captured enabled source identity present; own manager identity omitted with isolated C03.",
+      "TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot": "Small direct-policy fixture suppressed actual membership publisher; departed host SIM never passed through normal revoke/grant."
+    }
+  },
+  "independent_review": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/14b-repair-independent-whole-tree.json",
+  "production_changed": false,
+  "checks": {
+    "gofmt": "three Go test leaves clean",
+    "git_diff_check": "PASS"
+  },
+  "scope_limit": "This receipt binds the immutable14b-derived tested tree, not subsequent concurrent VM work in the shared workspace. Paired postarm native continuation remains a separate gate.",
+  "native_acceptance": false
+}

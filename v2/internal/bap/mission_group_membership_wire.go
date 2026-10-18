@@ -13,16 +13,19 @@ func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountRespons
 	if g == nil || room == nil {
 		return nil, nil
 	}
-	g.mu.Lock()
-	shared := len(g.participants) > 1
-	canonical := cloneMembershipDelta(room.state)
-	g.mu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	core := s.selectedCore
-	if core == nil || core.MissionGroup != g {
+	if core == nil || core.MissionGroup != g || s.closed.Load() {
 		return nil, nil
 	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.rooms[core.MissionRoomKey] != room || room.cores[s] != core {
+		return nil, errStoryStreamPending
+	}
+	shared := len(g.participants) > 1
+	canonical := cloneMembershipDelta(room.state)
 	revision := core.MembershipWireRevision
 	for index := range rows {
 		row := &rows[index]
@@ -54,6 +57,11 @@ func (s *Session) prepareMissionMembershipWireRows(rows []SelectedAccountRespons
 		revision = max(revision, delta.Revision)
 		row.Body = delta.marshal()
 	}
+	// C0d echoes the serial the native client received, including recipient-local
+	// publications. Reserve that clock before writing so a later reservation
+	// always starts above every older prepared serial. Only the exact core's
+	// successful-write high-water may authorize an incoming release.
+	room.membershipSerialFloor = max(room.membershipSerialFloor, revision)
 	return core, nil
 }
 

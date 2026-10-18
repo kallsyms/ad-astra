@@ -1,0 +1,318 @@
+{
+  "activity": "shadow-thief",
+  "catalog": "shadow-thief",
+  "ordinary_node": 305,
+  "scenario": "80d4c0bc",
+  "scenario_sha256": "09068a2ef32052653716287d730621dc84a8c4b0e393bc2a8a5057e1a9e19560",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "private_squads": 105,
+    "private_fixed_actors": 8,
+    "shared_squads": 195,
+    "shared_fixed_actors": 35,
+    "private_squad_activation_capability": 29,
+    "private_enabled_fixed_actor_capability": 5,
+    "classifications": {
+      "unused-unknown": 79,
+      "normal-active": 29,
+      "normal-active-fixed": 5
+    }
+  },
+  "groups_file": "shadow-thief-roster.json",
+  "groups_csv": "shadow-thief-roster.csv",
+  "source_sha256": {
+    "independent_rosters": "93001a903d01c357200159c75c9004ba0f1ffaedeaf3da7d336fe5462fe38975",
+    "runtime": "7cfc91d2a3b6c93e01c60c3178c9e75a088cf87431b53bdac0754a7dd656322c",
+    "legacy_lair_runtime": "e5b4b299eac33ab4b0b13bf721433bbb82ad5abd347bae556ad1f6824a7137db"
+  },
+  "groups": [
+    {
+      "key": "9f24395b",
+      "family": 1,
+      "index": 99,
+      "name": "sq_tank_drop",
+      "map_bubble": 7,
+      "state_index": 0,
+      "state_hash": "1b69180c",
+      "entry_tag": "80d4c0c2",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "transport-candidate",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "9f24395b",
+      "family": 2,
+      "index": 100,
+      "name": "sq_tank_drop__holder",
+      "map_bubble": 7,
+      "state_index": 0,
+      "state_hash": "1b69180c",
+      "entry_tag": "80d4c0c2",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "transport-candidate",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "9f24395b",
+      "family": 1,
+      "index": 108,
+      "name": "sq_front_right_captain",
+      "map_bubble": 7,
+      "state_index": 0,
+      "state_hash": "1b69180c",
+      "entry_tag": "80d4c0c2",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/walker"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/walker"
+      ],
+      "decision": "Retain bounded existing ordinary activation; native acceptance and retail scheduling are separate.",
+      "source_scene_public": false
+    },
+    {
+      "key": "9f24395b",
+      "family": 1,
+      "index": 110,
+      "name": "sq_far_suicide_shanks",
+      "map_bubble": 7,
+      "state_index": 0,
+      "state_hash": "1b69180c",
+      "entry_tag": "80d4c0c2",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "9f24395b",
+      "family": 1,
+      "index": 111,
+      "name": "sq_near_suicide_shanks",
+      "map_bubble": 7,
+      "state_index": 0,
+      "state_hash": "1b69180c",
+      "entry_tag": "80d4c0c2",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "b4046ff3",
+      "family": 1,
+      "index": 27,
+      "name": "sq_boss_noncombat",
+      "map_bubble": 8,
+      "state_index": 0,
+      "state_hash": "3aad4e76",
+      "entry_tag": "80d4c0c3",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "b4046ff3",
+      "family": 2,
+      "index": 28,
+      "name": "sq_boss_noncombat__boss",
+      "map_bubble": 8,
+      "state_index": 0,
+      "state_hash": "3aad4e76",
+      "entry_tag": "80d4c0c3",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "noncombat-incarnation-candidate",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    }
+  ],
+  "changes": [
+    {
+      "change": "Add one finite optional front-right Captain at the earned Walker boundary.",
+      "scene": "ketch/Current56",
+      "phase": "walker",
+      "trigger": "Existing Eye retreat plus all three required Eye cohort clears; no new required kill gate.",
+      "count_basis": "One finite reconstructed member, set0. Source controller9f24395b/F1:108, definition80d4de87; obj_moonbay_tank F3:93 selector19/policy18/firing-set216.",
+      "terminal": "Only current Walker-phase quota clear persists walkerSupportCleared and emits common exact-generation retirement.",
+      "cancellation": "Actual Walker terminal and final completion zero future Captain demand without Restart; surviving actor lifetime retained.",
+      "reentry": "Durable new-cohort-only clear survives observer replacement and ordinary reentry; pre-Walker/future reports cannot bank it.",
+      "wipe": "Ketch retry clears the optional history and rearms the ordinary finite cohort.",
+      "evidence": "v2/internal/bap/testdata/shadow_thief_walker_support_source.json; guides.json May2015 Walker account."
+    }
+  ],
+  "checks": [
+    "Independent full source scene/resource0/1/2 extraction, complete candidate definitions and fixed-parent joins.",
+    "Ordinary-node production builder probes (Lair custom typed legacy probe); positive commands only, disabled/zero commands excluded.",
+    "Full row accounting and source hash retention; not a retail completeness percentage.",
+    "All TestShadow* pass after review narrowing: BAP2.451s/game0.298s; five aliases cold initialization/snapshot, independent member/AI source, pre-Ketch and same-Ketch Eye negatives, finite/stale/duplicate clears, observer/reentry retention, wipe rearm and terminal cancellation."
+  ],
+  "native_needed": [
+    "Targeted earned-Walker continuation: exact new Captain allocation/owner and AI activity; optional bounded real damage/kill if practical. Existing Walker/core completion remains accepted."
+  ],
+  "unresolved": [
+    "Full roster counts include unknown/alternative/transport controllers and are not retail percentages.",
+    "Names in review_bucket are research leads only; they do not prove normal/variant membership.",
+    "Guide timing is reconstruction policy unless a native/source boundary is separately cited.",
+    "Guide also supports Shanks during Walker. Exact unused suicide-Shank route and recurrence remain unresolved; they are not automatically enabled.",
+    "Public-scene group1 and private-scene group1 are separately enumerated in ownership. Private group1 may be primary-owned; exact admission/activation remains unresolved and source/world-catalog presence earns no coverage credit."
+  ],
+  "schedule": [
+    {
+      "effects": "launch-tubes/warrens/warrens-boss",
+      "trigger": "Scene entry, existing five required Warrens clears, then initial Taniks retreat."
+    },
+    {
+      "effects": "eye/walker",
+      "trigger": "Earned boarding and Ketch entry; Eye Taniks retreat plus three required cohorts starts Walker. New Captain shares this exact existing boundary and is optional."
+    },
+    {
+      "effects": "chase/final",
+      "trigger": "Actual Walker terminal opens Chase; Chase retreat plus own final-room trigger admits final Taniks."
+    },
+    {
+      "effects": "final-reinforcements-1/2",
+      "trigger": "Existing vitality thresholds5/2; no new required kill gate."
+    }
+  ],
+  "guide_evidence": "guides.json#shadow-thief",
+  "exclusions": [
+    {
+      "scope": "group1",
+      "decision": "Public-scene group1 is delegated to world audit. Private-scene group1 may be primary-owned under selected private activity policy; exact runtime admission and activation remain unresolved. No blanket exclusion or coverage credit."
+    },
+    {
+      "scope": "alternative/difficulty candidates",
+      "decision": "Rows remain individually unused-unknown unless the exact ordinary builder emits them. Similar names, candidate tiers, suffixes, repeated placements and current wiki variants do not prove ordinary membership."
+    },
+    {
+      "scope": "transport candidates",
+      "decision": "Parent squad/fixed actor joins are explicit; unactivated transport paths remain disabled until route, passenger and cleanup schedule are grounded."
+    },
+    {
+      "scope": "quest aliases",
+      "decision": "Ordinary scope only. Installed alias identity remains registered and tested; no optional controller is enabled merely because the alias is Heroic/Nightfall/quest."
+    }
+  ],
+  "source_verification": {
+    "receipt": "../shared/source-verification.json",
+    "signed_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "all_requested_blocks_verified": true,
+    "source_content_unchanged_from_initial_extraction": true
+  },
+  "ownership": {
+    "resource0_2_count_scope": "Existing private_squads/private_fixed_actors fields count only source resource groups0/2; private-scene group1 is additional and unresolved.",
+    "public_scene_group1": {
+      "squads": 139,
+      "fixed_actors": 28
+    },
+    "private_scene_group1": {
+      "squads": 56,
+      "fixed_actors": 7
+    },
+    "group1_scenes": [
+      {
+        "map_bubble": 1,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 49,
+        "fixed_actors": 9,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 2,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 40,
+        "fixed_actors": 8,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 5,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 16,
+        "fixed_actors": 6,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 6,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 50,
+        "fixed_actors": 11,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 11,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 12,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 12,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 12,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 13,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 16,
+        "fixed_actors": 1,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      }
+    ]
+  }
+}

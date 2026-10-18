@@ -1,0 +1,47 @@
+{
+  "status": "Independent typed C03 and world-owner relationship decode passes",
+  "date_utc": "2026-10-17",
+  "parent": "candidate18",
+  "source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "prefix_sha256": "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02",
+  "privacy": "Actual private envelopes decoded only in ignored isolated input. This receipt contains relationship Booleans and connection/frame ordinals; no account, character, hardware, service, correlation, profile or descriptor values.",
+  "actual_c03_frames": {"primary1": 140, "source2": 221, "source3": 651},
+  "decoder": "ParseSelectedAccountJoinRequest, ParseSelectedAccountEnvelope and decodeWorldAuthority from immutable candidate18",
+  "join_facts": {
+    "all_three_account_keys_equal": true,
+    "all_three_character_keys_equal": true,
+    "all_three_hardware_ids_equal": true,
+    "all_three_service_tokens_distinct": true,
+    "all_three_correlation_ids_distinct": true,
+    "all_three_profile_connection_identities_present_and_agree_with_join": true,
+    "all_three_profile_hardware_ids_present": true,
+    "source2_and_source3_full_join_identity_equal": true,
+    "source2_and_source3_connection_identity_zero": true,
+    "primary_connection_identity_nonzero_and_distinct": true
+  },
+  "world_owner_facts": {
+    "source2_frame245_current224_peer_owner_matches_its_own_c03_service": true,
+    "frames864_876_877_current32_peer_owner_matches_source3_c03_service": true,
+    "frames864_876_877_requested224_peer_owner_matches_source2_c03_service": true,
+    "postleave_frames1414_1422_requested32_peer_owner_absent": true,
+    "postleave_frames1414_1422_current_state_reset_goal_absent": true,
+    "postleave_frames1414_1422_flags6": true
+  },
+  "fixture_difference": "The compact admission helper uses ConnectionIdentity901/902/903. Actual source2/source3 instead share the exact full Join.Identity, with separate service leases. Tests with unique ConnectionIdentity values cannot by themselves establish same-identity sibling isolation.",
+  "review_implications": [
+    "C03 identity does not encode the server primary/current-world stream role; retain the role of the authenticated issued service lease.",
+    "Any retained departure/request receipt must be bound to exact Session, core, service token, admitted generation, main and selection. Join.Identity alone cannot distinguish the two actual auxiliary managers.",
+    "Describing a foreign Current32 does not grant source2 simulation authority. Its postleave Requested32 contains no new Current, peer owner, player readiness or reset completion."
+  ],
+  "isolated_validation": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-independent-checkpoint-20261017/checktree",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run '^TestQueen18IndependentJoinRelationships$' -count=1 -v",
+    "result": "PASS0.380s; one top-level method",
+    "test": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-transport-lifecycle/private-join-test.go.txt",
+    "initial_diagnostic_assumption": "An initial diagnostic asserted separate ConnectionIdentity values and failed on pair23. The final diagnostic records equality and requires only the actual independent service-token relationship. No source or native behavior changed."
+  },
+  "limits": [
+    "This typed decode establishes wire identity relationships, not the exact native reason for the later source3 close.",
+    "No production edit, emulator control, new native run or recovery acceptance is claimed."
+  ]
+}

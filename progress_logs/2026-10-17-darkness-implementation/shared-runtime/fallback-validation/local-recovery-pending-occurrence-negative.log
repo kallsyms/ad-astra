@@ -1,0 +1,13 @@
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/returned-current-occurrence
+2026/10/17 16:05:16 INFO mission instance created instance_id=dark-within-e6ff35186251503c602b128b0bc28ad7 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:05:16 INFO mission instance created instance_id=dark-within-d2addccb7a4e325d4fd137e05d8abfe8 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:05:16 INFO mission instance created instance_id=shrine-oryx-84a69f77d34e711ef8ae7a95a7afe505 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:05:16 INFO mission instance created instance_id=shrine-oryx-791221c1bc1c3928effb1e94ddc2225f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:05:17 INFO mission fireteam peers reserved instance_id=shrine-oryx-84a69f77d34e711ef8ae7a95a7afe505 session=fallback-shrine-host participants=1
+    mission_checkpoint_fallback_test.go:441: old OFF publication remained deliverable after returned-current-occurrence
+--- FAIL: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries (1.61s)
+    --- FAIL: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/returned-current-occurrence (1.61s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.981s
+FAIL

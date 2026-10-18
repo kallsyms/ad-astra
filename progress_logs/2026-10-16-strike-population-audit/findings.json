@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-16",
+  "conclusion": "Ordinary completion coverage is materially broader than boss-only spawning, but it is not complete authored population coverage. The sampled private areas contain 316 squad controllers; ordinary production generators activate 149 of them through dynamic demand or enabled fixed actors. The other 167 include real omissions, variant alternatives, transports, helper controllers and unresolved applicability. Do not describe this as 47% retail completeness.",
+  "findings": [
+    {
+      "id": "ambient-name-filter",
+      "confidence": "confirmed production policy gap",
+      "finding": "ambientSquadName recognizes a restricted prefix set and only ._squad[0]. No squad in the runtime Moon or Mars catalog passes this filter. Venus has 33 eligible scene-squad entries overall, but none of the 31 in Nexus's starting map15 passes. Constructor probes with seed1/budget16 produce zero shared ambient demand in these three starting areas.",
+      "examples": {
+        "moon": ["pf_simple_bridge._squad[0]", "pf_simple_bridge._squad[1]", "pf_simple_ridge._squad[0]", "pf_simple_maw._squad[0]"],
+        "venus": ["vex_simple_encounter01._squad[0]", "fallen_simple_encounter01._squad[0]", "fallen_simple_encounter02._squad[1]"],
+        "mars": ["sp_dropship_lz_west._squad[0]", "sp_dropship_lz_path._squad[0]", "sp_dropship_lz_path._squad[1]"]
+      },
+      "code": ["v2/internal/bap/public_world_state.go:253", "v2/internal/bap/public_world_state.go:301"],
+      "limits": "The full source/runtime catalogs also contain event and mission groups which should not all be enabled as ambient. Other explicitly scripted encounters can still spawn enemies. Fix should use reviewed controller definitions, routing and category metadata, not simply admit every squad or broaden prefixes blindly. Multi-squad sibling objective lookup also currently assumes ._squad[0]."
+    },
+    {
+      "id": "dreadnaught-ambient-not-registered",
+      "confidence": "confirmed production policy gap",
+      "finding": "dreadnaught_world is the Sunless Cell WorldCatalog but is absent from publicEncounterCatalogNames. hasPublicEncounters therefore skips shared lifetime binding and scene population initialization. The installed starting Mausoleum map19 has 93 group1 squad controllers; this is not an instruction to spawn all93.",
+      "code": ["v2/internal/bap/public_world_state.go:124", "v2/internal/bap/public_world_state.go:159", "v2/internal/bap/public_world_state.go:265", "v2/internal/bap/sunless_cell.go:42"],
+      "limits": "Dread Patrol is a separate quest adapter and does not supply Sunless Cell's shared-world ambient policy. Private Sunless encounter groups are active. Merely registering the world will not solve unsupported name families or recover retail scheduling."
+    },
+    {
+      "id": "nexus-upper-traversal",
+      "confidence": "likely missing retail traversal population; exact counts unresolved",
+      "finding": "All five authored sq_floor2_fallen01..05 controllers in N/GEN map7 are retained in the runtime catalog but receive no positive demand. All have concrete candidate definitions with an entry in every tier. The contemporary guide describes melee Vandals, Shanks and upper-walkway Vandals after the Servitors. The implemented approach table only supplies three floor1 groups, making the absent floor2 activation a concrete follow-up rather than a catalog extraction issue.",
+      "definition_tags": ["80fe194b", "80fe194c", "80fe194f", "80fe1951", "80fe1952"],
+      "code": ["v2/internal/bap/nexus_approach.go", "v2/internal/bap/nexus_population.go"],
+      "guide": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/strike-04-the-nexus/",
+      "limits": "Do not infer all five simultaneous demands or counts from candidate array lengths. The unactivated sq_objective04..08 and _6/_8 wave families may represent alternatives; no required extra Servitors are inferred."
+    },
+    {
+      "id": "pits-anti-camping",
+      "confidence": "confirmed missing feature, already disclosed in mission notes",
+      "finding": "sq_anti_camp, sq_anti_camp_2 and sq_anti_camp_upper have candidate definitions but no positive population path. The guide independently describes recurring doorway attackers and a Shrieker. notes/summoning-pits.md explicitly leaves anti-camping and optional travel populations open. The audit quantifies that boundary rather than discovering a new regression.",
+      "definition_tags": ["80d56864", "80d56865", "80d56867"],
+      "code": ["v2/internal/bap/summoning_pits.go", "v2/internal/bap/summoning_pits_population.go"],
+      "guide": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-02-the-moon-26/strike-02-the-summoning-pits/",
+      "limits": "Exact trigger volumes, recurrence and per-controller composition require further decoding. Other unactivated lower-hall, sniper and ground cohorts are separately listed, without claiming every one must coexist."
+    },
+    {
+      "id": "cerberus-partial-support",
+      "confidence": "confirmed unactivated controllers; retail applicability not fully resolved",
+      "finding": "51 of61 private squad controllers are used. The ten unactivated controllers comprise six other support/anti-camp controllers, two dropship controllers and two Interceptor controllers. In particular sq_cave_entry_center_support2 and sq_repair_resident_support1/2 and sq_repair_reinforce_support1 are not populated. Existing cohort spawning does not establish that the transports themselves are used.",
+      "code": ["v2/internal/bap/cerberus_vae_iii_population.go", "v2/internal/bap/cerberus_vae_iii.go"],
+      "guide": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-04-mars-26/strike-05-cerberus-vae-iii/",
+      "limits": "Interceptor names alone do not establish whether these are enemy-driven or player-use vehicles. Do not count each as a missing enemy cluster without reviewing its placement and lifecycle."
+    },
+    {
+      "id": "sunless-alternatives-and-optional-support",
+      "confidence": "confirmed partial controller usage with substantial unresolved applicability",
+      "finding": "46 of141 private squad controllers are used in ordinary mode. Three additional blademaster controllers are correctly activated by the separate sword-quest builder and should not be treated as ordinary-mode defects. Of the remaining92, 36 names identify Taken/blight content and56 need further conditions research. Examples include additional Shrieker/fodder lanes, battery-side Wizard groups, Founts reinforcements and optional arena support.",
+      "code": ["v2/internal/bap/sunless_cell_population.go", "v2/internal/bap/sunless_cell_wardens.go", "v2/internal/game/scripts/sunless_cell.js"],
+      "guide": "https://www.destinypedia.com/The_Sunless_Cell/Walkthrough",
+      "limits": "Taken/blight naming is a triage hint, not proof of mutual exclusion or a separate activity variant. A guide's multiple Shriekers does not establish every authored left/right lane should spawn in one run. Core battery/defense/boss mechanics are separate from this population-completeness question."
+    },
+    {
+      "id": "why-existing-tests-pass",
+      "confidence": "confirmed test coverage limitation",
+      "finding": "TestPublicWorldAuthoredRoutingInitializesEveryWorldScene checks constructor errors, not whether population is nonempty. The explicit positive-population test samples Cosmodrome maps7/6/11 and Venus map10, not these strike start areas or Moon/Mars. A constructor-success check therefore misses the zero-population policy gap.",
+      "code": ["v2/internal/bap/public_world_ai_routing_test.go:5", "v2/internal/bap/public_world_state_test.go:270"],
+      "recommended_check": "Independently identify a small set of ordinary ambient encounters per destination from authored placement/controller context. Require positive, correctly routed demand in applicable scenes and verify explicit exclusions. Keep a full accounting inventory so adding a scene cannot silently omit all its groups."
+    }
+  ],
+  "recommended_order": [
+    "Repair shared-world eligibility and Dreadnaught registration using reviewed encounter metadata and per-destination behavioral checks.",
+    "Restore the guide-supported Nexus upper traversal and Pits anti-camping populations with decoded routing and activation conditions.",
+    "Classify the remaining optional cohorts, variants, helpers and vehicles before adding populations. Retain unknown applicability explicitly."
+  ]
+}

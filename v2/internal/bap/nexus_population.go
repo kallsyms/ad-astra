@@ -21,6 +21,10 @@ func nexusSquad(scene packageSceneDefinition, name, objective string, selector, 
 }
 
 func nexusPopulation(effect string) ([]storySensorCommand, error) {
+	return nexusPopulationForSnapshot(effect, nil)
+}
+
+func nexusPopulationForSnapshot(effect string, snapshot map[string]any) ([]storySensorCommand, error) {
 	index := nexusRuinsScene
 	if effect == "nexus_engineering" || effect == "nexus_servitors_2" || effect == "nexus_engineering_clear" {
 		index = nexusEngineeringScene
@@ -31,7 +35,7 @@ func nexusPopulation(effect string) ([]storySensorCommand, error) {
 	if err != nil {
 		return nil, err
 	}
-	commands, err := nexusApproachCommands(scene, effect)
+	commands, err := nexusApproachCommands(scene, effect, snapshot, false)
 	if err != nil {
 		return nil, err
 	}
@@ -93,6 +97,13 @@ func nexusPopulation(effect string) ([]storySensorCommand, error) {
 			return nil, err
 		}
 	case "nexus_finished":
+		// Entrance enemies remain optional during the guard/boss encounter,
+		// then retire with the other support when the actual boss dies.
+		entrance, err := nexusApproachCommands(scene, "nexus_guards", nil, true)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, entrance...)
 		retired, err := nexusRetireRuinsSupport(scene)
 		if err != nil {
 			return nil, err

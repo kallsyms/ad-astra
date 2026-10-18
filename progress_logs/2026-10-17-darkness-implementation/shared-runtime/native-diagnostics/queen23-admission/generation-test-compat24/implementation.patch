@@ -1,0 +1,50 @@
+--- a/v2/internal/bap/checkpoint_sparse_initial_state_test.go
++++ b/v2/internal/bap/checkpoint_sparse_initial_state_test.go
+@@ -258,8 +258,16 @@
+ 		}
+ 		generation := byte(4)
+ 		changed = worldAuthority{Flags: &generation}
++		p, err = c.advance(live, checkpointReport{Authority: &changed}, checkpointTestScene)
++		if err != nil || len(p.Actions) != 1 || p.Actions[0].Kind != "membership" || p.Next.step != 3 || p.Next.playerReadyAck ||
++			p.Actions[0].Membership.Members[2].Ready || p.Actions[0].Membership.Members[2].GroupStates[live.Group] != generation {
++			t.Fatal("acquired request version failed isolated membership update", err)
++		}
++		// A native request restart advances a nonzero version; it does not
++		// authorize a new acquisition, scene or retry. Zero is never issued.
++		changed.Flags = resourcePointer(byte(0))
+ 		if p, err := c.advance(live, checkpointReport{Authority: &changed}, checkpointTestScene); err == nil || len(p.Actions) != 0 {
+-			t.Fatal("changed generation accepted")
+-		}
+-	}
+-}
++			t.Fatal("zero request generation accepted")
++		}
++	}
++}
+--- a/v2/internal/bap/devils_lair_checkpoint_sparse_test.go
++++ b/v2/internal/bap/devils_lair_checkpoint_sparse_test.go
+@@ -115,13 +115,21 @@
+ 
+ func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
+ 	c, live := checkpointNRejoined(t)
+-	for _, name := range []string{"generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "early-extra0"} {
++	// A request restart may advance its version while this exact target is
++	// acquired but unloaded. It mirrors membership without advancing reset.
++	version := byte(5)
++	update, err := c.advance(live, checkpointReport{Authority: &worldAuthority{Flags: &version}}, checkpointTestScene)
++	if err != nil || len(update.Actions) != 1 || update.Actions[0].Kind != "membership" || update.Next.step != 3 || update.Next.playerReadyAck ||
++		update.Actions[0].Membership.Members[2].Ready || update.Actions[0].Membership.Members[2].GroupStates[live.Group] != version {
++		t.Fatal("valid request version escaped membership-only acquired state", err)
++	}
++	for _, name := range []string{"zero-generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "early-extra0"} {
+ 		t.Run(name, func(t *testing.T) {
+ 			d := worldAuthority{WorldPresent: true}
+ 			l := live
+ 			switch name {
+-			case "generation":
+-				v := byte(5)
++			case "zero-generation":
++				v := byte(0)
+ 				d.Flags = &v
+ 			case "counter":
+ 				d.SliceTransitionState = checkpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)

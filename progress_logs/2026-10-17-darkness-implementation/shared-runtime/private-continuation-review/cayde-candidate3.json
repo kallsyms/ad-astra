@@ -1,0 +1,79 @@
+{
+  "scope": "Independent offline candidate3 rebase review of the already accepted private Cayde continuation; no native login/control or production changes",
+  "result": "PASS for the exact source, unchanged standalone database and private binary below; native release remains with root",
+  "parent": {
+    "source_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+    "source_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+    "source_files": 3010,
+    "normal_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32"
+  },
+  "reused_prior_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/cayde-candidate2.json",
+    "sha256": "0874078b33200573482a15ce7a0ab5f4c4bbc15adf6362893c8da50ad8f5368b"
+  },
+  "independent_source_check": {
+    "parent_files_verified": 3010,
+    "modified_existing": [
+      "v2/internal/bap/activity.go",
+      "v2/internal/bap/generated_mission_binding.go",
+      "v2/internal/bap/mission_adapter.go",
+      "v2/internal/bap/selected_account_core.go"
+    ],
+    "new_leaves": [
+      "v2/internal/bap/earned_cayde_stash_restore.go",
+      "v2/internal/bap/earned_cayde_stash_restore_test.go"
+    ],
+    "private_source_sha256": {
+      "v2/internal/bap/activity.go": "f2647ae229978f5b29195f3c9252d0f3b5f33418dd52a8fbbdefdb5039e186b7",
+      "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+      "v2/internal/bap/earned_cayde_stash_restore_test.go": "8acf1bc70226cd969954341d5bb66dedab1af9ea61909f98bf75a7cb0516f4bf",
+      "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+      "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+      "v2/internal/bap/selected_account_core.go": "f53de10e6137d96c7be2e5ef09970f0fbc8d2bc3ec74a52a77b3fc443b514b1f"
+    },
+    "helper_test_and_other_private_leaves_byte_identical_to_candidate2": true,
+    "selected_core_inverse_check": "Removed only the exact previously reviewed three private fields, private admission call/error check and two field assignments from the actual remote leaf. gofmt result equals byte-identical candidate3 selected_account_core.go, including arrival field and sequenceCurrent then restrictionCurrent hook order.",
+    "other_parent_files_byte_identical": true
+  },
+  "independent_reused_database_check": {
+    "standalone_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+    "whole_snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+    "immutable_read_only_main_check": true,
+    "integrity": "ok",
+    "nonempty_wal": false,
+    "revision": 461,
+    "journal_rows": 461,
+    "receipt_rows": 422,
+    "phase": "climb",
+    "scene": "spire",
+    "prior_table_and_binding_proof_reused_because_file_identical": true
+  },
+  "reviewed_tests": {
+    "owner_result": "PASS 4.760 seconds",
+    "scope": "Actual fresh authenticated earned admission/cold and fresh climb restriction-off, disabled ordinary intro, exact failed-baseline retry, ten strict fixture/identity/history negatives, Cayde checkpoint recovery, captured Queen early Started and receipt-bound scripted early Started",
+    "reviewer_reran_go_tests": false,
+    "receipt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate3-focused-tests.log",
+      "sha256": "8688d974c48be7f9deb3bcf9e726e272e94f459091c4c75ddfa8dd4fbbd661f5"
+    }
+  },
+  "private_binary_sha256_independently_read_back": "62e697548593d80945971aa718e045030317fd4f5e397b3549ebc3659250ffb3",
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate3-overlay.json",
+      "sha256": "330ff36972c2bc981e46cd8f474e0be754e940be855bc4a36b35b2bf609dfa8f"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate3-overlay.patch",
+      "sha256": "bbb942050701cf718438177fa8a5ce2a609cf1ec6614e5b61f6079d2fd29a301"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate3-build.json",
+      "sha256": "bcb97fbec08c9bfe441f6b2c5c1984784b8830119232c2be2881046cf741aafc"
+    }
+  ],
+  "limits": [
+    "Offline review does not authorize a login or imply native acceptance.",
+    "Fresh actual readiness/current and earned-journal behavior remain normal; no new rewards, progress, sensed state, deaths or lifecycle bypasses are added."
+  ]
+}

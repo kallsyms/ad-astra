@@ -1,0 +1,32 @@
+{
+  "status": "All14 original failing regressions PASS unchanged; full BAP/race/review pending",
+  "parent_candidate": 8,
+  "parent_manifest_sha256": "c2422302f7372279237605454fb6202e7f3dd7ef1d414da2d5bf040c65dd1b51",
+  "files": {
+    "v2/internal/bap/selected_account_core.go": "1ded86f64e326e28b25af90fe5fdfcc2046dd04af870b880e0e9c95a85e0694f",
+    "v2/internal/bap/authored_strike_input.go": "a4fb433848c241c567b352fe230aa61d6c389bac442a15c2ce775be6582f7d0e",
+    "v2/internal/bap/mission_scene_observation.go": "7f5db05b49f733ce74ec8fc7348e07c712efa59113f916b168d971603d4b757b",
+    "v2/internal/bap/mission_scene_observation_test.go": "b0a88113576e32c9226074a3f3f349413a9c8f6c972c538f2da47fbfbb7d2ac8",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "75e0bacf6c71c7b47cd12d0e773878b27f5f530bbcc74b030f4c10c96a55ecf9",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "d2e1a2e0ca9b909d3c7fc57f49a92070c3716a013c6ee4df333b19bd4abac079"
+  },
+  "parent_files": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/authored_strike_input.go": "63dd391de969da21193a72fc8f5cf1f2b854c75b8f7d4df47a45655f22cadfa7",
+    "v2/internal/bap/mission_scene_observation.go": "63fb1ab0737943360deb7cf27088139b726dd3dbf72f3e6857013ec7295ee087",
+    "v2/internal/bap/mission_scene_observation_test.go": "821245ae0974c05a8cf3069693390dfe6ded9d25c70d8d03ca0927f1a04e8345",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "db442580626c13f81f3d96c24b6579cec8404dd0f3e72d3586c99915d60a3e51",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "ce9d8d89151279bec7e2552692cf1790848cb57d6138323acb6f62c4aeb673b7"
+  },
+  "supersedes": "source-manifest-final.json (scene implementation before full-suite cold/restore regression fixes)",
+  "semantics": [
+    "Scene reconstruction requires initialized admitted Current, matching local-epoch native Ready+Started and the existing Story.Started/handoff gates. B0 publication floor, Published and active flags do not gate scene reconstruction.",
+    "A true unchanged native occurrence remains consumed even while another participant moves shared scene. Explicit same-core Resume is a separate LOCAL demand, not a shared observationEpoch identity.",
+    "The Resume highwater is captured before Dispatch and installed only after successful Dispatch against the exact same native owner. One-shot native Started arriving during Dispatch stays above that floor.",
+    "New/unobserved manager/current/reset lives do not obtain another Resume floor. Duplicate Resume journal IDs cannot raise a retained floor or create new reconstruction.",
+    "Interruption defers scene observation. state.ready=false is script-specific and is not a shared scene hold."
+  ],
+  "original_regression_result": "All14 unchanged failing top-level tests plus10 scene tests PASS9.677s before unused-helper cleanup; exact final full package/race pending."
+}

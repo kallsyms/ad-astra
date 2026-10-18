@@ -11,6 +11,10 @@ import (
 // These indices bind the normal-difficulty squads in package object80cb8952;
 // tier2 alternatives34/36 and unused wave03c44 are not completion prerequisites.
 func warmindDefenseEvent(r StorySenseRecord) (game.Event, bool) {
+	return warmindDefenseEventForGeneration(r, 1) // Original capture/offline inventory lifetime.
+}
+
+func warmindDefenseEventForGeneration(r StorySenseRecord, objectGeneration int32) (game.Event, bool) {
 	if r.Sensor.Key != 0x85639451 || r.Sequence == 0 {
 		return game.Event{}, false
 	}
@@ -30,7 +34,7 @@ func warmindDefenseEvent(r StorySenseRecord) (game.Event, bool) {
 	}
 	// Native60744 reports the destroyed array before the server acknowledges it.
 	// Native60752's state2 is the subsequent acknowledgment, not a new completion.
-	if r.Sensor == (StorySensorKey{0x85639451, 4, 48}) && r.State == 1 && !r.Enabled && r.Counter == 0 && r.Words == [2]uint32{1, 0} && len(r.Values) == 0 {
+	if r.Sensor == (StorySensorKey{0x85639451, 4, 48}) && objectGeneration > 0 && r.State == objectGeneration && !r.Enabled && r.Counter == 0 && r.Words == [2]uint32{1, 0} && len(r.Values) == 0 {
 		return game.Event{ID: fmt.Sprintf("warmind/array/%d", r.Sequence), Type: "warmind.array.destroyed"}, true
 	}
 	return game.Event{}, false

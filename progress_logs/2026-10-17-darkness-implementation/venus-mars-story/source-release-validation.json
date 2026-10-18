@@ -1,0 +1,109 @@
+{
+  "schema": "d1-checkpoint-source-release-validation-v1",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-source-manifest.json",
+    "sha256": "1348528271fb3dcee5a554e8f370e3bdb399d6ea544afb3d5c9a0b7d40b44ea5"
+  },
+  "source_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-re/queen10-source-release-review.json",
+    "sha256": "1a9ce36dd7bbce467e5ca36714ab7da1901a01eae85561eac19545aa311c497e"
+  },
+  "tree": {
+    "host": "epyc2",
+    "path": "~/d1-darkness-story-venus-20261017/queen-source-release-candidate11",
+    "baseline": "Previously validated candidate11 auxiliary tree, itself based on immutable10",
+    "baseline_files_checked": 7098,
+    "unexpected_delta": false,
+    "delta": "Only three existing production leaves changed; new helper/test/fixture added. Full all-file comparison, not only six selected hashes."
+  },
+  "validation": {
+    "focused": "PASS all five new test methods and12 subcases",
+    "broad": "PASS checkpoint/world state/load/departure/entity controls",
+    "race": "PASS both groups, all24 affected bound/unbound/new and nonblocking-resume methods; no omissions or races",
+    "race_methods": [
+      "TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher",
+      "TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher",
+      "TestCheckpointBoundRequestedCancellationRetiresFailedReceipt",
+      "TestCheckpointBoundRequestedFollowsCompletedSourcePublication",
+      "TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition",
+      "TestCheckpointBoundRequestedPartialWriteRetainsOnePublication",
+      "TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner",
+      "TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent",
+      "TestCheckpointQueenSourceReleaseFailedWholeWriteCannotPin",
+      "TestCheckpointQueenSourceReleaseFullNativePrefix",
+      "TestCheckpointQueenSourceReleaseIndependentOrdering",
+      "TestCheckpointQueenSourceReleaseOrdinaryDepartureAndActualCurrent",
+      "TestCheckpointQueenSourceReleaseRejectsSupersededScope",
+      "TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested",
+      "TestCheckpointQueenUnboundAuxiliaryCapturedDeparture",
+      "TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate",
+      "TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication",
+      "TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner",
+      "TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference",
+      "TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission",
+      "TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication",
+      "TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards",
+      "TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls",
+      "TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal"
+    ],
+    "format": "All five Go leaves gofmt clean; owned diff --check PASS",
+    "source_hashes": "All six local and remote hashes match immutable freeze"
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-focused.log",
+      "sha256": "c83bc9298ddee21daa1f30bc40c1fa14a4aca3dc195e5a295093939ed0752715",
+      "result": "PASS",
+      "package_seconds": 3.127,
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenSourceRelease -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-broad.log",
+      "sha256": "78b2f141298d9bba6f8f5f964c362952f45ccde97212dc5a50715fb23a483be7",
+      "result": "PASS",
+      "package_seconds": 23.056,
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"Checkpoint|WorldState|WorldLoad|StoryWorldDeparture|Departed|EntityAuthority\" -count=1"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-race.log",
+      "sha256": "7c22c6dd6ca1682d4eb6bcbeaae800397fb5f815d3ffa2234abfd11c901cf501",
+      "result": "PASS",
+      "package_seconds": 99.742,
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpointQueenSourceRelease|TestCheckpointBoundRequested|TestCheckpointUnbound|TestCheckpointQueenUnbound\" -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-race-resume.log",
+      "sha256": "1cfb3eed077a3cb380bf34de5af1a82fc9946dff0ad2f6d832d57927448066c5",
+      "result": "PASS",
+      "package_seconds": 16.62,
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-old-control.log",
+      "sha256": "c75788b0a96b7a229b5b7a414dc12a74120bdb513c952e4c78f0fb8df9335d82",
+      "result": "expected FAIL at original C0e1841 on immutable candidate10",
+      "package_seconds": 1.88,
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestPrivateQueenFullOwnedSourceReleaseOldControl -count=1 -v"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-candidate11.diff",
+      "sha256": "cc6bcb47663facd44163a8a16de5192ea3a04a9ed70f13c52c2cb9601d611576"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-tree-delta.json",
+      "sha256": "7e551a9f634191c880460a4980507ad7211e98b12224d38c95ff0f59f389ff72"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/source-release-contract.md",
+      "sha256": "9d4b8fbcf0be172e8e0958ad277fcaec5c2afe1f1a1aed923bc9a7cff1339fa3"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate10-native.json",
+      "sha256": "002af606d76680b1bf424c54ce1dfd458dd765600e5faf83d5850a935c854e5c"
+    }
+  ],
+  "old_control_scope": "Same actual leased full ownership/context constructor and exact C20/C19/normalized C0e/Requested prefix on immutable10. Assertion checks source core survives each original control; it fails at C0e1841 before Requested. New positive also proves post-acquisition one-shot whole-write continuation.",
+  "fixture_qualification": "Native source3 C20/C19/C15 exact bodies. C0e opaque fields normalized to20zero bytes with distinct original and normalized hashes. Actual C03 admissions and token relationships are reconstructed through maintained constructor; private peer profiles omitted. Source2 owns224 and cannot borrow32.",
+  "evidence_limit": "Offline actual-handler/whole-write proof only. Candidate10 native entry/death/countdown/off passed, recovery failed. Final native Current/request swap, fresh player, retry, restriction rearm and meaningful movement remain unaccepted until a reviewed integrated trial.",
+  "ownership": "No native account, controller or host reserved. Queen10 owned processes stopped; vzMF explicitly released. No commit/push. Frozen candidate10/11 artifacts preserved."
+}

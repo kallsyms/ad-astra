@@ -1,0 +1,52 @@
+{
+  "status": "proven lost automatic wake under deterministic continuation-mutex contention; native cause not established",
+  "parent": "candidate15",
+  "source_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+  "source_archive_sha256": "fc4c7e68ecd2002330e3a6c33bede329bece51ee67acfe35be4e8e6109021731",
+  "parent_files_verified_before": 3048,
+  "parent_files_unchanged_after": true,
+  "production_edits": false,
+  "private_tree": "epyc2:/home/nickgregory/d1-darkness-shared-queen15-contention-20261017/checktree",
+  "private_original_fixture_sha256": "7d99a108f12cf1ea7740dfa3d1509d061da294a0caf7a85b0cf5ecbb1249e67b",
+  "private_owner_helper_sha256": "6ccfd519e42c62b83fad1ebbecd9fe39c78a3a00962071e92c7cf0bb2c828eac",
+  "privacy": "Original fixture includes private peer descriptor and remains ignored; test code normalizes only that descriptor/owner before binding admitted source. No raw fixture or credential material retained here.",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestQueen15PrivateRequestedContentionWorkerWake$",
+    "-count=1",
+    "-v"
+  ],
+  "GOMAXPROCS": "4",
+  "exit_code": 1,
+  "observations": [
+    {
+      "case": "uncontended_control",
+      "result": "PASS",
+      "seconds": 1.57,
+      "expected": "Actual Queen15 State3 frame1890 whole-acquires and delivers retained source preload."
+    },
+    {
+      "case": "pending_mutex_busy_during_actual_acquire",
+      "result": "expected automatic-wake assertion FAIL",
+      "seconds": 2.1,
+      "setup": "Hold existing retained Requested mutex only while actual primary State3/acquire1890 top-level handler runs; release immediately after handler returns.",
+      "after_release": "No new client request. After2seconds preload unwritten, no source publication timer.",
+      "guard_control": "One explicit diagnostic call to existing primary.resumePendingMissionPublications writes same retained demand immediately; no new client packet, no changed scope or acquired facts."
+    }
+  ],
+  "conclusion": "resumeOwnedCheckpointAuxiliaryRequested returns nil when its continuation mutex is busy; this path schedules no owned retry, so contention at the last relevant input can leave valid one-shot demand pending.",
+  "native_limits": [
+    "Queen15 sent additional primary C15/C0f traffic after acquisition. The deterministic test does not establish that all native retry opportunities encountered contention.",
+    "The passing sequential actual19-control fixture retains real ownership and whole-write acquisition proof; no legacy ownership=nil bypass is involved.",
+    "No source patch or native rerun performed; implementation ownership remains coordinated by root/VM."
+  ],
+  "artifacts_sha256": {
+    "private-test.go.txt": "b70ef07cbfa0361c359ecf72947212bc1cd78c7a329d1b23d3744b58b3427205",
+    "test-request.json": "0a52d0df91a3a69da54c21197805412001b56533226415b4c9b3ce59da58f2b3",
+    "contention.log": "7cbd15946a7973eaecf8f19d64d476d385d88e92d5f7b510ebd39812f0779ee2",
+    "test-result.json": "9e73c5137bf27a83bc8f36f8ef1ab3b0dd47785bca0d30159823e00ad2bd198d"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "setup-only failures before ordinary activity admission; these are not population results",
+  "attempts": [
+    {
+      "cause": "runtime image default entrypoint /bin/true retained by initial docker create",
+      "result": "containers exited0 without starting services",
+      "correction": "explicit shell entrypoints copied from working Nexus inspect"
+    },
+    {
+      "cause": "initial --headless start occurred before the full working graphics environment had been copied",
+      "result": "no qualified game rendering; owned PID53 stopped, no gameplay",
+      "correction": "reuse known working --no-gui on dedicated Xvfb; flag effect is not isolated, since the same Qt parser warning also appears on the successful no-GUI run"
+    },
+    {
+      "cause": "docker exec lacked prior QT plugin environment",
+      "result": "process exited before game",
+      "correction": "explicit QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms at container config"
+    },
+    {
+      "cause": "graphics libraries absent under default NVIDIA capabilities",
+      "result": "render-context fatal before login/gameplay",
+      "correction": "NVIDIA_DRIVER_CAPABILITIES=all exactly matching prior working client"
+    }
+  ],
+  "final_comparison": "working-container-comparison.json",
+  "final_runtime": "owned client PID24, expected custom RPCS3 UUID, Vulkan/LLVM/LLVM; actual title/content verification/character select advanced",
+  "candidate2_sha256": "1fd01f83dffe68349fe462911f69e3dcd872ef4e21d86878a5af7fd69c65165e",
+  "patched_eboot_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "old_unowned_containers": "untouched"
+}

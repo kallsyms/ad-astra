@@ -1,0 +1,39 @@
+{
+  "schema": "d1-owned-source-overlay-v1",
+  "scope": "Repair six immutable14b checkpoint tests through actual identity, membership publisher and acquire input/publication paths; no production changes",
+  "parent": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate14b/checktree",
+    "source_manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6"
+  },
+  "frozen_at_utc": "2026-10-17T18:25:29.512790+00:00",
+  "files": {
+    "v2/internal/bap/checkpoint_auxiliary_participant_test.go": {
+      "sha256": "c11399e5fc382e529c551238433320556bbac5db7c64d41ccd67ac3bd6365fc7",
+      "bytes": 22148,
+      "role": "test"
+    },
+    "v2/internal/bap/devils_lair_checkpoint_observer_test.go": {
+      "sha256": "044a22478302b7c66ef755355cf2ad361cf4cf15b866b724b348bd01dfa0314f",
+      "bytes": 6146,
+      "role": "test"
+    },
+    "v2/internal/bap/mission_darkness_runtime_test.go": {
+      "sha256": "df8cf9826dec0585ef84154b758d0de9505d312b32089ec3d79c8d6066470134",
+      "bytes": 31790,
+      "role": "test"
+    }
+  },
+  "production_changed": false,
+  "preserved": [
+    "All six original behavior assertions and operational deadlines.",
+    "Authenticated admitted slot1 and pending-reservation veto.",
+    "Strict per-view acquire receipt, source ownership and auxiliary lease/Current guards.",
+    "Original synthetic transport-only checkpointPrimaryAcquired helper outside these real second-arm cases."
+  ],
+  "fixture_changes": [
+    "K replay fills own identity matching its already-declared enabled source, with omitted C03 explicitly noted.",
+    "Promoted guest case runs existing real membership publisher and waits for normal revoke/grant; no local guest SIM enabled by fixture.",
+    "Scoped second-life setup publishes source owned by actual C03 identity, then drives independent native C15/C20 through outer handlers; C20 bits derive from this admission allocator, reference hashes from this actual checkpoint.",
+    "Acquire-wait test begins before that actual input/write sequence rather than rewinding completed state."
+  ]
+}

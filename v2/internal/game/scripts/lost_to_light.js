@@ -172,18 +172,23 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true) ctx.state.interrupted = true;
+        if (common.isCheckpointWipe(event)) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         restore();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         restore();
     });

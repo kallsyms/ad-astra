@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "scope": "Bounded repository production-Go consumer audit, not a claim about external programs or future code.",
+  "findings": [
+    {
+      "symbol": "ownedPeerWorld",
+      "production_callers": 0,
+      "test_callers": [
+        "public_world_peers_test.go",
+        "peer_publication_test.go"
+      ],
+      "meaning": "Its returned per-account host identity is not emitted by a current production BAP/resource callsite."
+    },
+    {
+      "symbol": "worldMissionClientPeerRecordSnapshot",
+      "production_callers": 0,
+      "test_callers": [
+        "peer_publication_test.go"
+      ],
+      "meaning": "The private registry Admission getter does not drive a native-world dial or outgoing BAP publication."
+    },
+    {
+      "state": "Registry.peerPublications / peerPublication.Admission",
+      "readers": "peer_publication.go itself and tests; ordinary lifecycle refresh/retirement remain preserved.",
+      "wire_effect": "The checkpoint-only effect calls metadata code without enqueue/selected-account responses."
+    },
+    {
+      "state": "WorldHosts Directory",
+      "production_readers": [
+        "v2/internal/stun/server.go LookupProbe",
+        "v2/internal/stun/server.go Lookup"
+      ],
+      "qualification": "Ordinary publisher still creates/retires independently owned directory entries. Lookup requires received security credentials; no production BAP/resource emitter for the per-account identity was found. Do not remove existing ordinary publisher or STUN handling."
+    },
+    {
+      "native_creator": "00351df0 requested-member copy \u219200354acc Ready\u219200340930 flag0x20\u219200355258\u2192003542cc conditional creator",
+      "contract": "ttk-special-story/queen20-normal-slot/receipt.json",
+      "sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593",
+      "meaning": "Actual wire membership availability supplies the confirmed native fallback input; selector equivalence alone never established native recovery."
+    }
+  ],
+  "removal_rationale": "Candidate20 introduced217-line checkpoint-only metadata effect plus worker/revision/factoring for an unconsumed selector invariant. Its native causal claim is withdrawn; remove that introduced mechanism and tests while retaining ordinary metadata behavior and direct availability fix.",
+  "preserved": [
+    "Preexisting ordinary publishAuthorityPeer/public-world selector and worldhost ownership.",
+    "Candidate18 auxiliary publication continuation, exact owner/lifetime, lock contention, whole-write retry and retirement behavior.",
+    "VM generic inert post-C0e departure-tail contract and strict foreign-authority tests.",
+    "Candidate21 acknowledged object/actor generations and pending/frozen scene lifetime semantics.",
+    "Validated State3/4 requested-member availability and separate player/current/Extra0/cohort gates."
+  ],
+  "test_migration": "Move only the existing full captured closed-prefix replay helper into retained availability tests; delete tests that assert the removed private metadata effect. Mechanically remove the deleted field assertion from unbound foreign-authority test, retaining all other no-admission/no-proof/no-output guards."
+}

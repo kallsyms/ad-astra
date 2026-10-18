@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-17",
+  "status": "Independent static source review closed; exact remote race receipt pending",
+  "manifest": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/scene-observation/source-manifest-final.json",
+  "manifest_sha256": "6f332f2b3be30393cd54add8bff062b447926b87fd2e232ba95ae90403beb677",
+  "reviewed_files": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/authored_strike_input.go": "63dd391de969da21193a72fc8f5cf1f2b854c75b8f7d4df47a45655f22cadfa7",
+    "v2/internal/bap/mission_scene_observation.go": "63fb1ab0737943360deb7cf27088139b726dd3dbf72f3e6857013ec7295ee087",
+    "v2/internal/bap/mission_scene_observation_test.go": "821245ae0974c05a8cf3069693390dfe6ded9d25c70d8d03ca0927f1a04e8345",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358"
+  },
+  "problem": "Paired capture produced25 shared scene transitions for only one56\u219248\u219264 traversal per participant. Unchanged peer Current could replay an earlier scene.",
+  "verified_contract": [
+    "Each admitted core observes its actual Current occurrence once, scoped by session, service, join identity/generation, selection/catalog and native reset epoch.",
+    "A matching shared scene still consumes that local occurrence, so later peer travel cannot replay an unchanged source Current.",
+    "Actual A\u2192B\u2192A visits remain new occurrences. Replacement managers require their own fresh received readiness; old proof is not copied.",
+    "Scene readiness is a pure check. It does not consume the early Started arrival or require final load GoalPhase0; restriction publication retains its independent stricter handshake.",
+    "Interrupted or explicitly not-ready scripts leave the occurrence pending until eligible, preserving cancellation and checkpoint scope.",
+    "Successful durable Dispatch consumes before an outbox drain retry. Failed Dispatch retains demand.",
+    "Actual primary request serialization and the shared activity event mutex order scene Dispatch against primary replacement and checkpoint reset. Final consumption revalidates the exact core/token."
+  ],
+  "behavior_review": [
+    "Captured traversal shape with repeated unchanged peer input produces only actual admitted scene changes.",
+    "Actual C15 plus typed F12 covers repeated visits, Ready-only deferral and fresh reset epoch.",
+    "Actual replacement/readmission requires its own received Started and load completion; earned phase is preserved.",
+    "Failed Dispatch and failed effect drain have distinct retry outcomes.",
+    "Interrupted arrival resumes once after qualified cancellation.",
+    "Split-life ordinary respawn preserves exact shared scene/epoch and earned state; a later genuine Current transition can advance it.",
+    "Original sparse scripted-load Started regression remains unchanged and passed in the owner focused run."
+  ],
+  "validation_limits": [
+    "Owner reports focused PASS3.295s; independent review did not run local tests.",
+    "Exact focused race is pending at this receipt.",
+    "Native paired trial remains blocked on separate mixed Ghost interaction fix and account re-formation; this receipt does not claim native recovery acceptance."
+  ],
+  "unresolved_actionable_findings": []
+}

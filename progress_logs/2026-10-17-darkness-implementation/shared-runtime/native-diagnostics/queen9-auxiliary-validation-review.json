@@ -1,0 +1,71 @@
+{
+  "status": "PASS_INDEPENDENT_SOURCE_FIXTURE_AND_VALIDATION_JOIN",
+  "source_review": "shared-runtime/native-diagnostics/queen9-auxiliary-source-review.json",
+  "source_review_sha256": "806e24d35f902d40ec049c024366b1c72341113d2ff25a8108210adeb28daaac",
+  "owner_validation": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-validation.json",
+  "owner_validation_sha256": "d8ffa4c7ff1d7d6e7f8284c07d28e831dabeb6f729e249db7deb4526c53470ce",
+  "original_source_manifest_sha256": "56dbaad0103f92dd3448b78791ea44022f08412289f0f62ca811f1b1cd7dd01a",
+  "final_source_manifest_sha256": "64651e8e9fa30ed4c31a7dad3bc6b7afa552d13d305f4843132c3705f8a94781",
+  "remote_isolated_final_ten_hashes_match": true,
+  "production_eight_hashes_unchanged": true,
+  "only_followup_change": "The new test file adds two error-checked package metadata preloads before existing operation deadlines. Independently reversing them restores the original reviewed bytes. All assertions and timeouts are unchanged.",
+  "test_preload_review": "shared-runtime/native-diagnostics/queen9-auxiliary-test-preload-review.json",
+  "validation": {
+    "affected_normal_seconds": 5.7,
+    "broader_checkpoint_seconds": 20.845,
+    "affected_race_seconds": 71.285,
+    "actual_queued_writer_seconds": 2.275,
+    "initial_failure": "First race and single-case recheck retained cold package metadata setup inside the existing 10s deadline; both logs preserved, no data-race report. Approved setup-only preload passes the original affected assertions."
+  },
+  "checked_logs": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-old-control.log",
+      "sha256": "a27f2ff5617809eb527ee21a20f8eaf0c33f202e348a91926e80ad4d3e69d7cc",
+      "result": "FAIL_EXPECTED"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-focused.log",
+      "sha256": "6eb5aec19e0aaa2906fdfaf4e47add665934fa55cdf3c68b00fc8360c5a22580",
+      "result": "PASS"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-broad.log",
+      "sha256": "5620e0e44495dcdc2c9b77c145a17f176d04526f3e5a8eea197874c439f460d8",
+      "result": "PASS"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-queued.log",
+      "sha256": "5f657d983844311bd2e5a21bcc8f83fd34f99556f35e55fcd2f4fb7a632d1d8b",
+      "result": "PASS"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race.log",
+      "sha256": "9e74d89ca01f82acd786323a42cc06d13e642736884bc5f02d89e7949800973b",
+      "result": "FAIL_PRESERVED"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-recheck.log",
+      "sha256": "c65cc338283fa037a9bfb3d4f482bb5f8641b27e40327500c612ebd53d2360f6",
+      "result": "FAIL_PRESERVED"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-preload.log",
+      "sha256": "d6d7eb1a1995a9464d461fae26886468565df9f7edf7708f556697189697a910",
+      "result": "PASS"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-focused-preload.log",
+      "sha256": "f6c6b00b9ae53781412c022a849f4bc5819ff3d10b671f43094c971371085394",
+      "result": "PASS"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-final.log",
+      "sha256": "f5f83c6d40fc809ab66837db267516bff7a1480686f829807ab9edcdc8d3fa3e",
+      "result": "PASS"
+    }
+  ],
+  "formatting": "All nine reviewed Go files were gofmt-clean and ten-leaf git diff --check passed; later test-only change is formatted and preserves the original tests by exact inverse.",
+  "root_integration_report": "Parent reports candidate 10 full Go/staticcheck/build PASS; normal binary 6ac7ac28050d5308abd7cf3686c121cac13377694eeb02d26007836446470f25. Integration result is parent-owned; this review independently joins scoped source/fixture/test receipts.",
+  "native_limit": "Offline acceptance only. Connection 3 same-source 32 is repaired; connection 2 resident 224 target rebinding is distinct and not authorized by matching contextual Current. Native Queen recovery still needs a released account/trial.",
+  "followup": "The preexisting authored-socket early Requested gap is a separately assigned candidate 11 extension; this receipt closes candidate 10 only."
+}

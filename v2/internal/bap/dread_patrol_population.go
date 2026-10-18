@@ -2,6 +2,45 @@ package bap
 
 import "fmt"
 
+const dreadPatrolHullPopulation uint32 = 0x4e8d6ed0
+
+// These opposing ordinary squads belong to this mission's private Hull
+// resources. Each has one category and its own single authored AI policy.
+// Two finite actors are a minimal reconstructed skirmish, not retail counts.
+var dreadPatrolScoutEncounters = []missionEncounter{
+	{1, dreadPatrolHullPopulation, "sp_enc_ca_plateau_e._objective", []missionEncounterGroup{
+		{"sp_enc_ca_plateau_e._squad[0]", 1, 0, []int16{1}},
+	}},
+	{1, dreadPatrolHullPopulation, "sp_enc_hi_harass_a._objective", []missionEncounterGroup{
+		{"sp_enc_hi_harass_a._squad[0]", 1, 0, []int16{1}},
+	}},
+}
+
+func dreadPatrolScoutPopulation(state map[string]any, retry bool) ([]storySensorCommand, error) {
+	beacons, _ := state["beacons"].([]any)
+	beaconPlaced := len(beacons) > 0 && beacons[0] == true
+	// The physical first beacon earns the scouting activity. Surviving members
+	// remain while leaving the ledge; a completed cohort never refills on reentry.
+	active := state["scene"] == "hull" && state["completed"] != true && beaconPlaced &&
+		(state["phase"] == "scout" || state["scoutComplete"] == true)
+	cleared, _ := state["scoutClears"].(map[string]any)
+	var commands []storySensorCommand
+	for _, encounter := range dreadPatrolScoutEncounters {
+		group := encounter.Groups[0]
+		batch, err := missionEncounterCommands("dread-patrol", encounter,
+			!active || cleared["scout:"+group.Name] == true)
+		if err != nil {
+			return nil, err
+		}
+		for index := range batch {
+			// Repeated occupancy/HUD updates keep the existing finite lifetime.
+			batch[index].Restart = retry || state["completed"] == true
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
+}
+
 func dreadPatrolHaste(active bool) storySensorCommand {
 	var targets HolderTargets
 	if active {
@@ -26,6 +65,11 @@ func dreadPatrolPopulation(state map[string]any, retry bool) ([]storySensorComma
 			State: initialIntrinsicInteraction(!completed && phase == fmt.Sprintf("plant%d", index))})
 	}
 	if current == 8 {
+		population, err := dreadPatrolScoutPopulation(state, retry)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, population...)
 		revision := int32(0)
 		if !completed && phase == "scout" {
 			value, ok := state["scoutRevision"].(float64)

@@ -1,0 +1,71 @@
+{
+  "status": "PASS independent full candidate18 successor join; prior source/affected review receipts retained unchanged",
+  "owner_successor_receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation-integration18.json",
+  "owner_successor_sha256": "bbc8fa3d7d7ea20b27e968219466dfd467a83a09080d62fd4fc6c4d0a41c00c3",
+  "root_integration": "progress_logs/2026-10-17-darkness-implementation/integration/candidate18.json",
+  "root_integration_sha256": "b168e7b3e3171c9852f46b7356bf755bd3001010c99419a15215a4fd7af11676",
+  "prior_independent_source_review_sha256": "ec6e3a20a735b8fd5abbfabef6d39c30c3bb97a205b9b44ac1841ecc656f0fb9",
+  "prior_affected_validation_join_sha256": "222a997207f7c2e3f9dc98ca3a75645c5db861bc2c8af3c3ff268d33d16320cd",
+  "checks": {
+    "go-tests": {
+      "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate18-checks/go-tests-receipt.json",
+      "receipt_sha256": "992859a99034adca175a774121e865010424cbfd9d6602590e7cd3d9c809c840",
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 210.057,
+      "log_sha256": "4d966071cb14966ac87debe95b420376317dfe8cdb7cbdb932acec1db090bf4d"
+    },
+    "staticcheck": {
+      "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate18-checks/staticcheck-receipt.json",
+      "receipt_sha256": "491fa36ac2ad23012b8e788747c434b80a13b0db2df440bd0def246c3ba47df4",
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 51.199,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate18-checks/build-receipt.json",
+      "receipt_sha256": "7661b26698fe8664e4270e0a278a47a8adb447c193f90fecd7d1a858420a9e9d",
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.846,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb"
+    },
+    "format": {
+      "receipt": "progress_logs/2026-10-17-darkness-implementation/integration/candidate18-checks/format-receipt.json",
+      "receipt_sha256": "ac23b61108e4d9170a97cba15276b9319fea17df5cd47541808e008a88c2b84a",
+      "check": "format",
+      "files": 1723,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "independent_remote_checks": {
+    "go-tests.txt": {
+      "sha256": "4d966071cb14966ac87debe95b420376317dfe8cdb7cbdb932acec1db090bf4d",
+      "bytes": 2588,
+      "passing_test_packages": 31,
+      "fail_race_rows": 0,
+      "BAP_package_seconds": 177.269,
+      "full_command_wall_seconds": 210.057
+    },
+    "staticcheck.txt": {
+      "sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+      "bytes": 75,
+      "failure_rows": 0
+    },
+    "build.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "d1-v2-server": {
+      "sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb",
+      "bytes": 160556739,
+      "independently_hashed": true
+    }
+  },
+  "source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "source_archive_sha256": "f5f04c73c9def051d9bae5804aa0be4410c1216985e40896420c9524bd460d04",
+  "native_limits": "No native acceptance inferred. Queen15 causal gap remains unproven; candidate18 native run remains separately gated by controller/account ownership."
+}

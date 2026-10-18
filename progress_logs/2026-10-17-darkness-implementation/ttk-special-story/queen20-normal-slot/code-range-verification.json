@@ -1,0 +1,90 @@
+{
+  "elf_sha256": {
+    "pristine": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "ca_analysis": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime_patch_output": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+  },
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "ranges": [
+    {
+      "name": "normal_slot_creator",
+      "start": "003542cc",
+      "end_exclusive": "00354578",
+      "bytes": 684,
+      "sha256": "49c0ba23a35f29aa62d15d3a6141546437edf75ab0ddb886d076706c9250bfe7",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "normal_phase_scheduler",
+      "start": "00355258",
+      "end_exclusive": "00355760",
+      "bytes": 1288,
+      "sha256": "274bd0ba557ca304e8e990448423dd7c29b5bcc04493fb0bfff690fec3b261a6",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "requested_member_projection",
+      "start": "00351df0",
+      "end_exclusive": "00352138",
+      "bytes": 840,
+      "sha256": "e9afc4798e31d5c4c2dc6b73184fd793704c90f339bca232de1d802eeb424449",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "ready_local_fallback",
+      "start": "00354acc",
+      "end_exclusive": "00354de4",
+      "bytes": 792,
+      "sha256": "8872450db5c4fcb6ae0946a89cba87a55ab57c5b1796129b48dbe64a04184dde",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "mapped_slot_creation",
+      "start": "00334d70",
+      "end_exclusive": "00334ff4",
+      "bytes": 644,
+      "sha256": "86152dcbad83cf72502666a2a79b195fedbd1af0c0633983dc51c5316b66745b",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "mapped_slot_wrapper",
+      "start": "00334ff4",
+      "end_exclusive": "0033502c",
+      "bytes": 56,
+      "sha256": "a9fb6cf03cfefa859f89f1443f9e2aa749bac20f77fd797d15c0ca553653fd8c",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "mapped_slot_state",
+      "start": "0033502c",
+      "end_exclusive": "003350a4",
+      "bytes": 120,
+      "sha256": "819c66af0541a964024330d52f92f933fe75d93ca322751fbb8585aad2aaf190",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "outer_controller_reset",
+      "start": "00350018",
+      "end_exclusive": "003501b4",
+      "bytes": 412,
+      "sha256": "4a9c5311b38d4726c991eda3b30817e52e9d96b1986addc219e2f058cbd6e579",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "outer_controller_snapshot_mode",
+      "start": "003501b4",
+      "end_exclusive": "0035023c",
+      "bytes": 136,
+      "sha256": "44bad91f6f57a7897094cad8fbfa7ab0102bc8c6ed20c11c6f41b46e671d968c",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "global_connection_predicate",
+      "start": "0071aba4",
+      "end_exclusive": "0071abec",
+      "bytes": 72,
+      "sha256": "637b876a66db588ca956f0c50e1b2d38ac4549672dc346e5f731544bcef1fc27",
+      "pristine_ca_runtime_bytes_equal": true
+    }
+  ]
+}

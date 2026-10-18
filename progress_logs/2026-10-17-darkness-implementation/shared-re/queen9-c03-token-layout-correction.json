@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-17",
+  "scope": "Correction to independent reviewer chat/private derivation; no production codec change",
+  "source_trace_sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
+  "c03_frames": [
+    212,
+    293,
+    1129
+  ],
+  "request_envelope_token": "payload[0:8]",
+  "join_service_token": "payload[25:33] (body begins at payload+21; correlation occupies first four body bytes)",
+  "verified_relation": "All three original C03 request envelope tokens equal their own Join.ServiceToken.",
+  "prior_error": "Reviewer used response-layout payload[1:9] to compare a request envelope, creating a false mismatch. There is no distinct-token or codec-bug finding.",
+  "unchanged_ownership_result": {
+    "current_32_peer_owner": "connection 3",
+    "requested_224_peer_owner": "connection 2"
+  },
+  "independent_checks": [
+    "population_shared_audit",
+    "population_story_earth_moon"
+  ],
+  "raw_tokens_included": false
+}

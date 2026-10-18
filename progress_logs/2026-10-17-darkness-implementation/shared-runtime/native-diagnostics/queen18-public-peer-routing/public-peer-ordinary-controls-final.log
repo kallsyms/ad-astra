@@ -1,0 +1,30 @@
+=== RUN   TestCheckpointPublicPeerNewSelectionRetiresOldEffect
+2026/10/17 22:09:55 INFO mission instance created instance_id=queens-ransom-a6e7ce0cf9a278b7fa20e8713b6b5b8b owner=rpcn-fca50fff4f72e9f89eeb5a1d44df4018/character-200000000ef38648
+2026/10/17 22:09:55 INFO mission instance created instance_id=dark-within-264a53decdbfb4eb1ab1c1865e01a7c7 owner=rpcn-fca50fff4f72e9f89eeb5a1d44df4018/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerNewSelectionRetiresOldEffect (1.51s)
+=== RUN   TestPeerPublicationsSeparateWorldsAndCancelAdmissions
+--- PASS: TestPeerPublicationsSeparateWorldsAndCancelAdmissions (0.07s)
+=== RUN   TestReservationSurvivesFirstAdmissionButRetiresOldClaim
+--- PASS: TestReservationSurvivesFirstAdmissionButRetiresOldClaim (0.04s)
+=== RUN   TestAuthorityPeerPublicationUsesDecodedReferences
+--- PASS: TestAuthorityPeerPublicationUsesDecodedReferences (0.04s)
+=== RUN   TestAuthorityPublicationAcceptsLiveJoinDescriptor
+--- PASS: TestAuthorityPublicationAcceptsLiveJoinDescriptor (0.04s)
+=== RUN   TestPublicPeerCacheKeepsCurrentSparseState
+--- PASS: TestPublicPeerCacheKeepsCurrentSparseState (0.00s)
+=== RUN   TestPublicPeerDescriptorsRetainLiveReferencesWithoutHistory
+--- PASS: TestPublicPeerDescriptorsRetainLiveReferencesWithoutHistory (0.10s)
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource/target-before-preload
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource/preload-before-target
+--- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource (0.10s)
+    --- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource/target-before-preload (0.05s)
+    --- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource/preload-before-target (0.05s)
+=== RUN   TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites
+--- PASS: TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites (0.00s)
+=== RUN   TestSelectedAccountPublicationTimerAndRetirement
+--- PASS: TestSelectedAccountPublicationTimerAndRetirement (0.00s)
+=== RUN   TestSelectedAccountPublicationFailedTimerWriteClosesTransport
+--- PASS: TestSelectedAccountPublicationFailedTimerWriteClosesTransport (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.280s

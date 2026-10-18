@@ -66,6 +66,11 @@ func runDepartureAccountRequest(t *testing.T, primary *Session, request Selected
 }
 
 func TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit(t *testing.T) {
+	// Real admission loads immutable package data before protocol requests.
+	// Keep the first race-run catalog decode outside their existing deadlines.
+	if _, err := loadPackageScenes(); err != nil {
+		t.Fatal(err)
+	}
 	activity, primary, _ := primaryLootPickupContext(t)
 	leave, ack := capturedResultsDeparture(t, primary)
 	// This fixture admits a normal private mission through the real handler,

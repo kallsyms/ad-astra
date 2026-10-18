@@ -1,0 +1,303 @@
+{
+  "date": "2026-10-16",
+  "scope": "Read-only inventory of local .d1 and captures, remote d1-prefixed home roots, D1 Docker containers/mounts, caches, and existing D1 NAS archives.",
+  "actions_taken": "No artifacts deleted, moved, archived, or stopped. Only inventory reports written.",
+  "units": "GiB (2^30 bytes). CSV rows include parent and child directories: DO NOT SUM overlapping rows.",
+  "limits": [
+    "Classification is triage, not a deletion allowlist. Old source trees have not all been diffed or content-hashed.",
+    "Filesystem allocation, sparse files, hardlinks and Docker shared layers mean reported size is not guaranteed reclaimable space.",
+    "Local scan does not follow symlinks; linked installed game data is outside the .d1 total.",
+    "Remote d1-root measurements were repeated with read-only sudo du to include root-owned container files.",
+    "Capture reference scanning includes literal paths in main and changed script-verification files; dynamic references may be missed.",
+    "Unrelated projects, Docker images/volumes and services are excluded from cleanup recommendations.",
+    "No live gameplay process found in sampled process listings. Seven client containers still run with Xvfb and zombie RPCS3 processes; their mounts remain dependencies.",
+    "An external process cleared approximately 94 GiB of a3950x Go cache during the audit. This audit did not do that; do not count it as future savings."
+  ],
+  "filesystem_latest": {
+    "local": {
+      "stdout": "Filesystem   1024-blocks      Used Available Capacity iused    ifree %iused  Mounted on\n/dev/disk3s1   239362496 211962636   4855828    98% 1893532 48558280    4%   /System/Volumes/Data\n",
+      "stderr": "",
+      "returncode": 0
+    },
+    "a3950x": {
+      "stdout": "Filesystem                          1K-blocks        Used   Available Use% Mounted on\n/dev/mapper/ubuntu--vg-ubuntu--lv   957682616   819103744    98553296  90% /\n//nas.nyc.home.as65535.net/srv    51166097664 38767134080 12398963584  76% /mnt/nas/srv\n12\t/home/nickgregory/.cache/go-build\n",
+      "stderr": "",
+      "returncode": 0
+    },
+    "a7950x": {
+      "stdout": "Filesystem                  1K-blocks      Used Available Use% Mounted on\n/dev/mapper/ubuntu--vg-root 959045008 852669424  57902736  94% /\n12519312\t/home/nickgregory/.cache/go-build\n",
+      "stderr": "",
+      "returncode": 0
+    },
+    "epyc2": {
+      "stdout": "Filesystem                  1K-blocks        Used   Available Use% Mounted on\n/dev/nvme1n1p2             3689657068  2734017812   784164172  78% /\n192.168.1.8:/mnt/Tank/srv 51166098432 38767134720 12398963712  76% /mnt/srv\n27833768\t/home/nickgregory/.cache/go-build\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  "local": {
+    "d1_reported_gib": 52.371,
+    "runlogs_gib": 26.359,
+    "package_hardlinks_gib_not_reclaimable": 15.702,
+    "runlogs_excluding_package_hardlinks_gib": 10.657,
+    "keep": [
+      ".d1/rpcs3-src (dirty custom source and current build)",
+      ".d1/tiger-pkg",
+      ".d1/quicktag-src",
+      ".d1/ps3-capture/EBOOT.1.24.elf",
+      ".d1/merged-packages and installed game targets",
+      "Ghidra databases and root destiny project",
+      "Current Oct 15/16 research, physical-map and script-verification artifacts",
+      "Private certificates, keys and account profiles"
+    ],
+    "archive_candidates": [
+      "Older runlogs after retaining compact evidence and earned DBs",
+      "Completed strike/story experiment roots",
+      "Older patched binaries and Ghidra clones after preserving unique analysis and patch provenance"
+    ]
+  },
+  "captures": {
+    "total_gib": 1.727,
+    "tracked_gib": 0.721,
+    "untracked_or_ignored_gib": 1.006,
+    "recommendation": "Keep canonical captures and derived evidence. Small relative to duplicate remote snapshots; tests and research still use them."
+  },
+  "priority": [
+    {
+      "host": "a7950x",
+      "path": "~/.cache/go-build",
+      "gib": 11.94,
+      "action": "Rebuildable; safe to clear when no compiler is running, at cost of cold builds."
+    },
+    {
+      "host": "a7950x",
+      "path": "Stopped v4ncur, d1-cleanflight34k-replay, d1-replay-snapshot1: /root/.cache/rpcs3/RPCS3.log and RPCS3.log.gz",
+      "gib": 25.376,
+      "action": "Old diagnostic logs, NOT rebuildable compiler caches despite their location. Compress/archive useful evidence before retiring containers. Do not manipulate Docker overlay directories directly."
+    },
+    {
+      "host": "a7950x",
+      "path": "d1-bubble-20260910b:/tmp/RenderDoc",
+      "gib": 12.745,
+      "action": "Archive graphics captures before retiring container."
+    },
+    {
+      "host": "a3950x",
+      "path": "593 old source snapshot directories",
+      "gib": 216.6,
+      "action": "Preserve unique source patches and receipts, then deduplicate. Includes about 175.8 GiB of capture copies; not all copies hash-verified."
+    },
+    {
+      "host": "local",
+      "path": ".d1/runlogs excluding package hardlinks",
+      "gib": 10.657,
+      "action": "Archive historical runs selectively; keep current research and selected earned-state baselines."
+    },
+    {
+      "host": "epyc2",
+      "path": "~/.cache/go-build",
+      "gib": 26.544,
+      "action": "Rebuildable, but recent and no disk pressure: keep warm for today."
+    }
+  ],
+  "critical_remote_paths": {
+    "a3950x": [
+      "~/d1-shared-runtime/current-ps3-1.24",
+      "~/d1-sleeper-missions-20261015",
+      "~/d1-mars-exclusion-ordinary-trial1-20261012/client",
+      "~/d1-dark-beyond-ordinary-trial1-20261010/client",
+      "~/d1-sword-crota-ordinary-trial2-20261011-moon/recovery-client-reset-20261012/cache-rpcs3",
+      "/mnt/nas/srv/tmp/d1-sleeper-missions-20261015"
+    ],
+    "a7950x": [
+      "~/d1c/rpcs3-config",
+      "~/d1-generated-acceptance-20260926/rpcs3",
+      "~/d1-fireteam-dark-within-20261015",
+      "~/d1-fireteam-repair-20261016-trial8",
+      "~/d1-sleeper-20261015",
+      "~/d1-strikes-20261008/client",
+      "~/d1-wakening-rpcs3-recovery-20261012"
+    ],
+    "epyc2": [
+      "~/d1-strikes-20261008/game",
+      "~/d1-strikes-20261008/runtime/rpcs3.typeless8205060c",
+      "~/d1-dreadnaught-20261009/runtime/last-rites265-recovered-1f2f/rpcs3",
+      "~/d1-sleeper-warsats-20261015",
+      "~/d1-fireteam-earned-postgame-20261016-world",
+      "Private client profiles, certificates and current tools (see mounts.csv)"
+    ]
+  },
+  "archive_method": "Copy to a dated NAS subdirectory; preserve source revision/diffs, earned SQLite DB plus WAL when present, launch configuration and evidence summary. Verify copy manifests/checksums before removing originals. Restrict private profiles/licenses/certificates. Never move bind-mounted paths until the container dependency is deliberately retired or repointed.",
+  "private_history_backup": "/Users/nickgregory/.local/state/ad-astra/history-scrub-20261016 remains outside the repo; sensitive original history, preserve privately unless deliberately retiring rollback.",
+  "raw_inventory": ".d1/storage-inventory-20261016 (ignored; includes detailed measurements, symlink inventory, and collection scripts)",
+  "remote_d1_home_roots": {
+    "a3950x": {
+      "count": 992,
+      "allocated_gib": 430.161,
+      "largest": [
+        {
+          "path": "/home/nickgregory/d1-mars-exclusion-ordinary-trial1-20261012",
+          "allocated_gib": 19.083
+        },
+        {
+          "path": "/home/nickgregory/d1-shared-runtime",
+          "allocated_gib": 17.409
+        },
+        {
+          "path": "/home/nickgregory/d1-earned-strike-checkpoints-20261009",
+          "allocated_gib": 7.261
+        },
+        {
+          "path": "/home/nickgregory/d1-generated-acceptance-20260926",
+          "allocated_gib": 6.824
+        },
+        {
+          "path": "/home/nickgregory/d1-coordinator-archives-from-a7950x-20261010",
+          "allocated_gib": 4.941
+        },
+        {
+          "path": "/home/nickgregory/d1-coordinator-archives",
+          "allocated_gib": 4.832
+        },
+        {
+          "path": "/home/nickgregory/d1-strikes-20261008",
+          "allocated_gib": 4.316
+        },
+        {
+          "path": "/home/nickgregory/d1-saber-carry-terminal-continuation-20261010-sol",
+          "allocated_gib": 4.293
+        },
+        {
+          "path": "/home/nickgregory/d1-crota-end-20261006",
+          "allocated_gib": 3.523
+        },
+        {
+          "path": "/home/nickgregory/d1-promethean-code274-focus-20261013-dread-draft3",
+          "allocated_gib": 3.448
+        },
+        {
+          "path": "/home/nickgregory/d1-enemy-my-enemy251-focus-20261012-dread-final3",
+          "allocated_gib": 3.423
+        },
+        {
+          "path": "/home/nickgregory/d1-the-dreadnaught-core-terminal-20261012-dread-focus4",
+          "allocated_gib": 3.419
+        }
+      ]
+    },
+    "a7950x": {
+      "count": 37,
+      "allocated_gib": 94.931,
+      "largest": [
+        {
+          "path": "/home/nickgregory/d1c",
+          "allocated_gib": 42.194
+        },
+        {
+          "path": "/home/nickgregory/d1-strikes-20261008",
+          "allocated_gib": 39.168
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-dark-within-20261015",
+          "allocated_gib": 2.897
+        },
+        {
+          "path": "/home/nickgregory/d1-wakening-rpcs3-recovery-20261012",
+          "allocated_gib": 1.503
+        },
+        {
+          "path": "/home/nickgregory/d1-sleeper-20261015",
+          "allocated_gib": 1.477
+        },
+        {
+          "path": "/home/nickgregory/d1-multiclient-20260912",
+          "allocated_gib": 1.236
+        },
+        {
+          "path": "/home/nickgregory/d1-mode-audit-20261009",
+          "allocated_gib": 1.219
+        },
+        {
+          "path": "/home/nickgregory/d1-crota-checkpoint-build-20261008",
+          "allocated_gib": 1.058
+        },
+        {
+          "path": "/home/nickgregory/d1-generated-acceptance-20260926",
+          "allocated_gib": 0.456
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-repair-20261016-trial8",
+          "allocated_gib": 0.386
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-repair-20261016-trial6",
+          "allocated_gib": 0.313
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-repair-20261016-trial7",
+          "allocated_gib": 0.266
+        }
+      ]
+    },
+    "epyc2": {
+      "count": 36,
+      "allocated_gib": 93.512,
+      "largest": [
+        {
+          "path": "/home/nickgregory/d1-strikes-20261008",
+          "allocated_gib": 43.331
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-build-20261016",
+          "allocated_gib": 16.981
+        },
+        {
+          "path": "/home/nickgregory/d1-dreadnaught-20261009",
+          "allocated_gib": 15.614
+        },
+        {
+          "path": "/home/nickgregory/d1-coordinator-archives",
+          "allocated_gib": 4.674
+        },
+        {
+          "path": "/home/nickgregory/d1-sleeper-warsats-20261015",
+          "allocated_gib": 2.514
+        },
+        {
+          "path": "/home/nickgregory/d1-hud-fixes-build-20261015",
+          "allocated_gib": 2.121
+        },
+        {
+          "path": "/home/nickgregory/d1-public-routing-20261009",
+          "allocated_gib": 1.792
+        },
+        {
+          "path": "/home/nickgregory/d1-fireteam-earned-postgame-20261016-world",
+          "allocated_gib": 1.134
+        },
+        {
+          "path": "/home/nickgregory/d1-mission-deaths-20261015",
+          "allocated_gib": 0.684
+        },
+        {
+          "path": "/home/nickgregory/d1-will-emulator-20261009",
+          "allocated_gib": 0.591
+        },
+        {
+          "path": "/home/nickgregory/d1-last-rites-heading-20261015",
+          "allocated_gib": 0.555
+        },
+        {
+          "path": "/home/nickgregory/d1-earth-checkpoint-axes-20261009",
+          "allocated_gib": 0.53
+        }
+      ]
+    }
+  },
+  "report_layout": {
+    "inventory.csv": "Local top-level .d1 entries and run directories; remote D1 roots, immediate children and source/capture copies; existing NAS D1 archives. Parent/child rows overlap.",
+    "captures.csv": "Disjoint capture-file groups with tracked/untracked sizes and literal reference lists. Parent-named groups contain files assigned at that level, not recursive totals.",
+    "mounts.csv": "D1 container dependencies, including stopped recent trials retained for restart.",
+    "containers.csv": "D1 container status, image and writable-layer size. Image layers and bind-mounted data are excluded from writable-layer totals."
+  }
+}

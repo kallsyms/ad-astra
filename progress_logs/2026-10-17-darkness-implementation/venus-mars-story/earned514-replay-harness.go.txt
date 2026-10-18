@@ -1,0 +1,195 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Disposable offline evidence harness only; never part of a serving candidate.
+func TestPrepareQueensRansomEarned514DarknessPrefix(t *testing.T) {
+	const sourcePath = "/home/nickgregory/d1-darkness-story-venus-20261017/source/earned514-source.json"
+	raw, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "6046598c8b0a788deb21e24eb37abeb1c894d4a82a0fbdc48ef4b6e476a1e13f" {
+		t.Fatal("exact extracted source bytes changed")
+	}
+	var source struct {
+		ID       string `json:"instance_id"`
+		Snapshot string `json:"snapshot_json"`
+		Rows     []struct {
+			Revision uint64 `json:"revision"`
+			Event    string `json:"event_json"`
+		} `json:"rows"`
+	}
+	if err := json.Unmarshal(raw, &source); err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256([]byte(source.Snapshot))) != "e1ef6f1e1e65bc6fe4beedc3362cb63d1d5c2dc688923be863c74bba20d841dc" {
+		t.Fatal("original snapshot bytes changed")
+	}
+	var original game.Snapshot
+	if err := json.Unmarshal([]byte(source.Snapshot), &original); err != nil {
+		t.Fatal(err)
+	}
+	if original.ID != "queens-ransom-d2aa56841f7af8e171d21b2947e1c09e" || source.ID != original.ID || original.Revision != 514 || len(original.Pending) != 0 || len(source.Rows) != 514 {
+		t.Fatal("wrong earned native prefix")
+	}
+	events := make([]game.Event, len(source.Rows))
+	for i, row := range source.Rows {
+		if row.Revision != uint64(i+1) {
+			t.Fatal("source journal gap", i)
+		}
+		if err := json.Unmarshal([]byte(row.Event), &events[i]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	definition := game.QueensRansomDefinition()
+	definition.ActivityHash = original.ActivityHash
+	readHistorical := func(name, expected string) string {
+		t.Helper()
+		raw, err := os.ReadFile("/home/nickgregory/d1-darkness-story-venus-20261017/source/" + name)
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != expected {
+			t.Fatal("historical combined script differs from its independently pinned native hash", name, err)
+		}
+		return string(raw)
+	}
+	historicalPre := readHistorical("historical-pre-hydra.js", "d5cc7e88a0db0e55e2a7d811ad218abbb955be9f16d54bfed3cd1e18dc9c4042")
+	historicalPost := readHistorical("historical-post-hydra.js", "3cbafe8f42f978e95f9ea1ef1a999b6b5f00690ed695dbc03c972e258054dda2")
+	historicalDefinition := definition
+	historicalDefinition.Source = historicalPre
+	runtime, err := game.OpenDefinition(t.Context(), original.ID, original.Owner, historicalDefinition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for count < len(events) {
+		event := events[count]
+		if event.Type == "script.reloaded" {
+			if count+1 != 474 || event.ID != "" || event.Data != nil {
+				t.Fatal("historical reload framing changed", count+1)
+			}
+			if err := runtime.Reload(t.Context(), historicalPost); err != nil {
+				t.Fatal(err)
+			}
+			count++
+			continue
+		}
+		if event.Type != "command.delivered" {
+			if err := runtime.Dispatch(t.Context(), event); err != nil {
+				t.Fatalf("source event%d type%s: %v", count+1, event.Type, err)
+			}
+			count++
+			continue
+		}
+		delivered := 0
+		if err := runtime.Drain(t.Context(), func(command game.Command) error {
+			if count >= len(events) || events[count].Type != "command.delivered" || events[count].ID != command.ID {
+				t.Fatalf("current outbox differs from original delivery at%d: %+v", count+1, command)
+			}
+			count++
+			delivered++
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if delivered == 0 {
+			t.Fatal("historical delivery lacks a pending command")
+		}
+	}
+	got := runtime.Snapshot()
+	if count != 514 || got.Revision != 514 || got.ScriptHash != original.ScriptHash || got.DefinitionHash != original.DefinitionHash || len(got.Pending) != 0 || !reflect.DeepEqual(got, original) {
+		t.Fatalf("earned replay differs: count=%d revision=%d pending=%d state=%+v want=%+v", count, got.Revision, len(got.Pending), got.State, original.State)
+	}
+	body, err := json.MarshalIndent(got, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("/home/nickgregory/d1-darkness-story-venus-20261017/source/earned514-replayed-historical.json", body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got.State["scene"] != "juncture" || got.State["phase"] != "ascend" || got.State["lowerCleared"] != true || got.State["liftActivated"] != true || got.State["ascended"] != false || got.State["completed"] != false {
+		t.Fatal("earned native state no longer supplies the bounded lift continuation")
+	}
+	if _, restricted := queensRansomRespawnRestriction(got.State); restricted {
+		t.Fatal("earned Juncture ascent must remain unrestricted")
+	}
+	// Deploy the current compatible binder by its ordinary reload API. It
+	// must preserve every historical earned and observation field, including
+	// the obsolete unfinished sq_cloud row left before the Hydra correction.
+	if err := runtime.Reload(t.Context(), definition.Source); err != nil {
+		t.Fatal(err)
+	}
+	current := runtime.Snapshot()
+	if current.Revision != 515 || !reflect.DeepEqual(current.State, got.State) || len(current.Pending) != 0 {
+		t.Fatal("current compatible binder changed earned source state")
+	}
+	body, err = json.MarshalIndent(current, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("/home/nickgregory/d1-darkness-story-venus-20261017/source/earned514-current-binder.json", body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := runtime.Dispatch(t.Context(), game.Event{ID: "offline-queen-earned514-observation-restart", Type: "strike.observation.restarted"}); err != nil {
+		t.Fatal(err)
+	}
+	restarted := runtime.Snapshot()
+	earnedKeys := []string{"lowerReached", "lowerCleared", "liftActivated", "ascended", "chasmCrossed", "upperCleared", "bossReached", "servitorsCleared", "captureRequested", "completed", "clearedGroups", "stats"}
+	checkEarned := func(state map[string]any) {
+		t.Helper()
+		for _, key := range earnedKeys {
+			if !reflect.DeepEqual(state[key], got.State[key]) {
+				t.Fatal("normal observation restart changed earned state", key)
+			}
+		}
+	}
+	checkEarned(restarted.State)
+	if restarted.Revision != 516 || len(restarted.Pending) != 0 || restarted.State["scene"] != "" || restarted.State["sceneToRestore"] != "juncture" || restarted.State["needsRestore"] != true || restarted.State["sceneEpoch"] != got.State["sceneEpoch"] || restarted.State["observationEpoch"] != got.State["observationEpoch"].(float64)+1 {
+		t.Fatal("ordinary observation restart did not wait for fresh scene readiness")
+	}
+	if err := runtime.Dispatch(t.Context(), game.Event{ID: "offline-queen-earned514-fresh-ready", Type: "strike.scene.ready", Data: map[string]any{"id": "juncture", "epoch": restarted.State["sceneEpoch"], "observationEpoch": restarted.State["observationEpoch"]}}); err != nil {
+		t.Fatal(err)
+	}
+	fresh := runtime.Snapshot()
+	checkEarned(fresh.State)
+	if fresh.State["scene"] != "juncture" || fresh.State["phase"] != "ascend" || fresh.State["needsRestore"] != false {
+		t.Fatal("fresh readiness lost earned ascent")
+	}
+	delivered := 0
+	if err := runtime.Drain(t.Context(), func(command game.Command) error {
+		if command.Type != "encounter.activate" && command.Type != "objective.activate" || command.Objective != "ascend" {
+			t.Fatal("fresh readiness emitted unearned command", command)
+		}
+		if _, err := queensRansomEffects(command, fresh.State); err != nil {
+			t.Fatal(err)
+		}
+		delivered++
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if delivered != 2 {
+		t.Fatal("fresh readiness did not republish exact earned ascent", delivered)
+	}
+	final := runtime.Snapshot()
+	checkEarned(final.State)
+	if len(final.Pending) != 0 {
+		t.Fatal("prepared fresh readiness left pending effects")
+	}
+	body, err = json.MarshalIndent(final, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("/home/nickgregory/d1-darkness-story-venus-20261017/source/earned514-offline-restarted-ready.json", body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("all514 exact source events and whole historical state match; compatible current reload and one normal restart/readiness preserve gates/stats and deliver two actual ascent projectors; finalrevision=%d", final.Revision)
+}

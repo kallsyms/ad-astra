@@ -1,0 +1,36 @@
+{
+  "schema": "d1-queen12-extended-fixture-privacy-review-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "append_to": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen12-entity-purge-boundary.json",
+    "sha256": "aedc144c60b9542025ce62f55f929d453d92f5d61d56cf65f9e6048405c47894"
+  },
+  "source_trace_sha256": "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8",
+  "packets": {
+    "1396": {
+      "connection": 1,
+      "body_bytes": 100,
+      "body_sha256": "878cfa855d48c00c8f5c828982f7981b40aebdfbbbfea09f3f33e56616734bd3"
+    },
+    "1398": {
+      "connection": 1,
+      "body_bytes": 37,
+      "body_sha256": "06fac71c33400945716f61adc8cee6e40afb0b758bc540ee763cd5ba8bb8b786"
+    }
+  },
+  "finding": {
+    "frame1396": "Current.Peer.Record is78bytes, not an empty structural peer. The maintained JoinDescriptor codec contains PeerRecord60 with bdSecurityID, native address and16-byte bdSecurityKey at descriptor offset44:60; trailing18bytes remain unrecovered. Do not track this original body.",
+    "frame1398": "Contains identity field4, a64-bit identity scalar. Its original value remains private; any fixture rebind must be explicit.",
+    "other_selected_C15": "1371/1401/1408/1422 have no identity/peer descriptor;1387 has identity field0 and empty zero-owner Requested peer;1392/1417 have empty peer records."
+  },
+  "required_transform": "Keep original only in ignored evidence. Re-encode1396 with a test-owned synthetic descriptor and owner binding, and1398 with explicitly rebound identity if needed; record original SHA/length and exact transformation. Never claim byte-identical original payload for transformed fixtures. Preserve structural reference/flags/reset/goal fields.",
+  "codec": {
+    "path": "internal/worldwire/peer_record.go",
+    "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246"
+  },
+  "limits": [
+    "No original security ID/key, address, peer bytes or raw identity value is included in this review.",
+    "This finding changes fixture hygiene, not protocol ownership or runtime eligibility."
+  ]
+}

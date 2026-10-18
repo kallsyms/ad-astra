@@ -1,0 +1,91 @@
+{
+  "scope": "Independent offline candidate6 private continuation rebase; no production mutation or native control",
+  "result": "PASS source/fixture/binary rebase only; root full checks/race/account gates control native release",
+  "parent": {
+    "source_archive_sha256": "721cbb885a83b6e0d070fb63fac68c2a77305ce0d0877774450ca04b13f173fb",
+    "source_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+    "source_files": 3013,
+    "normal_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad"
+  },
+  "independent_check": {
+    "parent_files_checked": 3013,
+    "modified_existing": [
+      "v2/internal/bap/activity.go"
+    ],
+    "new_go": [
+      "v2/internal/bap/earned_undying_launch.go",
+      "v2/internal/bap/earned_undying_launch_test.go",
+      "v2/internal/game/earned_undying_darkness_test.go"
+    ],
+    "private_source": {
+      "v2/internal/bap/activity.go": "47e23696ca349d3229912215c485ffd8f7c1a75b8688bf4827c54a22100952a1",
+      "v2/internal/bap/earned_undying_launch.go": "3b88dfa45f0720252fcbc900b6f8143bb5072360f99cc7cfefda286bc2d1f54c",
+      "v2/internal/bap/earned_undying_launch_test.go": "e263e79d16851082fe72facc96d99a83696dcddbbfe8f0002341c678cd358b9a",
+      "v2/internal/game/earned_undying_darkness_test.go": "8b8eca2eca1dc47095da4fcd0199041d8d50bce87b24b9499d3a817c3d12b0e7"
+    },
+    "inverse_parent_hashes": {
+      "v2/internal/bap/activity.go": "8352a26bff1a3b962205534ec9728e149eef6b3a9dcf2a559c587d0e3f176981"
+    },
+    "all_other_parent_files_identical": true,
+    "db_sha256": "5735c99cbdc58d14526745faea162a214ad6e8513f7697853cb5a16dfc2072be",
+    "snapshot_sha256": "bc5a2af05732f904fd913c75a6cc3d9a3457a985ee7dbba57c24703f0077cb7e",
+    "revision": 2578,
+    "phase": "travel",
+    "scene": "",
+    "counts": {
+      "game_events": 2578,
+      "game_event_receipts": 2442
+    },
+    "no_nonempty_wal": true,
+    "binaries": {
+      "/home/nickgregory/d1-darkness-undying-20261017/bin/d1-v2-server.earned-undying-candidate6": "b3fce433d902cfded4f7e52d57f90d133b3268e5d71f17c3f1807808828f9bac",
+      "/home/nickgregory/d1-darkness-undying-20261017/bin/ad-astra-auth.candidate6": "8bec07e65bd0e021e924ab0acc43ffec705a0b19e61b47fccbd84cec00317fde"
+    }
+  },
+  "reused_prior_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/undying-candidate3.json",
+    "sha256": "ecc6c6a7ac5e81387ef40801c7ca6ef9560e0fa055a91c8505cf2f986581a545"
+  },
+  "migration_scope": "Reused byte-identical standalone post-migration database preserves prior normal schema/equipment migration audit, exact accepted historical prefix/rewards/journals and no-WAL main-only proof. Historical authorized positive5-percent Hydra health assistance remains disclosed; the new trial performs no enemy writes.",
+  "db_schema_migration_source_unchanged_from_reviewed_candidate3": true,
+  "latest_shared_source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/lifecycle/source-manifest-primary-owner.json",
+    "sha256": "965d8f7653651684cb0a7e4174cbec525f4c2f8f61c4e6405863763efece9b6e",
+    "all_shared_files_exact_in_private_tree_except_reviewed_activity_hook": true
+  },
+  "owner_tests": {
+    "observed_result": "PASS game0.533s/BAP8.220s:31 tests with exact earned replay, strict identity/snapshot/ordinary alias guards, actual cold persisted-session admission/partial write, unchanged original clock regression and current lifecycle/death-input/stats cases; private cold0WARN",
+    "reviewer_reran_private_go_tests": false
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/source-diff.json",
+      "sha256": "8ecdc13264b861235b973a09103c4c8dbcc47c547d5385dd90ddd6bef6773c3c"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/activity.diff",
+      "sha256": "7be9c85520abbaf47c19077295af05a126143b0e4511b831388dd47c781756a8"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/focused-tests.json",
+      "sha256": "c1d447b77563117b45ca567fad06f89723f0dcbf4ed0fa5a4889162fc62e5536"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/focused-tests.log",
+      "sha256": "30a1f8a97bd97414efbf22148cf869705a7db73b9a26559eec13a192b1b4e56a"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/runtime-preparation.json",
+      "sha256": "e85ea457788afddb8d590666829f0a60f128412b25eb699cc48383419cd96016"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate6/fixture-reuse.json",
+      "sha256": "7fc6923156fdafc3a66a7f5c85b14110ac65224378dd6e746777943a31fda633"
+    }
+  ],
+  "limits": [
+    "No login/boot/route input or synthetic progress, reward, death or sensor write was performed by this reviewer.",
+    "Fresh actual admission/readiness/current and earned journals remain normal production behavior; private helper scope is unchanged from the linked prior review.",
+    "Native acceptance remains separate from offline rebase approval."
+  ]
+}

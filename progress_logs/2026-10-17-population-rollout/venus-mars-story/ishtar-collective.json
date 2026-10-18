@@ -1,0 +1,1343 @@
+{
+  "format_version": 1,
+  "activity": "ishtar-collective",
+  "catalog": "ishtar-collective",
+  "normal_node": 184,
+  "scenario": "80fe0032",
+  "scenario_sha256": "01d0ca5c931ae149abc081e317ebe00b84472a023d8bb0e969ecd7c4ae18f137",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80fe0032",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 27,
+    "complete_scene_count": 27,
+    "scenario_sha256": "01d0ca5c931ae149abc081e317ebe00b84472a023d8bb0e969ecd7c4ae18f137",
+    "consumed_source_tag_count": 3546,
+    "consumed_source_hash_manifest_sha256": "ad4c0c9bd24cdaab23f2ff6ff45a73a0937dc34e8c788abeb3cf3d2debdff9a9"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 46,
+      "F2": 11,
+      "F1_classifications": {
+        "unknown": 37,
+        "activated": 9
+      }
+    },
+    "shared": {
+      "F1": 306,
+      "F2": 46,
+      "F1_classifications": {
+        "unknown": 304,
+        "activated": 2
+      }
+    }
+  },
+  "verdict": "Preserve the current Cliffs encounter and three analysis defenses. The large unused wave roster cannot be enabled as four simultaneous ordinary waves.",
+  "when": "Cyclops/core collection precedes Campus traversal. Ghost analysis starts the ordered defense. Guide Cliffs reinforcements occur during combat, but no exact kill threshold or clock has been recovered.",
+  "unused_review": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave.",
+  "guide_sources": {
+    "sources": [
+      "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/ishtar-collective",
+      "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/story-13-ishtar-collective/"
+    ],
+    "when": [
+      "Cyclops and supporting Vex appear on reaching the Cliffs mind-core objective; the core is collected after its destruction.",
+      "Fallen are already patrolling Campus 9 before the analysis terminal is used.",
+      "Deploying Ghost to analyze the core starts three successive Vex waves; returning to Ghost follows the final clear."
+    ],
+    "variants": [
+      "Prima explicitly assigns two extra Vex squads to each Heroic/Epic defense wave, with additional final-wave Minotaurs. These are not automatically ordinary omissions."
+    ],
+    "limits": [
+      "CheatCC mentions Cliffs reinforcements without exact kill/timer boundaries; the current one-shot support does not establish retail recurrence."
+    ]
+  },
+  "groups": [
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen_dropship1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen_dropship2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "clear_site"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "clear_site"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen04",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen05",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen06",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "clear_site"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen07",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen08",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen09",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_gate1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_gate2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_center",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_dome1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_dome2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_square",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_round",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_ruins",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave1_v1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave1_v2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave1_v3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave1_v4",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave1_v5",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 38,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 39,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v4",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 40,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v5",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 41,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v6",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 42,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v7",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 43,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave2_v8",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 44,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 45,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 46,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave_3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 47,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v4",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 48,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v5",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 49,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v6",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 50,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v7",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 51,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave3_v8",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 52,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 54,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 55,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v3",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 56,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v4",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 57,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v5",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 1,
+      "index": 58,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v6",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ishtar-collective"
+      ],
+      "decision": "37 unused private squads include six additional Campus Fallen, ships, clouds and many wave alternatives. Prima explicitly adds two squads to every Heroic/Epic wave and further final Minotaurs; exact source membership remains unqualified. Six wave4 rows are not proof of a fourth normal wave."
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen_dropship1__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_fallen_dropship2__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_gate1__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_gate2__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_center__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_dome1__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_dome2__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_square__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_round__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_vexcloud_ruins__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "4e2c28e6",
+      "family": 2,
+      "index": 53,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_wave4_v1__hydra",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Map ordinary versus Heroic/Epic defense selection and the Cliffs reinforcement recurrence/cancellation; current one-shot support does not claim retail recurrence."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

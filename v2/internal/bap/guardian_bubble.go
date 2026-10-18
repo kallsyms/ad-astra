@@ -21,18 +21,20 @@ func guardianGlobalBubble(body []byte, ref bubbleReference) []byte {
 // Same-authority private travel uses live memberships and entity masks. The
 // activity supplies only its new scene; public-peer admission remains separate.
 func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
+	release := s.prepareCheckpointAuxiliarySourceRelease(ctx, req, schema)
 	s.bubbleMu.Lock()
-	defer s.bubbleMu.Unlock()
-	return s.handlePrivateBubbleLocked(ctx, req, schema, sceneFor)
+	handled, err := s.handlePrivateBubbleLocked(ctx, req, schema, sceneFor)
+	s.bubbleMu.Unlock()
+	if handled && err == nil && release != nil {
+		s.commitCheckpointAuxiliarySourceRelease(ctx, release)
+	}
+	return handled, err
 }
 
 // Caller owns bubbleMu. Strike control takes it before activity.mu so release
 // publication and checkpoint reconstruction share the existing lifecycle lock
 // without introducing activity.mu -> bubbleMu against admission's lock order.
 func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
-	if req.UnknownHeader != 0 {
-		return false, nil
-	}
 	if req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != 0x20 && req.Kind != 0x19 && req.Kind != 0x1a && req.Kind != SAMembershipAcknowledgement {
 		return false, nil
 	}

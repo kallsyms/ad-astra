@@ -155,6 +155,12 @@ Several current wiki pages have been overwritten with Rise of Iron rewards,
 Skeleton Key chests or reprised bosses. Those sections are not valid PS3 TTK
 policy. A matching title is not sufficient version evidence.
 
+Dust Palace's earlier security-door restriction limit has primary footage:
+first-office postclear retains the skull, second-atrium travel visibly clears
+it, and Overwatch entry restores it. This supports the current distinct
+clear-approach/travel policy. Exact original producer timing and Taken parity
+remain unproved; see the [current boundary addendum](../progress_logs/2026-10-17-darkness-implementation/strikes/retail-boundary-current-addendum.md).
+
 Every mandatory gate needs a reachable native observation, ownership/generation
 validation, a durable transition, publication and a reset/re-entry route. Test
 solo and partial rosters, duplicate reports, kills before delayed callbacks,

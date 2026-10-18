@@ -1,0 +1,86 @@
+{
+  "schema": "d1-independent-checkpoint-bound-requested-validation-v1",
+  "date": "2026-10-17",
+  "candidate": "candidate11",
+  "status": "closed; no remaining scoped source or validation finding",
+  "reviewer": "/root/population_shared_audit",
+  "validation_receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-validation.json",
+  "validation_receipt_sha256": "a0d94bd9fa4ccf754603186bad599452ff6a48db48da9e791da8d84ccaa8147b",
+  "source_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/bound-auxiliary-source-review.json",
+    "sha256": "7d8eedc09ffe6a34757e185bce5a8212f31e8c148f85fee1351cd8f8a50f26a8"
+  },
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-source-manifest.json",
+    "sha256": "659137cced3ff4f3a2c3d5048ce5f585ab3094a456de1fb4aaa8e800ee7d7311"
+  },
+  "independent_join": {
+    "validation_sha256": "a0d94bd9fa4ccf754603186bad599452ff6a48db48da9e791da8d84ccaa8147b",
+    "source_manifest_sha256": "659137cced3ff4f3a2c3d5048ce5f585ab3094a456de1fb4aaa8e800ee7d7311",
+    "artifact_hashes_verified": 8,
+    "local_and_remote_files_exact": 7,
+    "expected_race_tests": 19,
+    "ran_race_tests": 19,
+    "missing": [],
+    "data_races": 0
+  },
+  "results": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-focused.log",
+      "sha256": "856d68cae8113891e6576f388512214d147fc1654e1f8b6816610bd9bfd29e46",
+      "result": "PASS",
+      "package_seconds": 2.469
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-broad.log",
+      "sha256": "865baf294be61b59a2821971a31b3bdfcd486275885ab0ae9f1e275f1ba5cf0e",
+      "result": "PASS",
+      "package_seconds": 21.221
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-race.log",
+      "sha256": "ba8bb21d4e93ab02eaac144e42fb215247bc85c3e0c384ad855a5e6a9a6cec22",
+      "result": "PASS",
+      "package_seconds": 60.933
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-race-queen.log",
+      "sha256": "1de1fdc37f41bb6424461985b51fc7510d3ecdcd9f87e97436151f970b43c003",
+      "result": "PASS",
+      "package_seconds": 34.442
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-fixture-first-run.log",
+      "sha256": "7057b900beb6da232fd0443ad26d54cc5e295db0e1389cd4d5ea07d4ac6c9af9",
+      "result": "preserved fixture failure",
+      "package_seconds": 2.336
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/bound-requested/candidate10-old-control.log",
+      "sha256": "07537f91274520cf5020721080cf397da662cd20af91552caeeb60c0cbf4cdaf",
+      "result": "expected failure on immutable candidate10",
+      "package_seconds": null
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-candidate10.diff",
+      "sha256": "fa98fe27063adaf583c491e7f2d6ba0dae0d3ace114a03c8549d5ca06f006a85",
+      "result": null,
+      "package_seconds": null
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-tree-delta.json",
+      "sha256": "bda30079da2e72d93ca2461d5c4cbc27e9b97503860e6298b1c5a275ef118bb3",
+      "result": null,
+      "package_seconds": null
+    }
+  ],
+  "qualifications": [
+    "Will1358 exact body supplies State2 shape; primary1356 precedes it in the original capture. Early test scheduling is intentional cross-transport behavior coverage, not a captured early-order claim.",
+    "The old-control overlay precedes additive guard coverage and the waiter-error assertion correction; selected one-shot setup/body/acquisition path is unchanged.",
+    "Initial failed fixture error assertions are preserved. The waiter reports missing whole-write receipt and need not preserve the transport concrete error type.",
+    "All 19 test methods from the bound and unbound test files appeared across the two exact race logs, with no failed tests or race report.",
+    "Root integrated validation and native acceptance are separate. No new native run or account/controller operation was performed by this review."
+  ],
+  "findings": [],
+  "production_edits_by_reviewer": []
+}

@@ -1250,12 +1250,48 @@ func TestWolvesGambitCheckpointWholeWriteThenReceivedSeedAndFreshSparseTerminal(
 		t.Fatal("post-checkpoint Started demand lost its delivered cold identity", demand)
 	}
 	before := maps.Clone(core.MissionAuthority)
-	terminal := NewSelectedAccountRequest(primary.serviceToken, SAKind06, fixture["current-terminal-sparse"], 0)
+	capturedTerminal := fixture["current-terminal-sparse"]
+	capturedUpdate, err := DecodeStorySense(capturedTerminal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// This independent capture belongs to membership-load epoch8. Translate
+	// only that envelope byte to this trial's actually delivered epoch; the
+	// squad generation, quota, sequences and every native record stay intact.
+	loadEpoch := primary.restorationWire().sensorEpoch
+	if byte(capturedUpdate.Prefix>>1) == loadEpoch {
+		t.Fatal("captured terminal no longer supplies a stale load-epoch control")
+	}
+	var currentWriter SchemaBitWriter
+	currentWriter.WriteBit(bitAt(capturedTerminal, 0) != 0)
+	currentWriter.WriteUint(uint64(loadEpoch), 8)
+	for bit := 9; bit < len(capturedTerminal)*8; bit++ {
+		currentWriter.WriteBit(bitAt(capturedTerminal, bit) != 0)
+	}
+	currentTerminal := currentWriter.Bytes()
+	currentUpdate, err := DecodeStorySense(currentTerminal)
+	if err != nil || len(currentUpdate.Records) != len(capturedUpdate.Records) || byte(currentUpdate.Prefix>>1) != loadEpoch {
+		t.Fatal("current terminal load-epoch translation changed framing", err)
+	}
+	for i, original := range capturedUpdate.Records {
+		translated := currentUpdate.Records[i]
+		translated.LoadEpoch = original.LoadEpoch
+		if !reflect.DeepEqual(translated, original) {
+			t.Fatal("load-epoch translation changed a native terminal record", i)
+		}
+	}
+	terminal := NewSelectedAccountRequest(primary.serviceToken, SAKind06, currentTerminal, 0)
 	advance(terminal)
 	if len(core.squadGenerationProofs) != 0 || len(a.game.Snapshot().State["squads"].(map[string]any)) != 0 {
 		t.Fatal("checkpoint terminal borrowed its generation before the received native seed")
 	}
 	advance(wolvesGambitGenerationSense(t, primary, &generation, 1, 0))
+	seededRevision := a.game.Snapshot().Revision
+	seededSense := core.Senses[key]
+	advance(NewSelectedAccountRequest(primary.serviceToken, SAKind06, capturedTerminal, 0))
+	if a.game.Snapshot().Revision != seededRevision || !reflect.DeepEqual(core.Senses[key], seededSense) {
+		t.Fatal("stale captured load epoch changed the freshly seeded cohort")
+	}
 	advance(terminal)
 	squads := a.game.Snapshot().State["squads"].(map[string]any)
 	intro, ok := squads["sq_intro_cap"].(map[string]any)

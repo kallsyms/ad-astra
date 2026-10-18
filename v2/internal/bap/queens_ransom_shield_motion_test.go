@@ -95,8 +95,24 @@ func TestQueensRansomEarnedShieldMatchesWholePrivateB1Effect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(commands, wanted) {
-		t.Fatal("normal earned ascent differs from complete private B1 effect", commands, wanted)
+	// The original B1 trial retained a live enabled console. A fresh checkpoint
+	// must additionally reconstruct that entity; all seven original motion,
+	// power and trigger effects remain identical to the independent fixture.
+	var originalEffects []storySensorCommand
+	enables := 0
+	for _, command := range commands {
+		if command.Registry == queensRansomLower && command.Name == "pf_tower_elevator._object" && command.Family == 4 && command.State != nil {
+			state, ok := command.State.(ObjectInitialState)
+			if !ok || !state.Enabled || command.DeviceTargets != nil {
+				t.Fatal("checkpoint enable changed console authority", command)
+			}
+			enables++
+			continue
+		}
+		originalEffects = append(originalEffects, command)
+	}
+	if enables != 1 || !reflect.DeepEqual(originalEffects, wanted) {
+		t.Fatal("earned ascent changed the original complete B1 effects", enables, originalEffects, wanted)
 	}
 }
 

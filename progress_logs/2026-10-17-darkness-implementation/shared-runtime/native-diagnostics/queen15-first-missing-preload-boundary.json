@@ -1,0 +1,573 @@
+{
+  "status": "bounded first-missing-output join; runtime discriminator under exact-tail investigation by VM",
+  "source_prefix_sha256": "73a365dbc54db655fe983417b302f86e19987f527e22b1743f743c11a503948d",
+  "source_bytes": 1158573,
+  "derived_metadata_sha256": "c1316fd6f03953741a17ed337b65100b6e7369a8298b1f05187a2e195b3d2a63",
+  "decoder_errors": [],
+  "consistent_database_sha256": "a95bd3d03ea199bf414c6693fb7c547d5d08d89ff4aaf0374f1a4ce0a63a80bb",
+  "immutable_source_archive_sha256": "fc4c7e68ecd2002330e3a6c33bede329bece51ee67acfe35be4e8e6109021731",
+  "immutable_source_leaf_hashes": {
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": "a13fee0317ab2b5c4bd8e15968fc0d825c4f7d4e3f2b64b414c762af13882210",
+    "v2/internal/bap/checkpoint_auxiliary_requested.go": "c0b5663f0e873ea2f040765502fc4a34444861583c0cb5d012328391b42e466d",
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+    "v2/internal/bap/checkpoint_session.go": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+    "v2/internal/bap/server.go": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+    "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2"
+  },
+  "primary_acquisition": {
+    "slot": 4,
+    "enabled": true,
+    "generation": 2,
+    "matches_primary_join_hardware": true
+  },
+  "join_hardware_equal_for_three_streams": true,
+  "selected_structural_events": [
+    {
+      "unknown_header": null,
+      "conn": 1,
+      "frame": 1838,
+      "time": 1792264532.670497,
+      "direction": "S",
+      "kind": "05",
+      "body_bytes": 42,
+      "body_sha256": "155b58ec0f99931440b0911c842619cf6bdd55c1c48f8106be490974924b5923",
+      "sensors": {
+        "epoch": 0,
+        "stream_start": false,
+        "sequence": 4863,
+        "records": 1,
+        "owners": [],
+        "controls": [
+          {
+            "family": 34,
+            "key": "4786c0e0",
+            "index": 1,
+            "state": {
+              "restricted": false,
+              "boolean1": true,
+              "enum": 0,
+              "timer_running": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "unknown_header": null,
+      "conn": 1,
+      "frame": 1840,
+      "time": 1792264532.6725955,
+      "direction": "S",
+      "kind": "05",
+      "body_bytes": 5057,
+      "body_sha256": "66cfc80db1a5d72e341089556010df19c83c4b212a70ac07dd3d7281ba252d9c",
+      "sensors": {
+        "epoch": 1,
+        "stream_start": true,
+        "sequence": 4864,
+        "records": 60,
+        "owners": [],
+        "controls": [
+          {
+            "family": 34,
+            "key": "4786c0e0",
+            "index": 1,
+            "state": {
+              "restricted": false,
+              "boolean1": false,
+              "enum": 0,
+              "timer_running": false
+            }
+          },
+          {
+            "family": 16,
+            "key": "4786c0e0",
+            "index": 3,
+            "state": {
+              "phase": 0,
+              "unknown01": -1,
+              "unknown02": true,
+              "phase_index": 0,
+              "phase_hash": "e26ffdae",
+              "map_bubble": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1847,
+      "time": 1792264532.9789279,
+      "direction": "C",
+      "kind": "20",
+      "body_bytes": 1537,
+      "body_sha256": "7c7bac079c5cb4e2927eefa9e3eb49fb935b7e8705f6719de3613feb345838db",
+      "source_slot": 4,
+      "mask_sha256": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+      "mask_popcount": 0
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1850,
+      "time": 1792264532.9828346,
+      "direction": "C",
+      "kind": "20",
+      "body_bytes": 1537,
+      "body_sha256": "b00c157be2ecf7815f957ec97e33c19c3fcbf86ec9f35c6ec0924fa2a993142a",
+      "source_slot": 4,
+      "mask_sha256": "cb1ffe8afd03e2356cf068a225c718820ee53c640c2447a8038207682d4efa84",
+      "mask_popcount": 29
+    },
+    {
+      "unknown_header": null,
+      "conn": 3,
+      "frame": 1853,
+      "time": 1792264532.9841073,
+      "direction": "S",
+      "kind": "17",
+      "body_bytes": 1538,
+      "body_sha256": "1f77399106e7f126f9a74a38333f771478197d7d229569106576e5104b0a80ee",
+      "entity_epoch": 1,
+      "raw_kind": 5,
+      "mask_sha256": "cb1ffe8afd03e2356cf068a225c718820ee53c640c2447a8038207682d4efa84",
+      "mask_popcount": 29
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1854,
+      "time": 1792264532.9841847,
+      "direction": "C",
+      "kind": "19",
+      "body_bytes": 1538,
+      "body_sha256": "04d0b9081e03acffd28f04150f1de233b199e9a8bc8a9880d4671648bf4022f7",
+      "source_slot": 4,
+      "raw_kind": 4,
+      "mask_sha256": "64f2009c7f62d25d332b9588f903dc6c61f5e54111832177e803c95d596aa0c5",
+      "mask_popcount": 28
+    },
+    {
+      "unknown_header": null,
+      "conn": 3,
+      "frame": 1855,
+      "time": 1792264532.9852145,
+      "direction": "S",
+      "kind": "17",
+      "body_bytes": 1538,
+      "body_sha256": "afa2774caa095c3334110c3110d4c4e6bbe1aec7faa27703aff3f8970285cc3a",
+      "entity_epoch": 1,
+      "raw_kind": 5,
+      "mask_sha256": "64f2009c7f62d25d332b9588f903dc6c61f5e54111832177e803c95d596aa0c5",
+      "mask_popcount": 28
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1858,
+      "time": 1792264533.012263,
+      "direction": "C",
+      "kind": "0e",
+      "body_bytes": 20,
+      "body_sha256": "ca722993df07ab43070e83ab3110bebd43416282bafa1006c727daebe7552aaf"
+    },
+    {
+      "unknown_header": null,
+      "conn": 3,
+      "frame": 1861,
+      "time": 1792264533.0135489,
+      "direction": "S",
+      "kind": "05",
+      "body_bytes": 47,
+      "body_sha256": "1b149a70f8575cfe48e433da19959df6905b2570e46a1e36fee0825632965118",
+      "sensors": {
+        "epoch": 0,
+        "stream_start": false,
+        "sequence": 2275,
+        "records": 0,
+        "owners": [
+          {
+            "slot": 4,
+            "enabled": false,
+            "generation": null,
+            "ready": false,
+            "owner_present": false
+          }
+        ]
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1863,
+      "time": 1792264533.013651,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 23,
+      "body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb",
+      "authority": {
+        "requested": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 0,
+            "record_bytes": 0,
+            "owner_connection": null,
+            "owner_present": false
+          }
+        },
+        "flags": 6
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1867,
+      "time": 1792264533.0781431,
+      "direction": "C",
+      "kind": "1a",
+      "body_bytes": 1537,
+      "body_sha256": "95d76113582fefffd37057d6dc4aba7770419a219f4f2ca3998bb308d21b476c",
+      "raw_kind": 5,
+      "mask_sha256": "cb1ffe8afd03e2356cf068a225c718820ee53c640c2447a8038207682d4efa84",
+      "mask_popcount": 29
+    },
+    {
+      "unknown_header": null,
+      "conn": 3,
+      "frame": 1868,
+      "time": 1792264533.0795937,
+      "direction": "S",
+      "kind": "18",
+      "body_bytes": 1538,
+      "body_sha256": "5bc88a14deac6b44576c1509635384794078290201bc031d9367abcfe84eca86",
+      "raw_kind": 5,
+      "entity_epoch": 2,
+      "mask_sha256": "cb1ffe8afd03e2356cf068a225c718820ee53c640c2447a8038207682d4efa84",
+      "mask_popcount": 29
+    },
+    {
+      "unknown_header": 0,
+      "conn": 3,
+      "frame": 1869,
+      "time": 1792264533.079678,
+      "direction": "C",
+      "kind": "1a",
+      "body_bytes": 1537,
+      "body_sha256": "4262b1ff33d004d10e7a33f6908f4c87b56c080bc7cadc22ba3fbc9ce1f88a51",
+      "raw_kind": 5,
+      "mask_sha256": "64f2009c7f62d25d332b9588f903dc6c61f5e54111832177e803c95d596aa0c5",
+      "mask_popcount": 28
+    },
+    {
+      "unknown_header": null,
+      "conn": 3,
+      "frame": 1870,
+      "time": 1792264533.080839,
+      "direction": "S",
+      "kind": "18",
+      "body_bytes": 1538,
+      "body_sha256": "6fc41addd3b791916e82cf3effd57c3ace01cf66695c0dd7449f12723bf39700",
+      "raw_kind": 5,
+      "entity_epoch": 3,
+      "mask_sha256": "64f2009c7f62d25d332b9588f903dc6c61f5e54111832177e803c95d596aa0c5",
+      "mask_popcount": 28
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1873,
+      "time": 1792264533.242496,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 39,
+      "body_sha256": "49a612fc0266888611fc7cecaed9ffe8670f0f38a786bee0028d90aef525a7ba",
+      "authority": {
+        "requested": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 0,
+            "record_bytes": 0,
+            "owner_connection": null,
+            "owner_present": false
+          }
+        },
+        "flags": 6,
+        "reset": {
+          "phase": 2,
+          "unknown01": 1,
+          "start_tick_wire": 2147492692
+        },
+        "goal": {
+          "phase": 2,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147492692
+        }
+      }
+    },
+    {
+      "unknown_header": null,
+      "conn": 1,
+      "frame": 1874,
+      "time": 1792264533.2452812,
+      "direction": "S",
+      "kind": "05",
+      "body_bytes": 47,
+      "body_sha256": "d4876337a7aff311139010495f6c2139bdefbeb474bc9f1cfea44f016d2c2318",
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "sequence": 4869,
+        "records": 0,
+        "owners": [
+          {
+            "slot": 4,
+            "enabled": false,
+            "generation": null,
+            "ready": false,
+            "owner_present": false
+          }
+        ]
+      }
+    },
+    {
+      "unknown_header": null,
+      "conn": 1,
+      "frame": 1876,
+      "time": 1792264533.2453542,
+      "direction": "S",
+      "kind": "18",
+      "body_bytes": 1538,
+      "body_sha256": "1aabca6bd5dab4c181caa90fcdd8dc88250beef66c386b1375dc7a52a58e3326",
+      "raw_kind": 2,
+      "entity_epoch": 1,
+      "mask_sha256": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+      "mask_popcount": 0
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1877,
+      "time": 1792264533.2454703,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 111,
+      "body_sha256": "5d96ccb9cf620b57f0789a14f0948a646f22ce85f14bf23cbda2f824d5c5df04",
+      "authority": {
+        "current": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 2,
+            "record_bytes": 78,
+            "owner_connection": 3,
+            "owner_present": true
+          }
+        },
+        "goal": {
+          "phase": 3,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147492692
+        }
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1878,
+      "time": 1792264533.250296,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 36,
+      "body_sha256": "4502421124d004de37354b3da2095e03aefb3007a98e38d9c88aa7c799d8c48a",
+      "authority": {
+        "identity_fields": [
+          4
+        ],
+        "current": {
+          "ordinal": -1,
+          "hash": "811c9dc5",
+          "index": -1,
+          "kind": 0,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 0,
+            "record_bytes": 0,
+            "owner_connection": null,
+            "owner_present": false
+          }
+        },
+        "reset": {
+          "phase": 3,
+          "unknown01": 1,
+          "start_tick_wire": 2147492692
+        }
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1879,
+      "time": 1792264533.2514286,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 3,
+      "body_sha256": "ea884df52fb9c5e726fefbfbef98623ad20cb0a3339fdd108be163cf4f248833",
+      "authority": {
+        "other_flags": 1
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1884,
+      "time": 1792264535.9758599,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 6,
+      "body_sha256": "372f7f70b323c1e50c1ea2c084029592991b123e0d4ab9e02bff284eabb63e7a",
+      "authority": {
+        "reset": {
+          "phase": 4,
+          "unknown01": 1,
+          "start_tick_wire": 2147492692
+        }
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1890,
+      "time": 1792264539.2418292,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 2,
+      "body_sha256": "34f9a72baa01ef3aab223cc9a2f6b4c02aff6884338c0a234f7cc7b84a4b3df8",
+      "authority": {
+        "state": 3
+      }
+    },
+    {
+      "unknown_header": null,
+      "conn": 1,
+      "frame": 1893,
+      "time": 1792264539.244509,
+      "direction": "S",
+      "kind": "05",
+      "body_bytes": 49,
+      "body_sha256": "9e88895bcd43f4659a0de6f3d3a096d05533a2eddeb6441f5488273e10336bfe",
+      "sensors": {
+        "epoch": 1,
+        "stream_start": false,
+        "sequence": 4929,
+        "records": 0,
+        "owners": [
+          {
+            "slot": 4,
+            "enabled": true,
+            "generation": 2,
+            "ready": false,
+            "owner_present": true
+          }
+        ]
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1898,
+      "time": 1792264539.5784204,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 22,
+      "body_sha256": "8e4568243176d5840ed7449f89d0eafc06a5f7e187b39f3f3f361c0b39a1400c",
+      "authority": {
+        "requested": {
+          "ordinal": 32,
+          "hash": "ee9a1f90",
+          "index": 32,
+          "kind": 1,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 1,
+            "record_bytes": 0,
+            "owner_connection": null,
+            "owner_present": false
+          }
+        }
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1900,
+      "time": 1792264539.5799866,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 12,
+      "body_sha256": "36851467da1d153fe5b2db016e032f0f93f6fb7ed036311074f525aff72e4639",
+      "authority": {
+        "goal": {
+          "phase": 0,
+          "unknown00": 1,
+          "index": 32,
+          "hash": "ee9a1f90",
+          "start_tick_wire": 2147492692
+        }
+      }
+    },
+    {
+      "unknown_header": 0,
+      "conn": 1,
+      "frame": 1905,
+      "time": 1792264544.2090712,
+      "direction": "C",
+      "kind": "15",
+      "body_bytes": 2,
+      "body_sha256": "e3c522983b8b9bd78652ebb45eb2a12082cb755f9956e9fb602f9118682948e8",
+      "authority": {
+        "state": 4
+      }
+    }
+  ],
+  "source3_server_frames_after_final_old_claim_ack": [],
+  "findings": [
+    "Both exact delivered old S17 contribution masks are acknowledged by source3 C1a and whole S18 at1868/entityepoch2 and1870/entityepoch3.",
+    "Source3 Requested32 frame1863 remains without a subsequent source preload through frozen prefix.",
+    "Primary State3 frame1890 causes whole epoch1/map4 acquisition frame1893 with generation2 and own authenticated HardwareID.",
+    "Primary later Requested32/Goal0/State4 frames1898/1900/1905 do not include final Current/State5 or fresh epoch1 player readiness.",
+    "Main Director frames1857/1864 are LaunchGate subtype3;1895 onward are PeerReservation subtype1, not a new DirectorSelection."
+  ],
+  "source_path_review": [
+    "Outer successful selected-account requests invoke the retained Requested resumer after handler activity locks unwind.",
+    "The resumer tests proof.live before primarySceneAcquired, and silently retires an invalid proof; wire absence alone cannot distinguish this from acquisition false.",
+    "The current passing captured fixture arms through real prepareArm/installArm; no explicit ownership=nil override was found in its factory.",
+    "Accessor predicates not provable solely from wire: retained pending identity/live ownership, exact whole-write acquired marker, c.pending completion, recipient identity."
+  ],
+  "limits": [
+    "No runtime fields or final error cause inferred from wire alone.",
+    "No source edits, client inputs, new native run, or duplicate tests performed.",
+    "No service/session token, private descriptor, RPCN authentication material, or raw envelope retained in this receipt."
+  ]
+}

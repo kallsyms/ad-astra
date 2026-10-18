@@ -29,9 +29,14 @@ func queensRansomTimedBlockInitial(scene packageSceneDefinition) []namedSensorIn
 }
 
 func queensRansomTimedBlockCommands(snapshot map[string]any) []storySensorCommand {
-	if snapshot["scene"] != "terminus" || snapshot["phase"] != "chasm" ||
+	if snapshot["scene"] != "terminus" || snapshot["completed"] == true ||
 		snapshot["lowerCleared"] != true || snapshot["liftActivated"] != true ||
-		snapshot["ascended"] != true || snapshot["chasmCrossed"] == true {
+		snapshot["ascended"] != true {
+		return nil
+	}
+	switch snapshot["phase"] {
+	case "chasm", "upper-clear", "boss-approach", "servitors", "damage-skolas", "capture":
+	default:
 		return nil
 	}
 	var commands []storySensorCommand
@@ -39,6 +44,8 @@ func queensRansomTimedBlockCommands(snapshot map[string]any) []storySensorComman
 		// These source placements have no external initialization arguments.
 		// Construct their native templates, preserving the authored component
 		// relationships. Do not force motion, power, or a server timer cycle.
+		// They remain earned after crossing, so a fresh later checkpoint must
+		// retain the path instead of reverting these controllers to disabled.
 		commands = append(commands, storySensorCommand{
 			Role: 1, Registry: queensRansomTimedBlocks, Name: name, Family: 4,
 			State: ObjectInitialState{Enabled: true},

@@ -1,0 +1,20 @@
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.Address;
+import ghidra.program.model.listing.Instruction;
+import ghidra.program.model.listing.Function;
+import ghidra.program.model.scalar.Scalar;
+public class GhidraBoundedFlagWriters extends GhidraScript {
+ public void run() throws Exception {
+  if (!isRunningHeadless()) throw new IllegalStateException("headless only");
+  Address start=toAddr(0x00350000L),end=toAddr(0x00356000L);
+  println("program="+currentProgram.getName()+" sha256="+currentProgram.getExecutableSHA256());
+  for(Address cursor=start;cursor.compareTo(end)<0;cursor=cursor.add(4))if(getInstructionAt(cursor)==null)disassemble(cursor);
+  Instruction first=currentProgram.getListing().getInstructionAt(start);
+  if(first==null)first=currentProgram.getListing().getInstructionAfter(start);
+  for (Instruction i=first;i!=null&&i.getAddress().compareTo(end)<0;i=i.getNext()) {
+   boolean match=false;
+   for(int op=0;op<i.getNumOperands();op++)for(Object o:i.getOpObjects(op))if(o instanceof Scalar){long v=((Scalar)o).getUnsignedValue();if(v==0x1d0L||v==0x1d1L||v==0x140L)match=true;}
+   if(match){Function f=getFunctionContaining(i.getAddress());println(i.getAddress()+" "+i+" function="+(f==null?"none":f.getEntryPoint()+" "+f.getName()));}
+  }
+ }
+}

@@ -1,0 +1,140 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"testing"
+	"time"
+)
+
+// Private review only: supply production state cleanup after the expected
+// foreign-context error instead of letting a direct handler replay keep a
+// transport alive that the production serve loop closes.
+func TestQueen15IndependentContextClose(t *testing.T) {
+	for _, cleanup := range []bool{false, true} {
+		t.Run(fmt.Sprintf("cleanup_%t", cleanup), func(t *testing.T) {
+			trial, contextSource := queenSourceReleaseTrial(t, true)
+			raw, err := os.ReadFile("testdata/queen15-private-full-selected-tail.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var records []struct {
+				queenClaimPacket
+				CurrentRole int    `json:"current_peer_owner_role"`
+				Header      uint32 `json:"unknown_header"`
+			}
+			if err := json.Unmarshal(raw, &records); err != nil {
+				t.Fatal(err)
+			}
+			sources := map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}
+			for _, record := range records {
+				packet := record.queenClaimPacket
+				if sources[packet.Connection].closed.Load() {
+					continue
+				}
+				packet.CurrentOwner = record.CurrentRole
+				if record.CurrentRole != 0 {
+					body, err := hex.DecodeString(packet.BodyHex)
+					if err != nil {
+						t.Fatal(err)
+					}
+					delta, ok := decodeWorldAuthority(body)
+					if !ok || delta.Current == nil || delta.Current.Peer == nil {
+						t.Fatal("private peer context")
+					}
+					delta.Current.Peer.Owner = 0
+					delta.Current.Peer.Record = make([]byte, len(delta.Current.Peer.Record))
+					var writer SchemaBitWriter
+					writer.WriteBit(true)
+					writeWorldDelta(&writer, delta)
+					packet.BodyHex = hex.EncodeToString(writer.Bytes())
+					packet.BodySHA = fmt.Sprintf("%x", sha256.Sum256(writer.Bytes()))
+				}
+				if record.Header != 0 {
+					t.Fatal("unexpected header")
+				}
+				req := packet.request(t, sources)
+				err := sources[packet.Connection].handleSelectedAccount(sources[packet.Connection].lifetime, Plaintext{Payload: req.Marshal()})
+				if err != nil {
+					if packet.Connection != 2 || (packet.Frame != 1848 && packet.Frame != 1871) {
+						t.Fatal(packet.Frame, err)
+					}
+					if cleanup {
+						contextSource.closed.Store(true)
+						contextSource.mu.Lock()
+						contextSource.stopSensorIdle()
+						if core := contextSource.selectedCore; core != nil {
+							core.Publication.stopScheduling()
+						}
+						contextSource.mu.Unlock()
+						contextSource.closeMissionCheckpoint(nil)
+						contextSource.closeFireteamTarget()
+						contextSource.server.Registry.matchmaker.remove(contextSource)
+						contextSource.closeTowerGeneration()
+						contextSource.server.Registry.unregister(contextSource.id)
+					}
+				}
+			}
+			deadline := time.Now().Add(2 * time.Second)
+			for time.Now().Before(deadline) {
+				trial.activity.mu.Lock()
+				proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
+				written := proof.requested != nil && proof.requested.prepared != nil && proof.requested.prepared.written
+				trial.activity.mu.Unlock()
+				if written {
+					return
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			t.Fatal("source preload absent after context close")
+		})
+	}
+}
+
+func TestQueenNativeSourceEOFBeforeAcquire(t *testing.T) {
+	trial, pending := queenContinuationBeforeAcquire(t)
+	source := trial.world
+	trial.activity.mu.Lock()
+	state, serial := trial.activity.checkpoint.state, trial.activity.checkpoint.serial
+	proof := trial.activity.checkpoint.auxiliaryReloads[source]
+	trial.activity.mu.Unlock()
+	if proof.socket != 0 || proof.withdrawal == nil || !proof.withdrawal.written {
+		t.Fatal("fixture lacks the actual unbound withdrawn manager")
+	}
+	if expiry := source.captureCheckpointAuxiliaryExpiry(source.lifetime, io.EOF); expiry != nil {
+		t.Fatal("unbound source unexpectedly earned authored-socket replacement authority")
+	}
+	// Mirror the production state-affecting close ordering. Its test writer has
+	// its own lifetime and is retired by the existing test cleanup.
+	source.closed.Store(true)
+	source.mu.Lock()
+	source.stopSensorIdle()
+	if source.selectedCore != nil {
+		source.selectedCore.Publication.stopScheduling()
+	}
+	source.mu.Unlock()
+	source.closeMissionCheckpoint(nil)
+	source.closeFireteamTarget()
+	source.server.Registry.matchmaker.remove(source)
+	source.closeTowerGeneration()
+	source.server.Registry.unregister(source.id)
+	trial.activity.mu.Lock()
+	if trial.activity.checkpoint.state != state || trial.activity.checkpoint.serial != serial {
+		trial.activity.mu.Unlock()
+		t.Fatal("unbound source EOF canceled the primary checkpoint")
+	}
+	trial.activity.mu.Unlock()
+	queenContinuationAcquire(t, trial)
+	trial.activity.mu.Lock()
+	_, retained := trial.activity.checkpoint.auxiliaryReloads[source]
+	trial.activity.mu.Unlock()
+	source.mu.Lock()
+	defer source.mu.Unlock()
+	if retained || !pending.retired.Load() || pending.prepared != nil || source.selectedCore.Publication.continuation != nil {
+		t.Fatal("closed source retained an output obligation after actual primary acquisition")
+	}
+}

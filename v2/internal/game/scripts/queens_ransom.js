@@ -133,8 +133,33 @@
         ctx.state.scene = "";
     });
     ctx.on("combat.report", function(event) {
-        if (!ctx.state.completed && MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        // Old journals had no Queen's Ransom retry handler; their solo deaths
+        // must not gain new interruption behavior during replay.
+        if (event.checkpointWipe !== undefined && MissionCommon.isCheckpointWipe(event) &&
+            ((MissionCommon.checkpointScene(ctx.state, event) === "citadel" && ctx.state.phase === "approach") ||
+             (MissionCommon.checkpointScene(ctx.state, event) === "juncture" && ["approach", "lower-clear", "lift", "ascend"].indexOf(ctx.state.phase) >= 0) ||
+             (MissionCommon.checkpointScene(ctx.state, event) === "terminus" && ctx.state.liftActivated &&
+              ["ascend", "chasm", "upper-clear", "boss-approach", "servitors", "damage-skolas", "capture"].indexOf(ctx.state.phase) >= 0)))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        common.retry(ctx.state);
+        restore();
+    });
+    ctx.on("player.respawned", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        common.restartObservations(ctx.state);
+        restore();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

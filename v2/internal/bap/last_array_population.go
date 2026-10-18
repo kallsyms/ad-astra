@@ -24,11 +24,48 @@ var lastArrayEncounters = map[string]missionEncounter{
 	}},
 }
 
+// The ordinary Lunar upper skirmish is described before Skywatch recovery.
+// Its seven controllers and normal candidate categories are installed source.
+// One occurrence per category and row0 routing within each faction's local
+// firing areas are reconstruction; neither side becomes a mission kill gate.
+var lastArrayLunarEncounters = []missionEncounter{
+	{8, lastArrayUpper, "obj_dome_a_hive_m4", []missionEncounterGroup{
+		{"sq_hive_upper01", 4, 0, []int16{1}},
+		{"sq_hive_upper02", 4, 0, []int16{1}},
+		{"sq_hive_upper03", 4, 0, []int16{1}},
+	}},
+	{8, lastArrayUpper, "obj_dome_a_fallen_m4", []missionEncounterGroup{
+		{"sq_fallen_upper_front01", 4, 0, []int16{1}},
+		{"sq_fallen_upper_back01", 4, 0, []int16{1}},
+		{"sq_fallen_upper_sniper01", 4, 0, []int16{1}},
+		{"sq_fallen_upper_anchors01", 4, 0, []int16{1, 1}},
+	}},
+}
+
 func lastArrayPopulation(id string) ([]storySensorCommand, error) {
 	return lastArrayPopulationForState(id, nil)
 }
 
 func lastArrayPopulationForState(id string, state map[string]any) ([]storySensorCommand, error) {
+	if id == "lunar-skirmish" {
+		if state["scene"] != "lunar_upper" || state["ready"] != true || state["lunarReleased"] != true || state["completed"] == true {
+			return nil, nil
+		}
+		cleared, _ := state["optionalClears"].(map[string]any)
+		var commands []storySensorCommand
+		for _, encounter := range lastArrayLunarEncounters {
+			for _, group := range encounter.Groups {
+				cohort := encounter
+				cohort.Groups = []missionEncounterGroup{group}
+				batch, err := missionEncounterCommands("last-array", cohort, cleared[group.Name] == true)
+				if err != nil {
+					return nil, err
+				}
+				commands = append(commands, batch...)
+			}
+		}
+		return commands, nil
+	}
 	if encounter, ok := lastArrayEncounters[id]; ok {
 		commands, err := missionEncounterCommands("last-array", encounter, false)
 		if err != nil {

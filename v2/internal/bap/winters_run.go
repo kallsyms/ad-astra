@@ -28,14 +28,17 @@ func wintersRunActivityDefinition(node int16, level uint8) activityDefinition {
 	spec := wintersRunSpec()
 	return activityDefinition{
 		Kind: "winters-run", Catalog: "winters-run", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		RespawnRestriction: wintersRunRespawnRestrictionPolicy(false),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "venus_portal_2", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x3fdd058e, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"dock":  {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense", "travel"}},
-			"arena": {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_reinforcements", "summon", "aksor"}},
+			"winters_lair": {Scene: checkpointScenePolicy{Index: 184, Registry: wintersLair, EntryPhaseIndex: 0}, Phases: []string{"approach"}},
+			"ash_coves":    {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"travel"}},
+			"dock":         {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense", "travel"}},
+			"arena":        {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_reinforcements", "summon", "aksor"}},
 		}, 4*time.Second, wintersRunLifetime),
 	}
 }
@@ -149,18 +152,22 @@ func wintersRunTerminal(enabled bool) storySensorCommand {
 	return primarySensorCommand(wintersDock, "pf_door_terminal._object", 4, state)
 }
 
-func wintersRunEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+func wintersRunEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	switch command.Type {
 	case "objective.activate":
-		return wintersRunObjective(command.Objective)
+		return wintersRunObjectiveState(command.Objective, state)
 	case "encounter.activate":
-		return wintersRunPopulation(command.Objective)
+		return wintersRunPopulation(command.Objective, state)
 	default:
 		return nil, fmt.Errorf("unsupported Winter's Run projection %s/%s", command.Type, command.Objective)
 	}
 }
 
 func wintersRunObjective(id string) ([]storySensorCommand, error) {
+	return wintersRunObjectiveState(id, nil)
+}
+
+func wintersRunObjectiveState(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	type presentation struct {
 		id, name string
 		phase    int32
@@ -188,7 +195,11 @@ func wintersRunObjective(id string) ([]storySensorCommand, error) {
 		if objective.id == id {
 			found = true
 			state.Phase, state.Waypoints = 3, objectiveWaypoints(objective.waypoint)
-			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, wintersRunLifetime(objective.phase)))
+			life := wintersRunLifetime(objective.phase)
+			if id == "approach" && snapshot["scene"] == "winters_lair" {
+				life.MapBubble = 23
+			}
+			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, life))
 		}
 		commands = append(commands, primarySensorCommand(wintersMission, objective.name, 32, state))
 	}

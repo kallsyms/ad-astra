@@ -41,7 +41,8 @@ func wolvesGambitDefinition() activityDefinition {
 		InitialPhaseHash: wolvesGambitPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: wolvesGambitPhases[0],
 	}
 	d := activityDefinition{
-		Kind: "wolves-gambit", Catalog: "wolves-gambit", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: wolvesGambitRespawnRestriction},
+		Kind:               "wolves-gambit", Catalog: "wolves-gambit", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 22, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{

@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "evidence": "independent static review; tests authored/run by respective implementation owners, not this lane",
+  "source_cut": {
+    "v2/internal/bap/mission_respawn_restriction.go": "615d99aadb9616b54cc597e0d41c6ddc93176229819682f52f6bd594587bea2c",
+    "v2/internal/bap/mission_snapshot_publication.go": "9868bf2066ebd976d01313e4511379a16feb73e1690a2f4cb1773041fe1e2935",
+    "v2/internal/bap/story_delivery.go": "93850b14b41320953a3725b317110245c54d1b72a161ad12ea46ffa2195ffb4c",
+    "v2/internal/bap/mission_checkpoint_hooks.go": "b037d25d422e70d05499e06e922df4af07c76b6fe910efd3f43b8bfd655994df",
+    "v2/internal/bap/mission_darkness_runtime_test.go": "54321ad7e424bcee2d9fab3c979fec4a453ba4f4d24b9b92a6c9cece66374215",
+    "v2/internal/game/scripts/fallen_saber.js": "93fd987ba6c4bc77864ad7b9123ab8a8cb108614325e79c32b41d004a10253dd"
+  },
+  "findings": [
+    {
+      "id": "restriction-deferred-snapshot-owner-lost",
+      "priority": "P1",
+      "status": "reported to shared owner; fix pending",
+      "source": "v2/internal/bap/mission_respawn_restriction.go:319",
+      "sequence": [
+        "Managed B0 publication owns core.MissionPublishing.",
+        "An actual destination C06/refresh defers a follow-up sensor snapshot on that core.",
+        "Control whole write succeeds. flushRespawnRestriction clears a.respawnRestriction.",
+        "flushStorySnapshots prepares immutable owner.snapshot, clears deferred demand and fails its write.",
+        "core.MissionPublishing remains true, but owner pointer is no longer reachable from a.respawnRestriction or storyPending.",
+        "Future reconcile has no pending control and returns for publishing core; frozen snapshot cannot resume."
+      ],
+      "required_check": "Failed follow-up snapshot retry after successful control receipt, with unchanged frozen body and no permanently held publisher. Retire/requeue pending snapshot demand correctly on cancellation or scope replacement."
+    },
+    {
+      "id": "promoted-guest-slot1-next-death",
+      "priority": "P1",
+      "status": "source fixed and independent review closed; focused race/native receipts pending",
+      "source": "v2/internal/bap/mission_checkpoint_hooks.go:121",
+      "sequence": [
+        "Actual pair admitted in restricted scene.",
+        "Original host main leaves; guest is promoted without slot renumbering.",
+        "Received membership and native C0d release establish only guest slot1.",
+        "Guest actual next death must qualify its own checkpoint."
+      ],
+      "fix": "Use validated core.MissionGroupSlot bit and matching identity instead of hardcoded slot0. Keep pending/foreign reservations a veto.",
+      "regression": "TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot"
+    },
+    {
+      "id": "saber-uninterrupted-ordinary-respawn",
+      "priority": "P1 script invariant; current strike peer admission is solo",
+      "status": "reported to strike owner; fix pending",
+      "source": "v2/internal/game/scripts/fallen_saber.js:354",
+      "sequence": [
+        "Actual Warsat download/carry mechanics are live.",
+        "Modern checkpointWipe:false party death leaves shared interrupted=false.",
+        "Matching ordinary player.respawned unconditionally restarts observations/carry, pauses download and clears sequences."
+      ],
+      "capability_limit": "Current strike generic peer admission and matchmaker do not admit a second client. This is not a claim of reachable two-client strike play.",
+      "required_check": "Seeded active download/carry false-party death plus ordinary respawn preserves shared live state and pending output."
+    }
+  ],
+  "native_limits": [
+    "Already-dead split-map off must allow the previously installed delay then prove native request, ordinary resurrection and input recovery.",
+    "No native execution or host access performed by this reviewer."
+  ],
+  "followup_review_2026_10_17": {
+    "deferred_owner_same_control_retry": "Owner retention and actual successful-control/failed-followup immutable retry regression reviewed; concrete initial owner-loss branch fixed in current source.",
+    "remaining_lifecycle_case": "Same-core C08 changed Current sets ClientSceneInitialized=false at selected_account_core.go649, then sendOwnedPhaseScene defers initialization behind MissionPublishing. Early reconcile readiness return must not prevent stale pending-owner retirement and current initializer delivery. Actual transition regression requested from shared owner.",
+    "scope_test_limit": "Current added desired-policy-change test changes shared script scene while native Current remains64; this is not by itself a true native Current/replacement test.",
+    "death_during_publication_argument": {
+      "status": "bounded current-producer closure; no defect declared",
+      "path": "Authenticated attached death calls dispatchMissionDeathStatistics\u2192a.drain before checkpointDeathQualification. Failed live runtime outbox/control delivery returns before seen/dead mutation.",
+      "limitation": "Stats projection alone ignores MissionPublishing, so canonical statistics drain is not a universal helper barrier.",
+      "exhaustive_direct_projector_sites": "Current on/live effect and carry outputs are runtime outbox projectors. Direct non-outbox sites are startup/readmission, movie feedback/load, Wolves public preload, Dread managed-off interactions, and patrol. Their current phase/admission paths do not provide an eligible managed-on live counterexample. Shared owner independently confirmed search.",
+      "decision": "Retain MissionPublishing veto; do not broaden qualification or introduce replay based on a hypothetical producer. Revisit if a new on/live direct publisher is added."
+    },
+    "managed_forced_countdown": "Shared owner preserving prior B0 for managed forced-timeout countdown. Native00392820 copies B0 and Running/floats independently; no recovered renderer gate warrants a B0-on override. Actual emitted F34 timeout regression requested."
+  },
+  "final_source_closure_2026_10_17": {
+    "supersedes_prior_pending_status": true,
+    "status": "All actionable shared/survivor review findings closed in current source; implementation-owner final focused/race and root exact-tree validation receipts still separate. Native acceptance pending.",
+    "source_cut": {
+      "v2/internal/bap/mission_respawn_restriction.go": "8c053be077588b8d5e76e1b541da21ca3e159985c7f36a1e32c233127a156d8c",
+      "v2/internal/bap/activity_phase_scene.go": "fca487eff1daa9475786a5deffcbb34a3ab4cafdae67fbdfc2368067354bdbbb",
+      "v2/internal/bap/mission_checkpoint_hooks.go": "0910530f3fe8c0876279096d6e206917e6367a56afdd4bbf85c1ea5c28d7a029",
+      "v2/internal/bap/story_decode.go": "7d9006c93275655d40d12986524f02cff38288b3f97c153aaea2f5fbcc326c3a",
+      "v2/internal/bap/checkpoint_session.go": "ee734425ce35afbec5aef174557dcd0bda4e2499645ef6852e43338210f915b3",
+      "v2/internal/bap/mission_darkness_runtime_test.go": "fa491df84dabd13bcf5245fed99dd0301d78a9ce87a50cc25334d2f5b64e4f06",
+      "v2/internal/bap/shadow_call_checkpoint_native_test.go": "9830b4bbbcb7359090b3e43c8e13572fed9a387918a03dd682474df2ab2e8954",
+      "v2/internal/game/scripts/fallen_saber.js": "93fd987ba6c4bc77864ad7b9123ab8a8cb108614325e79c32b41d004a10253dd",
+      "v2/internal/game/strike_checkpoint_wipe_test.go": "c4782e93f6e83572c321aa816d3067fe4db2da26695d2c586055802d356eea15"
+    },
+    "closed_cases": [
+      "Successful control plus failed immutable follow-up snapshot retains reachable writer owner until all receipts complete.",
+      "Changed desired policy retires failed snapshot and retains same-current obligations with newer demand winning.",
+      "Actual changed Current retires old owner before uninitialized guard; accepted legacy and generic coupled demands are adopted into existing storyPending without another Current packet.",
+      "Retired old-scene snapshot replay is rejected at writer; auxiliary stream closure cannot cancel primary control/snapshot owner.",
+      "Ordinary phase path explicitly allocates demand before adopting ownership; no nil-demand dereference.",
+      "Fresh owned phase-scene receipt commits constructor readiness floor/latch metadata from its private build.",
+      "C06 prefix load epoch is assigned before F12/F1/F2 known-schema paths as well as F4; original nonzero native F12 regression reviewed.",
+      "Promoted guest exact nonzero slot masks/identity qualify next death only after received native reservation release.",
+      "Managed forced-timeout countdown preserves prior B0 while publishing Running timer; emitted captured-adapter test and next reconciliation reviewed.",
+      "SABER ordinary matching respawn requires actual interruption; seeded active mechanics false-party death/ordinary respawn and precommit cancellation preserve live state/output."
+    ],
+    "required_native_cases": [
+      "same-room survivor/no reset",
+      "both dead\u2192one shared retry only after both native fresh-readiness receipts",
+      "host leaves\u2192promoted guest real next-death recovery",
+      "already-dead old-map off\u2192prior delay expiration\u2192actual ordinary respawn/input recovery"
+    ],
+    "production_edits_by_reviewer": false
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "d1-readonly-wire-producer-join-v1",
+  "candidate": 20,
+  "status": "Read-only source/wire comparison complete; actual recovery remains FAIL and the next Ready correction is independently owned.",
+  "native_receipt": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate20-native.json",
+    "sha256": "3c1f332b0938839c6f9da038839eb82153f61615c1d5b1888ba11cd286ae2af6",
+    "bytes": 10197
+  },
+  "safe_order": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate20-order.json",
+    "sha256": "7f07d2a914d022f5ce5438d11113619b137d68bce3ac2c11b16d3480596d2329",
+    "bytes": 205655
+  },
+  "independent_typed_wire_comparison": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen20-membership-availability/wire-comparison.json",
+    "sha256": "2c023065f0a64fcbf7887aa97b2873020c571a1bb02a950afbe4f687e4445e55",
+    "bytes": 39487
+  },
+  "independent_native_consumer": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+    "sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593",
+    "bytes": 10102
+  },
+  "source_context": {
+    "final_manifest_sha256": "a3d71d2f5285177de48ea8d8e7d203b608ea8744cec9697f25a1ec50a0743f4b",
+    "method": "Hashes read from immutable20c source tar, not moving workspace source.",
+    "files": [
+      {
+        "path": "v2/internal/bap/checkpoint.go",
+        "sha256": "f554e508e59506d0ca5e345a67942b09ec8242986ec72544db9b9e0359318869"
+      },
+      {
+        "path": "v2/internal/bap/selected_account_core.go",
+        "sha256": "fe401f9ff07e6d553263c9b81cf2d5872178d7a8351742432e267863d25d664d"
+      },
+      {
+        "path": "v2/internal/bap/checkpoint_public_peer.go",
+        "sha256": "101f37efe0042296ba46fb130a1d90b634a530d9f7747c018a44fceb4905ecd1"
+      },
+      {
+        "path": "v2/internal/bap/public_world_peers.go",
+        "sha256": "545bfe65c3e0fb296f6bb1740709ba8ab88af804dfccd5d8a902d5f3e90f55b7"
+      },
+      {
+        "path": "v2/internal/bap/peer_publication.go",
+        "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23"
+      },
+      {
+        "path": "v2/internal/bap/public_peers.go",
+        "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+      }
+    ]
+  },
+  "concrete_wire_producers": [
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "scope": "Ordinary C15 handling",
+      "finding": "Received authority merges into selected membership. Existing selected-account publication stages the resulting delta; coupled immediate rows explicitly include SAReplicateMembership (S0b). This is a concrete outgoing membership writer, separate from publicPeers metadata."
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "scope": "Established checkpoint sparse State/Requested echo, plan.membership",
+      "finding": "Sparse zero-action controls still append a real S0b membership action. Actual RequestedRole1_1753 therefore correctly echoes in S0b1754. The checkpoint member Ready value is changed only when membership receives a nonnil ready argument; sparse echo retains the prior member value."
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_public_peer.go",
+      "scope": "New public target effect",
+      "finding": "After matching whole target receipt and primarySceneAcquired, effect calls publishGeneratedWorldPeerLocked for only received Requested. This establishes scoped metadata parity; the call itself is not an S0b writer."
+    },
+    {
+      "path": "v2/internal/bap/public_world_peers.go",
+      "scope": "publishGeneratedWorldPeerLocked",
+      "finding": "Updates main.publicPeers and optional peer admission metadata, with no direct BAP enqueue in this function."
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "scope": "publishOwnedClientPeer; bounded consumer search",
+      "finding": "Sets Registry peerPublication.Admission. Repository Go call-site search found worldMissionClientPeerRecordSnapshot and ownedPeerWorld consumers only in tests. This bounded absence is not a claim that every world-host metadata effect is globally inert."
+    },
+    {
+      "path": "v2/internal/bap/public_peers.go",
+      "scope": "sendPublicPeerResources",
+      "finding": "Concrete public resource writer reads cached publicResources/publicJoinState. It does not directly serialize main.publicPeers or the above peer-record snapshot getter."
+    }
+  ],
+  "actual_output_comparison": {
+    "identical_input": "Initial C15_589 and reset C15_1753 Requested32/ee9a1f90/Kind1/Mode0 PeerRole1 bodies are byte-identical.",
+    "normal": "Actual State3_612 -> S0b613 target32 Ready=true -> native descriptor622 -> fresh world C03_636. Later owner3_654/Role2_667.",
+    "reset": "Actual State3_1745 -> whole acquire1746..1749 target32 Ready=false; RequestedRole1_1753 echoesRole1 in S0b1754; State4_1760 -> S0b1761 stillReady=false. An earlier descriptor remains present.",
+    "native_join": "Independent native consumer joins received matching member Ready into existing fallback/scheduler/slot-creator chain. Packet Peer.Role and internal native domain/bank are not equated.",
+    "late_reconnect": "C03_1950 reuses primary1 service and complete Join identity, with no new ID6/7. No distinct fresh world32 service is evidenced."
+  },
+  "limits": [
+    "No live creator hit, native outer flags/mode/slot-state sample is available; Ready discrepancy is a grounded input difference, not a sole-cause or accepted-recovery claim.",
+    "No additional native run, account login, process action or production edit was performed for this join.",
+    "All old source3 claim S18 receipts are present; its expected100ms expiry occurs before primary acquire, so old-socket preload is not an acceptance requirement."
+  ]
+}

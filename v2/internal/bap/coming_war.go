@@ -53,10 +53,27 @@ func comingWarDefinition() activityDefinition {
 				ActivityVariable{Key: 0x2d5bb36e, Value: &ActivityVariableValue{Schema: activityVariableInteger, Integer: 0}},
 				ActivityVariable{Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4}}),
 		},
+		RespawnRestriction: comingWarRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(comingWarSelection, map[string]checkpointEncounter{
-			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"survive"}},
+			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"investigate", "survive"}},
 		}, 4*time.Second, comingWarLifetime),
 	}
+}
+
+// Normal level25 retail tonza33IBEU enters Skyburner Keep / Darkness Zone
+// at176s, before investigation and the reveal. After Syrok,370s shows the
+// ordinary Keep location subtitle and the escape HUD loses its skull marker.
+func comingWarRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || view.SceneIndex != 8 {
+			return -1, false
+		}
+		if state["phase"] == "investigate" || state["phase"] == "survive" && state["investigated"] == true {
+			return 8, true
+		}
+		return -1, false
+	}}
 }
 
 func comingWarSpec() authoredStrikeSpec {

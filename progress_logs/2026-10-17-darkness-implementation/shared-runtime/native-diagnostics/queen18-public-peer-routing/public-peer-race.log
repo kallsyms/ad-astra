@@ -1,0 +1,57 @@
+=== RUN   TestCheckpointPublicPeerOneShotWaitsForActualAcquisition
+2026/10/17 22:06:16 INFO mission instance created instance_id=queens-ransom-f2ebc3726287d4423ed6d3b1cee13fd1 owner=rpcn-3b8b6fb8df4eea18e7b9da26ec71d478/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerOneShotWaitsForActualAcquisition (15.62s)
+=== RUN   TestCheckpointPublicPeerOrdinaryAndArmedRequested
+=== RUN   TestCheckpointPublicPeerOrdinaryAndArmedRequested/ordinary
+2026/10/17 22:06:20 INFO mission instance created instance_id=queens-ransom-72c49d574939e35f274a17a452847739 owner=rpcn-6ef565539539255fd7e897d818abefda/character-200000000ef38648
+=== RUN   TestCheckpointPublicPeerOrdinaryAndArmedRequested/armed
+2026/10/17 22:06:22 INFO mission instance created instance_id=queens-ransom-5f2e24a437452ad3e89f191ec5f9ba95 owner=rpcn-dde2cc64fe81bcc3873b1be6a1693331/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerOrdinaryAndArmedRequested (3.66s)
+    --- PASS: TestCheckpointPublicPeerOrdinaryAndArmedRequested/ordinary (1.59s)
+    --- PASS: TestCheckpointPublicPeerOrdinaryAndArmedRequested/armed (2.07s)
+=== RUN   TestCheckpointPublicPeerBusyActivityRetainsWake
+2026/10/17 22:06:24 INFO mission instance created instance_id=queens-ransom-8e472ef6d8af2e907ccc8b6d2cd21a33 owner=rpcn-7cc8c08cc8fb045674955d2c5aff4d6e/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerBusyActivityRetainsWake (3.05s)
+=== RUN   TestCheckpointPublicPeerScopeFailureRetriesFromLifetime
+2026/10/17 22:06:27 INFO mission instance created instance_id=queens-ransom-642c74a2586b5c4c5249a3d3eaed1815 owner=rpcn-b0f26c524b09bccd8e66a7c7ca70b075/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerScopeFailureRetriesFromLifetime (2.02s)
+=== RUN   TestCheckpointPublicPeerCancelledAcquisitionWaiterKeepsFrozenTarget
+2026/10/17 22:06:29 INFO mission instance created instance_id=queens-ransom-07dda3851c1d03396b58dd0a38c8bc0c owner=rpcn-7ff24bf5f9dedd3009489dc738632f9f/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerCancelledAcquisitionWaiterKeepsFrozenTarget (2.16s)
+=== RUN   TestCheckpointPublicPeerCancelWhileScopeLookupBlocked
+2026/10/17 22:06:31 INFO mission instance created instance_id=queens-ransom-e1c5bdd7fe4f98a1a7ac084b426702f2 owner=rpcn-1e9c0e8c398ad42bd501932babdd44f8/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerCancelWhileScopeLookupBlocked (1.73s)
+=== RUN   TestCheckpointPublicPeerOrdinaryTargetABACannotReviveEffect
+2026/10/17 22:06:33 INFO mission instance created instance_id=queens-ransom-d74e30a7cbe2d8f7d6dd64695ff78b42 owner=rpcn-1d98b512a6e73e7c6032fef30e525390/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerOrdinaryTargetABACannotReviveEffect (1.51s)
+=== RUN   TestCheckpointPublicPeerRejectsUnownedMetadata
+2026/10/17 22:06:34 INFO mission instance created instance_id=queens-ransom-29c1999d636394e40f7c52515375d75a owner=rpcn-595057dad0eb21d247376e4a78a767bc/character-200000000ef38648
+=== RUN   TestCheckpointPublicPeerRejectsUnownedMetadata/owner
+=== RUN   TestCheckpointPublicPeerRejectsUnownedMetadata/descriptor
+=== RUN   TestCheckpointPublicPeerRejectsUnownedMetadata/auxiliary
+=== RUN   TestCheckpointPublicPeerRejectsUnownedMetadata/different_target
+--- PASS: TestCheckpointPublicPeerRejectsUnownedMetadata (1.43s)
+    --- PASS: TestCheckpointPublicPeerRejectsUnownedMetadata/owner (0.00s)
+    --- PASS: TestCheckpointPublicPeerRejectsUnownedMetadata/descriptor (0.00s)
+    --- PASS: TestCheckpointPublicPeerRejectsUnownedMetadata/auxiliary (0.00s)
+    --- PASS: TestCheckpointPublicPeerRejectsUnownedMetadata/different_target (0.00s)
+=== RUN   TestCheckpointPublicPeerUnavailableSubsystemDoesNotRetain
+--- PASS: TestCheckpointPublicPeerUnavailableSubsystemDoesNotRetain (0.00s)
+=== RUN   TestCheckpointPublicPeerPrivateTargetDoesNotRetain
+--- PASS: TestCheckpointPublicPeerPrivateTargetDoesNotRetain (0.74s)
+=== RUN   TestCheckpointPublicPeerNewOrdinaryTargetSupersedes
+2026/10/17 22:06:36 INFO mission instance created instance_id=queens-ransom-2578d5612761aff7541ac12a3a66143f owner=rpcn-a59595f96f0090958840be363724443d/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerNewOrdinaryTargetSupersedes (1.47s)
+=== RUN   TestCheckpointPublicPeerRetiredScopeCannotPublish
+=== RUN   TestCheckpointPublicPeerRetiredScopeCannotPublish/generation
+2026/10/17 22:06:38 INFO mission instance created instance_id=queens-ransom-7c7e3bc9d1bd2abddff55cdbcadff0b9 owner=rpcn-50a2efdfe0eef5384ad39a6744335c2b/character-200000000ef38648
+=== RUN   TestCheckpointPublicPeerRetiredScopeCannotPublish/occurrence
+2026/10/17 22:06:40 INFO mission instance created instance_id=queens-ransom-5666063420522ef7636dcb8812885665 owner=rpcn-aa904c9b0a2f2d5e2ac025e6b9687eda/character-200000000ef38648
+=== RUN   TestCheckpointPublicPeerRetiredScopeCannotPublish/core
+2026/10/17 22:06:41 INFO mission instance created instance_id=queens-ransom-599f8bfe768093754232f662d178f6a2 owner=rpcn-c5b723ce2527a67f2a8081f78efc2478/character-200000000ef38648
+--- PASS: TestCheckpointPublicPeerRetiredScopeCannotPublish (4.90s)
+    --- PASS: TestCheckpointPublicPeerRetiredScopeCannotPublish/generation (1.62s)
+    --- PASS: TestCheckpointPublicPeerRetiredScopeCannotPublish/occurrence (1.60s)
+    --- PASS: TestCheckpointPublicPeerRetiredScopeCannotPublish/core (1.68s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	41.499s

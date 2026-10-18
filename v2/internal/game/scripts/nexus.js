@@ -51,6 +51,7 @@
         common.initialize(ctx.state);
         ctx.state.ready = true;
         ctx.state.engineeringComplete = false;
+        ctx.state.clearedApproachGroups = {};
         objective("approach", "nexus_engineering");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -60,16 +61,21 @@
         // unfinished fight on return; completed earlier gates remain earned.
         if (event.id === "engineering" && !ctx.state.engineeringComplete) {
             startEngineering();
+        } else if (event.id === "engineering" && ctx.state.engineeringComplete) {
+            ctx.emit("encounter.activate", {id:"nexus_engineering_clear"});
+            objective("travel", "nexus_travel");
         } else if (event.id === "ruins" && ctx.state.engineeringComplete) {
             startArena();
-        } else if (event.id === "dig_site" && !ctx.state.digSiteVisited) {
-            ctx.state.digSiteVisited = true;
+        } else if (event.id === "dig_site") {
             ctx.emit("encounter.activate", {id:"nexus_dig_site"});
         }
     });
     ctx.on("strike.squad", function(event) {
         if (typeof event.name === "string" && event.name.indexOf("optional:") === 0) {
-            common.observeSquad(ctx, event);
+            if (common.observeSquad(ctx, event)) {
+                if (!ctx.state.clearedApproachGroups) ctx.state.clearedApproachGroups = {};
+                ctx.state.clearedApproachGroups[event.name] = true;
+            }
             return;
         }
         if (event.name === "enforcer") {
@@ -146,21 +152,42 @@
             delete ctx.state.enforcerDeadline;
         }
     });
-    ctx.on("strike.checkpoint.retry", function() {
-        if (!ctx.state.ready || ctx.state.completed) return;
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
+            event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
-        if (ctx.state.scene === "engineering") startEngineering();
+        if (ctx.state.scene === "engineering") {
+            if (ctx.state.engineeringComplete) {
+                ctx.emit("encounter.activate", {id:"nexus_engineering_clear"});
+                objective("travel", "nexus_travel");
+            } else startEngineering();
+        }
+        if (ctx.state.scene === "dig_site" && ctx.state.engineeringComplete) {
+            ctx.emit("encounter.activate", {id:"nexus_dig_site"});
+            objective("travel", "nexus_travel");
+        }
         if (ctx.state.scene === "ruins") startArena();
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
-        if (event.kind === "death" && event.solo === true && (ctx.state.phase === "servitors" ||
-            ctx.state.phase === "guards" || ctx.state.phase === "boss")) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) && (ctx.state.phase === "servitors" ||
+            ctx.state.phase === "guards" || ctx.state.phase === "boss" ||
+            event.checkpointWipe === true && ctx.state.phase === "travel" && ctx.state.engineeringComplete &&
+                (MissionCommon.checkpointScene(ctx.state, event) === "engineering" || MissionCommon.checkpointScene(ctx.state, event) === "dig_site"))) MissionCommon.interruptCheckpoint(ctx.state, event);
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

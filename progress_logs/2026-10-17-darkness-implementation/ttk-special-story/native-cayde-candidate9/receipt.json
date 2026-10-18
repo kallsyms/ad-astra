@@ -1,0 +1,316 @@
+{
+  "format_version": 1,
+  "status": "Scoped native PASS: ordinary238 selection, earned climb off, physical Echo on, actual death, explicit reset off, fresh native player/admission and restriction rearm. Post-reset controller movement untested.",
+  "source": {
+    "parent": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate9/checktree",
+    "parent_manifest_sha256": "4394bd6a39cdd7a5dc417c1d1e9ace09addfedf0289fbd1959edafa5c9547af6",
+    "parent_files": 3024,
+    "private_binary_sha256": "ce9f8e850f592a5ecc4b464e7ef8d7f4dd576725deb5d12dd65a32f286f963b8",
+    "private_overlay": "../cayde-private-preparation/candidate9-preparation.json",
+    "independent_overlay_review": "../../shared-runtime/native-diagnostics/cayde-candidate9-private-review.json",
+    "independent_overlay_review_sha256": "996e1e532f1582041d779a78beb23527a5fa7869f83505759a7b02a646b416b8",
+    "production_changes_during_native": false,
+    "owned_source_unchanged": {
+      "count": 29,
+      "all_match_original_source_overlay": true
+    }
+  },
+  "runtime": {
+    "host": "a3950x",
+    "trial": "/home/nickgregory/d1-darkness-ttk-special-20261017",
+    "identity": "RPCS3_vzMFq3fIFZ / numeric423109; explicitly released by root after Queen9 teardown",
+    "profile_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "game": "NPUB31202 /01.24",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "assists": [],
+    "player_position_writes": "Two reviewed guarded route writes only. Second returned a camera-settlement verification failure after writing; never retried. Later read-only actor/physics/camera independently settled at the exact requested pose, then the original ordinary west step ran once.",
+    "mission_sensor_or_enemy_health_writes": false
+  },
+  "fixture": {
+    "preopen_sha256": "55e141f0d19101644c1fe1f6ba6c6d3832baa8386b50b38e135e2d4d85912498",
+    "earned_original_revision": 461,
+    "raw_earned_snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+    "authorized_delta": "Private continuation script-hash binding plus exact same-issuer two-row external identity swap; original native history1 for876/877 retained and unnecessary overrides removed.",
+    "limits": "Original49-table proof is pre-open. Normal15->22 migration,49->59 tables/equipment-slot backfill and earlier normal login item changes are separate. The earlier two-override write lacks an observed59-table preimage; no historical items-equality claim. Proper later reversion and identity swap each have exact observed59-table audits.",
+    "receipts": [
+      "../cayde-private-preparation/candidate9-eligibility-overrides-removed.json",
+      "../cayde-private-preparation/candidate9-identity-swap.json"
+    ]
+  },
+  "navigation": {
+    "correction": "../cayde-director-navigation-correction.json",
+    "actual_card": "Caydes Stash, Level26 Story, Easy, cooperative1-3 players",
+    "selector_hex": "08c2869a9d0f10f4b3a6a406",
+    "selection_utc": "2026-10-17T13:56:19.782983Z",
+    "conclusion": "Wrong-map-target availability claim withdrawn. Correct authored purple star was already present; original native flags launch successfully without eligibility overrides."
+  },
+  "earned_route": {
+    "route": "tools/input_examples/routes/caydes_stash_checkpoint_to_echo.json",
+    "route_sha256": "194830241ea7b77170eae423bf623f9c377efe025e7fabe079961d13fb42f1ae",
+    "original_current": 8,
+    "native_map_bubble": 1,
+    "climb_probe": {
+      "utc": "2026-10-17T13:57:24.284689Z",
+      "restricted": false,
+      "timer_running": false
+    },
+    "actual_checkpoint": {
+      "signal": "5bf0aa06:29:39",
+      "db_revision": 491,
+      "utc": "2026-10-17T13:58:12.610Z"
+    },
+    "actual_goto_boss": {
+      "signal": "5bf0aa06:29:40",
+      "db_revision": 494,
+      "utc": "2026-10-17T13:59:13.890Z"
+    },
+    "echo_on": {
+      "frame": 931,
+      "utc": "2026-10-17T13:59:13.895653Z",
+      "restricted": true,
+      "native_probe_utc": "2026-10-17T13:59:23.532123Z",
+      "visible_skull": true
+    },
+    "boss_spawn": {
+      "scene_index": 8,
+      "map_bubble": 1,
+      "spawn_override_slice": 8,
+      "spawn_point_name": "f2714b62"
+    }
+  },
+  "first_cycle": [
+    {
+      "frame": 1028,
+      "timestamp": 1792245601.6093383,
+      "utc": "2026-10-17T14:00:01.609338+00:00",
+      "observation": "Victim-owned native death606/1662, first new death of this run; distinct NPC attacker."
+    },
+    {
+      "frame": 1030,
+      "timestamp": 1792245601.623906,
+      "utc": "2026-10-17T14:00:01.623906+00:00",
+      "observation": "F34 restriction remains on; countdown timer Running=true."
+    },
+    {
+      "frame": 1032,
+      "timestamp": 1792245601.9239557,
+      "utc": "2026-10-17T14:00:01.923956+00:00",
+      "observation": "F12 epoch0 sequence3 Ready+Started with raw0A=true corroborates native death."
+    },
+    {
+      "frame": 1039,
+      "timestamp": 1792245605.6260276,
+      "utc": "2026-10-17T14:00:05.626028+00:00",
+      "observation": "F34 restriction off and timer stopped before reset publication."
+    },
+    {
+      "frame": 1040,
+      "timestamp": 1792245605.630421,
+      "utc": "2026-10-17T14:00:05.630421+00:00",
+      "observation": "S0b new membership load epoch1, load phase1, goal0."
+    },
+    {
+      "frame": 1041,
+      "timestamp": 1792245605.630486,
+      "utc": "2026-10-17T14:00:05.630486+00:00",
+      "observation": "Epoch1 stream-start: F16 Initial/map1, F34 off, original player observations reset."
+    },
+    {
+      "frame": 1042,
+      "timestamp": 1792245605.630556,
+      "utc": "2026-10-17T14:00:05.630556+00:00",
+      "observation": "S0b epoch1 load2/goal2 requests checkpoint scene8."
+    },
+    {
+      "frame": 1050,
+      "timestamp": 1792245606.5690713,
+      "utc": "2026-10-17T14:00:06.569071+00:00",
+      "observation": "Native C15 Requested8, Flags2, State2, reset2/slice2."
+    },
+    {
+      "frame": 1054,
+      "timestamp": 1792245606.570436,
+      "utc": "2026-10-17T14:00:06.570436+00:00",
+      "observation": "Native C15 Current withdrawn and slice3."
+    },
+    {
+      "frame": 1058,
+      "timestamp": 1792245606.5716429,
+      "utc": "2026-10-17T14:00:06.571643+00:00",
+      "observation": "S0b epoch1 load2/goal3 acquires target."
+    },
+    {
+      "frame": 1061,
+      "timestamp": 1792245606.9601254,
+      "utc": "2026-10-17T14:00:06.960125+00:00",
+      "observation": "Native C15 State4 and slice0; not yet the final Current witness."
+    },
+    {
+      "frame": 1062,
+      "timestamp": 1792245607.283891,
+      "utc": "2026-10-17T14:00:07.283891+00:00",
+      "observation": "Native C15 Current8, empty Requested and State5 proves final target acquisition."
+    },
+    {
+      "frame": 1066,
+      "timestamp": 1792245607.5376205,
+      "utc": "2026-10-17T14:00:07.537621+00:00",
+      "observation": "Fresh F12 prefix514: local epoch1/sequence1/map1, Ready+Started, raw0A=false."
+    },
+    {
+      "frame": 1074,
+      "timestamp": 1792245607.9432597,
+      "utc": "2026-10-17T14:00:07.943260+00:00",
+      "observation": "F16 Playing/map1 and F34 still off; owned player authority alive from fresh native admission."
+    },
+    {
+      "frame": 1101,
+      "timestamp": 1792245610.9741647,
+      "utc": "2026-10-17T14:00:10.974165+00:00",
+      "observation": "Native C15 reset machine phase0 idle."
+    },
+    {
+      "frame": 1104,
+      "timestamp": 1792245610.9775121,
+      "utc": "2026-10-17T14:00:10.977512+00:00",
+      "observation": "First F34 restriction rearm in epoch1; timer remains stopped."
+    },
+    {
+      "frame": 1330,
+      "timestamp": 1792245647.9939458,
+      "utc": "2026-10-17T14:00:47.993946+00:00",
+      "observation": "Second distinct victim-owned native death606/1662, different NPC attacker."
+    },
+    {
+      "frame": 1333,
+      "timestamp": 1792245648.00533,
+      "utc": "2026-10-17T14:00:48.005330+00:00",
+      "observation": "F12 epoch1/sequence2 Ready+Started with raw0A=true corroborates second death."
+    },
+    {
+      "frame": 1351,
+      "timestamp": 1792245652.0056136,
+      "utc": "2026-10-17T14:00:52.005614+00:00",
+      "observation": "Second-cycle F34 off after the next four-second countdown."
+    },
+    {
+      "frame": 1353,
+      "timestamp": 1792245652.0102983,
+      "utc": "2026-10-17T14:00:52.010298+00:00",
+      "observation": "Epoch2 Initial/map1 reset starts, F34 off."
+    }
+  ],
+  "database_join": {
+    "death_statistics_revision": 553,
+    "qualified_death_revision": 555,
+    "checkpoint_wipe": true,
+    "retry_revision": 564,
+    "mission_scene_epoch_after_retry": 10,
+    "native_stream_epoch_after_retry": 1,
+    "fresh_psion_cohort_revisions": [
+      568,
+      569,
+      570
+    ],
+    "fresh_echo_actor_revision": 583,
+    "fresh_echo_actor_utc": "2026-10-17T14:00:08.303Z",
+    "final_revision": 1838,
+    "final_scene_epoch": 24,
+    "stats_before": {
+      "kills": 7,
+      "deaths": 5,
+      "precision": 0,
+      "primary": 0
+    },
+    "stats_after": {
+      "deaths": 20,
+      "kills": 7,
+      "precision": 0,
+      "primary": 0
+    },
+    "boss_dead": false,
+    "completed": false,
+    "mission_awards": 0,
+    "pending": 0,
+    "integrity": [
+      [
+        "ok"
+      ]
+    ],
+    "foreign_key_failures": 0
+  },
+  "unintended_automatic_cycles": {
+    "count": 15,
+    "unique_serials": 15,
+    "native_fresh_alive_epochs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "finding": "Independent full-trace analysis confirms distinct new native lives and new NPC-caused owned-player death incidents, not replay of one dead report.",
+    "first_respawn_to_next_death_seconds": 40.456325,
+    "no_input_interval": "After the single west1s step and pad clear before13:59:23UTC, no controller input or memory writes occurred until emulator stop around14:12UTC. The exposed character automatically died/reset repeatedly while unmonitored.",
+    "supervision_limit": "The intended one-death boundary was exceeded. On observing the unexpected counts, RPCS3 was stopped without another route/input attempt.",
+    "workflow_lesson": "A bounded native supervisor must stop or alert on the first completed reset or second death. Do not leave an exposed character through a long no-input sampling/reporting interval."
+  },
+  "native_probe_limit": "The60s file named first-death-probe during the run actually begins14:10:09UTC, after earlier cycles. Durable name is late-automatic-cycles-native-state.jsonl. It independently samples on/countdown/off/rearm; first-cycle proof comes from complete wire and independent lifecycle decode.",
+  "control_decode": {
+    "records": 176,
+    "all_remaining_bits_zero": true,
+    "extractor": "control-extract.py.txt",
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "source_field_precision": "F16 native map is field0x0c;0x4c8 is spawn slice and0x4cc is spawn point. Current8 is scene index, not native map8."
+  },
+  "limits": [
+    "No ordinary post-reset movement/control input was tested. Fresh native player, target acquisition, actor observations and rearm are proved separately.",
+    "No boss kill, mission completion, cache, rewards or exit replay requested or claimed.",
+    "Private earned admission is disclosed and independently reviewed; it does not claim an ordinarily earned fresh mission replay.",
+    "The original native phase/volume-to-restriction producer remains reconstructed from qualified retail evidence; shared consumer semantics are separately proved."
+  ],
+  "teardown": "teardown.json; owned emulator and both containers stopped, no active assists/controllers/probes, vzMF explicitly returned to root; unowned clients preserved.",
+  "full_ignored_evidence": {
+    "trace": "a3950x:/home/nickgregory/d1-darkness-ttk-special-20261017/native-candidate9/final-decrypted_bap.jsonl",
+    "trace_sha256": "3f8e0cae13ae8b8bd312abb547f11db7d8633e9a6317f6547474d892e36aa299",
+    "database": "a3950x:/home/nickgregory/d1-darkness-ttk-special-20261017/native-candidate9/final-standalone.sqlite",
+    "database_sha256": "923a8df077d42654cca7a80c43f8b248a60dec5318682625ac90365ace32c3cd"
+  },
+  "artifacts": {
+    "climb-native-state.jsonl": "d9ea3c51cea2385ca6ffc4f48c06a9d2ecf5b9c38c161f78097a9861af5c48ea",
+    "control-extract.py.txt": "3b4756ee4cfd73fefad7bbb505db72dc55d3500df2d3633183d54de7acd0ddf2",
+    "control-history.json": "1e55ab67dd922fbf68438f482ac98416994856daa7692d14f4c7264aa348099e",
+    "earned-climb.png": "2e88391e993bd119503757a04eda1dca79a4e9dbe56958b788713531d92cf9f2",
+    "earned-lifecycle-events.json": "6c63ae645294b74d0455c0d6d69152c4ef94602d562838b68d79a5013ae26876",
+    "echo-native-state.jsonl": "4cb30dc5bb7082757570f2b21f5d9df0da8e79b282af1ab8f60e504c81be52f8",
+    "echo-restricted.png": "43adcb17ed3048a2d9efa19609b3bf3daead2aad753764f188acc044cdcb177a",
+    "final-db-summary.json": "9070e5de832f6cea28c212f0bcd0bd21c5db485f1f991678ea62e4915bfdfdd4",
+    "first-cycle-events.json": "b9f80e6b2074f7b8297306cd1d55b2895736309b58c1c47b814cd44b9208eec6",
+    "first-cycle-trace.jsonl": "deaf9d4b458f446810a81b6110d303900ad005690a1cc2e1249b1a29b8d8c720",
+    "independent-lifecycle-review.json": "a2c7f02cd6c4ee8e3fb093157905835fb220117695e8ed3f1efca84525d490ca",
+    "late-automatic-cycles-native-state.jsonl": "1b928017060dedcbe949748f60a522783ec9776a17569992e77b49f9800e2e66",
+    "late-new-life-enemy-damage.png": "9608b947455f00695e1100785fbd3094a056156a7b16caf30635f29f065bc382",
+    "ordinary238-card.png": "bfb6b4760442019d20e3c5f34ccc55b183cbfd1c60bf29b0143a5b69228dc8a1",
+    "route-earned-checkpoint-upper-row80-write.json": "25f0731153e5b9cc45834c7524c6b30052e55c1a31c764c8bbfa3823d0f3d6c9",
+    "route-earned-power-checkpoint-approach-write.json": "3502492155c9da715ca540b83f48e1b29c12ff1b5ab07a3fdc1487a5cbe2a37d",
+    "route-summary.json": "60260a5222d323acdd44823016d5a44ac795054216f55e6fce810e247b1f8d2a",
+    "teardown.json": "5fef142913d0cff8335faf563b2780c8bcd1570b35076fe45c5ad71ec5e1bfdf",
+    "upper-readonly-settlement.json": "6c98d48dec692b4e53c1ace834feb72326fff6efca69e5363258b5e1803843e3"
+  }
+}

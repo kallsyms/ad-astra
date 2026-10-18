@@ -1,0 +1,9 @@
+# Fully cleared auxiliary terminal feedback — 2026-10-17
+
+Pair17's auxiliary stream sent an owned C0e at frame9392, then a terminal C15 at frame9404. Both Current and Requested were canonical negative references, with flags0/state0 and only opaque identity field0=4. The previous auxiliary predicate accepted the sparse form that omits Current and Flags, and rejected this equally inert fully cleared form. This error followed native inactivity; it does not explain the inactivity and the trial attempted no death or checkpoint reset.
+
+The change recognizes the additional cleared shape only after the existing completed-departure receipt, role, token, generation, selection, investment owner and replacement checks. Neither shape restores admission, applies identity metadata, publishes output or alters gameplay/authority. Live references, peer data, other identity fields/arrays, reset/slice fields and nonzero state/flags remain rejected. Primary-stream terminal rules are unchanged.
+
+The new fixture preserves frame9404's complete native C08 envelope except its outer service token, including UnknownHeader1 and the exact 35-byte body. Frame9392's opaque 20-byte body is replaced by an equal-length zero body, explicitly recorded in the fixture. The actual ordinary-departure outer handler commits the leave before replaying the terminal packet and its duplicates. Tests compare retired authority/allocation, earned snapshot, primary stream and a freshly admitted replacement stream; scope/authority negatives must reject without output.
+
+Source evidence: [terminal-cleanup.json](../shared-runtime/native-diagnostics/pair17-pre-exposure-departure/terminal-cleanup.json). Frozen implementation: [three-file manifest](terminal-cleanup-source-manifest.json). Validation and exact logs are recorded in `terminal-cleanup-validation.json` when complete. Root owns combined full-suite validation. No native run or idle-timeout change is part of this fix.

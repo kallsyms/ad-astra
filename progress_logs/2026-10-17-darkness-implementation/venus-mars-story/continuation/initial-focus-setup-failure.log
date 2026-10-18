@@ -1,0 +1,40 @@
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/requested_mutex
+2026/10/17 19:52:32 INFO mission instance created instance_id=queens-ransom-473334130e9e73cce6a9557e188c6ab1 owner=rpcn-9a921e9dd7b095c0df7d83717f305a58/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/activity_mutex
+2026/10/17 19:52:34 INFO mission instance created instance_id=queens-ransom-da6ee5ca4230a6f3b3866c7889a8a1a2 owner=rpcn-2a753f9e9a07287b227d5144b578f190/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput (4.74s)
+    --- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/requested_mutex (3.09s)
+    --- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/activity_mutex (1.64s)
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/acquire
+2026/10/17 19:52:36 INFO mission instance created instance_id=queens-ransom-63e8bfdcd7f76cba649003284920fd2a owner=rpcn-ac1b9298ee5a7eff428ea7694c5e70fd/character-200000000ef38648
+    checkpoint_auxiliary_continuation_test.go:123: pre-acquisition wake disappeared or installed an ordinary publication context
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/cancel
+2026/10/17 19:52:37 INFO mission instance created instance_id=queens-ransom-b6b9a2905f132efbff21cd962d2b155a owner=rpcn-33b7f15defbb059d511f095ce5e13204/character-200000000ef38648
+    checkpoint_auxiliary_continuation_test.go:123: pre-acquisition wake disappeared or installed an ordinary publication context
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_core
+2026/10/17 19:52:38 INFO mission instance created instance_id=queens-ransom-938bcaac81453ef87df7062e26821195 owner=rpcn-1bb0d0199fbf0740b9bb4d0be1e32cd6/character-200000000ef38648
+    checkpoint_auxiliary_continuation_test.go:123: pre-acquisition wake disappeared or installed an ordinary publication context
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_lease
+2026/10/17 19:52:39 INFO mission instance created instance_id=queens-ransom-532ae08aa63d50a175dc4f89f44b8665 owner=rpcn-e69f82b76941765b6b5a5f5e6a80b888/character-200000000ef38648
+    checkpoint_auxiliary_continuation_test.go:123: pre-acquisition wake disappeared or installed an ordinary publication context
+--- FAIL: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement (4.46s)
+    --- FAIL: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/acquire (1.11s)
+    --- FAIL: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/cancel (1.11s)
+    --- FAIL: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_core (1.11s)
+    --- FAIL: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_lease (1.14s)
+=== RUN   TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt
+2026/10/17 19:52:40 INFO mission instance created instance_id=queens-ransom-4833ba8cc0f52475f14f99a16c156e05 owner=rpcn-46ceceb93709c6d654715bad85441a6d/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt (0.60s)
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/unapplied_wake
+2026/10/17 19:52:41 INFO mission instance created instance_id=queens-ransom-d45606e8ed172765845234f0a9c3a9fe owner=rpcn-79253db64958695456488350f2123f54/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/failed_prepared
+2026/10/17 19:52:41 INFO mission instance created instance_id=queens-ransom-0ec8e169f59bc8f3c6a3501e832dd022 owner=rpcn-78c48056fd85a36e506f5fdaee062351/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication (0.23s)
+    --- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/unapplied_wake (0.13s)
+    --- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/failed_prepared (0.09s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	10.422s
+FAIL

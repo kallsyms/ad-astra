@@ -183,21 +183,28 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true) {
-            ctx.state.interrupted = true;
-            if (!ctx.state.oraclesCleared) resetOracles();
+        if (MissionCommon.isCheckpointWipe(event)) {
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            // A current qualified party wipe can still be cancelled by a
+            // revive before checkpoint commit. Keep its live Oracle window
+            // intact until retry. Unstamped journals retain their old reset.
+            if (event.checkpointWipe === undefined && !ctx.state.oraclesCleared) resetOracles();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        if (!ctx.state.oraclesCleared && ctx.state.oracleWindowDeadline > 0) resetOracles();
         common.retry(ctx.state);
         restoreScene();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         restoreScene();
     });

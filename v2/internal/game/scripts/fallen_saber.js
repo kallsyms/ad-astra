@@ -139,13 +139,14 @@
     }
     function beginBunker() {
         ctx.state.bunkerCleared = {};
+        ctx.state.arcHallStarted = false;
+        ctx.state.arcHallCleared = {};
         objective("bunker_defense", "bunker");
         ctx.emit("encounter.activate", {id:"bunker_defense"});
     }
     function completeCoolant() {
         ctx.emit("objective.complete", {id:"coolant"});
         objective("carry", "carry");
-        ctx.emit("encounter.activate", {id:"arc_hall"});
     }
     function beginArena() {
         ctx.state.guardsCleared = {};
@@ -169,6 +170,8 @@
         ctx.state.warsatComplete = false;
         ctx.state.bunkerComplete = false;
         ctx.state.shoreScanComplete = false;
+        ctx.state.arcHallStarted = false;
+        ctx.state.arcHallCleared = {};
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase === "loading") objective("reach_warsat", "approach");
@@ -188,6 +191,10 @@
             (ctx.state.phase === "shore_scan" || ctx.state.phase === "reach_bunker")) restoreCompletedWarsat();
         else if (event.id === "bunker" && ctx.state.phase === "reach_bunker") beginBunker();
         else if (event.id === "bunker" && ctx.state.bunkerComplete && ctx.state.phase === "reach_arena") restoreCompletedBunker();
+        else if (event.id === "bunker" && ctx.state.phase === "carry") {
+            objective("carry", "carry");
+            if (ctx.state.arcHallStarted) ctx.emit("encounter.activate", {id:"arc_hall"});
+        }
         else if (event.id === "arena" && ctx.state.phase === "reach_arena") beginArena();
     });
     ctx.on("strike.monitor", function(event) {
@@ -240,7 +247,13 @@
         }
     });
     ctx.on("strike.squad", function(event) {
+        var arcHall = event.name === "sq_mind_a_arc_hall" || event.name === "sq_mind_a_arc_hall_3";
+        if (arcHall && (ctx.state.phase !== "carry" || !ctx.state.arcHallStarted)) return;
         if (!common.observeSquad(ctx, event)) return;
+        if (arcHall) {
+            if (!ctx.state.arcHallCleared) ctx.state.arcHallCleared = {};
+            ctx.state.arcHallCleared[event.name] = true;
+        }
         if (ctx.state.phase === "bunker_defense" && bunkerGroups.indexOf(event.name) >= 0) {
             ctx.state.bunkerCleared[event.name] = true;
             if (bunkerGroups.every(function(name) { return ctx.state.bunkerCleared[name]; })) {
@@ -257,7 +270,17 @@
     });
     ctx.on("strike.object", function(event) {
         if (event.name === "seraph_carry") {
-            common.observeCarry(ctx, event);
+            var carry = common.observeCarry(ctx, event);
+            // The original TTK guide places the Exploders after pickup.
+            // A fresh, current bound-parent report must identify an admitted
+            // fireteam player; proximity, a live loose charge and stale parent
+            // state cannot start the finite cohort.
+            if (carry && ctx.state.scene === "bunker" && ctx.state.phase === "carry" &&
+                !ctx.state.arcHallStarted && carry.hasLiveEntity && event.hasParent === true &&
+                carry.parentPlayerSensor && carry.parentCharacterKey !== "0000000000000000") {
+                ctx.state.arcHallStarted = true;
+                ctx.emit("encounter.activate", {id:"arc_hall"});
+            }
             return;
         }
         var object = common.observeObject(ctx.state, event);
@@ -312,15 +335,25 @@
     ctx.on("combat.report", function(event) {
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo && !ctx.state.completed) {
-            ctx.state.interrupted = true;
-            common.refreshCarryAuthorization(ctx);
-            pauseDownload();
-            if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
+        if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed) {
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            if (event.checkpointWipe !== true) {
+                common.refreshCarryAuthorization(ctx);
+                pauseDownload();
+                if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
+            }
         }
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (ctx.state.interrupted && event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
             common.refreshCarryAuthorization(ctx);
@@ -331,7 +364,8 @@
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         common.refreshCarryAuthorization(ctx);
         ctx.state.sceneEpoch = event.epoch;

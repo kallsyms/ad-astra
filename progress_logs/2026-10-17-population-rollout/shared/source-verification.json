@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+  "manifest_report_sha256": "0754a1a0b0939530defcbc7d5b9d3280ed12bed162e546c4a4e9be9762e73154",
+  "source_tag_count": 55630,
+  "source_hash_manifest_sha256": "38d8165e87ad5470f819ab0c5989c5deb84654ded8cd0b11e64c12fbbf245b4a",
+  "full_receipt_sha256": "209154a2107c0ae20773373059a2d5cedfd85895347cf9777e0709eb41d185d3",
+  "rosters_sha256": "2f20339e364a59c05be31c0356d272da8c8793a724a8e0aeb02bea8d13360987",
+  "catalog_count": 62,
+  "source_complete_catalogs": 62,
+  "steps": [
+    {
+      "label": "scenarios",
+      "tags": 62,
+      "blocks": 16,
+      "issues": [],
+      "request_sha256": "9859714fa012e0514a4a7f278c26a2a57f3443bffa961a1fe2e53bf020a1c815"
+    },
+    {
+      "label": "entries",
+      "tags": 1369,
+      "blocks": 90,
+      "issues": [],
+      "request_sha256": "980b5b5bb97ff1153e6317fef28e61aa8a2148e18375e6c70b60be85cec1098b"
+    },
+    {
+      "label": "resources",
+      "tags": 1109,
+      "blocks": 204,
+      "issues": [],
+      "request_sha256": "a7d24540ea959bc222b57e269b89898a55563304aeeddd6d80ac779118448bde"
+    },
+    {
+      "label": "objects",
+      "tags": 836,
+      "blocks": 244,
+      "issues": [],
+      "request_sha256": "f39c8c53672de119560fe6bf2e1d3e9b36d9eebfde7d3678ba525b99df71bcfe"
+    },
+    {
+      "label": "placements",
+      "tags": 22959,
+      "blocks": 311,
+      "issues": [],
+      "request_sha256": "6c37cb26e8e4597c192b799f3d0fb23e20ecfaba5214da171d67225737d13928"
+    },
+    {
+      "label": "configs",
+      "tags": 22959,
+      "blocks": 457,
+      "issues": [],
+      "request_sha256": "afcccefcb7e86edbdb3c56c9e8d2d6b7376485a8021f61776ab150c904f37a6d"
+    },
+    {
+      "label": "squad-definitions",
+      "tags": 6336,
+      "blocks": 238,
+      "issues": [],
+      "request_sha256": "cdb465de5a3fe8d1928b49632cd52953e531372d945b35161e58e4c281a7600a"
+    }
+  ],
+  "procedure": "Current signed-manifest package view -> verify requested compressed blocks before each batch -> fresh tag_meta d1_ttk/PS3 extraction -> independent scenario/resource/placement/F1/F2/candidate reparse. All source stages use only fresh verified tags, no merged historical extracts.",
+  "scope_limits": [
+    "Source complete means all declared F1/F2 source rows and candidate definitions were available to the supported typed parser; it is not original game script/unknown component closure.",
+    "Authored presence, positive builder demand, script reachability and native gameplay are distinct.",
+    "Resource-group1 in a private scene can be primary-owned; shared world catalog presence alone does not prove admission."
+  ],
+  "reproduce_with": [
+    "tools/population_source_prepare.py",
+    "tools/population_roster_audit.py extract"
+  ],
+  "full_source_location": "Ignored remote population-rollout-shared-20261017/verified-source; bulk raw tags/full hash receipt/rosters intentionally not tracked.",
+  "source_complete_scope": "All declared scenario states/resources and supported F1/F2 roster bindings plus squad candidate definitions; no claim of full entity/template/AI graph, original scripts, or native reachability."
+}

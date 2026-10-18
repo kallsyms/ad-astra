@@ -1,0 +1,72 @@
+package bap
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestQueen18IndependentArmedPublicPeerSelection(t *testing.T) {
+	for _, armed := range []bool{false, true} {
+		t.Run(fmt.Sprintf("armed_%t", armed), func(t *testing.T) {
+			trial, contextSource := departedSnapshotTrial(t, true)
+			if trial.main.server.WorldHosts == nil {
+				t.Fatal("test omitted real world-host directory")
+			}
+			sources := map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}
+			var requested *departedSnapshotPacket
+			for _, packet := range departedSnapshotPackets(t) {
+				if packet.Frame == 1449 {
+					copy := packet
+					requested = &copy
+					break
+				}
+				s := sources[packet.Connection]
+				if err := s.handleSelectedAccount(s.lifetime, Plaintext{Payload: packet.request(t, sources).Marshal()}); err != nil {
+					retireSnapshotTransport(s)
+					if packet.Frame != 1422 || packet.Connection != 2 {
+						t.Fatal("native prefix", packet.Frame, err)
+					}
+					t.Log("native context error and production cleanup reproduced", packet.Frame, err)
+				}
+				if packet.Frame == 1423 {
+					retireSnapshotTransport(trial.world)
+				}
+			}
+			if requested == nil {
+				t.Fatal("actual requested32 input absent")
+			}
+			trial.activity.mu.Lock()
+			c := &trial.activity.checkpoint
+			if c.state == nil || c.state.step != 3 || !c.primarySceneAcquired(trial.primary) {
+				trial.activity.mu.Unlock()
+				t.Fatal("actual primary acquisition missing")
+			}
+			if !armed {
+				c.cancel()
+			}
+			trial.activity.mu.Unlock()
+			trial.main.resourcePublishMu.Lock()
+			prior := trial.main.publicPeers.Requested
+			if prior == nil || prior.Index != 224 {
+				trial.main.resourcePublishMu.Unlock()
+				t.Fatal("native pre-reset preferred target224 missing")
+			}
+			trial.main.resourcePublishMu.Unlock()
+			req := requested.request(t, sources)
+			if err := trial.primary.handleSelectedAccount(trial.primary.lifetime, Plaintext{Payload: req.Marshal()}); err != nil {
+				t.Fatal("same authenticated Requested32 update", err)
+			}
+			trial.main.resourcePublishMu.Lock()
+			defer trial.main.resourcePublishMu.Unlock()
+			next := trial.main.publicPeers.Requested
+			index := int32(-999)
+			if next != nil {
+				index = next.Index
+			}
+			t.Logf("armed=%t actualRequestedFrame=%d prior224 currentPreferred=%d directoryPresent=%t", armed, requested.Frame, index, trial.main.server.WorldHosts != nil)
+			if next == nil || next.Index != 32 {
+				t.Fatal("validated actual public target32 did not reach ordinary peer selection")
+			}
+		})
+	}
+}

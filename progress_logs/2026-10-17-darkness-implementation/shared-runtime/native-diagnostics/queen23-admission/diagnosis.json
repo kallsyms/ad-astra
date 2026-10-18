@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "native_binary_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748",
+  "immutable_source_manifest_sha256": "11cbb06504380897c456d0f843af49b9df899d3ae6383f181d18e1678876f7de",
+  "native_prefix_sha256": "6f0bf1beabfa62540a4f045795963867127836492f616f886c2f8b1751c3a0c4",
+  "native_order": {
+    "path": "../../../venus-mars-story/native-queen/candidate23-order.json",
+    "sha256": "e2773d7ee4b408d57a0a02b943b709bbbb415f575561dcb2e68766a23248af76"
+  },
+  "native_receipt": "../../../venus-mars-story/native-queen/candidate23-native.json",
+  "observed_boundaries": [
+    {
+      "boundary": "Fresh world admission",
+      "facts": [
+        "Initial source2/3 and attempted4/6/7/8/9/10 use the same variant3 service-select/Status200 protocol on activity port30001. Issued token exactly matches each C03; no role inferred from zero ConnectionIdentity.",
+        "Old source2/3 both completed C0e and closed before the first new manager request. Their C03 identities are equal but issued services are distinct.",
+        "First new conn4 sends ID6_1759, receives ID7_1760, then C03_1761. Server rejects it at23:55:11.924Z with mission world admission matches multiple reserved managers; zero frames follow C03. Later fresh attempts repeat the same error and close immediately."
+      ],
+      "source_join": "With live primary1, issueActivityServiceLease assigns CurrentWorld role. prepareMissionGroupAdmission scans historical same-identity nonprimary reservations, including both hostless departed rooms, and rejects ambiguity before selectedCore installation or S04/initial publication.",
+      "ordinary_control": "Successful initial source2/3 same protocol obtains S04 and baseline. Private actual conn4 C06/full C03 profile input succeeds in live sibling topology, but reproduces exact rejection after captured old-manager C0e/EOF topology. Only scoped test identity/token/profile identity aliases are rebased."
+    },
+    {
+      "boundary": "Primary same-target request generation",
+      "facts": [
+        "At1727 primary reports Flags6 with exact Requested32 and reset/goal identity. State3_1743 receives target Ready. RequestedRole1 gains a78-byte descriptor1756, proving new native fallback producer progressed.",
+        "After conn4 rejects, primary1764 reports exact same Requested32/ee9a1f90 with canonical empty peer, State2 and Flags7, omitting Current/Extra/Goal. Server rejects checkpoint member generation changed at23:55:12.322Z and closes.",
+        "Conn5 C03 is a separate exact primary-token/identity reconnect, not a new CurrentWorld service."
+      ],
+      "source_join": "checkpoint.advance incorrectly treats received request-generation Flags as immutable within the Extra/Goal operation. The retained acquired-target generation must instead follow a valid same-target retry and be mirrored to member.GroupStates through whole-write delivery.",
+      "causal_limit": "Ordering is observed. Native budgeted same-selector retry is independently proven, but actual native slot/timer values were not sampled, so the precise client branch after the failed C03 is inferred, not directly measured."
+    }
+  ],
+  "typed_primary_decode": {
+    "path": "native-primary-deltas.json",
+    "sha256": "900c0b18454a6292d7d6b9540bf00929800518d3b3c2349c0072ff0f6283801a"
+  },
+  "native_generation_contract": {
+    "path": "../../../ttk-special-story/queen23-flags-generation/receipt.json",
+    "sha256": "dfd91f717b6435667248072d6dd388e8ecef13ff59fd214fa4f333d3f07cbfac",
+    "facts": [
+      "00352138 advances nonzero8-bit request generation;00353a94 retries same scene selector/hash through it. No every-increment transport guarantee is recovered.",
+      "00351df0/status paths compare received member group-version to current request generation. Accepting Flags without mirroring GroupStates is insufficient.",
+      "Flags-only input is a structural sparse-field control; actual Queen23 combined State2+Flags7."
+    ]
+  },
+  "bounded_fixes": [
+    "Exclude only hostless/closed-host rooms from implicit reservation matching. Preserve live guest-host reservation joins and exact MissionRoomKey/token paths.",
+    "Accept changed nonzero request generation only inside already acquired unloaded exact target/Goal3/State2,3,4 context; preserve Extra/Goal identities and all primary admission/source/epoch guards.",
+    "Publish latest accepted version with actual requested availability through the existing frozen membership writer; omitted State retains Ready; no numeric ordering or new scene/acquire/player/cohort event."
+  ],
+  "native_actions_from_this_lane": false,
+  "native_completion_claim": false
+}

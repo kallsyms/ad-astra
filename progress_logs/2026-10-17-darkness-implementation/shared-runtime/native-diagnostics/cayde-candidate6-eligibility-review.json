@@ -1,0 +1,139 @@
+{
+  "status": "PASS for root-authorized disposable eligibility-only fixture; historical preimage limitation disclosed",
+  "scope": "DB eligibility review only. Separate from private continuation source/binary review and from earned gameplay/native acceptance.",
+  "authorization": "Root authorized minimal unlock_flags876/877 compatibility overrides7 on the disposable stopped test account; no mission/reward/trigger/sensor changes.",
+  "source_join": {
+    "node_decimal": 238,
+    "node_hex": "00ee",
+    "public_activity_hash": "f3a68342",
+    "active_node_tag": "80a60d9f",
+    "active_source_tag": "80a5f249",
+    "rows": [
+      {
+        "source_slot": 876,
+        "public_flag": "b5704606",
+        "runtime_flag": "0ecc",
+        "selector": "12e7bbcc"
+      },
+      {
+        "source_slot": 877,
+        "public_flag": "b5704607",
+        "runtime_flag": "0ecd",
+        "selector": "8b3c8d8a"
+      }
+    ],
+    "source_hashes": {
+      "v2/internal/investment/character_history.go": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a",
+      "v2/internal/investment/unlock_flags.go": "10a556b47047264b32f6aad713dd463aed30591834f764421a09c68dd76f238e",
+      "v2/internal/investment/unlock_flags_generated.go": "8e2639ddd213b6c8ed7d5d903463fe46235dad20f8a24eef4ff6d60a0359178c",
+      "v2/internal/investment/unlock_flag_usages_generated.go": "90cd0ed73e1b902a0c3ffb83978ce7760a4ea1ef04a2e9e82406c72f17a9d8c9"
+    },
+    "encoding": "progression_json.unlock_flags value7 is LegacyHistoryTrue; NativeHistoryFromLegacyProbe7>>1 projects3. Raw native_history remains unchanged."
+  },
+  "executed_write": {
+    "source": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/eligibility-executed.py.txt",
+    "sha256": "8971338cf96662cf978445edfac579ee7402d14bdf96d03908db4f5f7bcad22f",
+    "sql": "update characters set progression_json=? where id=?",
+    "character": "generated-destination:titan-light8",
+    "semantic_delta": [
+      "add unlock_flags[876]=7",
+      "add unlock_flags[877]=7"
+    ],
+    "owner_execution_report": "One update/commit. Before-write assertions found both overrides absent and raw native values1. After-write raw snapshot equality and semantic profile-minus-two equality assertions passed before the later invalid table comparison failed. This transcript is distinct from independent postchange checks.",
+    "independent_source_review": "The script performs no other write SQL; updated_at/raw native_history/other profile keys are not modified. There is no characters UPDATE trigger in the actual current schema."
+  },
+  "independent_postchange": {
+    "current": "/home/nickgregory/d1-darkness-ttk-special-20261017/native-candidate6/after-eligibility-standalone.sqlite",
+    "current_main_sha256": "c54e311ac415333982c7e8b1fc7661f41c1c7371f67b570f9691af93a5869261",
+    "baseline": "/home/nickgregory/d1-darkness-ttk-special-20261017/native-candidate6/pre-eligibility.sqlite",
+    "baseline_main_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+    "current_tables": 59,
+    "baseline_tables": 49,
+    "current_integrity": "ok",
+    "foreign_key_failures": 0,
+    "current_nonempty_wal": false,
+    "character": "generated-destination:titan-light8",
+    "overrides": {
+      "876": 7,
+      "877": 7
+    },
+    "projected_native_values": {
+      "876": 3,
+      "877": 3
+    },
+    "raw_native_history_matches_baseline": true,
+    "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+    "snapshot_revision": 461,
+    "stats": {
+      "deaths": 5,
+      "kills": 7,
+      "precision": 0,
+      "primary": 0
+    },
+    "earned_snapshot_raw_equals_baseline": true,
+    "protected_table_equality": {
+      "activity_awards": {
+        "rows": 2,
+        "sha256": "a0beef1711cc0e64fea6ee1c1cdf9fcce02577ddbef9cb992d929e1155611c24"
+      },
+      "game_events": {
+        "rows": 5201,
+        "sha256": "15173e56fbcdfcc335fd7c42d65f72abf038fa6a787dcaa30b87fec5cedf1335"
+      },
+      "game_event_receipts": {
+        "rows": 5121,
+        "sha256": "fc90286f59dac94311a0b1257c1144023571cfa9d12d52293f9e310ff8d55b81"
+      }
+    },
+    "items_baseline": {
+      "rows": 103,
+      "sha256": "2a70218a3a669a98345dd17863b74ebe2bdb3456df2147ec79c83b7dba6b5df0"
+    },
+    "items_current": {
+      "rows": 104,
+      "sha256": "ce31d0e4c898c55c606d06ea73526ab0ff597f7622e5e2045693a395848bfcd4"
+    },
+    "characters_update_trigger_count": 0
+  },
+  "preimage_gap": {
+    "observed_baseline_tables": 49,
+    "current_tables": 59,
+    "baseline_main_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+    "meaning": "The pre-change shutil.copy2 main file omitted its retained WAL. Its49-table image is the known pre-open baseline, not a historical full59-table preimage. No all59-before equality claim is made.",
+    "available_evidence_preserved": "Original main-only copy and extant after-change main/WAL/SHM triplet preserved by activity owner. Extant WAL was already zero bytes. Proper SQLite backup produces the independent standalone current image.",
+    "item_limit": "Original baseline items103 versus current104, with two Talk-to-Zavala rows timestamped13:05:41 and one removed row. These normal pre-eligibility login/projection differences are not attributed to the later13:15 eligibility SQL; no historical59-table item preimage is claimed. The eligibility SQL cannot modify items and has no update trigger.",
+    "reconstructed_inverse": "No reconstructed inverse is presented as historical proof; root explicitly accepted bounded SQL/source and protected-state checks without exhaustive login reconstruction."
+  },
+  "protected_state": {
+    "raw_snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+    "revision": 461,
+    "stats": {
+      "deaths": 5,
+      "kills": 7,
+      "precision": 0,
+      "primary": 0
+    },
+    "phase": "climb",
+    "scene": "spire",
+    "bridgePowered": true,
+    "completed": false,
+    "raw_native_history_equal_to_known_baseline": true,
+    "game_events_and_receipts_and_awards_full_row_hashes_equal_to_known_baseline": true,
+    "quest_and_completion_claim": "No new Cayde checkpoint/Echo/cache/completion/award earned by these eligibility overrides."
+  },
+  "private_continuation_guard": {
+    "helper_sha256": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+    "remote_hash_independently_checked": true,
+    "meaning": "Exact previously reviewed candidate6 helper unchanged. Eligibility changes do not alter authenticated owner/character/ordinary selection, exact saved snapshot/state/statistics/pending/history or fresh leased admission guards. This receipt does not re-review/rebuild the private six-leaf overlay."
+  },
+  "process_boundary": {
+    "independent_final_inspect": {
+      "client_running": true,
+      "client_pid": 2213923,
+      "server_running": true,
+      "server_pid": 2213784
+    },
+    "meaning": "Activity owner had restarted the exact owned containers before final audit completion. Earlier execution script asserted both stopped before its one SQL commit. Auditor performed no login/controller/process changes; proper standalone backup hash remains c54e311a...9261. Native ownership/release remains with root/activity owner."
+  },
+  "gate": "Bounded DB/source review passed. Owner fresh projection/login is separately coordinated by root; Director visibility and subsequent native Darkness/recovery remain observations to perform, not audit claims."
+}

@@ -90,7 +90,7 @@ They are not runtime identities and do not carry authority generations.
 | 30 | Trigger group | In recovered volume consumer, operation1 creates and0 removes the volume entity; -1 leaves it unchanged. |
 | 32 | Player objective | HUD/waypoint/objective publication, separate from physical gates. |
 | 33 | Object filter | Ordered include/remove predicates. Removal is subtraction from the current set, not set complement. |
-| 34 | Hard wipe | Published countdown/state; eligibility and group-death policy are separate. |
+| 34 | Hard wipe | Map-qualified restricted-respawn enable and independent timer; authored intervals and group-death policy remain separate. See `combat-checkpoint-protocol.md`. |
 | 37 | Passenger | Transport passenger lifecycle; separate from spawning the transport actor. |
 | 40 | Performance | Authored task/state/generation plus sparse argument pairs; not a sensed completion callback. Its component can bind a squad resource. |
 | 41/42 | Firing area/set | AI routing geometry; not necessarily safe player floor. |

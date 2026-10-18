@@ -1,0 +1,653 @@
+Bounded PS3 1.24 normal-slot/requested-member review; read-only/noanalysis, project changes discarded.
+
+Known register-save calls temporarily normalized for analysis; erroneous memset noreturn annotation cleared, bytes unchanged.
+
+All selected code spans match pristine, CA and runtime-patched ELFs. See code-range-verification.json.
+
+INFO  GhidraDecompileRanges.java> FUNCTION 003542cc END 00354578 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_003542cc(int param_1)
+
+{
+  ushort uVar1;
+  int iVar3;
+  int iVar4;
+  undefined8 uVar2;
+  int iVar5;
+  uint uVar6;
+  undefined8 uStack_70;
+  undefined4 uStack_68;
+  undefined1 auStack_64 [100];
+  
+  iVar3 = FUN_003402d0();
+  iVar4 = FUN_0071aba4();
+  if ((iVar4 == 0) && (*(char *)(param_1 + 0x81) == '\0')) {
+    uVar2 = FUN_0033502c(1,1);
+    iVar4 = (int)uVar2;
+    if (iVar4 == -1) {
+      iVar3 = FUN_00349adc(2);
+      switch(*(undefined4 *)(iVar3 + 0x8468)) {
+      case 0:
+      case 1:
+      case 2:
+      case 3:
+      case 4:
+      case 5:
+      case 6:
+      case 7:
+      case 9:
+        break;
+      case 8:
+      case 10:
+        return;
+      }
+      iVar3 = *(int *)(PTR_DAT_018eb654 + 4);
+      FUN_000f999c(&uStack_68,iVar3,0,0xffffffff);
+      FUN_009a746c(auStack_64,0,uStack_68);
+      uVar1 = *(ushort *)(iVar3 + 0x18);
+      uVar6 = uVar1 & 0x78;
+      if ((uVar1 & 0x78) == 0) {
+        uVar6 = *(uint *)(iVar3 + 0x1c);
+        if ((uVar1 & 0x40) == 0x40) {
+          iVar4 = 0;
+          if (auStack_64 != (undefined1 *)0x0) {
+            iVar4 = FUN_000f8308(iVar3,auStack_64);
+          }
+          if (iVar4 == 0) {
+            uVar6 = uVar6 | (uint)PTR_DAT_013e58e4;
+          }
+          else {
+            uVar6 = uVar6 | *(uint *)(iVar4 + 0x1c) & (uint)PTR_DAT_013e58e4;
+          }
+        }
+        uVar6 = uVar6 & 0xc08070;
+      }
+      if (uVar6 != 0) {
+        FUN_0010ed4c(iVar3,auStack_64,0,0xffffffff,0);
+      }
+      FUN_00334ff4(1,1,auStack_64);
+      return;
+    }
+    if (iVar4 == 0x20) {
+      FUN_003351fc(1,1,0xfc);
+      return;
+    }
+    if (iVar4 == 0x1e) {
+      FUN_003351fc(1,1,0xfa);
+      return;
+    }
+    iVar5 = FUN_00335a54(uVar2);
+    if (iVar5 != 0) {
+      if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+        *(undefined1 *)(param_1 + 0x89) = 0xb;
+      }
+      *(undefined1 *)(param_1 + 0x8a) = 0;
+      return;
+    }
+    if (iVar4 != 6) {
+      return;
+    }
+    uVar2 = FUN_00342708();
+    if ((int)uVar2 != 0) {
+      FUN_00337284(&uStack_70,1,1);
+      FUN_00347100(uVar2,uStack_70);
+    }
+    *(undefined1 *)(param_1 + 0x141) = 2;
+    *(undefined4 *)(param_1 + 0x1d8) = 0;
+    *(undefined8 *)(param_1 + 0x1e0) = 0;
+    if (*(int *)(param_1 + 0x5ac) != -1) {
+      *(int *)(param_1 + 0x5b0) = *(int *)(param_1 + 0x5ac);
+    }
+    *(undefined4 *)(param_1 + 0x5ac) = 0xffffffff;
+  }
+  if ((*(byte *)(iVar3 + 2) >> 5 & 1) == 0) {
+    FUN_003402d0();
+    *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xbf;
+    uVar2 = FUN_00342708();
+    FUN_00347028(uVar2,6);
+  }
+  else {
+    FUN_003402d0();
+    *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xdf;
+    uVar2 = FUN_00342708();
+    FUN_00347028(uVar2,5);
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> FUNCTION 00355258 END 00355760 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00355258(int param_1)
+
+{
+  byte bVar1;
+  int iVar3;
+  int iVar4;
+  undefined8 uVar2;
+  int iVar5;
+  uint uVar6;
+  undefined1 auStack_50 [80];
+  
+  iVar3 = FUN_003402d0();
+  bVar1 = *(byte *)(iVar3 + 2);
+  if ((bVar1 & 1) != 0) {
+    FUN_00354f80(param_1);
+    bVar1 = *(byte *)(iVar3 + 2);
+  }
+  if ((bVar1 >> 1 & 1) != 0) {
+    FUN_003402d0();
+    uVar6 = 0;
+    iVar4 = FUN_0071aba4();
+    if ((iVar4 == 0) && (*(char *)(param_1 + 0x81) == '\0')) {
+      iVar4 = FUN_00336410(0,0);
+      if (*(char *)(param_1 + 0x1d1) != *(char *)(param_1 + 0x3ad)) {
+        *(char *)(param_1 + 0x1d1) = *(char *)(param_1 + 0x3ad);
+      }
+      if (iVar4 == 0) goto LAB_0035538c;
+      iVar4 = FUN_002751d4();
+      iVar5 = iVar4 + 8;
+      func_0x001dad58(auStack_50,iVar5);
+      uVar2 = FUN_001dac3c(iVar5);
+      if ((int)uVar2 != -1) {
+        do {
+          FUN_001dab94(iVar5,uVar2);
+          if (*(char *)((uint)uVar2 * 0x250 + iVar4 + 0x231) != *(char *)(param_1 + 0x3ad)) {
+            uVar6 = uVar6 | 1 << ((uint)uVar2 & 0x3f);
+          }
+          uVar2 = FUN_001dabf4(iVar5,uVar2);
+        } while ((int)uVar2 != -1);
+        if (uVar6 != 0) goto LAB_0035538c;
+      }
+    }
+    FUN_003402d0();
+    *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xfd;
+    uVar2 = FUN_00342708();
+    FUN_00347028(uVar2,1);
+  }
+LAB_0035538c:
+  bVar1 = *(byte *)(iVar3 + 2);
+  if ((bVar1 >> 2 & 1) != 0) {
+    FUN_00354e38(param_1);
+    bVar1 = *(byte *)(iVar3 + 2);
+  }
+  if ((bVar1 >> 3 & 1) != 0) {
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 1 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+      FUN_00354acc(param_1);
+    }
+  }
+  if ((*(byte *)(iVar3 + 2) >> 4 & 1) != 0) {
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 1 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+      FUN_00354578(param_1);
+    }
+  }
+  if ((*(byte *)(iVar3 + 2) >> 5 & 1) != 0) {
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 1 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 3 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 4 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+      inspect_003542cc(param_1);
+    }
+  }
+  if ((*(byte *)(iVar3 + 2) >> 6 & 1) != 0) {
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 1 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 3 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar4 = FUN_003402d0();
+    if (((*(byte *)(iVar4 + 2) >> 4 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+      inspect_003542cc(param_1);
+    }
+  }
+  if (*(char *)(iVar3 + 2) < '\0') {
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 1 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 2 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 3 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 4 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 5 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    iVar3 = FUN_003402d0();
+    if (((*(byte *)(iVar3 + 2) >> 6 & 1) != 0) && (*(char *)(param_1 + 0x80) == '\0')) {
+      *(undefined1 *)(param_1 + 0x80) = 1;
+    }
+    if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+      FUN_00354144(param_1);
+    }
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> FUNCTION 00351df0 END 00352138 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00351df0(int param_1)
+
+{
+  char cVar1;
+  undefined8 uVar2;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  undefined8 uVar3;
+  undefined1 uVar7;
+  int iVar8;
+  int iVar9;
+  char cVar10;
+  uint uVar11;
+  
+  uVar2 = FUN_00336410(0,0);
+  if ((int)uVar2 != 0) {
+    iVar4 = FUN_002751d4(uVar2);
+    iVar5 = FUN_00012904(iVar4 + 8);
+    if (iVar5 != *(int *)(param_1 + 0x3b0)) {
+      iVar6 = func_0x002765f8(iVar4);
+      *(int *)(param_1 + 0x3b0) = iVar5;
+      if (*(int *)(param_1 + 0x3b4) != iVar6) {
+        *(int *)(param_1 + 0x3b4) = iVar6;
+      }
+      uVar11 = 0;
+      do {
+        iVar5 = *(int *)(iVar4 + 0x2e50);
+        iVar6 = iVar4 + 0x2e50;
+        if (iVar5 == -1) break;
+        if (iVar5 == *(int *)(param_1 + 0x98)) {
+          _opd_FUN_0099e380(param_1 + 0x3b8,iVar6,0xd8);
+          iVar5 = *(int *)(iVar4 + 0x2e50);
+        }
+        if (iVar5 == *(int *)(param_1 + 0x138)) {
+          iVar9 = *(int *)(param_1 + 0x3b4);
+          if (*(char *)(iVar6 + iVar9 + 0x38) == *(char *)(param_1 + 0x1d0)) {
+            iVar8 = *(int *)(param_1 + 0x490);
+            if (iVar5 != iVar8) {
+              uVar3 = FUN_00342708();
+              FUN_00347158(uVar3,0);
+              iVar9 = *(int *)(param_1 + 0x3b4);
+              iVar8 = *(int *)(param_1 + 0x490);
+            }
+            cVar10 = (char)iVar9;
+            if ((iVar8 == -1) || (*(char *)(param_1 + 0x49a) != cVar10)) {
+LAB_00351f80:
+              if ((*(char *)(iVar4 + 0x2e5a) == cVar10) && (*(char *)(iVar4 + 0x2e59) == '\x01')) {
+                uVar3 = FUN_00342708();
+                FUN_00347158(uVar3,1);
+              }
+            }
+            else {
+              cVar1 = *(char *)(param_1 + 0x499);
+              if ((cVar1 != '\x01') &&
+                 ((cVar1 != '\x02' || (*(char *)(param_1 + 0x498) == *(char *)(param_1 + 0x13e)))))
+              goto LAB_00351f80;
+              if (((*(char *)(iVar4 + 0x2e5a) == cVar10) && (cVar1 != '\x02')) &&
+                 (*(char *)(iVar4 + 0x2e59) == '\x02')) {
+                uVar3 = FUN_00342708();
+                FUN_00347158(uVar3,2);
+              }
+            }
+            iVar5 = *(int *)(iVar4 + 0x2e7c);
+            if ((iVar5 != 0) && (*(int *)(param_1 + 0x4bc) == 0)) {
+              uVar3 = FUN_00342708();
+              FUN_00347158(uVar3,5);
+              iVar5 = *(int *)(iVar4 + 0x2e7c);
+            }
+            if ((iVar5 == 0) && (*(int *)(param_1 + 0x4bc) != 0)) {
+              uVar3 = FUN_00342708();
+              FUN_00347158(uVar3,6);
+            }
+            if (*(char *)(iVar4 + 0x2e54) == '\x01') {
+              iVar5 = FUN_0011df3c(param_1 + 0x4dc,iVar4 + 0x2e9c);
+              if (iVar5 == 0) {
+                uVar3 = FUN_00342708();
+                FUN_00347158(uVar3,7);
+              }
+              iVar5 = _opd_FUN_001da944(iVar4 + 0x2f20,param_1 + 0x560);
+              if (iVar5 != 0) {
+                uVar3 = FUN_00342708();
+                FUN_00347158(uVar3,8);
+              }
+            }
+            _opd_FUN_0099e380(param_1 + 0x490,iVar6,0xd8);
+          }
+        }
+        uVar11 = uVar11 + 1;
+        iVar4 = iVar4 + 0xd8;
+      } while (uVar11 < 0x28);
+      FUN_002751d4(uVar2);
+      iVar4 = FUN_00276620();
+      iVar5 = 0;
+      if (iVar4 != 0) {
+        iVar5 = iVar4 + 0xe0;
+      }
+      uVar7 = 0;
+      if (iVar5 != 0) {
+        uVar7 = (undefined1)((ulonglong)(LZCOUNT((int)*(char *)(iVar5 + 0x11)) << 0x20) >> 0x25);
+      }
+      *(undefined1 *)(param_1 + 0x1e8) = uVar7;
+    }
+  }
+  if ((*(int *)(param_1 + 0x3b8) != -1) && (*(int *)(param_1 + 0x3b8) != *(int *)(param_1 + 0x98)))
+  {
+    FUN_009a746c(param_1 + 0x3b8,0,0xd8);
+    *(undefined4 *)(param_1 + 0x3b8) = 0xffffffff;
+    *(undefined1 *)(param_1 + 0x3c2) = 0xff;
+    *(undefined1 *)(param_1 + 0x3d0) = 0;
+  }
+  if ((*(int *)(param_1 + 0x490) != -1) && (*(int *)(param_1 + 0x490) != *(int *)(param_1 + 0x138)))
+  {
+    FUN_009a746c(param_1 + 0x490,0,0xd8);
+    *(undefined4 *)(param_1 + 0x490) = 0xffffffff;
+    *(undefined1 *)(param_1 + 0x49a) = 0xff;
+    *(undefined1 *)(param_1 + 0x4a8) = 0;
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> FUNCTION 00334d70 END 00334ff4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+/* WARNING: Switch with 1 destination removed at 0x00334f98 : 11 cases all go to same destination */
+
+void inspect_00334d70(int param_1,int param_2,int param_3,undefined1 *param_4)
+
+{
+  undefined1 uVar1;
+  undefined4 uVar2;
+  int iVar3;
+  undefined8 uVar4;
+  int iVar5;
+  int iVar6;
+  int iVar7;
+  int iVar8;
+  int *piVar9;
+  int iVar10;
+  int *piVar11;
+  longlong lVar12;
+  
+  if ((param_2 != 1) || (*(int *)(param_1 + *DAT_01abc79c * 0x170 + 0x4e0) == 6)) {
+    iVar3 = DAT_01abc79c[param_3 * 2 + param_2];
+    param_1 = param_1 + iVar3 * 0x170;
+    *(undefined1 *)(param_1 + 0x4e8) = *param_4;
+    *(undefined2 *)(param_1 + 0x4ea) = *(undefined2 *)(param_4 + 2);
+    *(undefined1 *)(param_1 + 0x4ec) = param_4[4];
+    lVar12 = 0x14;
+    iVar5 = 0;
+    do {
+      uVar1 = param_4[iVar5 + 6];
+      *(undefined1 *)(iVar5 + param_1 + 0x4ed) = param_4[iVar5 + 5];
+      *(undefined1 *)(iVar5 + param_1 + 0x4ee) = uVar1;
+      lVar12 = lVar12 + -1;
+      iVar5 = iVar5 + 2;
+    } while (lVar12 != 0);
+    uVar2 = *(undefined4 *)(param_4 + 0x30);
+    iVar8 = 0;
+    *(undefined8 *)(param_1 + 0x548) = 0xffffffffffffffff;
+    *(undefined4 *)(param_1 + 0x518) = uVar2;
+    *(undefined1 *)(param_1 + 0x554) = 0;
+    *(undefined1 *)(param_1 + 0x555) = 0;
+    *(undefined4 *)(param_1 + 0x540) = 0xffffffff;
+    piVar9 = DAT_01abc79c;
+    iVar5 = -1;
+    do {
+      iVar10 = 0;
+      piVar11 = piVar9;
+      do {
+        iVar7 = iVar10;
+        if (*piVar11 == iVar3) break;
+        iVar10 = iVar10 + 1;
+        piVar11 = piVar11 + 1;
+        iVar7 = iVar5;
+      } while (iVar10 != 2);
+      iVar8 = iVar8 + 1;
+      piVar9 = piVar9 + 2;
+      iVar5 = iVar7;
+    } while (iVar8 != 2);
+    iVar8 = 0;
+    piVar9 = DAT_01abc79c;
+    iVar5 = -1;
+    do {
+      iVar10 = 0;
+      piVar11 = piVar9;
+      do {
+        iVar6 = iVar8;
+        if (*piVar11 == iVar3) break;
+        iVar10 = iVar10 + 1;
+        piVar11 = piVar11 + 1;
+        iVar6 = iVar5;
+      } while (iVar10 != 2);
+      iVar8 = iVar8 + 1;
+      piVar9 = piVar9 + 2;
+      iVar5 = iVar6;
+    } while (iVar8 != 2);
+    uVar4 = 2;
+    if (iVar7 == 0) {
+      uVar4 = 1;
+    }
+    if (iVar6 == 0) {
+      iVar5 = FUN_00349634();
+    }
+    else {
+      iVar5 = FUN_00349adc(uVar4);
+    }
+    iVar5 = *(int *)(iVar5 + 0x8468);
+    if (((iVar5 == 7 || iVar5 == 6) || (iVar5 == 8)) || (iVar5 == 9)) {
+      iVar5 = FUN_00332614(3);
+      if (((iVar5 == 0) || (iVar5 = FUN_00359f04(), iVar5 == 3)) ||
+         (iVar5 = FUN_00359ec4(), iVar5 == 3)) {
+        iVar5 = FUN_00332ef8();
+        if (iVar5 == 0) {
+          *(undefined4 *)(param_1 + 0x4e0) = 0;
+        }
+      }
+      else {
+        *(undefined4 *)(param_1 + 0x4e0) = 1;
+      }
+    }
+    else {
+      *(undefined4 *)(param_1 + 0x4e0) = 1;
+    }
+    FUN_0092c3f4(iVar3,param_2,param_3);
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileRanges.java> FUNCTION 00354acc END 00354de4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00354acc(int param_1)
+
+{
+  int iVar3;
+  undefined8 uVar1;
+  int iVar4;
+  longlong lVar2;
+  int iVar5;
+  longlong lVar6;
+  undefined1 auStack_30 [48];
+  
+  iVar3 = FUN_0071aba4();
+  if ((iVar3 == 0) && (*(char *)(param_1 + 0x81) == '\0')) {
+    FUN_003402d0();
+    uVar1 = FUN_00340c08(2);
+    iVar4 = FUN_00126e54();
+    iVar3 = *(int *)(iVar4 + 8);
+    iVar4 = *(int *)(iVar4 + 0xc);
+    lVar6 = *(longlong *)(param_1 + 0x568);
+    if (lVar6 == -1) {
+      lVar6 = DAT_01a1d678;
+      if (DAT_01a1d670 == '\0') {
+        lVar6 = FUN_00106618();
+      }
+      *(longlong *)(param_1 + 0x568) = lVar6;
+    }
+    iVar5 = (int)uVar1;
+    if (iVar5 == 5) {
+      iVar3 = FUN_00349adc(2);
+      if (*(int *)(iVar3 + 0x8468) != 0) {
+        FUN_008feb74();
+      }
+      *(undefined1 *)(param_1 + 0x141) = 1;
+      FUN_00340930(2);
+      FUN_003402d0();
+      *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xf7;
+      uVar1 = FUN_00342708();
+      FUN_00347028(uVar1,3);
+      if ((*(byte *)(param_1 + 0x8a) >> 5 & 1) == 0) {
+        *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) | 0x20;
+        uVar1 = FUN_00342708();
+        FUN_00346f50(uVar1,5);
+      }
+    }
+    else if (*(char *)(param_1 + 0x4a9) == '\0') {
+      if (*(char *)(param_1 + 0x499) == '\x02') {
+        lVar2 = DAT_01a1d678;
+        if (DAT_01a1d670 == '\0') {
+          lVar2 = FUN_00106618();
+        }
+        if ((longlong)(iVar3 - iVar4) <= lVar2 - lVar6) {
+          FUN_00340930(2);
+          FUN_003402d0();
+          *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xf7;
+          uVar1 = FUN_00342708();
+          FUN_00347028(uVar1,3);
+          if ((*(byte *)(param_1 + 0x8a) >> 5 & 1) != 0) {
+            return;
+          }
+          *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) | 0x20;
+          uVar1 = FUN_00342708();
+          FUN_00346f50(uVar1,5);
+          return;
+        }
+      }
+      if (iVar5 == 0) {
+        FUN_0034d19c(auStack_30,1);
+        iVar3 = FUN_00349adc(2);
+        if (*(int *)(iVar3 + 0x8468) != 0) {
+          FUN_008feb74();
+        }
+        *(undefined1 *)(param_1 + 0x141) = 1;
+        FUN_00341140();
+      }
+      else {
+        iVar3 = FUN_00340d50(uVar1);
+        if (iVar3 == 0) {
+          if (iVar5 != 1) {
+            FUN_003402d0();
+            *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xf7;
+            uVar1 = FUN_00342708();
+            FUN_00347028(uVar1,3);
+            if ((*(byte *)(param_1 + 0x8a) >> 6 & 1) == 0) {
+              *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) | 0x40;
+              uVar1 = FUN_00342708();
+              FUN_00346f50(uVar1,6);
+            }
+          }
+        }
+        else {
+          *(undefined1 *)(param_1 + 0x141) = 0;
+          if ((*(char *)(param_1 + 0x89) < '\a') && (*(char *)(param_1 + 0x80) == '\0')) {
+            *(undefined1 *)(param_1 + 0x89) = 9;
+          }
+          *(undefined1 *)(param_1 + 0x8a) = 0;
+        }
+      }
+    }
+    else {
+      iVar3 = FUN_00349adc(2);
+      if (*(int *)(iVar3 + 0x8468) != 0) {
+        FUN_008feb74();
+      }
+      *(undefined1 *)(param_1 + 0x141) = 1;
+      FUN_00340930(2);
+      FUN_003402d0();
+      *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xf7;
+      uVar1 = FUN_00342708();
+      FUN_00347028(uVar1,3);
+      if ((*(byte *)(param_1 + 0x8a) >> 5 & 1) == 0) {
+        *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) | 0x20;
+        uVar1 = FUN_00342708();
+        FUN_00346f50(uVar1,5);
+      }
+    }
+  }
+  else {
+    FUN_003402d0();
+    *(byte *)(param_1 + 0x8a) = *(byte *)(param_1 + 0x8a) & 0xf7;
+    uVar1 = FUN_00342708();
+    FUN_00347028(uVar1,3);
+  }
+  return;
+}
+
+
+INFO  GhidraDecompileFunction.java> function FUN_0071aba4 @ 0071aba4 (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+undefined8 FUN_0071aba4(void)
+
+{
+  undefined8 uVar1;
+  
+  uVar1 = 0;
+  if ((DAT_01b28860 != (char *)0x0) &&
+     (((*DAT_01b28860 != '\0' || (DAT_01b28860[1] != '\0')) && (*DAT_01b28864 != 0)))) {
+    uVar1 = 1;
+  }
+  return uVar1;
+}
+

@@ -1,0 +1,1738 @@
+{
+  "format_version": 1,
+  "status": "offline_implemented_retail_refinement; native_pending",
+  "activities": [
+    {
+      "kind": "a-strangers-call",
+      "nodes": [
+        181
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "A Stranger's Call \u2014 D1 walkthrough",
+          "url": "https://portforward.com/games/walkthroughs/Destiny/A-Strangers-Call.htm",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe000d",
+      "source_scenario_sha256": "360a8c3a08dcff720307dd7cc5814a7389dae8a37895a7082e9dac621166659a",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "academy",
+          "scene_index": 64,
+          "map_bubble": 8,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "entry_clear",
+            "defense"
+          ],
+          "source_line": 48
+        }
+      ],
+      "proposed_restricted_phases": {
+        "academy": [
+          "defense"
+        ]
+      },
+      "boundary_qualification": "No restriction during entry_clear/conflux; start from actual conflux interaction. Outro/completion off.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "aStrangersCallRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "academy": [
+            "defense"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "academy",
+            "scene_index": 64,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "entry_clear",
+              "defense"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/a_strangers_call.go",
+          "bytes": 9953,
+          "sha256": "e262c4a2e460a513ca7920512978abadfd818d6c88a0781a034b80b3190cb31c"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/a_strangers_call.js",
+          "bytes": 6406,
+          "sha256": "a51ef17539d47f2b1d970b127ba1cac79d457b09106a4d39e944648956eff3e9"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "ishtar-collective",
+      "nodes": [
+        184
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Ishtar Collective \u2014 D1 walkthrough",
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/ishtar-collective",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe0032",
+      "source_scenario_sha256": "01d0ca5c931ae149abc081e317ebe00b84472a023d8bb0e969ecd7c4ae18f137",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "cliffs",
+          "scene_index": 80,
+          "map_bubble": 10,
+          "state_index": 0,
+          "entry_phase_index": 0,
+          "eligible_phases": [
+            "cyclops"
+          ],
+          "source_line": 48
+        },
+        {
+          "scene_id": "campus",
+          "scene_index": 168,
+          "map_bubble": 21,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "clear_site",
+            "defense"
+          ],
+          "source_line": 50
+        }
+      ],
+      "proposed_restricted_phases": {
+        "campus": [
+          "clear_site",
+          "analyze",
+          "defense",
+          "return_ghost"
+        ]
+      },
+      "boundary_qualification": "Cliffs/Cyclops off. Campus entry remains on through return to Ghost; exact pre-completion retail clear edge unresolved.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "ishtarCollectiveRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "campus": [
+            "clear_site",
+            "analyze",
+            "defense",
+            "return_ghost"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "cliffs",
+            "scene_index": 80,
+            "entry_phase_index": 0,
+            "eligible_phases": [
+              "cyclops"
+            ]
+          },
+          {
+            "scene_id": "campus",
+            "scene_index": 168,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "clear_site",
+              "analyze",
+              "defense",
+              "return_ghost"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/ishtar_collective.go",
+          "bytes": 9510,
+          "sha256": "3241d043a0cecdb4ff455db20421055fe195023859e399a1d3b797af969a6b6e"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/ishtar_collective.js",
+          "bytes": 7384,
+          "sha256": "b63cf47c982441381982b79e01aa6b1c005e35d25d26d6bf2fbd7af1c487cb89"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "the-archive",
+      "nodes": [
+        186
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Archive \u2014 D1 walkthrough",
+          "url": "https://portforward.com/games/walkthroughs/Destiny/The-Archive.htm",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe0055",
+      "source_scenario_sha256": "06fcc7bed50ea2f6c93c9001b9e0b073fdc7e3bfd2e830d3d296aec09986b431",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "hall",
+          "scene_index": 0,
+          "map_bubble": 0,
+          "state_index": 0,
+          "entry_phase_index": 1,
+          "eligible_phases": [
+            "clear-hall"
+          ],
+          "source_line": 59
+        },
+        {
+          "scene_id": "vault",
+          "scene_index": 208,
+          "map_bubble": 26,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "defend"
+          ],
+          "source_line": 60
+        }
+      ],
+      "proposed_restricted_phases": {
+        "hall": [
+          "clear-hall",
+          "access",
+          "reach-vault"
+        ],
+        "vault": [
+          "core",
+          "defend",
+          "repair-1",
+          "repair-2",
+          "extract"
+        ]
+      },
+      "boundary_qualification": "Hall entry supported. Vault continuity through extraction is reconstruction; no unsupported earlier clear edge invented.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "theArchiveRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "hall": [
+            "clear-hall",
+            "access"
+          ],
+          "vault": [
+            "core",
+            "defend",
+            "repair-1",
+            "repair-2",
+            "extract"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "hall",
+            "scene_index": 0,
+            "entry_phase_index": 1,
+            "eligible_phases": [
+              "clear-hall",
+              "access",
+              "reach-vault"
+            ]
+          },
+          {
+            "scene_id": "vault",
+            "scene_index": 208,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "core",
+              "defend",
+              "repair-1",
+              "repair-2",
+              "extract"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "archive"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/the_archive.go",
+          "bytes": 11572,
+          "sha256": "8e3cbce02559ff4aea8ff89e472c0de18117756f92fe63c5353f39d71d3049ea"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/the_archive.js",
+          "bytes": 9633,
+          "sha256": "829f87723181df7b061203c2a21141a65ecbc2ce5439240011885e969d477cab"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "scourge-of-winter",
+      "nodes": [
+        188
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Scourge of Winter \u2014 D1 walkthrough",
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/scourge-of-winter",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe0079",
+      "source_scenario_sha256": "67321604e5e02bf6bdcd5b45e0037c7c60dac0a2ce81b6fa8321246546611a46",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "lair",
+          "scene_index": 184,
+          "map_bubble": 23,
+          "state_index": 0,
+          "entry_phase_index": 0,
+          "eligible_phases": [
+            "kell-guard"
+          ],
+          "source_line": 60
+        },
+        {
+          "scene_id": "cinders",
+          "scene_index": 48,
+          "map_bubble": 6,
+          "state_index": 0,
+          "entry_phase_index": 1,
+          "eligible_phases": [
+            "find-draksis",
+            "storm-ketch"
+          ],
+          "source_line": 61
+        },
+        {
+          "scene_id": "ketch",
+          "scene_index": 88,
+          "map_bubble": 11,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "assault-throne",
+            "kill-draksis"
+          ],
+          "source_line": 62
+        }
+      ],
+      "proposed_restricted_phases": {
+        "cinders": [
+          "find-draksis",
+          "storm-ketch",
+          "assault-throne"
+        ],
+        "ketch": [
+          "assault-throne",
+          "kill-draksis"
+        ]
+      },
+      "boundary_qualification": "Lair/Kell guards off. Cinders entry on through Ketch; completed off.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "scourgeRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "cinders": [
+            "find-draksis",
+            "storm-ketch",
+            "assault-throne"
+          ],
+          "ketch": [
+            "assault-throne",
+            "kill-draksis"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "lair",
+            "scene_index": 184,
+            "entry_phase_index": 0,
+            "eligible_phases": [
+              "kell-guard"
+            ]
+          },
+          {
+            "scene_id": "cinders",
+            "scene_index": 48,
+            "entry_phase_index": 1,
+            "eligible_phases": [
+              "find-draksis",
+              "storm-ketch",
+              "assault-throne"
+            ]
+          },
+          {
+            "scene_id": "ketch",
+            "scene_index": 88,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "assault-throne",
+              "kill-draksis"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/scourge_of_winter.go",
+          "bytes": 9939,
+          "sha256": "96fb49308607b013688c5d4a73a9eb37efab4c40e3da65611cfde019e39090ad"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/scourge_of_winter.js",
+          "bytes": 9601,
+          "sha256": "51d43acbff597cc80bb3ca52d34310c5ff42c3b5cb646edce51b72796bdd1042"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "eye-of-a-gate-lord",
+      "nodes": [
+        190
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Eye of a Gate Lord \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/story-16-eye-of-a-gate-lord/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe009c",
+      "source_scenario_sha256": "6fa75cb9ddbf639b38094b8c481a6d2ddf5b228b5d30d7b6b52cab6f15ff1f81",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "campus",
+          "scene_index": 168,
+          "map_bubble": 21,
+          "state_index": 0,
+          "entry_phase_index": 1,
+          "eligible_phases": [
+            "clear-campus"
+          ],
+          "source_line": 62
+        },
+        {
+          "scene_id": "steps",
+          "scene_index": 104,
+          "map_bubble": 13,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "ascend-steps",
+            "summon",
+            "kill-gate-lord"
+          ],
+          "source_line": 63
+        }
+      ],
+      "proposed_restricted_phases": {
+        "campus": [
+          "clear-campus",
+          "find-steps"
+        ],
+        "steps": [
+          "ascend-steps",
+          "summon",
+          "kill-gate-lord"
+        ]
+      },
+      "boundary_qualification": "Network/Citadel off. Campus/Steps on until boss terminal; preserve earned travel recovery.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "gateLordRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "campus": [
+            "clear-campus",
+            "find-steps"
+          ],
+          "steps": [
+            "ascend-steps",
+            "summon",
+            "kill-gate-lord"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "campus",
+            "scene_index": 168,
+            "entry_phase_index": 1,
+            "eligible_phases": [
+              "clear-campus",
+              "find-steps"
+            ]
+          },
+          {
+            "scene_id": "steps",
+            "scene_index": 104,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "ascend-steps",
+              "summon",
+              "kill-gate-lord"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/eye_gate_lord.go",
+          "bytes": 11017,
+          "sha256": "2020d9e7524032bbdd2b803c483d8bc09ee17ae85e739867831c8efa22d72751"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/eye_gate_lord.js",
+          "bytes": 10520,
+          "sha256": "27aafc0c5ef7f4f0fa8128c61c8a760ad530aabc5f9f1604d6eb0f440fbcbfc5"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "exclusion-zone",
+      "nodes": [
+        193
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Exclusion Zone \u2014 D1 walkthrough",
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/exclusion-zone",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        },
+        {
+          "id": "opening-guide",
+          "title": "Exclusion Zone \u2014 Portforward walkthrough",
+          "url": "https://portforward.com/games/walkthroughs/Destiny/Exclusion-Zone-.htm",
+          "supports": "Opening/bunker and later Giants Pass Darkness descriptions; opening boundary wording is less precise."
+        }
+      ],
+      "source_scenario": "80d0000b",
+      "source_scenario_sha256": "29e18c5dd79a392aeeb4f6078a6a6c4ec9780c8d6b4362945b726c1e1bc722ee",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "bunker",
+          "scene_index": 144,
+          "map_bubble": 18,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "assault"
+          ],
+          "source_line": 64
+        },
+        {
+          "scene_id": "checkpoint",
+          "scene_index": 24,
+          "map_bubble": 3,
+          "state_index": 0,
+          "entry_phase_index": 4,
+          "eligible_phases": [
+            "bracus"
+          ],
+          "source_line": 65
+        }
+      ],
+      "proposed_restricted_phases": {
+        "bunker": [
+          "vent",
+          "control",
+          "assault",
+          "reach-checkpoint"
+        ],
+        "checkpoint": [
+          "console",
+          "bracus",
+          "reach-valley"
+        ]
+      },
+      "boundary_qualification": "Bunker onset guide precision differs; admitted bunker chosen. Giants Pass remains desired on until actual public Valley departure; old F16 travel mismatch explicit.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "exclusionZoneRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "bunker": [
+            "vent",
+            "control",
+            "assault"
+          ],
+          "checkpoint": [
+            "console",
+            "bracus"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "bunker",
+            "scene_index": 144,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "vent",
+              "control",
+              "assault",
+              "reach-checkpoint"
+            ]
+          },
+          {
+            "scene_id": "checkpoint",
+            "scene_index": 24,
+            "entry_phase_index": 4,
+            "eligible_phases": [
+              "console",
+              "bracus",
+              "reach-valley"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "exclusion"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/exclusion_zone.go",
+          "bytes": 12169,
+          "sha256": "cad703101be64b337c933af011cadd5cf580a53ed63f892dc778a5e131532b29"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/exclusion_zone.js",
+          "bytes": 9888,
+          "sha256": "554d24aa967c423d881ff073944c6bf81046a5cd7a422ecfebf088e89091b4f9"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "buried-city",
+      "nodes": [
+        195
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Buried City \u2014 D1 walkthrough",
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/the-buried-city",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80d00031",
+      "source_scenario_sha256": "ef631f61cc2cddd8ac48ffcd4da3bac96dceeffd88fb804d7240a768e70281f4",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "atrium",
+          "scene_index": 0,
+          "map_bubble": 0,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "office",
+            "atrium"
+          ],
+          "source_line": 65
+        },
+        {
+          "scene_id": "penthouse",
+          "scene_index": 136,
+          "map_bubble": 17,
+          "state_index": 0,
+          "entry_phase_index": 6,
+          "eligible_phases": [
+            "room-1",
+            "room-2",
+            "wave-1",
+            "wave-2",
+            "wave-3",
+            "await-major"
+          ],
+          "source_line": 67
+        }
+      ],
+      "proposed_restricted_phases": {
+        "atrium": [
+          "enter-atrium",
+          "office",
+          "atrium",
+          "reach-overwatch"
+        ],
+        "penthouse": [
+          "reach-overwatch",
+          "recon",
+          "room-1",
+          "reach-room-2",
+          "room-2",
+          "reach-room-3",
+          "wave-1",
+          "wave-2",
+          "await-major",
+          "wave-3",
+          "machine"
+        ]
+      },
+      "boundary_qualification": "Dust Palace entry supported; continued Overwatch/machine interval reconstructed absent a precise retail off edge. F16 target mismatch during departure remains explicit.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "buriedCityRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "atrium": [
+            "enter-atrium",
+            "office",
+            "atrium"
+          ],
+          "penthouse": [
+            "reach-overwatch",
+            "recon",
+            "room-1",
+            "reach-room-2",
+            "room-2",
+            "reach-room-3",
+            "wave-1",
+            "wave-2",
+            "await-major",
+            "wave-3",
+            "machine"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "atrium",
+            "scene_index": 0,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "enter-atrium",
+              "office",
+              "atrium",
+              "reach-overwatch"
+            ]
+          },
+          {
+            "scene_id": "penthouse",
+            "scene_index": 136,
+            "entry_phase_index": 6,
+            "eligible_phases": [
+              "reach-overwatch",
+              "recon",
+              "room-1",
+              "reach-room-2",
+              "room-2",
+              "reach-room-3",
+              "wave-1",
+              "wave-2",
+              "wave-3",
+              "await-major",
+              "machine"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "buried"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/buried_city.go",
+          "bytes": 12457,
+          "sha256": "e5debbb730dbc95bc097bf399f4a4b0a970b9f8725ea3eda7046eb45281d95d0"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/buried_city.js",
+          "bytes": 13026,
+          "sha256": "46b6bcc6ae6b98057ed4f602ba250342dc91b9937c5df5723a9d7c940ff25145"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "gardens-spire",
+      "nodes": [
+        197
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Garden's Spire \u2014 D1 walkthrough",
+          "url": "https://portforward.com/games/walkthroughs/Destiny/The-Gardens-Spire.htm",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80d00058",
+      "source_scenario_sha256": "d5a59fcbd3b9cea4ce78f282df2a8764bcfd7cc56f97262c34c01c2c188e4e61",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "gatehouse",
+          "scene_index": 72,
+          "map_bubble": 9,
+          "state_index": 0,
+          "entry_phase_index": 4,
+          "eligible_phases": [
+            "ambush-1",
+            "ambush-2",
+            "ambush-3",
+            "gate"
+          ],
+          "source_line": 66
+        },
+        {
+          "scene_id": "warbase",
+          "scene_index": 224,
+          "map_bubble": 28,
+          "state_index": 0,
+          "entry_phase_index": 6,
+          "eligible_phases": [
+            "preboss",
+            "ascend",
+            "wake",
+            "primus",
+            "claim"
+          ],
+          "source_line": 68
+        }
+      ],
+      "proposed_restricted_phases": {
+        "gatehouse": [
+          "gatehouse",
+          "wall",
+          "ambush-1",
+          "ambush-2",
+          "ambush-3",
+          "gate",
+          "travel"
+        ],
+        "warbase": [
+          "warbase",
+          "preboss",
+          "ascend",
+          "wake",
+          "primus",
+          "claim"
+        ]
+      },
+      "boundary_qualification": "Iron Line entry supported; continuity through Legion\u2019s Keep/claim is reconstruction. No clear edge invented to avoid old target-map mismatch.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "gardensSpireRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "gatehouse": [
+            "gatehouse",
+            "wall",
+            "ambush-1",
+            "ambush-2",
+            "ambush-3",
+            "gate"
+          ],
+          "warbase": [
+            "warbase",
+            "preboss",
+            "ascend",
+            "wake",
+            "primus",
+            "claim"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "gatehouse",
+            "scene_index": 72,
+            "entry_phase_index": 4,
+            "eligible_phases": [
+              "gatehouse",
+              "wall",
+              "ambush-1",
+              "ambush-2",
+              "ambush-3",
+              "gate",
+              "reach-warbase",
+              "travel"
+            ]
+          },
+          {
+            "scene_id": "warbase",
+            "scene_index": 224,
+            "entry_phase_index": 6,
+            "eligible_phases": [
+              "warbase",
+              "preboss",
+              "ascend",
+              "wake",
+              "primus",
+              "claim"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "spire"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/gardens_spire.go",
+          "bytes": 13682,
+          "sha256": "da35ac82506f9ff3bbc9ef238fb7754e8e0ff65711723b6671e85e8e65429fc4"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/gardens_spire.js",
+          "bytes": 12268,
+          "sha256": "9ec562a3d53314a7ee82fdc8d52574629eb4db759268c594b59b8fa82dea0e80"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset.",
+        "off_prerequisite": "gateScanned clears old gatehouse, including immediate reach-warbase and reconnect travel."
+      }
+    },
+    {
+      "kind": "rising-tide",
+      "nodes": [
+        199
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "A Rising Tide \u2014 D1 walkthrough",
+          "url": "https://www.gamepressure.com/destiny/a-rising-tide/z268c1",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80d0007e",
+      "source_scenario_sha256": "f9cba8745bb4fc06c10bba04a4a5ceca98f1b4bb6c7957fdaad8635d64910151",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "lobby",
+          "scene_index": 96,
+          "map_bubble": 12,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "lobby",
+            "south",
+            "north",
+            "reach-subway"
+          ],
+          "source_line": 63
+        },
+        {
+          "scene_id": "subway",
+          "scene_index": 176,
+          "map_bubble": 22,
+          "state_index": 0,
+          "entry_phase_index": 6,
+          "eligible_phases": [
+            "subway",
+            "clear-vex",
+            "claim"
+          ],
+          "source_line": 65
+        }
+      ],
+      "proposed_restricted_phases": {
+        "lobby": [
+          "lobby",
+          "south",
+          "north",
+          "reach-subway"
+        ],
+        "subway": [
+          "subway",
+          "clear-vex",
+          "claim"
+        ]
+      },
+      "boundary_qualification": "Freehold entry on; continuity into Tharsis/final scan reconstructed. Earned travel old F16 mismatch remains explicit.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "risingTideRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "lobby": [
+            "lobby",
+            "reach-south",
+            "south",
+            "north",
+            "reach-subway"
+          ],
+          "subway": [
+            "reach-subway",
+            "subway",
+            "clear-vex",
+            "claim"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "lobby",
+            "scene_index": 96,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "lobby",
+              "reach-south",
+              "south",
+              "north",
+              "reach-subway"
+            ]
+          },
+          {
+            "scene_id": "subway",
+            "scene_index": 176,
+            "entry_phase_index": 6,
+            "eligible_phases": [
+              "reach-subway",
+              "subway",
+              "clear-vex",
+              "claim"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "rising"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/rising_tide.go",
+          "bytes": 14127,
+          "sha256": "616fa6c8aa05f99ba18eca219e7999a8e6c8e1f2224e97e9b27fe8cd30598225"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/rising_tide.js",
+          "bytes": 11414,
+          "sha256": "98db985bc842729eb7c6fc8f52b00262248f3d323902cc16c65b334aa0557195"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "black-garden",
+      "nodes": [
+        201
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Black Garden \u2014 D1 walkthrough",
+          "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/the-black-garden",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80d000a4",
+      "source_scenario_sha256": "12992cb95aeb40b34a0cd87da4c1d21984bdb6b5de5ad8eb24dba972cf83b027",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "upper",
+          "scene_index": 200,
+          "map_bubble": 25,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "upper",
+            "cyclops",
+            "reach-pit",
+            "hydra",
+            "reach-lower"
+          ],
+          "source_line": 81
+        },
+        {
+          "scene_id": "lower",
+          "scene_index": 104,
+          "map_bubble": 13,
+          "state_index": 0,
+          "entry_phase_index": 4,
+          "eligible_phases": [
+            "clusters",
+            "conflux",
+            "heart",
+            "heart-cinematic",
+            "worshippers",
+            "reach-boss",
+            "progeny-a",
+            "progeny-b",
+            "progeny-c"
+          ],
+          "source_line": 83
+        }
+      ],
+      "proposed_restricted_phases": {
+        "upper": [
+          "upper",
+          "cyclops",
+          "reach-pit",
+          "hydra",
+          "reach-lower"
+        ],
+        "lower": [
+          "reach-boss",
+          "progeny-a",
+          "progeny-b",
+          "progeny-c"
+        ]
+      },
+      "boundary_qualification": "Documented upper exit is actual Lower admission: Lower clusters/conflux/movie off. Renewed boss interval follows movie retirement and worshipper clear; earlier Heart/worshipper onset remains a candidate.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "blackGardenRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "upper": [
+            "upper",
+            "cyclops",
+            "reach-pit",
+            "hydra"
+          ],
+          "lower": [
+            "clusters",
+            "conflux",
+            "heart",
+            "worshippers",
+            "reach-boss",
+            "progeny-a",
+            "progeny-b",
+            "progeny-c"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "upper",
+            "scene_index": 200,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "upper",
+              "cyclops",
+              "reach-pit",
+              "hydra",
+              "reach-lower"
+            ]
+          },
+          {
+            "scene_id": "lower",
+            "scene_index": 104,
+            "entry_phase_index": 4,
+            "eligible_phases": [
+              "clusters",
+              "conflux",
+              "heart",
+              "heart-cinematic",
+              "worshippers",
+              "reach-boss",
+              "progeny-a",
+              "progeny-b",
+              "progeny-c"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "garden"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/black_garden.go",
+          "bytes": 14360,
+          "sha256": "a60d19894e14d504ef03268e5aef0d35c5e990f3a523ab7900951efdab89b55f"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/black_garden.js",
+          "bytes": 13760,
+          "sha256": "eb0d1179e0fb5fd3dbe162cf7f1690df8aa25553eb310ffa03a66432cfd5bd10"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset.",
+        "prerequisites": "Lower requires actual hydraDefeated and lowerReached. Worshippers additionally require movieRetired; bosses additionally require worshippersCleared. heart-cinematic is off."
+      }
+    },
+    {
+      "kind": "a-kell-rising",
+      "nodes": [
+        211
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "A Kell Rising \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-01-a-kell-rising/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe001a",
+      "source_scenario_sha256": "a7a9803fbded3e37809616841def7143a99e37dbf41683a3c7d63c642f6b6245",
+      "existing_checkpoint_scenes": [],
+      "proposed_restricted_phases": {
+        "den": [
+          "den-approach",
+          "den-intro",
+          "den-captains",
+          "defense-1",
+          "defense-2",
+          "defense-3"
+        ]
+      },
+      "boundary_qualification": "Earlier Walker/Dock pursuit off; earned final Den admission on. Add current-scene reset, preserve completed waves and source prerequisites.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "aKellRisingRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "den": [
+            "den-approach",
+            "den-intro",
+            "den-captains",
+            "defense-1",
+            "defense-2",
+            "defense-3"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "den",
+            "scene_index": 184,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "den-approach",
+              "den-intro",
+              "den-captains",
+              "defense-1",
+              "defense-2",
+              "defense-3"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/a_kell_rising.go",
+          "bytes": 12820,
+          "sha256": "6d78df2e807541b1961eded835b6e3d6940ac1149ed255a48c6b19ba0affca55"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/a_kell_rising.js",
+          "bytes": 11817,
+          "sha256": "77b97c123703f9702720d9dc93547e6234a71a29275c58f2389c7b215248b9ca"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "the-silent-fang",
+      "nodes": [
+        217
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Silent Fang \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-02-the-silent-fang/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80cb80cf",
+      "source_scenario_sha256": "e15e844390e878f2f705b352561699aeb180bf4467793d00ebd7396ff2e28ef5",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "highway",
+          "scene_index": 112,
+          "map_bubble": 14,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "captain",
+            "wave-1",
+            "wave-2",
+            "wave-3"
+          ],
+          "source_line": 58
+        }
+      ],
+      "proposed_restricted_phases": {
+        "highway": [
+          "reach-highway",
+          "captain",
+          "wave-1",
+          "wave-2",
+          "wave-3"
+        ]
+      },
+      "boundary_qualification": "Breach traps off. Admitted highway approach on before final encounter trigger.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "silentFangRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "highway": [
+            "reach-highway",
+            "captain",
+            "wave-1",
+            "wave-2",
+            "wave-3"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "highway",
+            "scene_index": 112,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "reach-highway",
+              "captain",
+              "wave-1",
+              "wave-2",
+              "wave-3"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/silent_fang.go",
+          "bytes": 8765,
+          "sha256": "c857219a7d00ff9b3a1bda71c5f7162963c0cb070850933c91bcab0203dc0a52"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/silent_fang.js",
+          "bytes": 5389,
+          "sha256": "b3a58cb272eb6033955882998babf595cbb2d7cabdaa0d9b6178f3e695cf5584"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "ruling-house",
+      "nodes": [
+        213
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "The Ruling House \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-03-the-ruling-house/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80cb808d",
+      "source_scenario_sha256": "10b361370dd63db5bca379c88be03e114437932cd6ab802ac5baa556c876e5af",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "grottos",
+          "scene_index": 120,
+          "map_bubble": 15,
+          "state_index": 0,
+          "entry_phase_index": 0,
+          "eligible_phases": [
+            "servitor-a"
+          ],
+          "source_line": 59
+        },
+        {
+          "scene_id": "refinery",
+          "scene_index": 152,
+          "map_bubble": 19,
+          "state_index": 0,
+          "entry_phase_index": 1,
+          "eligible_phases": [
+            "servitor-b"
+          ],
+          "source_line": 60
+        },
+        {
+          "scene_id": "kings-watch",
+          "scene_index": 32,
+          "map_bubble": 4,
+          "state_index": 0,
+          "entry_phase_index": 3,
+          "eligible_phases": [
+            "barons"
+          ],
+          "source_line": 61
+        }
+      ],
+      "proposed_restricted_phases": {
+        "kings-watch": [
+          "reach-barons",
+          "barons"
+        ]
+      },
+      "boundary_qualification": "Earlier Grottos/Refinery Servitors off; admitted Kings Watch after both clears on; completion off.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "rulingHouseRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "kings-watch": [
+            "reach-barons",
+            "barons"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "grottos",
+            "scene_index": 120,
+            "entry_phase_index": 0,
+            "eligible_phases": [
+              "servitor-a"
+            ]
+          },
+          {
+            "scene_id": "refinery",
+            "scene_index": 152,
+            "entry_phase_index": 1,
+            "eligible_phases": [
+              "servitor-b"
+            ]
+          },
+          {
+            "scene_id": "kings-watch",
+            "scene_index": 32,
+            "entry_phase_index": 3,
+            "eligible_phases": [
+              "reach-barons",
+              "barons"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/ruling_house.go",
+          "bytes": 9468,
+          "sha256": "5c9eb1b7f63bff979f4a867846507973d5da6f8ad30744b08f0ce7b922a015fe"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/ruling_house.js",
+          "bytes": 6305,
+          "sha256": "95e8fd167d11a6228352733969bae4b64d21644d39e9d90a85cce716702e44a4"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    },
+    {
+      "kind": "wolves-gambit",
+      "nodes": [
+        220
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Wolves' Gambit \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-04-the-wolves-gambit/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe00cd",
+      "source_scenario_sha256": "0a22d17cacefdc5944fd1abb7ebbb6fda248bf27730a4b30b08891889df5011a",
+      "existing_checkpoint_scenes": [
+        {
+          "scene_id": "ruins",
+          "scene_index": 16,
+          "map_bubble": 2,
+          "state_index": 0,
+          "entry_phase_index": 1,
+          "eligible_phases": [
+            "ruins-approach",
+            "vault-approach"
+          ],
+          "source_line": 56
+        },
+        {
+          "scene_id": "vault",
+          "scene_index": 128,
+          "map_bubble": 16,
+          "state_index": 0,
+          "entry_phase_index": 2,
+          "eligible_phases": [
+            "vault-approach",
+            "opening-approach",
+            "opening",
+            "oracle-approach",
+            "oracles",
+            "finale"
+          ],
+          "source_line": 57
+        }
+      ],
+      "proposed_restricted_phases": {
+        "vault": [
+          "opening-approach",
+          "opening",
+          "oracle-approach",
+          "oracles",
+          "finale"
+        ]
+      },
+      "boundary_qualification": "Ruins off. Vault arrival prerequisite before restriction. Preserve both existing checkpoint policies and Oracle local retry.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "wolvesGambitRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "vault": [
+            "opening-approach",
+            "opening",
+            "oracle-approach",
+            "oracles",
+            "finale"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "ruins",
+            "scene_index": 16,
+            "entry_phase_index": 1,
+            "eligible_phases": [
+              "ruins-approach",
+              "vault-approach"
+            ]
+          },
+          {
+            "scene_id": "vault",
+            "scene_index": 128,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "vault-approach",
+              "opening-approach",
+              "opening",
+              "oracle-approach",
+              "oracles",
+              "finale"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [],
+        "source_file": {
+          "path": "v2/internal/bap/wolves_gambit.go",
+          "bytes": 11326,
+          "sha256": "ef54030cc358b2c8dc10e349042ed64854b230b2bd1981e17d8b930f34afde2c"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/wolves_gambit.js",
+          "bytes": 10872,
+          "sha256": "9584647ab52b7534cbdb250e5b24823575d9883861879fb005d0de7b8c3ac04e"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset.",
+        "oracle_cancel_contract": "Modern death preserves partial Oracle window/deadline/revision/objects until committed retry. Legacy unstamped death retains immediate reset. Both ruins/vault recovery registrations remain."
+      }
+    },
+    {
+      "kind": "queens-ransom",
+      "nodes": [
+        215
+      ],
+      "guide_references": [
+        {
+          "id": "guide",
+          "title": "Queen's Ransom \u2014 D1 walkthrough",
+          "url": "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-05-queen-s-ransom/",
+          "supports": "Spatial encounter order and explicit Darkness-area wording where stated."
+        }
+      ],
+      "source_scenario": "80fe006c",
+      "source_scenario_sha256": "4a6b131367441931434a089c2fec9eef646c51262e3a1a91d8db4936b7b4ac60",
+      "existing_checkpoint_scenes": [],
+      "proposed_restricted_phases": {
+        "citadel": [
+          "approach"
+        ],
+        "juncture": [
+          "approach",
+          "lower-clear",
+          "lift",
+          "ascend"
+        ],
+        "terminus": [
+          "ascend",
+          "chasm",
+          "upper-clear",
+          "boss-approach",
+          "servitors",
+          "damage-skolas",
+          "capture"
+        ]
+      },
+      "boundary_qualification": "Early Citadel approach on. Add scene recovery; restore earned lift enabled authority, shields, platforms and pending capture with fresh live birth/retirement.",
+      "evidence_class": "guide-supported area/interaction boundary; mapping to current source scene/phase and clear edge is reconstructed policy, not recovered original server script",
+      "shared_native_contract": "F34 boolean0 AND native current-map/F16 map equality selects Darkness minimum respawn path00395388; controls only through shared policy API.",
+      "recovery_contract": "Capability independent of restriction. Fresh current admission/epoch/roster; clear before native reset, rearm only after fresh readiness. Preserve earned clears, stats/rewards; reject stale generation, duplicate/foreign retry and old departure.",
+      "native_validation": "pending; no new native host reserved",
+      "restriction_callback": "queensRansomRespawnRestriction",
+      "clear_policy": "Known explicit public/zone exit, cinematic, or mission completion clears. Earlier encounter-clear off edges not established by guide are not invented to evade F16 map mismatch.",
+      "death_authorization": "MissionCommon.isCheckpointWipe: production boolean checkpointWipe required; absent-property fallback only for old journals.",
+      "retained_recovery_capability": "Earlier scene policies stay registered independently; production normal-respawn deaths stamped checkpointWipe:false cannot interrupt JS.",
+      "narrow_approved_F16_fix": "Citadel/approach/lower objective only: Playing MapBubble12\u21924; all other lifetime/spawn fields and F32 destination12 unchanged.",
+      "retail_refinement_2026_10_17": {
+        "implemented_restricted_phases": {
+          "citadel": [
+            "approach"
+          ],
+          "juncture": [
+            "approach",
+            "lower-clear",
+            "lift"
+          ],
+          "terminus": [
+            "ascend",
+            "chasm",
+            "upper-clear",
+            "boss-approach",
+            "servitors",
+            "damage-skolas",
+            "capture"
+          ]
+        },
+        "implemented_checkpoint_scenes": [
+          {
+            "scene_id": "citadel",
+            "scene_index": 32,
+            "entry_phase_index": 0,
+            "eligible_phases": [
+              "approach"
+            ]
+          },
+          {
+            "scene_id": "juncture",
+            "scene_index": 96,
+            "entry_phase_index": 0,
+            "eligible_phases": [
+              "approach",
+              "lower-clear",
+              "lift",
+              "ascend"
+            ]
+          },
+          {
+            "scene_id": "terminus",
+            "scene_index": 192,
+            "entry_phase_index": 2,
+            "eligible_phases": [
+              "ascend",
+              "chasm",
+              "upper-clear",
+              "boss-approach",
+              "servitors",
+              "damage-skolas",
+              "capture"
+            ]
+          }
+        ],
+        "checkpoint_grace_seconds": 4,
+        "retail_evidence_ids": [
+          "queen"
+        ],
+        "source_file": {
+          "path": "v2/internal/bap/queens_ransom.go",
+          "bytes": 15271,
+          "sha256": "9c7547f411545e5e43d690c0fe00fc991a0dd0c2b826d06dab2c4a6bce9f555b"
+        },
+        "script_file": {
+          "path": "v2/internal/game/scripts/queens_ransom.js",
+          "bytes": 8598,
+          "sha256": "c8cdeb478bc6818662086268a84307d1e4fea667d7235ac22b36b9e174a9ebdd"
+        },
+        "status": "offline_implemented; integrated shared runtime/native validation pending",
+        "qualified_death_and_revive": "Present checkpointWipe controls modern interruption; unstamped replay retains original phase scope. Marked checkpointCancelled revival clears interruption only, with no NPC/observation/earned-state reset."
+      }
+    }
+  ],
+  "outstanding_shared_review": [
+    "F16 future target map during intended-restricted earned travel and Queen Citadel approach; no lane normalization without consumer review.",
+    "Black Garden exact renewed Heart/worshipper restriction onset remains candidate; conservative boss interval is separate from documented Lower cluster off."
+  ],
+  "implementation_evidence_scope": "Phase callbacks and missing-recovery patches under offline verification. Effective shared runtime publication/readiness/party wipe remains independently integrated by shared owner; no native acceptance yet.",
+  "current_contract_field": "activities[].retail_refinement_2026_10_17 supersedes initial proposed fields without deleting their historical record.",
+  "retail_evidence": "retail-boundaries.json"
+}

@@ -76,7 +76,14 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		// disabled. Native002151d0 retires it through00215104 only when this
 		// generation advances. Explicit Restart also supports a disabled final
 		// state, so an earned carry deposit can consume the old attachment.
-		if restart || ((!exists || !old.Enabled) && next.Enabled) {
+		if generation, reset := core.checkpointObjectGenerations[key]; !exists && reset {
+			// This first state, including a disabled constructor or a later-phase
+			// enable, consumes the allocation already frozen for this reset.
+			if generation <= 0 {
+				return key, missionSensorApplication{}, fmt.Errorf("invalid checkpoint object generation")
+			}
+			next.Generation = generation
+		} else if restart || ((!exists || !old.Enabled) && next.Enabled) {
 			if old.Generation < 0 || old.Generation == math.MaxInt32 {
 				return key, missionSensorApplication{}, fmt.Errorf("object generation exhausted or invalid")
 			}

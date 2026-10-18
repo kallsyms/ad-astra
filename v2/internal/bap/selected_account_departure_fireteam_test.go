@@ -135,7 +135,9 @@ func TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput(t *testing.T) {
 			case "new-generation":
 				auxiliary.resourceJoinGeneration++
 			case "replacement-core":
+				auxiliary.mu.Lock()
 				auxiliary.selectedCore = &selectedAccountCore{}
+				auxiliary.mu.Unlock()
 			case "primary-role":
 				auxiliary.selectedDeparture.core.Role = SelectedAccountPrimaryStream
 			}

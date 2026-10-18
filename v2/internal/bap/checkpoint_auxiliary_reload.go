@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
@@ -15,30 +16,34 @@ import (
 // C15 never authenticates.
 // Evidence: will-auxiliary-reload-control.json in the checkpoint-release captures.
 type checkpointAuxiliaryReload struct {
-	activity        *activityInstance
-	main            *Session
-	primary         *Session
-	primaryCore     *selectedAccountCore
-	primaryJoin     SelectedAccountJoinIdentity
-	primaryToken    uint64
-	core            *selectedAccountCore
-	serial          uint64
-	generation      uint64
-	selection       DirectorSelection
-	socket          int
-	join            SelectedAccountJoinIdentity
-	token           uint64
-	current         bubbleReference
-	publicScene     *bubbleReference // Separate admission scope when Current is primary-private context.
-	scene           string
-	sceneEpoch      uint64
-	checkpointEpoch byte
-	withdrawal      *selectedAccountPreparedPublication
-	expiry          *checkpointAuxiliaryExpiry // Fresh replacement, never an inherited manager.
+	activity          *activityInstance
+	main              *Session
+	primary           *Session
+	primaryCore       *selectedAccountCore
+	primaryJoin       SelectedAccountJoinIdentity
+	primaryToken      uint64
+	core              *selectedAccountCore
+	serial            uint64
+	generation        uint64
+	selection         DirectorSelection
+	socket            int
+	join              SelectedAccountJoinIdentity
+	token             uint64
+	current           bubbleReference
+	publicScene       *bubbleReference // Separate admission scope when Current is primary-private context.
+	scene             string
+	sceneEpoch        uint64
+	checkpointEpoch   byte
+	sourceEpoch       byte // This auxiliary's independent admitted sensor lifetime.
+	withdrawal        *selectedAccountPreparedPublication
+	expiry            *checkpointAuxiliaryExpiry // Fresh replacement, never an inherited manager.
+	requested         *checkpointAuxiliaryRequested
+	retainedRequested bool                      // Keeps the exact source-reference fence after intent is superseded by Current.
+	claim             *checkpointAuxiliaryClaim // Completion of an old whole-written entity claim, never new authority.
 }
 
 func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *selectedAccountCore) *checkpointAuxiliaryReload {
-	a, main := s.missionInstance(), s.associatedMain()
+	a, main := s.checkpointAuxiliaryActivity(), s.associatedMain()
 	if a == nil || main == nil || core == nil {
 		return nil
 	}
@@ -47,7 +52,13 @@ func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *se
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	c, primary := &a.checkpoint, a.sockets[0]
-	if primary == nil || c.state == nil || c.timer != nil || c.state.step < 1 || c.state.step >= 3 || !c.alive(ctx, a, primary) {
+	if primary == nil || c.state == nil || c.timer != nil || c.state.step < 1 || !c.alive(ctx, a, primary) {
+		return nil
+	}
+	if proof := s.retainedCheckpointAuxiliarySourceRelease(ctx, c, core); proof != nil {
+		return proof
+	}
+	if c.state.step >= 3 {
 		return nil
 	}
 	primary.mu.Lock()
@@ -60,9 +71,11 @@ func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *se
 	primary.mu.Unlock()
 	s.mu.Lock()
 	socket := s.restorationSocket
+	bound := socket >= 2 && socket <= len(a.sockets) && a.sockets[socket-1] == s && s.activity == a
+	unbound := s.unboundCheckpointAuxiliary(core, a, primaryCore)
 	if s.closed.Load() || s.selectedCore != core || !core.Published || core.PeerWithdrawn || core.Role != SelectedAccountCurrentWorldStream ||
 		!s.resourceServiceOwned || s.resourceJoin == nil || s.resourceJoinRole != SelectedAccountCurrentWorldStream ||
-		socket < 2 || socket > len(a.sockets) || a.sockets[socket-1] != s ||
+		(!bound && !unbound) ||
 		core.Selection != a.selection || core.AuxiliaryScene == nil ||
 		s.resourceJoin.Identity != core.Join.Identity || s.resourceJoin.ServiceToken != core.Join.ServiceToken {
 		s.mu.Unlock()
@@ -82,6 +95,7 @@ func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *se
 		generation: s.resourceJoinGeneration, selection: core.Selection, socket: socket, join: core.Join.Identity, token: core.Join.ServiceToken,
 		current: current, publicScene: publicScene, scene: c.state.scene, sceneEpoch: c.state.sceneEpoch, checkpointEpoch: c.state.oldEpoch,
 		primaryCore: primaryCore, primaryJoin: primaryJoin, primaryToken: primaryToken}
+	proof.sourceEpoch = s.restorationWire().sensorEpoch
 	s.mu.Unlock()
 	if !proof.live(ctx, c, s) {
 		return nil
@@ -105,6 +119,11 @@ func (s *Session) withdrawCheckpointAuxiliaryPeer(ctx context.Context, proof *ch
 	s.mu.Lock()
 	old := proof.core
 	wire := *s.restorationWire()
+	proof.claim = retainCheckpointAuxiliaryClaim(wire, proof.peerScene())
+	// Ordinary S18 may already have completed the first source barrier before
+	// C0e. Preserve that earned fact only for this retained delivered lineage;
+	// pending/nil history still requires its ordinary purge completion.
+	completedClaimBarrier := proof.claim != nil && !proof.claim.firstPending && wire.purgeReceived
 	slot, valid := sensorSlotForBubble(proof.peerScene().Index)
 	if !valid || wire.sensorOwners[slot].generation == math.MaxUint16 {
 		s.mu.Unlock()
@@ -130,10 +149,15 @@ func (s *Session) withdrawCheckpointAuxiliaryPeer(ctx context.Context, proof *ch
 		// Native 0091ffa4's false branch destroys an already-enabled view.
 		Membership:    cloneMembershipDelta(old.Membership),
 		Load:          MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}},
-		Story:         &storyMissionState{Kind: old.Story.Kind},
 		VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{},
 		// This belongs to the activity, not the departed peer's observations.
 		PublicWorld: old.PublicWorld,
+	}
+	if old.Story != nil {
+		fresh.Story = &storyMissionState{Kind: old.Story.Kind}
+	}
+	if proof.socket == 0 {
+		fresh.combatAdmissionIdentity = old.combatAdmissionIdentity
 	}
 	if old.AuxiliaryTarget != nil {
 		// This scope belongs to the unchanged authenticated public admission,
@@ -159,12 +183,15 @@ func (s *Session) withdrawCheckpointAuxiliaryPeer(ctx context.Context, proof *ch
 	wire.active, wire.snapshotSent = false, false
 	wire.setPendingScene(nil)
 	wire.entityReleases = nil
-	wire.handoff, wire.purgeReceived = true, false
+	wire.handoff, wire.purgeReceived = true, completedClaimBarrier
 	wire.sensorReleased[slot] = true
 	rows := []SelectedAccountResponse{wire.sensorMapResponse(s.serviceToken, slot, false), wire.generatedResponse(s.serviceToken, SAReplicateMembership, fresh.Membership.marshal())}
 	s.selectedCore = fresh
 	*s.restorationWire() = wire
 	proof.core = fresh
+	if proof.claim != nil {
+		proof.claim.sourceOccurrence = fresh.PhaseScenes.occurrence
+	}
 	if c.auxiliaryReloads == nil {
 		c.auxiliaryReloads = make(map[*Session]checkpointAuxiliaryReload)
 	}
@@ -183,8 +210,11 @@ func (p checkpointAuxiliaryReload) live(ctx context.Context, c *checkpointSessio
 	a := p.activity
 	if ctx.Err() != nil || a == nil || c != &a.checkpoint || c.state == nil || c.serial != p.serial ||
 		c.state.step < 1 || c.state.scene != p.scene || c.state.sceneEpoch != p.sceneEpoch || c.state.oldEpoch != p.checkpointEpoch ||
-		c.state.current.bubbleReference != p.current || p.socket < 2 || p.socket > len(a.sockets) || a.sockets[p.socket-1] != s ||
+		c.state.current.bubbleReference != p.current || !p.ownsSocket(a, s) ||
 		a.selection != p.selection || s.associatedMain() != p.main || p.main.closed.Load() {
+		return false
+	}
+	if p.socket == 0 && (p.primaryCore != c.admissionCore || p.generation != c.admissionGeneration) {
 		return false
 	}
 	if p.expiry != nil && c.expiredAuxiliaries[p.socket] != p.expiry {
@@ -212,7 +242,14 @@ func (p checkpointAuxiliaryReload) live(ctx context.Context, c *checkpointSessio
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.activity != a || s.restorationSocket != p.socket || s.resourceJoinGeneration != p.generation ||
+	sourceBound := s.activity == a && s.restorationSocket == p.socket
+	if p.socket == 0 {
+		sourceBound = s.activity == nil && s.restorationSocket == 0 && s.selectedCoreOwned &&
+			s.restorationWire().sensorEpoch == p.sourceEpoch && p.core.Role == SelectedAccountCurrentWorldStream && p.core.Selection == p.selection &&
+			p.core.Catalog == p.primaryCoreWorldCatalog() && p.core.Join.Identity.AccountKey == p.primaryJoin.AccountKey &&
+			p.core.Join.Identity.CharacterKey == p.primaryJoin.CharacterKey
+	}
+	if !sourceBound || s.resourceJoinGeneration != p.generation ||
 		!s.resourceServiceOwned || s.resourceJoinRole != SelectedAccountCurrentWorldStream || binary.BigEndian.Uint64(s.serviceToken[:]) != p.token {
 		return false
 	}
@@ -237,11 +274,14 @@ func (s *Session) handleCheckpointAuxiliaryReload(ctx context.Context, req Selec
 	default:
 		return false, nil
 	}
-	a := s.missionInstance()
+	a := s.checkpointAuxiliaryActivity()
 	if a == nil {
 		return false, nil
 	}
-	a.mu.Lock()
+	pending := lockCheckpointAuxiliaryRequested(a, s)
+	if pending != nil {
+		defer pending.mu.Unlock()
+	}
 	defer a.mu.Unlock()
 	c := &a.checkpoint
 	proof, exists := c.auxiliaryReloads[s]
@@ -257,7 +297,7 @@ func (s *Session) handleCheckpointAuxiliaryReload(ctx context.Context, req Selec
 	if !proof.live(ctx, c, s) || binary.BigEndian.Uint64(req.ServiceToken[:]) != proof.token {
 		return true, fmt.Errorf("checkpoint auxiliary reload lost its authenticated owner")
 	}
-	if proof.withdrawal != nil {
+	if proof.withdrawal != nil && req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != 0x1a {
 		if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
 			return true, err
 		}
@@ -278,6 +318,8 @@ func (s *Session) handleCheckpointAuxiliaryReload(ctx context.Context, req Selec
 		s.restorationWire().purgeReceived = true
 		s.mu.Unlock()
 		return true, nil
+	case 0x1a:
+		return true, s.acknowledgeCheckpointAuxiliaryClaim(ctx, &proof, req)
 	case SAClientAuthoritativeDataUpdate:
 		authority, ok := decodeWorldAuthority(req.Body)
 		if !ok {
@@ -293,23 +335,86 @@ func (s *Session) handleCheckpointAuxiliaryReload(ctx context.Context, req Selec
 				owner = proof.primaryToken
 			}
 			allowed := ref.Index == proof.current.Index
-			if proof.expiry != nil || proof.publicScene != nil {
+			if proof.socket == 0 || proof.retainedRequested || proof.expiry != nil || proof.publicScene != nil {
 				allowed = ref.bubbleReference == proof.peerScene() || context
 			}
 			if !allowed || ref.Peer != nil && ref.Peer.Owner != 0 && ref.Peer.Owner != owner {
 				return true, fmt.Errorf("checkpoint auxiliary reload references another source or peer")
 			}
 		}
+		// Retain exact preload intent before any fallible withdrawal retry.
+		// Independent transports need not wait for primary whole acquisition.
+		s.mu.Lock()
+		oldClaimPending := proof.claim != nil && !proof.claim.retired.Load() &&
+			!proof.claim.firstAcknowledged()
+		s.mu.Unlock()
+		coalescedContext := authority.Current != nil && authority.Requested != nil &&
+			authority.Current.bubbleReference == proof.peerScene() && authority.Requested.bubbleReference == proof.peerScene() &&
+			(!proof.primaryAcquired(c) || oldClaimPending)
+		if (authority.Current == nil || coalescedContext) && authority.Requested != nil && authority.Requested.bubbleReference == proof.peerScene() {
+			// Queen omits State; bound Will frame 1358 carries descriptive State2.
+			// Neither request establishes Current or load completion.
+			stateAllowed := authority.State == nil || !coalescedContext && proof.socket > 0 && *authority.State == 2
+			if !stateAllowed || authority.OtherFlags != nil || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
+				return true, fmt.Errorf("checkpoint auxiliary retained intent contains lifecycle controls")
+			}
+			intent := req
+			if coalescedContext {
+				// Native Queen12 frame1387 reports old Current and independent
+				// Requested together before primary acquisition and its old claim
+				// acknowledgement. Either receipt may still be outstanding across
+				// transports. Preserve only descriptive demand; replaying Current
+				// would manufacture admission.
+				authority.Current = nil
+				var projected SchemaBitWriter
+				projected.WriteBit(true)
+				writeWorldDelta(&projected, authority)
+				intent.Body = projected.Bytes()
+			}
+			if pending != nil && !bytes.Equal(pending.request.Body, intent.Body) {
+				return true, fmt.Errorf("checkpoint auxiliary already retained another preload control")
+			}
+			proof.retainRequested(intent)
+			c.auxiliaryReloads[s] = proof
+			proof.scheduleRequestedContinuation(ctx, s)
+			return true, nil
+		}
+		if proof.withdrawal != nil {
+			if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
+				return true, err
+			}
+		}
 		// Publication must have completed the primary purge and reacquisition,
 		// not merely prepared an action or received an auxiliary Requested.
-		proof.primary.mu.Lock()
-		wire := proof.primary.restorationWire()
-		slot := int(proof.current.Index >> 3)
-		acquired := c.state.step >= 3 && c.pending == nil && c.release.Seen20 &&
-			wire.sensorEpoch == c.state.epoch && wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
-		proof.primary.mu.Unlock()
-		if !acquired {
+		if !proof.primaryAcquired(c) {
 			return true, errStoryStreamPending
+		}
+		if proof.claim != nil && authority.Current != nil && authority.Current.bubbleReference == proof.peerScene() {
+			proof.claim.retired.Store(true)
+			s.mu.Lock()
+			for _, contribution := range proof.claim.contributions {
+				if contribution.prepared != nil && proof.core.Publication.prepared == contribution.prepared {
+					proof.core.Publication.stop()
+					proof.core.Publication.ctx, proof.core.Publication.cancel = nil, nil
+				}
+			}
+			s.mu.Unlock()
+		}
+		if pending != nil && authority.Current != nil && authority.Current.bubbleReference == proof.peerScene() {
+			// A genuinely received Current supersedes old descriptive intent.
+			// Its normal handler must never be followed by replay of that intent.
+			pending.retired.Store(true)
+			proof.requested = nil
+			c.auxiliaryReloads[s] = proof
+			s.mu.Lock()
+			if wake := proof.core.Publication.continuation; wake != nil && wake.pending == pending {
+				proof.core.Publication.continuation = nil
+			}
+			if pending.prepared != nil && proof.core.Publication.prepared == pending.prepared {
+				proof.core.Publication.stop()
+				proof.core.Publication.ctx, proof.core.Publication.cancel = nil, nil
+			}
+			s.mu.Unlock()
 		}
 		s.mu.Lock()
 		proof.core.Publication.leaving = false
@@ -325,7 +430,7 @@ func (s *Session) handleCheckpointAuxiliaryReload(ctx context.Context, req Selec
 }
 
 func (s *Session) finishCheckpointAuxiliaryReload(ctx context.Context) (bool, error) {
-	a := s.missionInstance()
+	a := s.checkpointAuxiliaryActivity()
 	if a == nil {
 		return false, nil
 	}
@@ -354,7 +459,7 @@ func (s *Session) finishCheckpointAuxiliaryReload(ctx context.Context) (bool, er
 		!wire.sensorOwners[slot].enabled || core.Publication.prepared != nil {
 		return true, nil
 	}
-	if (proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
+	if (proof.socket == 0 || proof.retainedRequested || proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
 		return true, fmt.Errorf("checkpoint replacement committed another world reference")
 	}
 	core.PeerWithdrawn = false

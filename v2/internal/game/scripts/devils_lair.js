@@ -46,6 +46,16 @@
             ctx.state.squads[name] = {sequence:old ? old.sequence : 0, active:false, cleared:false};
         });
     }
+    function interruptObservations() {
+        if (ctx.state.sepiksReinforcements) delete ctx.state.sepiksReinforcements.healthRaw;
+        activeGroups().forEach(function(name) {
+            var squad = ctx.state.squads[name];
+            if (!squad) return;
+            MissionCommon.interruptSquad(squad, "savedClear");
+            delete squad.memberCount;
+            delete squad.populationWitness;
+        });
+    }
     // Reconstruction: two four-add rounds at quantized body-vitality raw10
     // and raw6. These are policy choices, not recovered retail thresholds.
     function maybeSepiksReinforcements() {
@@ -63,6 +73,7 @@
         ctx.emit("encounter.activate", {id:"devils_lair_sepiks_reinforcements_" + r.round});
     }
     ctx.on("strike.sepiks.vitality", function(event) {
+        if (ctx.state.checkpointPending) return;
         if (!ctx.state.ready || ctx.state.scene !== "lair" || event.scene !== "lair" ||
             event.epoch !== ctx.state.sceneEpoch || !integer(event.sequence) ||
             event.sequence > 4294967295 || !Number.isInteger(event.raw) || event.raw < 0 || event.raw > 15 ||
@@ -81,6 +92,8 @@
         ctx.emit("encounter.activate", {id:"devils_lair_refinery_" + id});
     }
     function startScene(scene, epoch) {
+        delete ctx.state.checkpointTarget;
+        delete ctx.state.checkpointPending;
         var walkerPresented = scene === "blast" && ctx.state.walkerApproachEpoch === ctx.state.sceneEpoch;
         delete ctx.state.walkerApproachEpoch;
         ctx.state.scene = scene;
@@ -145,6 +158,7 @@
     // Observed July27 ordering, not recovered retail script predicates. Each
     // command retains its own authoritative route/script delta; no timer replay.
     ctx.on("strike.walker.report", function(event) {
+        if (ctx.state.checkpointPending) return;
         if (ctx.state.phase !== "walker" || ctx.state.scene !== "blast" ||
             event.scene !== "blast" || event.epoch !== ctx.state.sceneEpoch ||
             !integer(event.sequence) || event.sequence > 4294967295 ||
@@ -169,6 +183,7 @@
         ctx.emit("encounter.activate", {id:"devils_lair_walker_" + step[2]});
     });
     ctx.on("strike.squad.state", function(event) {
+        if (ctx.state.checkpointPending) return;
         if (finished() || !ctx.state.ready || event.scene !== ctx.state.scene ||
             event.epoch !== ctx.state.sceneEpoch || !knownGroup(event.scene, event.name) ||
             !integer(event.sequence) || event.sequence > 4294967295 || !Number.isInteger(event.state) || event.state < 0 || event.state > 7 ||
@@ -231,17 +246,11 @@
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || finished() || ["kill", "death"].indexOf(event.kind) < 0) return;
         if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) return;
-        if (event.kind === "death") {
+        if (MissionCommon.isCheckpointWipe(event)) {
             if (activeGroups().length || ctx.state.phase === "barrier") {
-                ctx.state.interrupted = true;
-                if (ctx.state.sepiksReinforcements) delete ctx.state.sepiksReinforcements.healthRaw;
-                activeGroups().forEach(function(name) {
-                    var squad = ctx.state.squads[name];
-                    if (!squad) return;
-                    MissionCommon.interruptSquad(squad, "savedClear");
-                    delete squad.memberCount;
-                    delete squad.populationWitness;
-                });
+                MissionCommon.interruptCheckpoint(ctx.state, event);
+                if (event.checkpointWipe === true) ctx.state.checkpointPending = true;
+                else interruptObservations();
             }
         }
         MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
@@ -249,7 +258,18 @@
     // Owned respawn resumes observation only. It does not respawn NPCs or infer
     // a retail checkpoint rollback. A fresh active report reopens saved clears.
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+                delete ctx.state.checkpointPending;
+            }
+            return;
+        }
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        if (ctx.state.checkpointPending) interruptObservations();
+        delete ctx.state.checkpointPending;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
         activeGroups().forEach(function(name) {
             var squad = ctx.state.squads[name];
@@ -258,13 +278,20 @@
             if (squad.cleared) squad.memberCount = 0; else delete squad.memberCount;
         });
     });
+    // Ordinary reconnect retires only the obsolete modern wipe metadata.
+    ctx.on("strike.observation.restarted", function() {
+        if (!ctx.state.checkpointTarget) return;
+        MissionCommon.retireCheckpointTarget(ctx.state);
+        delete ctx.state.checkpointPending;
+    });
     // BAP supplies this only after a real checkpoint/new-scene lifetime, never
     // from a raw sensed clear. Restart refinery at its console, bosses at entry.
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.ready || finished() || !integer(event.epoch) ||
-            event.epoch <= ctx.state.sceneEpoch || event.scene !== ctx.state.scene ||
+            event.epoch <= ctx.state.sceneEpoch || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             ["refinery", "blast", "lair"].indexOf(event.scene) < 0) return;
         if (!ctx.state.interrupted && !activeGroups().length && ctx.state.phase !== "barrier") return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         startScene(event.scene, event.epoch);
     });
     ctx.on("mission.countdown.elapsed", function() {

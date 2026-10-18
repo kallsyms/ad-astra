@@ -1,0 +1,320 @@
+=== RUN   TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory
+2026/10/18 04:42:34 WARN v2 bap typed resource sequence persistence failed session_id=change-test parent_type=0 parent_key=0x4000000007bad13f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:42:34 WARN v2 bap app sequence persistence failed session_id=change-test err="sql: no rows in result set"
+2026/10/18 04:42:34 WARN v2 bap typed resource sequence persistence failed session_id=change-test parent_type=2 parent_key=0x4000000007bad13f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:42:34 WARN v2 bap app sequence persistence failed session_id=change-test err="sql: no rows in result set"
+2026/10/18 04:42:34 WARN v2 bap typed resource sequence persistence failed session_id=change-test parent_type=4 parent_key=0x4000000007bad13f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:42:34 WARN v2 bap app sequence persistence failed session_id=change-test err="sql: no rows in result set"
+--- PASS: TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory (0.07s)
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/solo_without_strike_search
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/unknown_membership
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/connected_peer
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/pending_reservation
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/foreign_identity
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/reported_peer
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/old_launch
+=== RUN   TestCrotasSoloRecoveryRequiresAdmittedMembership/not_admitted
+--- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/solo_without_strike_search (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/unknown_membership (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/connected_peer (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/pending_reservation (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/foreign_identity (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/reported_peer (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/old_launch (0.00s)
+    --- PASS: TestCrotasSoloRecoveryRequiresAdmittedMembership/not_admitted (0.00s)
+=== RUN   TestPartyCheckpointStaleCountdownRepreparesPromotedSource
+2026/10/18 04:42:34 INFO mission instance created instance_id=dark-within-a9c31f4c77de7efcfbe312daca6a0fb1 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:34 INFO mission instance created instance_id=dark-within-012cfb9cae3902bb4574b74ab85b8299 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-a9c31f4c77de7efcfbe312daca6a0fb1 session=darkness-host participants=1
+--- PASS: TestPartyCheckpointStaleCountdownRepreparesPromotedSource (1.45s)
+=== RUN   TestPartyCheckpointStaleCountdownReviveCancelsWithoutReconstruction
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-914afb58262bbd173c2d1d43fb89ffa4 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-f7eb7a5a2fd2346bbb4a2b744c8b25f2 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-914afb58262bbd173c2d1d43fb89ffa4 session=darkness-host participants=1
+--- PASS: TestPartyCheckpointStaleCountdownReviveCancelsWithoutReconstruction (0.14s)
+=== RUN   TestPartyCheckpointLaterSoloViewAcquisitionKeepsOwnCanonicalSource
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-70872e31fb25a408615141c6106be807 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-5003ef9fdd28f647aaf48af9122cf763 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-70872e31fb25a408615141c6106be807 session=darkness-host participants=1
+--- PASS: TestPartyCheckpointLaterSoloViewAcquisitionKeepsOwnCanonicalSource (0.13s)
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/baseline-first
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/crossing-first
+--- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation (0.00s)
+    --- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/baseline-first (0.00s)
+    --- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/crossing-first (0.00s)
+=== RUN   TestMissionGroupFailedJoinWriterDoesNotCommitEpochEligibility
+--- PASS: TestMissionGroupFailedJoinWriterDoesNotCommitEpochEligibility (0.00s)
+=== RUN   TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer
+=== RUN   TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/retired
+=== RUN   TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/replacement
+=== RUN   TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/closed
+=== RUN   TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/foreign-group
+--- PASS: TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/retired (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/replacement (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/closed (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotDoesNotPrepareRetiredPeer/foreign-group (0.00s)
+=== RUN   TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert
+=== RUN   TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/retired
+=== RUN   TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/replacement
+=== RUN   TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/generation
+--- PASS: TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/retired (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/replacement (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotQueuedBeforeDepartureStaysInert/generation (0.00s)
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/owned-control
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/mixed-output
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/selected-receipt
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/activity-receipt
+=== RUN   TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/sensor-receipt
+--- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/owned-control (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/mixed-output (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/selected-receipt (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/activity-receipt (0.00s)
+    --- PASS: TestMissionGroupMembershipSnapshotSkipPreservesOtherOutputFailures/sensor-receipt (0.00s)
+=== RUN   TestMissionGroupMembershipSnapshotRefreshesActivePeerAtWriter
+--- PASS: TestMissionGroupMembershipSnapshotRefreshesActivePeerAtWriter (0.00s)
+=== RUN   TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState
+=== RUN   TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState/older
+=== RUN   TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState/equal
+--- PASS: TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState (0.00s)
+    --- PASS: TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState/older (0.00s)
+    --- PASS: TestMissionGroupMembershipWriterOrdersHeldOwnAndNewPeerState/equal (0.00s)
+=== RUN   TestMissionGroupFailedMembershipWriteCannotAcknowledgeOrCommitLoad
+--- PASS: TestMissionGroupFailedMembershipWriteCannotAcknowledgeOrCommitLoad (0.00s)
+=== RUN   TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback
+=== RUN   TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest1
+=== RUN   TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest2
+=== RUN   TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/social-offset
+--- PASS: TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback (0.01s)
+    --- PASS: TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest1 (0.00s)
+    --- PASS: TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest2 (0.00s)
+    --- PASS: TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/social-offset (0.01s)
+=== RUN   TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady
+=== RUN   TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/moon
+=== RUN   TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/exclusion-zone
+=== RUN   TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/ishtar-collective
+--- PASS: TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady (0.00s)
+    --- PASS: TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/moon (0.00s)
+    --- PASS: TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/exclusion-zone (0.00s)
+    --- PASS: TestMissionGroupConfiguredDestinationStartupUsesOwnGuestReady/ishtar-collective (0.00s)
+=== RUN   TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-efc16eef55678dd7fcad820ae3773486 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-660d2ae5e026ef7a7a34bc18e55d0ef0 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-efc16eef55678dd7fcad820ae3773486 session=darkness-host participants=1
+--- PASS: TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint (0.15s)
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-5d458cbe86aca927fd3cf0a00a2824e3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-e4bf2dd0103c723a6e22141e4de4a01f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-5d458cbe86aca927fd3cf0a00a2824e3 session=darkness-host participants=1
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-7418f8f688ffc69c9c77fde943b15ae3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-23c93c1ff158b8628be55cb2e1748a0a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-7418f8f688ffc69c9c77fde943b15ae3 session=darkness-host participants=1
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-7418f8f688ffc69c9c77fde943b15ae3 session=darkness-guest participants=1
+--- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes (0.28s)
+    --- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false (0.13s)
+    --- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true (0.15s)
+=== RUN   TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-54b64f93c93d1ceac9cc22d99f1f6a6e owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:36 INFO mission instance created instance_id=dark-within-ea88cf26a9d944a22f900b204cd5352c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:36 INFO mission fireteam peers reserved instance_id=dark-within-54b64f93c93d1ceac9cc22d99f1f6a6e session=darkness-host participants=1
+--- PASS: TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision (0.14s)
+=== RUN   TestMissionPromotionPreparedReleaseCannotCrossRenewal
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-5b6c056fca1a2ae51f12eb94171f6eb3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-c09b9b85f21934068f5de73dbf4b5ebc owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-5b6c056fca1a2ae51f12eb94171f6eb3 session=darkness-host participants=1
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-5b6c056fca1a2ae51f12eb94171f6eb3 session=darkness-guest participants=1
+--- PASS: TestMissionPromotionPreparedReleaseCannotCrossRenewal (0.15s)
+=== RUN   TestMissionGroupDeferredReleaseClearsDepartedReservation
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-02c329b958c9653e074b490e9632e739 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-7775e6bf7d216cf4e5e59005f361fa17 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-02c329b958c9653e074b490e9632e739 session=host-primary participants=1
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-02c329b958c9653e074b490e9632e739 session=release-host-world participants=1
+2026/10/18 04:42:37 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+--- PASS: TestMissionGroupDeferredReleaseClearsDepartedReservation (0.10s)
+=== RUN   TestMissionGroupDeferredReleaseCannotClearRenewedOrReplacementAdmission
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-5eef5af246afec5dc4cf300ffd5619be owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-c21a75eeaf46a012082ae6ee9d1c1fbd owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-5eef5af246afec5dc4cf300ffd5619be session=host-primary participants=1
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-5eef5af246afec5dc4cf300ffd5619be session=release-host-world participants=1
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-5eef5af246afec5dc4cf300ffd5619be session=release-host-world participants=1
+2026/10/18 04:42:37 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+--- PASS: TestMissionGroupDeferredReleaseCannotClearRenewedOrReplacementAdmission (0.11s)
+=== RUN   TestMissionGroupDeferredReleaseCannotCrossHostGeneration
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-6ab90c6fdf05a545d2f93941f2abeec2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:37 INFO mission instance created instance_id=dark-within-681fb89400c44a15d7f2366efa8c10bc owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-6ab90c6fdf05a545d2f93941f2abeec2 session=host-primary participants=1
+2026/10/18 04:42:37 INFO mission fireteam peers reserved instance_id=dark-within-6ab90c6fdf05a545d2f93941f2abeec2 session=release-host-world participants=1
+--- PASS: TestMissionGroupDeferredReleaseCannotCrossHostGeneration (0.09s)
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings
+2026/10/18 04:42:37 INFO mission instance created instance_id=queens-ransom-63161758c4481f3773495ddcd279f780 owner=rpcn-f3e7a9a5efaccb0ec8a838d667db3280/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed
+2026/10/18 04:42:38 INFO mission instance created instance_id=queens-ransom-bcfa921f4936a147b6db21f53a5b6193 owner=rpcn-f7a0c21bdd5944c90dadf5198f6b9106/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host
+2026/10/18 04:42:38 INFO mission instance created instance_id=queens-ransom-38d26bc4ee0be90bb922c057a117fee0 owner=rpcn-699cbac2cf5e3764419dd4585fd5b8af/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset
+2026/10/18 04:42:39 INFO mission instance created instance_id=queens-ransom-92b7237fdd567a6bdecbf5226bc2256a owner=rpcn-422c2605d6319638e5e49c7cf475d8a9/character-200000000ef38648
+--- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers (2.55s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings (0.70s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed (0.60s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host (0.62s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset (0.62s)
+=== RUN   TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-c2edc9c08c362d431246ae82034b51e9 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-5adf83c987189b06761217d86249c66e owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-c2edc9c08c362d431246ae82034b51e9 session=host-primary participants=1
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-c2edc9c08c362d431246ae82034b51e9 session=live-source participants=1
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-c2edc9c08c362d431246ae82034b51e9 session=live-target participants=1
+--- PASS: TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations (0.12s)
+=== RUN   TestMissionGroupBatchReservationDoesNotPartiallyAdoptValidFirstGuest
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-578d9b81859c7b3af022cbe674c86dac owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-40306a1b30c36572e2c2bfb640f1ab71 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-e17c0e609e88dbdc61d544572cfb3056 owner=rpcn-ea87f7d28d4d611366fde856c6304315/character-200000000ef38848
+--- PASS: TestMissionGroupBatchReservationDoesNotPartiallyAdoptValidFirstGuest (0.10s)
+=== RUN   TestMissionGroupCampaignCapacityCannotUseWireSlotCapacity
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-1b60a60cbd5019d7fc549428e8bac66b owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-1ed9ca0aac4c8ab33db3be09e9b867f1 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-932b4eaafe70f416bcc235c78b0f8d49 owner=rpcn-d464e7964599e9dd79c2e8b57044d1bc/character-200000000ef38848
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-e206d791f8a41068cb3e038ea2be97e9 owner=rpcn-069a831f30d881be5e0d1cb6f0a9f591/character-200000000ef38948
+--- PASS: TestMissionGroupCampaignCapacityCannotUseWireSlotCapacity (0.11s)
+=== RUN   TestMissionGroupNativeColdReservationRequiresOwnGuestAdmission
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-a1a6bbef4b023c5fa0a999dffc128d75 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-cf4f50de3a7c6162781159c82cfe4e2c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-a1a6bbef4b023c5fa0a999dffc128d75 session=host-primary participants=1
+--- PASS: TestMissionGroupNativeColdReservationRequiresOwnGuestAdmission (0.07s)
+=== RUN   TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds
+=== RUN   TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/unknown-account
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-6389b83e161ef45e54bcf96862337208 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-34e203fd6880094b4a5b841724cd9a22 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+=== RUN   TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/foreign-character
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-238b4b9b155617f47483281233c75f64 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-94380a5819e589cbc834e4d4fab0b5d3 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+=== RUN   TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/stale-generation
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-b342ea7dd162789f8cd8073c133915bd owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-053b1ecfeb2d548a62c2f0559bafb2ac owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+=== RUN   TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/already-admitted
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-5bee838d7e45d25d2788556f55d05d91 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-0659c04189743404dd15cb5691eb6291 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+--- PASS: TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds (0.26s)
+    --- PASS: TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/unknown-account (0.06s)
+    --- PASS: TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/foreign-character (0.06s)
+    --- PASS: TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/stale-generation (0.06s)
+    --- PASS: TestMissionGroupReservationsRejectForeignStaleAndOccupiedWorlds/already-admitted (0.07s)
+=== RUN   TestMissionGroupGuestPrimaryReplacementResetsOnlyOwnPlayerSlot
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-053863532a99ad9be127db6fbe587eb6 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-b26b39fd4a7f07f39df7eebfa1a24b19 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-053863532a99ad9be127db6fbe587eb6 session=host-primary participants=1
+--- PASS: TestMissionGroupGuestPrimaryReplacementResetsOnlyOwnPlayerSlot (0.08s)
+=== RUN   TestMissionGroupFollowerDepartureKeepsLeaderAndReleasesOnlyItsSlot
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-8605212a2306dba666950d6af641395c owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-e02f2a37903cebdcd69ee990380e3221 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-8605212a2306dba666950d6af641395c session=host-primary participants=1
+--- PASS: TestMissionGroupFollowerDepartureKeepsLeaderAndReleasesOnlyItsSlot (0.09s)
+=== RUN   TestMissionGroupGuestOwnedWorldCanReserveItsAdmittedLeader
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-066b67a533a8bc67211198e6ae7fa144 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-3705bd252dbe1b3993ea1950ef9d4518 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-066b67a533a8bc67211198e6ae7fa144 session=host-primary participants=1
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-066b67a533a8bc67211198e6ae7fa144 session=guest-owned-world participants=1
+2026/10/18 04:42:40 WARN mission peer membership write failed session=guest-owned-world error="use of closed network connection"
+--- PASS: TestMissionGroupGuestOwnedWorldCanReserveItsAdmittedLeader (0.09s)
+=== RUN   TestMissionGroupColdGuestOwnershipPreservesRecordsAndClock
+--- PASS: TestMissionGroupColdGuestOwnershipPreservesRecordsAndClock (0.00s)
+=== RUN   TestMissionGroupOwnerFollowsCurrentAndRetainsResident
+--- PASS: TestMissionGroupOwnerFollowsCurrentAndRetainsResident (0.00s)
+=== RUN   TestMissionGroupSceneClaimsOverlapAndRetirementFence
+--- PASS: TestMissionGroupSceneClaimsOverlapAndRetirementFence (0.00s)
+=== RUN   TestMissionGroupForeignAuxiliaryRequiresExactLiveAdmission
+--- PASS: TestMissionGroupForeignAuxiliaryRequiresExactLiveAdmission (0.00s)
+=== RUN   TestMissionGroupOwnershipReceiptAndFailedEpochDelivery
+--- PASS: TestMissionGroupOwnershipReceiptAndFailedEpochDelivery (0.00s)
+=== RUN   TestMissionGroupProjectionKeepsSoloDefaultAndForwardedRows
+--- PASS: TestMissionGroupProjectionKeepsSoloDefaultAndForwardedRows (0.00s)
+=== RUN   TestMissionGroupInterleavedEntityEpochsAndPrivateClaims
+--- PASS: TestMissionGroupInterleavedEntityEpochsAndPrivateClaims (0.00s)
+=== RUN   TestMissionGroupNaturalPublicationCannotOvertakeRevocationReceipt
+--- PASS: TestMissionGroupNaturalPublicationCannotOvertakeRevocationReceipt (0.00s)
+=== RUN   TestMissionGroupSourceReentryKeepsRemainingResidentOwner
+--- PASS: TestMissionGroupSourceReentryKeepsRemainingResidentOwner (0.00s)
+=== RUN   TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase
+=== RUN   TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase/successful-whole-write
+=== RUN   TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase/partial-write
+--- PASS: TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase (0.00s)
+    --- PASS: TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase/successful-whole-write (0.00s)
+    --- PASS: TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase/partial-write (0.00s)
+=== RUN   TestMissionGroupNativeBareGuestClaimsOwnPrimaryLeaseBeforeAuxiliary
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-8700489c38b0b01e11b9e8d104ae046c owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:40 INFO mission instance created instance_id=dark-within-31c5f883b62fe19c6474457d5280e10b owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:40 INFO mission fireteam peers reserved instance_id=dark-within-8700489c38b0b01e11b9e8d104ae046c session=host-primary participants=1
+--- PASS: TestMissionGroupNativeBareGuestClaimsOwnPrimaryLeaseBeforeAuxiliary (0.10s)
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/unreserved
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-32c04a429f7c485cb9af1c578144cdc1 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-eff19684723a3f748eec7a9b003542d7 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/stale-selection
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-7071124a0d981ff03978d351d0c07a73 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-ceec099e9dc0964b72ce8c713134300e owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-7071124a0d981ff03978d351d0c07a73 session=host-primary participants=1
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/foreign-token
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-38b60fe3f28c9d820c4bd36e37a1e395 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-71568129f4c07bc8c2f0204d26b7b159 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-38b60fe3f28c9d820c4bd36e37a1e395 session=host-primary participants=1
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/wrong-main
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-a986106b0a730ccd07caa549521a34c4 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-37a0dfe61fb2976ae8f336ed7b1c4646 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-a986106b0a730ccd07caa549521a34c4 session=host-primary participants=1
+=== RUN   TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/unreserved-nonce
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-95a87a3787c90662d4fb9b3f2730b362 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-b537d62db321838240fe8a8bc7073ea2 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-95a87a3787c90662d4fb9b3f2730b362 session=host-primary participants=1
+--- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain (0.33s)
+    --- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/unreserved (0.06s)
+    --- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/stale-selection (0.07s)
+    --- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/foreign-token (0.07s)
+    --- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/wrong-main (0.06s)
+    --- PASS: TestMissionGroupBareGuestRejectsUnreservedStaleForeignAndWrongMain/unreserved-nonce (0.06s)
+=== RUN   TestMissionGroupBareAuxiliaryLeaseRetainsExactOverlappingManagers
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-89f4848953215d0fe1afeeeec00de7a2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-86657acb1df0f52d0b544ec043514c55 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-89f4848953215d0fe1afeeeec00de7a2 session=host-primary participants=1
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-89f4848953215d0fe1afeeeec00de7a2 session=host-source-world participants=1
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-89f4848953215d0fe1afeeeec00de7a2 session=host-target-world participants=1
+--- PASS: TestMissionGroupBareAuxiliaryLeaseRetainsExactOverlappingManagers (0.09s)
+=== RUN   TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers
+=== RUN   TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/retired-manager
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-9a73ba65103e6b9c866b9cea058cec55 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-af1888199d395e61d5c2237bb1cee4fe owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-9a73ba65103e6b9c866b9cea058cec55 session=host-primary participants=1
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-9a73ba65103e6b9c866b9cea058cec55 session=host-world participants=1
+=== RUN   TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/stale-generation
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-949f79392fa55822ed78823cd8b6a8df owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-f9180dbc83432ae470f008847a49be1b owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-949f79392fa55822ed78823cd8b6a8df session=host-primary participants=1
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-949f79392fa55822ed78823cd8b6a8df session=host-world participants=1
+=== RUN   TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/occupied-manager
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-70541185741e4303dc9c2a0c79e2a9eb owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:42:41 INFO mission instance created instance_id=dark-within-cc602a967e87aa61a24cfab99857b47e owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-70541185741e4303dc9c2a0c79e2a9eb session=host-primary participants=1
+2026/10/18 04:42:41 INFO mission fireteam peers reserved instance_id=dark-within-70541185741e4303dc9c2a0c79e2a9eb session=host-world participants=1
+2026/10/18 04:42:41 WARN mission peer membership write failed session=host-world error="use of closed network connection"
+--- PASS: TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers (0.25s)
+    --- PASS: TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/retired-manager (0.08s)
+    --- PASS: TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/stale-generation (0.08s)
+    --- PASS: TestMissionGroupBareAuxiliaryRejectsRetiredStaleAndOccupiedManagers/occupied-manager (0.10s)
+=== RUN   TestChangeCharacterZeroLengthChildrenFromCapture
+=== RUN   TestChangeCharacterZeroLengthChildrenFromCapture/p0_character_teardown
+=== RUN   TestChangeCharacterZeroLengthChildrenFromCapture/p2_compact_teardown
+=== RUN   TestChangeCharacterZeroLengthChildrenFromCapture/p4_inventory_tombstones
+--- PASS: TestChangeCharacterZeroLengthChildrenFromCapture (0.02s)
+    --- PASS: TestChangeCharacterZeroLengthChildrenFromCapture/p0_character_teardown (0.01s)
+    --- PASS: TestChangeCharacterZeroLengthChildrenFromCapture/p2_compact_teardown (0.01s)
+    --- PASS: TestChangeCharacterZeroLengthChildrenFromCapture/p4_inventory_tombstones (0.01s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	7.479s

@@ -1,0 +1,65 @@
+=== RUN   TestCheckpointTargetColdAdapterResume
+=== RUN   TestCheckpointTargetColdAdapterResume/legacy
+=== RUN   TestCheckpointTargetColdAdapterResume/authored
+=== RUN   TestCheckpointTargetColdAdapterResume/lair
+=== RUN   TestCheckpointTargetColdAdapterResume/forced
+--- PASS: TestCheckpointTargetColdAdapterResume (0.22s)
+    --- PASS: TestCheckpointTargetColdAdapterResume/legacy (0.05s)
+    --- PASS: TestCheckpointTargetColdAdapterResume/authored (0.05s)
+    --- PASS: TestCheckpointTargetColdAdapterResume/lair (0.06s)
+    --- PASS: TestCheckpointTargetColdAdapterResume/forced (0.05s)
+=== RUN   TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer
+2026/10/17 16:19:55 INFO mission instance created instance_id=dark-within-7b5f083b66368fb81820e76dc6c98551 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:19:55 INFO mission instance created instance_id=dark-within-8d40e18c5434e78cdb88018662d616dd owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:19:56 INFO mission fireteam peers reserved instance_id=dark-within-7b5f083b66368fb81820e76dc6c98551 session=darkness-host participants=1
+--- PASS: TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer (1.37s)
+=== RUN   TestCheckpointTargetPrearmFailureActualRespawnCancelsLocalHold
+2026/10/17 16:19:56 INFO mission instance created instance_id=dark-within-b715ce65d49c0b5b05a2559e10bdbaef owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:19:56 INFO mission instance created instance_id=dark-within-e3ab0997a8f4dbdaf81635c22f343891 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:19:56 INFO mission fireteam peers reserved instance_id=dark-within-b715ce65d49c0b5b05a2559e10bdbaef session=darkness-host participants=1
+--- PASS: TestCheckpointTargetPrearmFailureActualRespawnCancelsLocalHold (0.09s)
+=== RUN   TestCheckpointTargetOneShotDeathSurvivesFailedCountdown
+2026/10/17 16:19:56 INFO mission instance created instance_id=dark-within-910279f5ce7b8b3f354c1882ca113f72 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:19:56 INFO mission instance created instance_id=dark-within-877c2ca69d413402093ca3c19f01d70b owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:19:56 INFO mission fireteam peers reserved instance_id=dark-within-910279f5ce7b8b3f354c1882ca113f72 session=darkness-host participants=1
+    mission_checkpoint_target_resume_test.go:234: one-shot death lost durable target map[interrupted:false observationEpoch:0 participantStats:map[rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648:map[deaths:1 kills:0 precision:0 primary:0]] phase:reach_skywatch scene:route-6-0 sceneEpoch:2 stats:map[deaths:1 kills:0 precision:0 primary:0]]
+--- FAIL: TestCheckpointTargetOneShotDeathSurvivesFailedCountdown (0.08s)
+=== RUN   TestLocalCheckpointTargetActualNativeReloadAndFreshRearm
+2026/10/17 16:19:57 INFO mission instance created instance_id=dark-within-cbc86f72b1cfe663caf2329ee2aa2384 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:19:57 INFO mission instance created instance_id=dark-within-cf473fdc58dec836db3cd5b95e7fe567 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:19:57 INFO mission fireteam peers reserved instance_id=dark-within-cbc86f72b1cfe663caf2329ee2aa2384 session=darkness-host participants=1
+--- PASS: TestLocalCheckpointTargetActualNativeReloadAndFreshRearm (0.11s)
+=== RUN   TestCheckpointTargetForeignRespawnKeepsInterruption
+=== RUN   TestCheckpointTargetForeignRespawnKeepsInterruption/will/modern=false
+=== RUN   TestCheckpointTargetForeignRespawnKeepsInterruption/undying/modern=false
+=== RUN   TestCheckpointTargetForeignRespawnKeepsInterruption/will/modern=true
+=== RUN   TestCheckpointTargetForeignRespawnKeepsInterruption/undying/modern=true
+--- PASS: TestCheckpointTargetForeignRespawnKeepsInterruption (0.11s)
+    --- PASS: TestCheckpointTargetForeignRespawnKeepsInterruption/will/modern=false (0.06s)
+    --- PASS: TestCheckpointTargetForeignRespawnKeepsInterruption/undying/modern=false (0.01s)
+    --- PASS: TestCheckpointTargetForeignRespawnKeepsInterruption/will/modern=true (0.02s)
+    --- PASS: TestCheckpointTargetForeignRespawnKeepsInterruption/undying/modern=true (0.01s)
+=== RUN   TestShadowThiefEarnedBoardingTargetHasRecovery
+--- PASS: TestShadowThiefEarnedBoardingTargetHasRecovery (0.02s)
+=== RUN   TestCheckpointTargetForcedFailureSupersedesDeathPhase
+--- PASS: TestCheckpointTargetForcedFailureSupersedesDeathPhase (0.01s)
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/baseline-first
+=== RUN   TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/crossing-first
+--- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation (0.00s)
+    --- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/baseline-first (0.00s)
+    --- PASS: TestMissionGroupJoinWriterOrdersBaselineAgainstEpochReservation/crossing-first (0.00s)
+=== RUN   TestMissionGroupFailedJoinWriterDoesNotCommitEpochEligibility
+--- PASS: TestMissionGroupFailedJoinWriterDoesNotCommitEpochEligibility (0.00s)
+=== RUN   TestMissionGroupOwnershipReceiptAndFailedEpochDelivery
+--- PASS: TestMissionGroupOwnershipReceiptAndFailedEpochDelivery (0.00s)
+=== RUN   TestMissionGroupInterleavedEntityEpochsAndPrivateClaims
+--- PASS: TestMissionGroupInterleavedEntityEpochsAndPrivateClaims (0.00s)
+=== RUN   TestLocalCheckpointSurvivorAfterPeerBacktrack
+2026/10/17 16:19:57 INFO mission instance created instance_id=dark-within-e981a06ee9d79384259639a0a3688ef2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:19:57 INFO mission instance created instance_id=dark-within-6e03beea91a63b496ce35196de16b4b1 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:19:57 INFO mission fireteam peers reserved instance_id=dark-within-e981a06ee9d79384259639a0a3688ef2 session=darkness-host participants=1
+--- PASS: TestLocalCheckpointSurvivorAfterPeerBacktrack (0.11s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.580s
+FAIL

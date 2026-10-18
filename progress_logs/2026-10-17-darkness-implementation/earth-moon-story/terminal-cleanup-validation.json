@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-17",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/terminal-cleanup-source-manifest.json",
+  "source_manifest_sha256": "bc0963c1f73ae56ea7c2c3533c49fa3cea5de227f9d19c12ebe02e1aea8b6818",
+  "parent": "immutable root candidate18",
+  "checks_tree": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/terminal-cleanup-c19-checktree",
+  "production_original_sha256": "f596a9a89af90312281c6b0ab8d7376c77a593ff80ea7237ff878c54ea3a5af9",
+  "negative_provenance": "Executed on the copied immutable18 tree with only the two new test/fixture leaves added, before overlaying the production fix. The real outer C0e committed its receipt; the unchanged production predicate rejected exact native9404 with output0. Initial compile-only attempt is not used as regression evidence.",
+  "checks": {
+    "old-negative2": {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent$\" -count=1 -json",
+      "log": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/terminal-cleanup-old-negative2.jsonl.gz",
+      "raw_sha256": "20dfbfe9eeb362ba646e5a04f5cc84c9081ae710890c30345685ffe7aaf9d58b",
+      "gzip_sha256": "8f44eaf91f668200170d5b2d5022ec9f339096ba75a3aa67e17767ae4f872868",
+      "raw_bytes": 1836,
+      "top_level_tests": [],
+      "passed_top_level": 0,
+      "passed_rows": 0,
+      "run_rows": 1,
+      "fail_rows": [
+        {
+          "Time": "2026-10-17T21:04:16.935208669Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent",
+          "Elapsed": 1.51
+        },
+        {
+          "Time": "2026-10-17T21:04:16.957263156Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Elapsed": 1.892
+        }
+      ],
+      "package_result": "fail",
+      "package_seconds": 1.892
+    },
+    "focus1": {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestDepartedAuxiliary|TestDepartedPublicTerminal\" -count=1 -json",
+      "log": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/terminal-cleanup-focus1.jsonl.gz",
+      "raw_sha256": "c8baa5aa53e2b9a6b29eb7ae2bb912dbe277f45ead4f275ec282f6acbd8c1b27",
+      "gzip_sha256": "cac780c1d5c70f19112ffb9655ecf1535151349be40890e7c95bff0fb14eb878",
+      "raw_bytes": 64123,
+      "top_level_tests": [
+        "TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent",
+        "TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope",
+        "TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority",
+        "TestDepartedPublicTerminalWithdrawalCompletesCapturedTail",
+        "TestDepartedPublicTerminalWithdrawalRejectsOtherContexts",
+        "TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges"
+      ],
+      "passed_top_level": 6,
+      "passed_rows": 64,
+      "run_rows": 64,
+      "fail_rows": [],
+      "package_result": "pass",
+      "package_seconds": 5.462
+    },
+    "race1": {
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestDepartedAuxiliary|TestDepartedPublicTerminal|TestOrdinaryStoryWorldLeaveAllowsFreshAdmission|TestOrdinaryStoryWorldDepartureRejectsUnownedLeave|TestOrdinaryStoryWorldDeparturePreservesActiveAndLostTransportOwners\" -count=1 -json",
+      "log": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/terminal-cleanup-race1.jsonl.gz",
+      "raw_sha256": "17dca5dcc6cb58cf8c0e2fe711368766e2caca0f4edd9a31ab952135e6aea59d",
+      "gzip_sha256": "16c61223e3d5a1a51825d4cce482aa6101a6a3652c2da83f7074a3a6e2549465",
+      "raw_bytes": 80009,
+      "top_level_tests": [
+        "TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent",
+        "TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope",
+        "TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority",
+        "TestDepartedPublicTerminalWithdrawalCompletesCapturedTail",
+        "TestDepartedPublicTerminalWithdrawalRejectsOtherContexts",
+        "TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges",
+        "TestOrdinaryStoryWorldLeaveAllowsFreshAdmission",
+        "TestOrdinaryStoryWorldDepartureRejectsUnownedLeave",
+        "TestOrdinaryStoryWorldDeparturePreservesActiveAndLostTransportOwners"
+      ],
+      "passed_top_level": 9,
+      "passed_rows": 80,
+      "run_rows": 80,
+      "fail_rows": [],
+      "package_result": "pass",
+      "package_seconds": 88.424
+    }
+  },
+  "tree_proof": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/terminal-cleanup-tree-proof.json",
+  "tree_proof_sha256": "4108887ac91dc3d2ecf69e6c45df0b21871b3642adca47e47b0d9983eb1450d6",
+  "formatting": "gofmt reports no owned Go file; scoped git diff --check passes",
+  "root_integration": {
+    "candidate": 19,
+    "manifest_sha256": "a9c77d4ac56138fa6402450e95c5be29b111c070ab98fb4f05eae3e3786007c0",
+    "full_checks": "Root owns full Go/staticcheck/build; pending at receipt creation. No duplicate whole-suite run."
+  },
+  "limits": [
+    "No native run or input performed for this fix.",
+    "This terminal error followed inactivity; it is not evidence of the inactivity cause.",
+    "Pair17 attempted no death/checkpoint reset; this is not checkpoint or gameplay acceptance.",
+    "The C0e opaque20-byte body is sanitized, and only frame9404 outer service token is normalized. Header1 and full terminal body are exact."
+  ]
+}

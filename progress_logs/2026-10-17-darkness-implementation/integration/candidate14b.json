@@ -1,0 +1,38 @@
+{
+  "parent": "candidate14 (candidate13 + Earth eight-leaf freeze)",
+  "additional_test_fixture": "devils_lair_checkpoint_clock_test.go own identity 123 only",
+  "files": 3046,
+  "manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6",
+  "archive_sha256": "429858afbbb9a28edf811393bc45f6606bdf76eec0ed24064e47d3177466100a",
+  "status": "Full Go failed six BAP top-level cases; staticcheck/build/format passed. No native release.",
+  "native_release": false,
+  "excludes": "VM in-progress multi-claim changes",
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 1,
+      "seconds": 189.129,
+      "log_sha256": "85823c9e9c1092a3e2280304ee0db1b21e07764b98bddabba92288c438fa5e49"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 49.39,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.244,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "69b4c87ccc7304b3d3d5340e491bf198e8c4358f7f3bd66bfb33a25b318c5e5f"
+    }
+  },
+  "format": {
+    "check": "gofmt",
+    "files": 1719,
+    "unformatted": []
+  },
+  "followup_owner": "population_story_earth_moon",
+  "reviewer": "population_story_ttk_special"
+}

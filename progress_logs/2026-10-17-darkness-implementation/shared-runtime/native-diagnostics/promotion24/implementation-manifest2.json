@@ -1,0 +1,38 @@
+{
+  "base": "candidate24tools",
+  "base_manifest_sha256": "8eff9394a08023df2503d4b31dbe5c7194d59ab8d52b9facd81f836c4860ae95",
+  "production_base": "candidate24b",
+  "production_base_manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+  "supersedes": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion24/implementation-manifest.json",
+  "supersedes_manifest_sha256": "9443cb3748693523041995f2bb21690a5d199ee45cab0853b167964ee4eb325f",
+  "files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+    "v2/internal/bap/mission_group.go": "7f6aab91f58ef3580f67eb67f37793a6eedea0af8f15bf269f9121254119f352",
+    "v2/internal/bap/mission_group_departure.go": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+    "v2/internal/bap/mission_group_membership_wire.go": "0255d4c83f43d6888c7a17e3add10a72a2fbc5193599c45767c5a38f9b2b953e",
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go": "eeb8bb47e49a1c7f7428713868a1da81ade2848152e59b12672086677311f17a",
+    "v2/internal/bap/mission_group_reservation_release_test.go": "8737115fde691096c98a070939348a08d1366a14e54731c298425686e580b6f0",
+    "v2/internal/bap/testdata/production24-promotion-input.json": "52acbbbcf0f2aeec7a67172d0d86295d5fe275ffb83dcb937a8199888d2be415"
+  },
+  "prior_files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "13a92dc3bf13a8b0f4f910d4857fe43745a63bd438a75891efd4983d4b617190",
+    "v2/internal/bap/mission_group.go": "6cd0a235e773cd7332f432fec817b791c2ddb608a34816466fb8b5ba7cee3b4c",
+    "v2/internal/bap/mission_group_departure.go": "8ddd2b46c87e8763b208627db25f74fd24d1791804daa496198c4aac33ce6bee",
+    "v2/internal/bap/mission_group_membership_wire.go": "cfbb28ce6ea11c4d92b877ff3d42f64065cc4857a7005e9506a7544fcfd75a9f",
+    "v2/internal/bap/mission_group_reservation_release_test.go": "f26f627480c5ff2cbca0f410739cea76cc48f7364e6a0b12d8069cbdb71b2a0e"
+  },
+  "new_files": [
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go",
+    "v2/internal/bap/testdata/production24-promotion-input.json"
+  ],
+  "deleted_files": {},
+  "scope": "Promotion C0d successful-wire bound and source-order reservation floor, exact released former-primary report qualification; four production leaves, one authentic-order regression, one existing release test helper repair, one safe fixture",
+  "separate_clock_contract": "Preparation reserves membershipSerialFloor only; semantic room.state.Revision and frozen owned-withdrawal receipts are preserved.",
+  "validation_so_far": {
+    "corrected_affected_normal_sha256": "dba0bd79e7e63e5bbd0968a853b956e007de8c353f1cedbb953579db161f87e1",
+    "top_methods": 46,
+    "all_run_rows": 99,
+    "result": "PASS 7.479s",
+    "race": "running"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "date": "2026-10-17",
+  "scope": "Bounded final scope-gap audit for mission/strike Darkness entry/end/reset; reuses completed coverage review and current candidate17 source review, without a new broad inventory run.",
+  "production_edits": false,
+  "tests_or_native_actions": false,
+  "reviewed_cut": {
+    "candidate": "17",
+    "source_manifest_sha256": "db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+    "independent_validation_join": "ttk-special-story/pair14c-independent-review/candidate17-validation-join.json",
+    "independent_validation_join_sha256": "27a5150570d38c3fad8ae8503a6c861fdcef03559381d318a63145259c87ebd5",
+    "native_status": "Released paired17 trial is in progress under its controller owner at this audit cut. No result inferred here."
+  },
+  "coverage_accounting": {
+    "source": "coordination.json#current_scope_accounting",
+    "base_gameplay_kinds": 53,
+    "base_story_special_tutorial_kinds": 39,
+    "base_ordinary_strike_kinds": 14,
+    "additional_taken_strike_kinds": 4,
+    "managed_checkpoint_kinds": 55,
+    "managed_checkpoint_policy_entries": 59,
+    "managed_checkpoint_aliases": 107,
+    "handler_files": 53,
+    "explicitly_unrestricted_cinematic_kinds": 6,
+    "explanation": "The base53 plus four Taken kinds is57; Dread Patrol explicit OFF and Guardian explicit OFF/no checkpoint account for the two gameplay kinds outside the55 managed-checkpoint kinds. Crota normal/hard are separately unmanaged. These are source coverage denominators, not native passes.",
+    "finding": "No newly omitted managed intended-ON phase/checkpoint/reset path found. This joins the accepted registered-phase audit to the reviewed shared-runtime deltas; it is not a fresh exhaustive runtime proof."
+  },
+  "remaining_source_or_retail_gaps": [
+    {
+      "activity": "Echo Chamber",
+      "classification": "Known retail schedule correctness gap; exact serving predicate correction not yet grounded",
+      "observed": "Earlier original footage has skull440, fully visible plain shield bar460 while carrying, skull480/500. The current southern_charge/north_charge policy is broader than those observed changes. Final northern discharge503 to plain520/590 to arena610 is grounded.",
+      "missing_join": "First three deposits, actual numeric Current/position, and the restriction action at the earlier on/off switches remain unjoined. Exact Steps F29/F58 regions are known, but no original F29-to-F34 action or exit semantics is recovered; no listed Steps trigger is currently bound.",
+      "implication": "Do not claim complete retail interval parity. No safe phase-wide carry toggle follows, and no missing checkpoint/reset callback is demonstrated.",
+      "references": [
+        "progress_logs/2026-10-17-darkness-implementation/strikes/retail-boundary-current-addendum.md:21",
+        "progress_logs/2026-10-17-darkness-implementation/strikes/retail-boundary-current-addendum.md:55",
+        "progress_logs/2026-10-17-darkness-implementation/strikes/echo-region-source-followup.json",
+        "notes/venus-strikes.md:373",
+        "v2/internal/bap/strike_respawn_restriction.go:171"
+      ]
+    },
+    {
+      "activity": "The Shadow Thief",
+      "classification": "Explicit bounded retail schedule uncertainty; no demonstrated new source defect",
+      "observed": "Launch approach, Warrens/boarding and Ketch encounter policies have checkpoint/retry support. Exact original Taniks/Walker off boundaries are not recovered; encounter order, optional cohorts and boarding completion do not establish a restriction switch.",
+      "references": [
+        "progress_logs/2026-10-17-darkness-implementation/strikes/activities.json#shadow-thief",
+        "progress_logs/2026-10-17-darkness-implementation/strikes/README.md:23",
+        "v2/internal/bap/strike_respawn_restriction.go:81"
+      ]
+    },
+    {
+      "activity": "Version and variant parity",
+      "classification": "Evidence limit rather than a newly missing callback",
+      "observed": "Original2015 Cerberus Goliath-clear/boarding OFF and interior ON are supported; Taken Gate Lord parity and exact planes remain qualified. Dust earlier second-door OFF/reentry is now supported, superseding its former no-evidence limit; exact original tick and Taken/PS3-1.24 parity remain qualified. Original authored phase/volume-to-F34 graphs are not recovered globally.",
+      "references": [
+        "progress_logs/2026-10-17-darkness-implementation/strikes/activities.json#cerberus-vae-iii",
+        "progress_logs/2026-10-17-darkness-implementation/strikes/retail-boundary-current-addendum.md:7",
+        "progress_logs/2026-10-17-darkness-implementation/shared-re/independent-coverage-review-candidate2.json#limits"
+      ]
+    },
+    {
+      "activity": "Queen auxiliary continuation",
+      "classification": "Proven shared source scheduling defect with separate frozen correction; not included in17",
+      "observed": "Deterministic continuation-mutex contention loses an automatic wake for an otherwise valid one-shot retained Requested demand. Calling the existing resumer succeeds without changing authority. Sequential native-request replay passes; this does not establish the cause of Queen15 native stall.",
+      "latest_owner_status": "VM reports separate fix frozen over17, reusing existing publication timer at immutable Requested retention. Actual writer focus PASS14.454s; final affected race and review receipt remain pending at this audit cut.",
+      "fix_manifest": "venus-mars-story/continuation-source-manifest.json",
+      "fix_manifest_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+      "references": [
+        "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/receipt.json",
+        "progress_logs/2026-10-17-darkness-implementation/README.md:579"
+      ]
+    }
+  ],
+  "intentional_cases_not_omissions": [
+    {
+      "activity": "Dread Patrol",
+      "policy": "Explicit managed unrestricted",
+      "evidence": "Original normal tutorial has ordinary race/hunt deaths and plain Champion HUD.",
+      "recovery": "Hull/scout, Mausoleum/race, Souls and Trench constructors/checkpoint capability remain registered for explicit failure/reconstruction. Race timeout is independent of ordinary death and does not prove a Darkness zone.",
+      "references": [
+        "v2/internal/bap/dread_patrol.go:64",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/retail-evidence.json"
+      ]
+    },
+    {
+      "activity": "A Guardian Rises",
+      "policy": "Explicit managed unrestricted; no checkpoint policy",
+      "evidence": "Retained original hardware introductions keep restriction disabled; ordinary tutorial respawn is intended. Visual darkness is not restriction proof.",
+      "references": [
+        "v2/internal/bap/earth_moon_darkness.go:16",
+        "v2/internal/bap/activity_definitions.go:160",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/README.md:11"
+      ]
+    },
+    {
+      "activity": "Six standalone cinematic kinds",
+      "policy": "Explicit unrestricted",
+      "evidence": "Awoken, Speaker, Key Awaits, Heroes Return, Hangar Stakes and City Arrival keep their cinematic/dialogue activation while requesting no managed restriction. Gameplay checkpoint recovery is not required for the film lifecycle.",
+      "references": [
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/contracts.json",
+        "progress_logs/2026-10-17-darkness-implementation/README.md:3"
+      ]
+    },
+    {
+      "activity": "Crota normal/hard",
+      "policy": "Nil restriction policy intentionally preserves unmanaged behavior outside the mission/strike rollout",
+      "recovery": "Six authored checkpoint/reset scenes already exist. The four-second countdown is reconstructed solo policy, not recovered retail party-wipe timing. This is not an absence of all checkpoint support.",
+      "implication": "Exclude raids from any claim that all managed activities were migrated. If scope is expanded to raids, Crota needs its own restriction/party qualification migration and native acceptance.",
+      "references": [
+        "v2/internal/bap/crotas_end.go:47",
+        "notes/combat-checkpoint-protocol.md:495",
+        "progress_logs/2026-10-17-darkness-implementation/README.md:7"
+      ]
+    }
+  ],
+  "native_acceptance_gaps": [
+    "Paired17 reset completion, actual native exit from Restarting, restriction rearm and ordinary post-reset control remain pending the current bounded trial result.",
+    "Same-room revive, split all-dead ordinary-respawn fallback and promoted slot1 next-life recovery remain separately unaccepted native boundaries; their source/focus/race coverage is not a native pass.",
+    "Queen recovery/rearm/control remains unaccepted; the separate lost-wake correction does not close native causation or recovery.",
+    "Cayde candidate9 accepts climb OFF to Echo ON, actual death, explicit reset OFF and fresh-player rearm, but ordinary post-reset controller movement remains untested. Undying accepts the scoped upper-scene death/reset/rearm and ordinary strafe, not every lower/Oculator/variant boundary.",
+    "Remaining mission/strike interval and alias coverage is offline/source-qualified unless a specific receipt accepts it. Existing strike reservation/matchmaking remains solo-only; a campaign pair is not strike-fireteam validation."
+  ],
+  "current_note_claim_review": {
+    "new_overclaim_found": false,
+    "checked": [
+      "notes/combat-checkpoint-protocol.md:489",
+      "notes/combat-checkpoint-protocol.md:650",
+      "notes/venus-strikes.md:373",
+      "notes/venus-strikes.md:543",
+      "notes/strike-reconstruction.md:157",
+      "notes/strike-rollout-status.md:61",
+      "progress_logs/2026-10-17-darkness-implementation/README.md:585"
+    ],
+    "finding": "Current notes distinguish source capability, reconstructed retail schedule and native acceptance. The ordinary core strike-rollout completion statement concerns previous bounded completion/rewards receipts, not complete Darkness/wipe parity.",
+    "historical_limits": "The older Dust interim/no-direct-evidence statements in append-only progress reports are explicitly superseded by the current boundary addendum and latest strike README addendum. The incorrect14c shared-retry inference is explicitly withdrawn by the following event-journal correction. Neither should be quoted alone as current truth.",
+    "shared_note_edits": false
+  },
+  "limits": [
+    "No broad inventory/exporter rerun, new retail download, Ghidra access, Go invocation, production change, emulator operation or account action.",
+    "This report is a point-in-time gap review. Later native17 or continuation-fix results must be joined separately."
+  ],
+  "reference_base": "Repository root; artifact fields and manifest paths without progress_logs prefix are relative to progress_logs/2026-10-17-darkness-implementation.",
+  "later_echo_contrast_phase_correction": {
+    "date": "2026-10-17",
+    "receipt": "ttk-special-story/echo-carry-boundary-followup.json",
+    "receipt_sha256": "3ef2c651f7e8c51aecfd132b8d060a8dbeb29773b6196fead703304ae7cd5952",
+    "supersedes": "Only the inference that360/460 establishes an unhandled earlier carry-OFF interval; old records and images remain retained.",
+    "finding": "350 already says Reach the Endless Steps, joining360 plain bar to existing southern travelOFF.460 is contrast-inconclusive between459.5/460.5 positive skulls during one north carry. No finer carry toggle or lifetime-map correction is justified. Original retail Current/F16/F34 and exact producer/planes remain unknown.",
+    "native_acceptance": false,
+    "production_edit": false
+  }
+}

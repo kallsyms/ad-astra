@@ -1,0 +1,26 @@
+--- candidate19/v2/internal/bap/selected_account_departure_ack_test.go
++++ test-repair/v2/internal/bap/selected_account_departure_ack_test.go
+@@ -66,6 +66,11 @@
+ }
+ 
+ func TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit(t *testing.T) {
++	// Real admission loads immutable package data before protocol requests.
++	// Keep the first race-run catalog decode outside their existing deadlines.
++	if _, err := loadPackageScenes(); err != nil {
++		t.Fatal(err)
++	}
+ 	activity, primary, _ := primaryLootPickupContext(t)
+ 	leave, ack := capturedResultsDeparture(t, primary)
+ 	// This fixture admits a normal private mission through the real handler,
+--- candidate19/v2/internal/bap/selected_account_departure_fireteam_test.go
++++ test-repair/v2/internal/bap/selected_account_departure_fireteam_test.go
+@@ -135,7 +135,9 @@
+ 			case "new-generation":
+ 				auxiliary.resourceJoinGeneration++
+ 			case "replacement-core":
++				auxiliary.mu.Lock()
+ 				auxiliary.selectedCore = &selectedAccountCore{}
++				auxiliary.mu.Unlock()
+ 			case "primary-role":
+ 				auxiliary.selectedDeparture.core.Role = SelectedAccountPrimaryStream
+ 			}

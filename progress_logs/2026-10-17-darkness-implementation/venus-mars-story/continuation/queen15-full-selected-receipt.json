@@ -1,0 +1,27 @@
+{
+  "status": "PASS sequential complete77 selected requests; native scheduling cause not reproduced",
+  "parent": "candidate15",
+  "parent_source_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+  "parent_file_count": 3048,
+  "all_parent_files_unchanged_after": true,
+  "fixture_records": 77,
+  "private_fixture_sha256": "c35951d9294f62336fb45673f752e3bea2156c27756924d02194bdbf6d0438b6",
+  "privacy": "Original body contains private peer descriptor and remains ignored; helper typed-normalizes only descriptor/owner before test identity rebind. No private body tracked.",
+  "command": "QUEEN15_PRIVATE_FIXTURE=queen15-private-full-selected-tail.json GOMAXPROCS=4 go test ./v2/internal/bap -run TestQueen15PrivateActualTailDiagnostic -count=1 -v",
+  "result": "PASS2.006s (method1.60s)",
+  "evidence": "Real death installs nonnil ownership; whole acquire marker, proof.live and primaryAcquired all true; retained preload whole-written at actualState3 and through all later selected controls. No ownership=nil fallback.",
+  "limits": [
+    "Main0 C42 LaunchGate/PeerReservation are source-traced separately, not selected-account requests in this77-row fixture.",
+    "Sequential scheduling differs from actual concurrent native sockets; no finalCurrent/freshF12 or native recovery acceptance implied."
+  ],
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/queen15-private-tail-helper.go.txt": {
+      "sha256": "8f5f1383f7332ce339a4d241dee8a1458a72e8058117a2fda362462618cfd9fc",
+      "bytes": 2900
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/queen15-full-selected-tail.log": {
+      "sha256": "e3585eb3c1e3055bfb7303243d7892787d4a7f7be3f4df42047a0b79e908003a",
+      "bytes": 16283
+    }
+  }
+}

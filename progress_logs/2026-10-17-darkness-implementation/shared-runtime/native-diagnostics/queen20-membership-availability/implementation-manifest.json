@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "base": "candidate21",
+  "base_manifest_sha256": "d2106a1c8060887be88e30206cd55a857814382f3adbd0afe022b0239c7009fb",
+  "files": {
+    "v2/internal/bap/checkpoint.go": "5761f4e82e3851b1d8880937d58e8818760b1458e645ec4e8f06f387e690cc4b",
+    "v2/internal/bap/bubble.go": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "5121c0ca8c8ef51329d81f43d0f6d57758ce9e8105c73893d18faf6dde7e2fb4",
+    "v2/internal/bap/selected_account_departure_snapshot_test.go": "3a4d3199293dcaff33995fec9aa24ca1fd54f47e5bffe4ce55491b13feac7288"
+  },
+  "production_files": [
+    "v2/internal/bap/checkpoint.go",
+    "v2/internal/bap/bubble.go"
+  ],
+  "test_helper_handoff": "VM approved optional tracer parameter before any writer/admission; unchanged existing call sites.",
+  "native_contract": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+  "native_contract_sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593",
+  "actual_wire_comparison": "wire-comparison.json",
+  "actual_wire_comparison_sha256": "2c023065f0a64fcbf7887aa97b2873020c571a1bb02a950afbe4f687e4445e55",
+  "old_negative": "FAIL1.989s full outgoing target member Readyfalse despite capturedState3; exact21 production unchanged.",
+  "fixed_focused": "PASS3.580s; first single exactState3 testPASS1.947s.",
+  "focused_race": "running",
+  "scope": "Requested-member availability derives only from validated received State3/4. State2false; omittedpreserves. No F12/player/Current/Extra0/cancel/cohort changes.",
+  "remote_checktree": "epyc2:~/d1-darkness-independent-checkpoint-20261017/availability21/checktree",
+  "frozen": true
+}

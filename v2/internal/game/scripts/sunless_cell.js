@@ -5,6 +5,7 @@
     // three normal Wizard squads and their AI routes are authored; requiring
     // all admitted Wizard cohorts is explicit finite reconstruction policy.
     var fountsWizards = ["sq_wizard1", "sq_wizard2", "sq_anchor_wizard"];
+    var asylumGuards = ["sq_left_wizard", "sq_right_wizard"];
     // Unique authored choices identify Cleaver/Arc, Boomer/Void and the
     // Taken/Solar Warden. The identity join is preserved with its guide limits.
     var wardens = [
@@ -28,11 +29,16 @@
         encounter("founts");
         objective("founts", "approach");
     }
+    function restoreCompletedFounts() {
+        encounter("founts_open");
+        objective("approach", "asylum");
+    }
     function startAsylum() {
         ctx.state.runes = {};
         ctx.state.wave = 0;
         objective("runes", "runes");
         encounter("runes_arm");
+        encounter("asylum_guards");
         if (!ctx.state.asylumVisited) {
             ctx.state.asylumVisited = true;
             encounter("asylum_initial");
@@ -46,6 +52,7 @@
         encounter("runes_complete");
         encounter("asylum_open");
         encounter("after_door");
+        encounter("asylum_guards");
     }
     function startCell() {
         ctx.state.bossAdds = 0;
@@ -136,6 +143,7 @@
         ctx.state.ready = true;
         ctx.state.fountsComplete = false;
         ctx.state.asylumComplete = false;
+        ctx.state.asylumGuardClears = {};
         objective("approach", "approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -145,7 +153,7 @@
         common.enterScene(ctx.state, event.id);
         if (event.id === "founts") {
             if (!ctx.state.fountsComplete) startFounts();
-            else encounter("founts_open");
+            else restoreCompletedFounts();
         } else if (event.id === "asylum" && ctx.state.fountsComplete) {
             if (!ctx.state.asylumComplete) startAsylum();
             else restoreCompletedAsylum();
@@ -174,6 +182,16 @@
         encounter("wave_1");
     });
     ctx.on("strike.squad", function(event) {
+        if (asylumGuards.indexOf(event.name) >= 0) {
+            // Optional battery guards never gate Runes or defense waves.
+            // Preserve a qualified finite clear across ordinary backtracking.
+            if (ctx.state.scene !== "asylum" || !ctx.state.fountsComplete ||
+                ["runes", "defense", "travel"].indexOf(ctx.state.phase) < 0 ||
+                !common.observeSquad(ctx, event)) return;
+            ctx.state.asylumGuardClears = ctx.state.asylumGuardClears || {};
+            ctx.state.asylumGuardClears[event.name] = true;
+            return;
+        }
         if (ctx.state.phase === "founts") {
             if (ctx.state.scene !== "founts" || fountsWizards.indexOf(event.name) < 0 ||
                 !common.observeSquad(ctx, event)) return;
@@ -280,27 +298,39 @@
         // The shared checkpoint handshake publishes only scene and the next
         // scene epoch after verified owned death/reload; no observation epoch.
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
-            event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+            event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (ctx.state.scene === "founts") {
             if (!ctx.state.fountsComplete) startFounts();
-            else encounter("founts_open");
+            else restoreCompletedFounts();
         } else if (ctx.state.scene === "asylum" && ctx.state.fountsComplete) {
-            if (!ctx.state.asylumComplete) startAsylum();
+            if (!ctx.state.asylumComplete) {
+                ctx.state.asylumGuardClears = {};
+                startAsylum();
+            }
             else restoreCompletedAsylum();
         } else if (ctx.state.scene === "crypts" && ctx.state.asylumComplete) startCell();
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
-        if (event.kind === "death" && event.solo === true &&
-            (ctx.state.scene === "founts" || ctx.state.scene === "asylum" ||
-             ctx.state.scene === "crypts")) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (MissionCommon.checkpointScene(ctx.state, event) === "founts" || MissionCommon.checkpointScene(ctx.state, event) === "asylum" ||
+             MissionCommon.checkpointScene(ctx.state, event) === "crypts")) MissionCommon.interruptCheckpoint(ctx.state, event);
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

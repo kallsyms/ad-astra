@@ -2,6 +2,7 @@
     var common = AuthoredStrikeCommon;
     var policy = DreadPatrolPolicy;
     var beaconScenes = ["hull", "mausoleum", "souls"];
+    var scoutSquads = ["scout:sp_enc_ca_plateau_e._squad[0]", "scout:sp_enc_hi_harass_a._squad[0]"];
 
     function project(retry) {
         ctx.emit("objective.activate", {id:"current"});
@@ -85,6 +86,7 @@
         ctx.state.phase = "loading";
         ctx.state.beacons = [false, false, false];
         ctx.state.scoutComplete = false;
+        ctx.state.scoutClears = {};
         ctx.state.raceComplete = false;
         ctx.state.huntGroup = 0;
         ctx.state.destroyedBlights = {};
@@ -184,6 +186,15 @@
         }
     });
     ctx.on("strike.squad", function(event) {
+        if (ctx.state.scene === "hull" && ctx.state.beacons[0] &&
+            (ctx.state.phase === "scout" || ctx.state.scoutComplete) &&
+            scoutSquads.indexOf(event.name) >= 0) {
+            if (common.observeSquad(ctx, event)) {
+                var clears = ctx.state.scoutClears || (ctx.state.scoutClears = {});
+                clears[event.name] = true;
+            }
+            return;
+        }
         if (ctx.state.phase !== "hunt" || ctx.state.scene !== "trench" ||
             groupSquads(ctx.state.huntGroup).indexOf(event.name) < 0 ||
             !common.accept(ctx.state, event)) return;
@@ -236,22 +247,29 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true) {
-            ctx.state.interrupted = true;
-            restart();
+        if (common.isCheckpointWipe(event)) {
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            // A production wipe is reversible until the reset commits.
+            // Preserve the original unstamped journal behavior separately.
+            if (event.checkpointWipe === undefined) restart();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         restart();
         restore(true);
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         restart();
         restore(true);

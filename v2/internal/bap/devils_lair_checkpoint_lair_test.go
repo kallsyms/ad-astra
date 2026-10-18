@@ -163,7 +163,7 @@ func TestDevilsCheckpointLairRetryRestartsGuardsPreservingStats(t *testing.T) {
 		}
 	}
 	send("test.seed", nil)
-	send("combat.report", map[string]any{"kind": "death"})
+	send("combat.report", map[string]any{"kind": "death", "solo": true})
 	send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 7, "name": "sq_bossbattle_boss01", "state": 2, "sequence": 11})
 	if inst.Snapshot().State["phase"] != "sepiks" {
 		t.Fatal("death cleanup completed boss")

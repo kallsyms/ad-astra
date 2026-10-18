@@ -1,0 +1,37 @@
+{
+  "purpose": "Scoped coordinator-approved integration departure publication fix",
+  "source_files_sha256": {
+    "v2/internal/bap/mission_group.go": "27e75968791e42cb36012eee2c1dcbdfecc19311148c9485d309b04519d2d353",
+    "v2/internal/bap/server.go": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+    "v2/internal/bap/mission_group_membership_departure_test.go": "64359d61127e80b179cd9bfb5f2bdb28b892dec0f9eb90126489ef64ccae4e58"
+  },
+  "unchanged_original_test": {
+    "path": "v2/internal/bap/selected_account_departure_fireteam_test.go",
+    "sha256": "ef5dace54b7565ecf3ed47ad6bf345c12f89a648af8c26a4826f5efad5b0ca93"
+  },
+  "validation_tree": "epyc2:/home/nickgregory/d1-population-departure-review-20261017/checktree",
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run 'MissionGroup|Departed' -count=1 -v",
+      "status": "passed",
+      "seconds": 8.431,
+      "log": "../focused-fix.log"
+    },
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run '^TestDepartedFireteamConsumesNativeIdleCleanupWithoutAuthority$|^TestMissionGroupMembershipSnapshot' -count=100",
+      "status": "passed",
+      "seconds": 17.551,
+      "log": "../focused-repeat-100.log"
+    },
+    {
+      "command": "gofmt and scoped git diff --check",
+      "status": "passed"
+    },
+    {
+      "command": "GOMAXPROCS=4 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+      "status": "passed",
+      "log": "../staticcheck.log"
+    }
+  ],
+  "native": "Not started; coordinator holds exact integrated build/host/account reservation"
+}

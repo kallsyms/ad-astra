@@ -35,7 +35,9 @@ member categories. Native evidence is in
 | Phogoth actor | `7ae7a451:2:5` | Fixed member `ogre`, hash `ce573cc0`, squad1:4 |
 | Chains object | `7ae7a451:4:1` | Entity `80d4d5b0` |
 | Chains passenger | `7ae7a451:37:62` | Source object4:1, attached actor2:5 |
-| Anti-camp monitors | `7ae7a451:28:63..64` | Authored volumes58:174..175 |
+| Anti-camp monitors | `7ae7a451:28:63..64` | Entry room volume58:174 and upper walkway58:175 |
+| Anti-camp squads | `7ae7a451:1:36,37,40` | Separate entry pair, Shrieker and upper Hive categories |
+| Lower-hall squads | `c592553b:1:12..13` | Optional postgate bouncer/Ogre and Hive groups |
 
 Phogoth's candidate row in `80d5684b` supplies combatant name hash `faccfdb1`.
 The independent member name is not the combat identity. Its damage component
@@ -104,9 +106,43 @@ compact raw getter/terminal, completion, reward and teardown receipt is
 `captures/rpcs3/analysis/20261009-pits-replay/trial7-native-completion-rewards-orbit.json`.
 Bounded player health/reserve assists and a temporary diagnostic inactivity
 duration were disclosed; the latter restored its original value before teardown.
-Precise first-hit timing, reinforcement retail cadence, anti-camping and
-optional travel populations remain open. Ordinary completion does not establish
-retail parity for those policies.
+Precise first-hit timing and reinforcement retail cadence remain open.
+Ordinary completion does not establish retail parity for optional populations;
+the later ordinary reconstruction and its narrower native limits follow below.
+
+October16 ordinary population reconstruction adds the two guide-supported
+lower-hall groups after the earned gate opens, and the three named anti-camp
+groups during an admitted arena attempt. The own source registry, source hashes,
+monitor volumes, independent candidate categories and AI routes are retained in
+`captures/ps3/analysis/20261016-pits-populations/source-contract.json`.
+Lower-hall selectors6/7 independently resolve the authored
+`default_lowerhall_bouncer01` and `default_lowerhall_hive01` names. Anti-camp
+selector20/row16 uses entry firing area41:157; selector21/row17 uses upper
+areas41:165/159/166. Their assignment to the camping groups is reconstruction
+from geometry; the original selector names and retail server script remain
+unrecovered. Counts are explicit policy using candidate set0, not inferred
+from category alternatives or unused bounty/variant squads.
+
+Native family28 reports the popcount of participants intersecting its authored
+volume. An empty filter may report AllMatched without any participant, so only
+a positive count activates a camping group. Each group permits one live cohort;
+its matching-generation quota clear starts an explicit30-second recurrence
+while occupied. Repeated occupancy and duplicate clears preserve the deadline.
+Leaving cancels future recurrence and permits existing enemies to pursue.
+Observer replacement and respawn require fresh occupancy; arena unload, retry
+and completion retire the old demand. Optional cohorts own no boss/travel gate.
+Cold construction, source routing, lifecycle and shared deadline checks pass.
+October16 native ordinary admission established all four new Moon map2 ambient
+actors with independent movement. A disclosed optional-only continuation of
+trial7's real17-kill preboss state established fresh entry monitor occupancy,
+two entry attackers plus one Shrieker, and a real rifle kill with matching
+generation2 consumed quota. The Knight pursued after the monitor became empty.
+Standing below the upper volume correctly left its group inactive; positive
+upper occupancy, full entry recurrence and lower-hall native combat remain
+unverified. Actual solo death cleared camping observations and interrupted the
+attempt; a subsequent retry was not tested. These changes preserve the earlier
+accepted mandatory gate/boss/reward flow. Compact evidence and disclosed assists
+are in `captures/rpcs3/analysis/20261016-pits-populations/`.
 
 Fresh Director admission starts the strike again. The installed strike nodes
 have no saved Director checkpoint reference. Within-run scene/wipe checkpoints

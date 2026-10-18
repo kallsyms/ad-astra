@@ -14,7 +14,7 @@ import (
 // Only normalized content identifiers/names/schema bindings are embedded.
 // Raw package assets are not needed by the server.
 //
-//go:embed content/*_sensor_catalog.json content/*_sensor_defaults.json content/*_world_encounters.json content/*_world_collectibles.json
+//go:embed content/*_sensor_catalog.json content/*_sensor_defaults.json content/*_world_encounters.json content/*_world_collectibles.json content/public_ambient_policy.json
 var sensorCatalogFiles embed.FS
 
 var loadTowerSensorDefaults = sync.OnceValues(func() (map[string]SensorInitialState, error) {

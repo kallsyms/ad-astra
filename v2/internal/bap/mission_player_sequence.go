@@ -111,6 +111,7 @@ func (core *selectedAccountCore) observeMissionPlayerSequenceCurrent(s *Session,
 			core.Senses = make(map[StorySensorKey]StorySenseRecord)
 		}
 		core.Senses[load.candidate.Sensor] = *load.candidate
+		core.noteRespawnRestrictionLoadArrival(s, load, *load.candidate)
 		load.candidate = nil
 	}
 	d.active, d.pending = load, nil

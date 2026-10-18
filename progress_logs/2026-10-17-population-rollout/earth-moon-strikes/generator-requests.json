@@ -1,0 +1,54 @@
+{
+  "scenarios": [
+    {
+      "catalog": "will-of-crota",
+      "node": 300,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "fallen-saber",
+      "node": 285,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "shadow-thief",
+      "node": 305,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "blighted-chalice",
+      "node": 335,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "ordinary-malok-refresh-phase-1",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "chalice-blights-refresh"
+          },
+          "snapshot": {
+            "malokPhase": 1
+          }
+        },
+        {
+          "label": "ordinary-malok-refresh-phase-2",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "chalice-blights-refresh"
+          },
+          "snapshot": {
+            "malokPhase": 2
+          }
+        }
+      ]
+    }
+  ],
+  "ambient": []
+}

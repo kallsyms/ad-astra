@@ -1,0 +1,24 @@
+{
+  "status": "PASS: independent test-only compatibility review.",
+  "manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion24/test-compat-manifest.json",
+    "sha256": "1e03212cf25efded1b343f151c9d6acc4f2096e8045b946e50d75c966d5fda67"
+  },
+  "base_source_manifest_sha256": "d9af88f7c7d13608258fec8503e7c78691024c3932d69741a37982b469023937",
+  "verified_files": {
+    "v2/internal/bap/mission_group_test.go": "990302e89d58cf1cef6bf677349248c14609464e4804ceb7c1b55c601983cf17"
+  },
+  "verified_prior_files": {
+    "v2/internal/bap/mission_group_test.go": "38da7e19acba28f3bcf19358fbedbde070bf05fc7ddfe5949cc3107a39b1199f"
+  },
+  "causal_boundary": "The original follower-departure test builds C0d from canonical room.state.Revision immediately after asynchronous departure, without requiring that revision to have reached the native host. Correct strict whole-write qualification may reject that tuple under race scheduling.",
+  "reviewed_change": "The sole diff captures the same canonical snapshot, publishes it through the existing real membership writer and waits, then forms C0d from the exact host core's committed membership generation and successful MembershipWireRevision. A new nonzero receipt assertion makes the input precondition explicit.",
+  "preserved_assertions": [
+    "Departed guest facade retired; surviving host and shared launch remain live.",
+    "Common game ID and earned snapshot revision unchanged.",
+    "Only surviving primary remains bound; connected mask1 with reserved mask3 before release.",
+    "Final connected and reserved masks both1 after native host release."
+  ],
+  "scope": "No production or protocol guard change. No assertion deletion, direct receipt/counter assignment, timeout widening, native action or independent Go rerun.",
+  "validation": "Owner preserves the first affected-race failure. Final repaired race/normal and whole-source proof will be joined separately; this receipt closes source review only."
+}

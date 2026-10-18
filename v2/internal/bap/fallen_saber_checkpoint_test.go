@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -44,6 +45,35 @@ func TestFallenSaberCheckpointsRestoreEarnedTravel(t *testing.T) {
 							"authorityInteractionRevision": 1, "authorityInteractionActive": false,
 							"interactionRevision": 1, "interactionActive": true})
 					}
+				}
+				assertEarnedBunkerRestriction := func() {
+					t.Helper()
+					state := trial.runtime.Snapshot().State
+					effects, err := fallenSaberObjective("arena", state)
+					if err != nil {
+						t.Fatal(err)
+					}
+					foundLife, foundTarget := false, false
+					for _, effect := range effects {
+						if life, ok := effect.State.(ActivityLifetimeState); ok {
+							want := fallenSaberLifetime(4)
+							want.MapBubble = 16
+							if !reflect.DeepEqual(life, want) {
+								t.Fatal("post-discharge travel changed authored fields or prepared map5 too early", life, want)
+							}
+							foundLife = true
+						}
+						if objective, ok := effect.State.(PlayerObjectiveState); ok && objective.Phase == 3 && objective.Waypoints != nil {
+							foundTarget = objective.Waypoints[0].MapBubble == 5
+						}
+					}
+					index, restricted := activity.RespawnRestriction.Evaluate(missionRespawnRestrictionContext{State: state, SceneIndex: 128})
+					if !foundLife || !foundTarget || !restricted || index != 128 {
+						t.Fatal("post-discharge actual adapter lost current restriction or crypt target")
+					}
+				}
+				if checkpoint == "bunker_completed" {
+					assertEarnedBunkerRestriction()
 				}
 				trial.death()
 				core, commands := trial.resetRetry(current)
@@ -96,6 +126,7 @@ func TestFallenSaberCheckpointsRestoreEarnedTravel(t *testing.T) {
 					}
 					return
 				case "bunker_completed":
+					assertEarnedBunkerRestriction()
 					if state["warsatComplete"] != true || state["bunkerComplete"] != true || state["phase"] != "reach_arena" ||
 						!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.complete/coolant", "objective.complete/carry", "objective.activate/arena"}) {
 						t.Fatal("completed carry checkpoint replayed the bunker", state)

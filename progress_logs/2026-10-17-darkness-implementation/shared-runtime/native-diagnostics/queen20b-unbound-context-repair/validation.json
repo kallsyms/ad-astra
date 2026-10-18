@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "base": "candidate20b",
+  "manifest_sha256": "dc3bf1a3995e5863fd1b0b60eb3ff4038d3ff7ffe02dc4b3a7bd70b8301e25da",
+  "files": {
+    "v2/internal/bap/checkpoint_auxiliary_unbound_test.go": "1821ee36e572e6519d255ad54ae4da55d233a4e24088fcaccb52f5b8089b3b22"
+  },
+  "production_changes": 0,
+  "parent_verification": {
+    "leaves": 3058,
+    "unexpected_changes": 0,
+    "only_delta": "checkpoint_auxiliary_unbound_test.go"
+  },
+  "diagnosis": {
+    "untouched20b_test_result": "FAIL1.934s at old assertion192",
+    "exact_operands": {
+      "err": "nil",
+      "selectedCore_present": false,
+      "checkpoint_reload_bound": false
+    },
+    "actual1989_shape": "Requested32/ee9a1f90 canonical empty peer plus Flags6, no Current; body hash checked against unchanged native fixture",
+    "completed_leave_receipt": "present, exact same retired core/session/investment owner",
+    "observed_effects": "SessionInfo unchanged, output queue empty, receipt unchanged; no observed authority acquisition",
+    "cause": "Old err!=nil expectation contradicts newly approved generic inert descriptive-tail contract. The original foreign-authority invariant holds."
+  },
+  "repair": "Require exact completed ordinary leave and canonical captured descriptive tail to succeed silently; assert no core/join/role/reload proof, unchanged lease/receipt/session/allocation/deep membership, no publication timer/continuation/checkpointPeer/prepared or output. Original owner32 one-shot/preload/acquisition/duplicate and game/fresh-player assertions preserved. Existing generic authority/history/lifetime negatives reused.",
+  "normal": {
+    "result": "PASS5.226s",
+    "methods": 8,
+    "negative_subcases": 49
+  },
+  "race": {
+    "result": "PASS57.308s",
+    "methods": 8,
+    "negative_subcases": 49
+  },
+  "formatting": "gofmt + git diff --check passed",
+  "scope_limits": [
+    "Test-only expectation correction; no runtime authority boundary changed.",
+    "No native action or completion claim; parent owns combined20c fullBAP/static gates."
+  ],
+  "artifacts": {
+    "parent-leaf-verification.json": "49a2260987fc22bfb1da292cdea103eaa2743e21e77055e3acc454a8a8d0b3ba",
+    "old-assertion-diagnosis.log": "78661a5eb84b89f1d41eed4657105ad8545d1166a1570f9eedfad56a95a652d3",
+    "fixed-context-tail-race.log": "e5b09b583064681bf22234e05c5efa8d620dd934da61241b2e0be7e33ddccbfb",
+    "fixed-context-tail.log": "23f0ebfe27c6bfd69578c6d1fed7c5a19899cbc9f926c4c823407ce7f70f82cb"
+  }
+}

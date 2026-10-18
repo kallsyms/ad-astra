@@ -1,0 +1,173 @@
+{
+  "schema": "d1-independent-native-recovery-review-v1",
+  "candidate": 24,
+  "attempt": 2,
+  "status": "PASS: one bounded solo Queen Citadel death/reset/rearm/control cycle",
+  "native_receipt": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate24-native.json",
+    "sha256": "b77fa025ee4a3a43231bfc29defc7713dbe3cd3000cdbd7926161385c86f7664",
+    "bytes": 15230
+  },
+  "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+  "production_source_manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+  "typed_decoder_source_manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+  "frozen_prefix_sha256": "0adbf0e4ca440fcc9aaff18f9e75cdb4d419b2176ec98863b30d28c46c1e1fa6",
+  "frozen_sqlite_sha256": "762bca877ee6dbb91672c280d042be86eb8a443b16e3d13832ba2db3939c82c1",
+  "review_methods": [
+    "Verified all14 artifacts indexed by the final native receipt against their exact SHA256 and lengths.",
+    "Decoded complete selected-account envelopes using the maintained Go codecs in a private exact24b source copy;90 safe events, one diagnostic method PASS.",
+    "Independently queried the exact frozen SQLite read-only for the selected new instance and its ordered journal.",
+    "Independently hashchecked/parsed532 native probe samples and the frozen server log, with zero probe inputs/writes and zero frame-handling failures.",
+    "Recomputed ordinary post-recovery movement from the same owned actor positions and joined later primary/world traffic.",
+    "Visually inspected the actual NPC-damage and recovered-control stills; reviewed disclosed travel assistance and owner teardown receipt."
+  ],
+  "observed": {
+    "real_death": {
+      "terminal_f12_frames": [
+        1288,
+        1290
+      ],
+      "database_death_statistics_revision": 10,
+      "checkpoint_death_revision": 12,
+      "deaths": 1,
+      "npc_fire_visible": true
+    },
+    "native_restriction": {
+      "initial_on_at": 1792285268.3153272,
+      "countdown_at": 1792285416.3434277,
+      "off_at": 1792285420.3913426,
+      "rearmed_on_at": 1792285429.9968126
+    },
+    "old_world_release": {
+      "source_connection": 3,
+      "matching_claim_and_purge_mask_hashes": true,
+      "mask_bits": [
+        29,
+        28
+      ],
+      "purge_entity_epochs": [
+        2,
+        3
+      ],
+      "old_transports_retired_without_reopening": true
+    },
+    "acquisition": {
+      "primary_state3_frame": 1362,
+      "ready_membership_frame": 1366,
+      "target": 32,
+      "ready": true,
+      "group_version": 6,
+      "load_epoch": 1,
+      "goal_phase": 3
+    },
+    "fresh_world": {
+      "connection": 4,
+      "service_select_frames": [
+        1378,
+        1379
+      ],
+      "issued_status": 200,
+      "issued_token_matches_C03": true,
+      "C03_frame": 1380,
+      "new_distinct_service": true,
+      "same_join_as_old_world_siblings": true,
+      "normal_first_rows": [
+        4,
+        5,
+        0,
+        11,
+        1,
+        2,
+        5,
+        5
+      ],
+      "observed_outgoing_count": 41
+    },
+    "convergence": {
+      "primary_current32_state5": 1408,
+      "fresh_world_current32_state5": 1414,
+      "primary_C11_map4": 1402,
+      "primary_F12_frame": 1424,
+      "sensor_index": 5,
+      "sequence": 1,
+      "load_epoch": 1,
+      "map": 4,
+      "Ready": true,
+      "Started": true,
+      "raw0A": false,
+      "load3_frame": 1425,
+      "load4_frame": 1427,
+      "actual_Extra4_frame": 1357,
+      "actual_Extra0_frame": 1435,
+      "same_reset_tick": 5458
+    },
+    "database": {
+      "instance_id": "queens-ransom-1bf7b9cd793b71f3b2e479dda3c3d5ec",
+      "revision": 15,
+      "checkpoint_retry_count": 1,
+      "checkpoint_retry_revision": 13,
+      "from_scene_epoch": 2,
+      "to_scene_epoch": 3,
+      "scene": "citadel",
+      "interrupted": false,
+      "needsRestore": false,
+      "completed": false
+    },
+    "control": {
+      "distance_metres": 0.9436259330974167,
+      "same_owned_actor": true,
+      "no_memory_writes_during_post_reset_control": true,
+      "primary_and_world_traffic_after_control": true
+    },
+    "teardown": "Owner receipt confirms standardctl stopped the owned process, PINE off, both owned containers stopped, and account release; no independent native input was sent."
+  },
+  "qualifications": [
+    "Flags6 remains unchanged through Extra0. Later Flags7 requests224 after completion; this positive does not exercise the prior same-target32 Flags6-to7 retry branch.",
+    "The native pass accepts integrated behavior and does not isolate causal contribution of any one fix.",
+    "The earlier attempt1 pre-hop stall did not reach checkpoint validation and remains preserved separately.",
+    "Travel used existing guarded route position hops. The travel health helper ended before exposure with an empty write journal; death and post-reset movement used ordinary input.",
+    "This accepts one solo recovery/rearm cycle. It makes no full-mission, repeated-cycle, neighboring-preload, other-activity or paired-case claim.",
+    "Native probe reads cached restriction/timer state rather than UI-widget visibility. The recovered screenshot and ordinary movement provide independent presentation/control evidence.",
+    "The probe last sample follows the frozen server prefix cut by approximately0.514 seconds; both precede the documented teardown."
+  ],
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/native-envelope.json",
+      "sha256": "5407674bf4e817d3fd8b5cb8f5f7e93cc56f2be0d7273910b3c1e74e3d44c7de",
+      "bytes": 30619
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/native-envelope.log",
+      "sha256": "793a6e5d9e4cd9b050ede9f3dd4e886c5245a8482d683ac05b81744e0c4e99af",
+      "bytes": 293
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/native-envelope-diagnostic-test.go.txt",
+      "sha256": "4ca8fbe970861582e7e4b914a7d98269701772628423778b26d3de9982af251a",
+      "bytes": 6262
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/source-state.json",
+      "sha256": "bdea45d092091a642988e0a199c56ecf6f6afdbbe00fe717155e9ade90a3ca84",
+      "bytes": 796
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/database-join.json",
+      "sha256": "0a583a4ed0ce312a6c2cb39fcdfb2915572f2d5aed35a5ef9a023cebf0aa0253",
+      "bytes": 1514
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/probe-join.json",
+      "sha256": "9f2d00d67fbc89b885676bbf8fa105dcd7a08e481fbd7cced3738b473d293c5c",
+      "bytes": 1792
+    }
+  ],
+  "current_note": {
+    "path": "notes/combat-checkpoint-protocol.md",
+    "sha256": "ac6181e7b1b36c7a9835bfbc28f771fd9cffb2e28c34eace77f311164453624b",
+    "scope": "Bounded Queen acceptance and acquired request-version clarification; pair pending cases preserved"
+  },
+  "no_production_changes": true,
+  "no_new_native_controls": true,
+  "no_duplicate_behavior_suite": true
+}

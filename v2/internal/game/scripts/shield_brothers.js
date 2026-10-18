@@ -193,7 +193,8 @@
         // The shared owned-death/reload handshake carries scene and next scene
         // epoch. It does not publish an observation epoch on retry.
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
-            event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+            event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (ctx.state.scene === "hold") {
@@ -203,19 +204,31 @@
                 encounter("tank");
                 encounter("tank_adds");
             }
+        } else if (ctx.state.scene === "deck" && ctx.state.tankComplete) {
+            objective("travel", "arena");
+            encounter("deck");
         } else if (ctx.state.scene === "narthex" && ctx.state.tankComplete) {
             startArena();
         }
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
-        if (event.kind === "death" && event.solo === true &&
-            (ctx.state.scene === "hold" || ctx.state.scene === "narthex")) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (MissionCommon.checkpointScene(ctx.state, event) === "hold" || MissionCommon.checkpointScene(ctx.state, event) === "narthex" ||
+                event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "deck" && ctx.state.tankComplete && ctx.state.phase === "travel")) MissionCommon.interruptCheckpoint(ctx.state, event);
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

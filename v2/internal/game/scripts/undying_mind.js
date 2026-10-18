@@ -78,7 +78,13 @@
     function enterEncounter(retry) {
         // Ordinary departures retain the current stage and earned clears.
         // Checkpoint retry resets only the encounter in the active room.
-        if (ctx.state.scene === "lower" && !ctx.state.lowerCleared &&
+        if (ctx.state.scene === "lower" && ctx.state.lowerCleared && !ctx.state.upperCleared && ctx.state.phase === "travel") {
+            // The restriction continues to the Oculator. A wipe before upper
+            // admission keeps the earned lower gate and restores its route;
+            // it does not replay the lower waves or borrow an upper spawn.
+            effect("lower-finished");
+            objective("upper");
+        } else if (ctx.state.scene === "lower" && !ctx.state.lowerCleared &&
             (retry || ctx.state.phase === "travel")) start("lower-initial");
         else if (ctx.state.scene === "upper" && ctx.state.lowerCleared && !ctx.state.upperCleared &&
             (retry || ctx.state.phase === "travel")) start("upper-residents");
@@ -202,15 +208,28 @@
     ctx.on("combat.report", function(event) {
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && !ctx.state.completed &&
-            (stages[ctx.state.phase] || ["cyclops", "boss"].indexOf(ctx.state.phase) >= 0))
-            ctx.state.interrupted = true;
+        var earnedLowerTravel = event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "lower" &&
+            ctx.state.phase === "travel" && ctx.state.lowerCleared && !ctx.state.upperCleared;
+        if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed &&
+            (stages[ctx.state.phase] || ["cyclops", "boss"].indexOf(ctx.state.phase) >= 0 || earnedLowerTravel))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch) ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
+            ctx.state.interrupted = false;
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         enterEncounter(true);

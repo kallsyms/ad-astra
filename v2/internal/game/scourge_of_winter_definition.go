@@ -13,7 +13,7 @@ func ScourgeOfWinterDefinition() Definition {
 		Activity: "scourge-of-winter", Source: AuthoredStrikeScript(scourgeOfWinterSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hideout", "kell-guard", "find-draksis", "storm-ketch", "assault-throne", "kill-draksis"}},
-			{Type: "encounter.activate", Names: []string{"kell-guard", "dock", "boarding", "interior", "draksis", "travel", "ketch-entry", "throne", "finished"}},
+			{Type: "encounter.activate", Names: []string{"kell-guard", "lair-support", "dock", "boarding", "interior", "draksis", "travel", "ketch-entry", "throne", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"scourge-of-winter"}},
 			{Type: "strike.quest.credit", Names: []string{"scourge-of-winter.complete"}},

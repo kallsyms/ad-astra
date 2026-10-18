@@ -1,0 +1,68 @@
+{
+  "scope": "Independent read-only candidate2 Queen native diagnosis; no native control or production edit in this diagnosis",
+  "result": "Confirmed early-Started/Current ordering defect; source fix and later native validation tracked separately",
+  "prefix_sha256": "bd60f042f01bca4b8c8836d35d422873660d5766a239c39c1d7bc8f9fba32a07",
+  "exact_candidate2_decoder": {
+    "command": "GOMAXPROCS=4 go -C <exact-candidate2-checktree> run ./v2/cmd/d1-sensor-inspect -input - -conn 1 -variant 12 -history",
+    "sense_batches": 6,
+    "decoded_batches": 6,
+    "failures": 0,
+    "output_sha256": "a24d3e004743ce10cae2a8c6376770f86388f6938d54fdd58734885aa2aa1aae"
+  },
+  "ordered_frames": [
+    {
+      "frame": 1802,
+      "time": 1792229777.804748,
+      "envelope_sha256": "ce33d0372732c6f8032e2e38697a8691d981d7a9a88494c1990fc49b8c526e1a",
+      "message_kind": 17
+    },
+    {
+      "frame": 1805,
+      "time": 1792229777.8063824,
+      "envelope_sha256": "ad0c37e8c54e70a86cd66fd9102e6e2d3246121fa6639540628b1fd25df4c1fb",
+      "message_kind": 5
+    },
+    {
+      "frame": 1806,
+      "time": 1792229777.8065827,
+      "envelope_sha256": "37c3f097a5a13a9a3f7538098ced73968b5fd4df3414e7c32554fa10d2c260bc",
+      "message_kind": 6,
+      "content_ordinal": 4,
+      "load_epoch": 0,
+      "sequence": 6,
+      "ready": true,
+      "started": true,
+      "dead": false
+    },
+    {
+      "frame": 1811,
+      "time": 1792229777.8094115,
+      "envelope_sha256": "eecc8d5179d7d8f572868ec5a89b7ef35c0423b7419a9caec1b705f603b47416",
+      "message_kind": 21,
+      "current_index": 32,
+      "current_ordinal": 32,
+      "current_hash": "ee9a1f90"
+    },
+    {
+      "frame": 1816,
+      "time": 1792229777.8141458,
+      "envelope_sha256": "68bb2ad1932ecc519fd8b89630883f4cd3b6ec663b44bfc04046686374166757",
+      "message_kind": 5,
+      "f16_phase": 3,
+      "f16_map": 12,
+      "respawn_restricted": false
+    },
+    {
+      "frame": 1826,
+      "time": 1792229777.8190985,
+      "envelope_sha256": "bbc3d1e0f033968e8d76401ad26496bbe55245718241dc20078f7f0c3a609f8e",
+      "message_kind": 5,
+      "f16_phase": 3,
+      "f16_map": 4
+    }
+  ],
+  "observation": "New-map Ready plus Started arrived2.829ms before actual Current; no later F12 appeared in the frozen prefix. Native restricted-off samples were reported independently by the activity owner.",
+  "source_inference": "The constructor floors at the already committed sequence6, while restriction readiness requires a sequence above that floor. Corrected F16/map4 alone cannot rearm, so sparse native reporting leaves the valid entry off.",
+  "regression_fixture": "v2/internal/bap/testdata/queen-respawn-restriction-early-started.json",
+  "payload_scope": "Only compact primary player/refresh bytes are retained in the regression fixture. Full prefix and unrelated session payload remain ignored."
+}

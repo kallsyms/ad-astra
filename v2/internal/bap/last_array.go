@@ -28,7 +28,8 @@ func lastArrayDefinition() activityDefinition {
 		PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash("cosmo_m4_phase00_array"),
 	}
 	definition := activityDefinition{
-		Kind: "last-array", Catalog: "last-array", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		RespawnRestriction: earthMoonRespawnRestriction("last-array"),
+		Kind:               "last-array", Catalog: "last-array", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 6, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Mission: adapter,
 		Global: ActivityGlobalDefinition{
@@ -43,7 +44,7 @@ func lastArrayDefinition() activityDefinition {
 	definition.Checkpoints = spec.checkpointPolicy(lastArraySelection,
 		map[string]checkpointEncounter{
 			"array": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
-				Phases: []string{"station", "defense"}},
+				Phases: []string{"station", "terminal", "defense"}},
 		}, 4*time.Second, lastArrayLifetime)
 	return definition
 }
@@ -62,6 +63,13 @@ var lastArrayInteractions = []lastArrayInteraction{
 func lastArraySpec() authoredStrikeSpec {
 	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	array := authoredStrikeScene{ID: "array", Index: 72, Bindings: []authoredStrikeBinding{player}}
+	lunar := authoredStrikeScene{ID: "lunar_upper", Index: 64, Bindings: []authoredStrikeBinding{player}}
+	for _, encounter := range lastArrayLunarEncounters {
+		for _, group := range encounter.Groups {
+			lunar.Bindings = append(lunar.Bindings, authoredStrikeBinding{ID: group.Name, Registry: lastArrayUpper,
+				Name: group.Name, Family: 1})
+		}
+	}
 	for _, interaction := range lastArrayInteractions {
 		array.Bindings = append(array.Bindings, authoredStrikeBinding{ID: interaction.ID, Registry: lastArrayRoom,
 			Name: interaction.Name, Family: 4, InteractionToken: interaction.Token})
@@ -83,7 +91,7 @@ func lastArraySpec() authoredStrikeSpec {
 		Scenes: []authoredStrikeScene{
 			{ID: "mothyards", Index: 56, Bindings: []authoredStrikeBinding{player}},
 			{ID: "lunar_entry", Index: 48, Bindings: []authoredStrikeBinding{player}},
-			{ID: "lunar_upper", Index: 64, Bindings: []authoredStrikeBinding{player}},
+			lunar,
 			{ID: "skywatch", Index: 0, Bindings: []authoredStrikeBinding{player,
 				// The captured owned trigger arrives on the world transport;
 				// its group0 controller and enabled authority remain primary.

@@ -1,0 +1,65 @@
+{
+  "frozen_sqlite_sha256": "762bca877ee6dbb91672c280d042be86eb8a443b16e3d13832ba2db3939c82c1",
+  "instance_id": "queens-ransom-1bf7b9cd793b71f3b2e479dda3c3d5ec",
+  "revision": 15,
+  "state": {
+    "phase": "approach",
+    "scene": "citadel",
+    "sceneEpoch": 3,
+    "interrupted": false,
+    "needsRestore": false,
+    "sceneToRestore": "",
+    "stats": {
+      "deaths": 1,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    },
+    "completed": false
+  },
+  "checkpoint_target_absent": true,
+  "event_counts": {
+    "activity.created": 1,
+    "activity.ready": 1,
+    "command.delivered": 8,
+    "strike.scene.ready": 2,
+    "combat.death-statistics": 1,
+    "combat.report": 1,
+    "strike.checkpoint.retry": 1
+  },
+  "selected_journal": [
+    {
+      "revision": 10,
+      "type": "combat.death-statistics",
+      "data": {
+        "kind": "death"
+      }
+    },
+    {
+      "revision": 12,
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "checkpointTarget": {
+          "epoch": 2,
+          "index": 32,
+          "phase": "approach",
+          "scene": "citadel"
+        },
+        "checkpointWipe": true,
+        "statisticsRecorded": true,
+        "teamWipe": false,
+        "solo": true
+      }
+    },
+    {
+      "revision": 13,
+      "type": "strike.checkpoint.retry",
+      "data": {
+        "epoch": 3,
+        "scene": "citadel"
+      }
+    }
+  ],
+  "scope": "Independent read-only query of the exact frozen SQLite; no prior fixture instance included"
+}

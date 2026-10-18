@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-17",
+  "candidate": 19,
+  "status": "first shared wipe/rearm/control PASS; later postretry Ghost usability blocked; pair retained for bounded diagnosis",
+  "server_sha256": "34aacaf7bc14030c75e3b8ebaacc3cf478998fe32aa43b3e1f19eb587097c30d",
+  "activity_node": 165,
+  "difficulty": "Level3 Easy",
+  "canonical_instance": "dark-within-bade763f6d7710e95b901a8002eda055",
+  "roles": {
+    "client2": {
+      "primary": 6,
+      "logical_slot": 0,
+      "native_role": "leader",
+      "reset_SIM": "host before reset; view after reset"
+    },
+    "client1": {
+      "primary": 7,
+      "logical_slot": 1,
+      "native_role": "guest",
+      "reset_SIM": "view before reset; host after reset"
+    }
+  },
+  "accepted_first_case": {
+    "actual_deaths": 2,
+    "journal_retry_type": "strike.checkpoint.retry",
+    "journal_retry_ordinal": 26,
+    "retry_count": 1,
+    "both_native_Extra0_epoch": 1,
+    "both_fresh_own_F12": {
+      "map": 8,
+      "epoch": 1,
+      "sequence": 1,
+      "Ready": true,
+      "Started": true,
+      "raw0A": false
+    },
+    "native_status": "both ON -> real running4s countdown -> OFF -> ON",
+    "ordinary_movement_m": {
+      "client1": [
+        0.429714,
+        0.312097
+      ],
+      "client2": [
+        0.367571,
+        0.34441
+      ]
+    },
+    "freeze": {
+      "frozen_at": 1792273445.0801876,
+      "path": "/home/nickgregory/d1-darkness-party-20261017/private/candidate19-first-shared-reset",
+      "canonical": "dark-within-bade763f6d7710e95b901a8002eda055",
+      "revision": 27,
+      "files": {
+        "prefix.jsonl": {
+          "sha256": "2c5f9f5517f0141e48c6874062321768e586bc053de37dc19b0dcb449699a64d",
+          "bytes": 8030806
+        },
+        "state.sqlite": {
+          "sha256": "507517448bff842bbc1f101568def46ee6aefb3a3c4ea92d19c4286736d60368",
+          "bytes": 48680960
+        },
+        "earned-checkpoint-events.json": {
+          "sha256": "9771ff952ca01ecf3fcbc4c70679351ecc0a75d3daf6826f39f9adcc8f3bb320",
+          "bytes": 2628
+        }
+      }
+    },
+    "independent_receipt": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/receipt.json",
+    "independent_receipt_sha256": "a47e4fd37f7572403a29b577775c77508a22719b446ca5c055c351c8dc3a7d91"
+  },
+  "postretry_ghost": {
+    "status": "blocked; no second exposure/death",
+    "state": {
+      "revision": 28,
+      "phase": "deploy_ghost",
+      "ghost": {},
+      "scene": "lunar",
+      "sceneEpoch": 4,
+      "observationEpoch": 1,
+      "interrupted": false
+    },
+    "attempts": "Leader Square8s had no effect. Guest/SIM inspected visible console, approached briefly, then guarded camera-only adjustment faced authored waypoint and actual Square8s produced no prompt/response. No further angle loops. LevelUp HUD banner remains visible.",
+    "centered_guest": {
+      "head": [
+        -556.350341796875,
+        -592.9559936523438,
+        41.05368423461914
+      ],
+      "waypoint": [
+        -557.452,
+        -593.547,
+        41.2
+      ],
+      "angles": [
+        3.633988857269287,
+        -0.11650614440441132
+      ],
+      "forward": [
+        -0.8752285242080688,
+        -0.46953457593917847,
+        0.11624269187450409
+      ]
+    },
+    "freeze": {
+      "frozen_at": 1792274438.011594,
+      "path": "/home/nickgregory/d1-darkness-party-20261017/private/candidate19-postretry-ghost-centered",
+      "canonical": "dark-within-bade763f6d7710e95b901a8002eda055",
+      "revision": 28,
+      "files": {
+        "prefix.jsonl": {
+          "sha256": "6668588eaa5a266b6ac6be26ae8f214feb7f266de300ba3807b9ae7eccf44507",
+          "bytes": 9120266
+        },
+        "state-events.json": {
+          "sha256": "700d3759988b223970c2e57d50d1db35f516f54871e21ce74f53478488f8ecbb",
+          "bytes": 9447
+        },
+        "state.sqlite-shm": {
+          "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+          "bytes": 32768
+        },
+        "state.sqlite": {
+          "sha256": "92473d2fff4f63ef189d77e8b705f2fbdf8a2e89b02b292da29e19bfb8f7c675",
+          "bytes": 48680960
+        },
+        "state.sqlite-wal": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    },
+    "limit": "Authored waypoint is a measured view target, not proof of native interaction predicate; no source cause inferred solely from no prompt.",
+    "closed_door_bypass": false
+  },
+  "assists": {
+    "health_super": false,
+    "enemy_mission_state_writes": false,
+    "travel": "qualified guarded route/hops; actual Ghost earned before first exposure",
+    "diagnostic_camera_only_write": "owned guest yaw/pitch at observed console; private journal retained",
+    "control": "one controller per emulator; watcher paused for route/manual input"
+  },
+  "remaining": [
+    "surviving-peer revive",
+    "split-map ordinary fallback/regroup",
+    "actual leader departure/promoted slot1 next-life reset",
+    "full mission/results/rewards"
+  ],
+  "private_evidence": "Bulk raw traces/databases/logs retained remote ignored; sanitized summaries/screenshots here."
+}

@@ -1,0 +1,161 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "native_source_and_original_capture_joined",
+  "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "meaning": "C06 ten-bit prefix consists of an initial Boolean, the membership-load epoch byte, then literal zero. Only the middle byte is named here.",
+  "native_chain": [
+    {
+      "address": "001deca8",
+      "instruction": "98830608",
+      "meaning": "stb r4,0x608(r3), tiny setter;001decac returns."
+    },
+    {
+      "address": "001da88c",
+      "instruction": "30630068",
+      "meaning": "Returns core+0x68, membership wrapper. Constructor002764bc adds8; decoded object begins core+0x70."
+    },
+    {
+      "address": "001d8514..001d8524",
+      "instructions": [
+        "33d10018",
+        "88835010",
+        "63c30000",
+        "98910011",
+        "48006785"
+      ],
+      "meaning": "Live admission loads wrapper+0x5010 and calls001deca8 for sensed manager at outer+0x18. Wrapper+0x5010 is decoded membership object+0x5008, first byte of load tail."
+    },
+    {
+      "address": "001dedb0",
+      "instruction": "88980608",
+      "meaning": "C06 builder001decb0 reads manager+0x608 and serializes8bits at prefix bit1."
+    }
+  ],
+  "native_load_schema": {
+    "handle": "80800c93",
+    "fields": [
+      {
+        "index": 0,
+        "type_id": 7,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 3,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      }
+    ],
+    "location": "Decoded membership object+0x5008;80800bf9 goal follows atobject+0x5010. See notes/global-activity-state.md Post-Run427 layout; distinguish wrapper/object bases."
+  },
+  "source": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+  "source_sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+  "original_rows": [
+    {
+      "connection": 2,
+      "frame_order": 13813,
+      "frame_index": 4,
+      "time": 1785267029.523056,
+      "direction": "S05",
+      "envelope_sha256": "2d2634ddc1c9704d31535d02e7225c2f6a687fc5f01f286f0ed5f3cf59d70b3a",
+      "body_sha256": "2f5c4233e1704ad444fccbb5dd2ae29e6c834a7ad06f2515557c747191c0029f",
+      "sensor_epoch": 0
+    },
+    {
+      "connection": 2,
+      "frame_order": 14019,
+      "frame_index": 34,
+      "time": 1785267049.023953,
+      "direction": "C06",
+      "envelope_sha256": "35d1689e662c8628b419b6e2901534bfea6c7a85677e2e5dee23a143060d5f2a",
+      "body_sha256": "852cdb83688d89d925ddc9dd535d4eea4e327aab68d556d96607db204bd109ff",
+      "prefix10": 512,
+      "middle_byte": 0,
+      "body_hex": "8028f0d81c03600170000001502393b8b121048f9f84000000000000000000060000080000000000000010"
+    },
+    {
+      "connection": 2,
+      "frame_order": 17382,
+      "frame_index": 567,
+      "time": 1785267519.317121,
+      "direction": "S05",
+      "envelope_sha256": "e4a311deff7082e2f48e1e0abfdd0ddb872accde845d245dd203b4ca248f4e6a",
+      "body_sha256": "567f09ae1521651867ebb0c108756de21fc3bc55718f3f6c67666b84c01f5e1d",
+      "sensor_epoch": 1
+    },
+    {
+      "connection": 2,
+      "frame_order": 17448,
+      "frame_index": 1748,
+      "time": 1785267520.635707,
+      "direction": "C06",
+      "envelope_sha256": "7105bc6efd26c4b20f4f76947030fdf012c08951db404b356ce2f04bc8786372",
+      "body_sha256": "6de78f203101bfb678b97da86d9236dd7a1402b1830b1339ec441856c909715a",
+      "prefix10": 514,
+      "middle_byte": 1,
+      "body_hex": "80a8f0d81c03600170000002b02393b8b9210499abd0000000000000000000060000080000000000000010"
+    },
+    {
+      "connection": 2,
+      "frame_order": 18707,
+      "frame_index": 852,
+      "time": 1785267739.414618,
+      "direction": "S05",
+      "envelope_sha256": "3d7907cc94e518f53be38ff34e9031acfb32d4b06f6b24ef0fb53b14e2ea70cc",
+      "body_sha256": "a7d2212b951ba6325e21c6e7ea3f16e6398e6d641331e67c7d77c173c8455710",
+      "sensor_epoch": 2
+    },
+    {
+      "connection": 2,
+      "frame_order": 18776,
+      "frame_index": 2623,
+      "time": 1785267740.721344,
+      "direction": "C06",
+      "envelope_sha256": "9b45839fa1f71c530b3357c6ce0efd1816416bae60c6a500894ce2943ac4c536",
+      "body_sha256": "6480157fc8c21bb0b7d45b1e1ed00305d99aecb23e6a317fb3a79d8f19ca532c",
+      "prefix10": 516,
+      "middle_byte": 2,
+      "body_hex": "8128f0d81c03600170000002b02393b8b921049f4f6c000000000000000000060000080000000000000010"
+    }
+  ],
+  "current_server_join": [
+    "checkpoint.go checkpointLoad sets MembershipLoadState.Epoch=next epoch",
+    "checkpointPlan.scene sets S05 SensorStreamHeader.Epoch to same next epoch",
+    "checkpoint_session.go deliver advances prepared wire.sensorEpoch to plan.Next.epoch"
+  ],
+  "scope_limits": [
+    "True-reset epoch, not per-player generation or per-record sequence. Same-epoch reconnect still needs session/admission/current/fresh-sequence ownership.",
+    "High Boolean is not named; low literal zero remains structural. Preserve existing refusal to reset at epoch255.",
+    "No production code or live game changed for this evidence."
+  ]
+}

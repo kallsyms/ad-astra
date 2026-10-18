@@ -80,7 +80,7 @@ func TestDevilsLairRefineryThreeRetainsScopeAndInterruptionGuards(t *testing.T) 
 			case "stale":
 				h.send("strike.squad.state", map[string]any{"scene": "refinery", "epoch": 1, "name": a, "sequence": 11, "state": 1})
 			case "during-death":
-				h.send("combat.report", map[string]any{"kind": "death"})
+				h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 			}
 			if mode != "before-stage" {
 				h.send("strike.squad.state", event)

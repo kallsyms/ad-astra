@@ -1,0 +1,138 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"sort"
+	"testing"
+)
+
+// One-off offline capability inventory. Calling a builder does not establish
+// that ordinary gameplay reaches its effect, timing, or native allocation.
+func TestVenusMarsStoryPopulationAuditExport(t *testing.T) {
+	type row struct {
+		Catalog  string  `json:"catalog"`
+		Effect   string  `json:"effect"`
+		Registry string  `json:"registry"`
+		Family   int     `json:"family"`
+		Index    int     `json:"index"`
+		Name     string  `json:"name"`
+		Role     int  `json:"role"`
+		Counts   []int16 `json:"counts,omitempty"`
+	}
+	rows := []row{}
+	add := func(catalog, effect string, build func() ([]storySensorCommand, error)) {
+		commands, err := build()
+		if err != nil {
+			t.Fatalf("%s/%s: %v", catalog, effect, err)
+		}
+		for _, command := range commands {
+			positive := false
+			var counts []int16
+			switch state := command.State.(type) {
+			case SquadSensorState:
+				if state.DesiredMemberCounts != nil {
+					counts = *state.DesiredMemberCounts
+					for _, count := range counts {
+						positive = positive || count > 0
+					}
+				}
+			case ActorSensorState:
+				positive = state.Enabled
+			}
+			if !positive {
+				continue
+			}
+			key, err := command.sensorKey(catalog)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows = append(rows, row{catalog, effect, fmt.Sprintf("%08x", key.Key), command.Family, key.Index, command.Name, command.Role, counts})
+		}
+	}
+	for _, spec := range []authoredStrikeSpec{aStrangersCallSpec(), ishtarCollectiveSpec(), theArchiveSpec(), scourgeOfWinterSpec(), eyeGateLordSpec(), exclusionZoneSpec(), buriedCitySpec(), gardensSpireSpec(), risingTideSpec(), blackGardenSpec(), aKellRisingSpec(), silentFangSpec(), rulingHouseSpec(), wolvesGambitSpec(), queensRansomSpec()} {
+		for _, route := range spec.Scenes {
+			scene, err := destinationPackageScene(spec.Catalog, route.Index)
+			if err != nil {
+				t.Fatal(err)
+			}
+			add(spec.Catalog, "initialize:"+route.ID, func() ([]storySensorCommand, error) { _, commands, err := spec.Initialize(scene); return commands, err })
+		}
+	}
+	for _, id := range []string{"sensor_1", "sensor_2", "academy", "conflux", "entry_clear", "wave_1", "wave_2", "wave_3", "finished"} {
+		add("a-strangers-call", id, func() ([]storySensorCommand, error) { return aStrangersCallPopulation(id) })
+	}
+	for _, id := range []string{"cyclops", "collect_core", "campus", "analyze", "clear_site", "wave_1", "wave_2", "wave_3", "return_ghost", "finished"} {
+		add("ishtar-collective", id, func() ([]storySensorCommand, error) { return ishtarCollectivePopulation(id) })
+	}
+	for id := range theArchiveCohorts {
+		add("the-archive", id, func() ([]storySensorCommand, error) { return theArchiveCohortCommands(id, nil) })
+	}
+	for id := range scourgeCohorts {
+		add("scourge-of-winter", id, func() ([]storySensorCommand, error) { return scourgeCohortCommands(id, nil, false) })
+	}
+	for id := range gateLordCohorts {
+		add("eye-of-a-gate-lord", id, func() ([]storySensorCommand, error) { return gateLordCohortCommands(id, nil, false) })
+	}
+	for _, actor := range gateLordActors {
+		add("eye-of-a-gate-lord", "fixed:"+actor.ID, func() ([]storySensorCommand, error) { return gateLordFixedCommands(actor, nil, false) })
+	}
+	for id := range exclusionZoneCohorts {
+		add("exclusion-zone", id, func() ([]storySensorCommand, error) { return exclusionZoneCohortCommands(id, nil) })
+	}
+	add("exclusion-zone", "bracus", func() ([]storySensorCommand, error) { return exclusionZoneBracus(true) })
+	for id := range buriedCityCohorts {
+		add("buried-city", id, func() ([]storySensorCommand, error) { return buriedCityCohortCommands(id, nil) })
+	}
+	add("buried-city", "major", func() ([]storySensorCommand, error) { return buriedCityMajor(true) })
+	for id := range gardensSpireCohorts {
+		add("gardens-spire", id, func() ([]storySensorCommand, error) { return gardensSpireCohortCommands(id, nil) })
+	}
+	for id := range risingTideCohorts {
+		add("rising-tide", id, func() ([]storySensorCommand, error) { return risingTideCohortCommands(id, nil) })
+	}
+	for _, actor := range risingTideFixedActors {
+		add("rising-tide", "fixed:"+actor.ID, func() ([]storySensorCommand, error) {
+			return risingTideFixedCommands(actor, map[string]any{"northReached": true, "subwayReached": true})
+		})
+	}
+	for id := range blackGardenCohorts {
+		add("black-garden", id, func() ([]storySensorCommand, error) { return blackGardenCohortCommands(id, nil) })
+	}
+	for _, id := range []string{"cyclops", "hydra", "progeny-a", "progeny-b", "progeny-c"} {
+		add("black-garden", "fixed:"+id, func() ([]storySensorCommand, error) { return blackGardenRequiredActorCommands(id, nil) })
+	}
+	for _, plan := range aKellRisingEncounters {
+		add("a-kell-rising", plan.ID, func() ([]storySensorCommand, error) { return aKellRisingCohort(plan.ID, nil) })
+	}
+	for _, actor := range aKellRisingFixedActors {
+		add("a-kell-rising", "fixed:"+actor.ID, func() ([]storySensorCommand, error) { return aKellRisingFixed(actor.ID, false) })
+	}
+	for _, plan := range silentFangEncounters {
+		add("the-silent-fang", plan.ID, func() ([]storySensorCommand, error) { return silentFangPopulation(plan.ID, nil) })
+	}
+	for _, plan := range rulingHouseEncounters {
+		scene := map[int32]string{15: "grottos", 19: "refinery", 4: "kings-watch"}[plan.MapBubble]
+		add("ruling-house", plan.ID, func() ([]storySensorCommand, error) {
+			return rulingHousePopulation(plan.ID, map[string]any{"scene": scene})
+		})
+	}
+	for _, phase := range []string{"opening", "oracles", "finale"} {
+		add("wolves-gambit", phase, func() ([]storySensorCommand, error) {
+			return wolvesGambitPopulation(map[string]any{"scene": "vault", "phase": phase}, false)
+		})
+	}
+	for _, plan := range queensRansomEncounters {
+		add("queens-ransom", plan.ID, func() ([]storySensorCommand, error) { return queensRansomPopulation(plan.ID, nil) })
+	}
+	add("queens-ransom", "skolas", func() ([]storySensorCommand, error) { return queensRansomSkolas(false) })
+	sort.Slice(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		return fmt.Sprint(a.Catalog, a.Effect, a.Registry, a.Family, a.Index) < fmt.Sprint(b.Catalog, b.Effect, b.Registry, b.Family, b.Index)
+	})
+	blob, err := json.Marshal(map[string]any{"positive_commands": rows, "scope": "production builder activation capability; effect reachability/timing audited separately"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log("VENUS_MARS_POPULATION_AUDIT_JSON " + string(blob))
+}

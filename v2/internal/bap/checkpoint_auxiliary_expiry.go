@@ -51,7 +51,7 @@ func (s *Session) captureCheckpointAuxiliaryExpiry(ctx context.Context, readErr 
 	defer a.mu.Unlock()
 	c := &a.checkpoint
 	proof, exists := c.auxiliaryReloads[s]
-	if !exists || proof.expiry != nil || proof.withdrawal == nil || !proof.live(ctx, c, s) {
+	if !exists || proof.socket == 0 || proof.expiry != nil || proof.withdrawal == nil || !proof.live(ctx, c, s) {
 		return nil
 	}
 	s.mu.Lock()
@@ -154,17 +154,12 @@ func (s *Session) bindExpiredCheckpointAuxiliary(a *activityInstance, previous *
 	if !owned {
 		return true, fmt.Errorf("checkpoint replacement lacks matching fresh authentication")
 	}
-	expiry.primary.mu.Lock()
-	wire := expiry.primary.restorationWire()
-	slot := int(expiry.current.Index >> 3)
-	acquired := c.state.step >= 3 && c.pending == nil && c.release.Seen20 && wire.sensorEpoch == c.state.epoch &&
-		wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
-	expiry.primary.mu.Unlock()
-	if !acquired {
+	if !c.primarySceneAcquired(expiry.primary) {
 		return true, errStoryStreamPending
 	}
 	s.mu.Lock()
 	core.PeerWithdrawn = true
+	sourceEpoch := s.restorationWire().sensorEpoch
 	if publicScene != nil {
 		core.AuxiliaryTarget = resourcePointer(*publicScene)
 		core.AuxiliaryScene = cloneWorldReference(&reference)
@@ -179,6 +174,7 @@ func (s *Session) bindExpiredCheckpointAuxiliary(a *activityInstance, previous *
 		serial: expiry.serial, generation: expiry.generation, selection: expiry.selection, socket: role,
 		join: core.Join.Identity, token: core.Join.ServiceToken, current: expiry.current, publicScene: publicScene,
 		scene: expiry.scene, sceneEpoch: expiry.sceneEpoch, checkpointEpoch: expiry.checkpointEpoch, expiry: expiry,
+		sourceEpoch: sourceEpoch,
 	}
 	return true, nil
 }

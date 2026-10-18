@@ -1,0 +1,50 @@
+{
+  "status": "INCOMPLETE setup; no teammate revive or cancellation pass",
+  "guest_death": {
+    "native_F12_frame": 9520,
+    "time": 1792280373.6441333,
+    "primary": 5,
+    "current": 64,
+    "epoch": 1,
+    "raw_0A": true,
+    "visible_cause": "Thrall / Hidden Swarm melee"
+  },
+  "survivor_interval": {
+    "database_revision": 40,
+    "phase": "enter_hive",
+    "ghost_all_true": true,
+    "interrupted": false,
+    "total_distinct_deaths": 3,
+    "total_retries": 1,
+    "meaning": "Actual guest death with leader still alive did not produce a shared retry; retained mission facts remained usable. Actual Revive prompt was observed after the leader approached."
+  },
+  "assistance": {
+    "mode": "existing rpcs3_vitality_assist.py --refresh-seconds120, only survivor/client2",
+    "requested_seconds": 120,
+    "observed_successful_write_batches": 15,
+    "first_write": 1792280403.0214615,
+    "last_write": 1792280414.5261765,
+    "same_pid": 75,
+    "same_owner_all_batches": true,
+    "same_component_all_batches": true,
+    "successful_write_gap_min_seconds": 0.2183246612548828,
+    "successful_write_gap_max_seconds": 1.548945426940918,
+    "limits_scaled": false,
+    "journal": "survivor-health-refresh.jsonl",
+    "limit": "Only nonzero damage causes a journal row, so write gaps are not exact inspection cadence. Baseline-capacity lethal damage between polls remains possible; no invincibility claim."
+  },
+  "stop": {
+    "supervisor_alert_at": 1792280417.2706401,
+    "alert": "unexpected additional distinct death: stop inputs, inspect/teardown",
+    "actual_result": "Leader died from real enemy damage before requested Square hold could complete; external wrapper halted under supervisor guard. A second shared cycle began but is not the accepted first case or a revive result.",
+    "helper_final_error": "expected supported executable and first-person player after death; helper never adopted the new life."
+  },
+  "freeze": {
+    "host": "a7950x",
+    "directory": "/home/nickgregory/d1-darkness-party-20261017/private/candidate21-survivor-attempt",
+    "prefix_sha256": "748df9e1a04c445b382f72fcdaf68ebba00a51b28be8c879b88f9b45d04e6862",
+    "database_sha256": "7cf2032376f224febbf17fc03c8120627bcc360fbb68bc1292bb0923ecd2841c",
+    "revision": 45
+  },
+  "next_trial_change": "Before approach, use supported100x scale with verified readback on the living survivor, then bounded same-owner combined probe; hold Square immediately at a real Revive prompt. Stop/restore assistance before that player becomes an intentional death target; preserve all guards."
+}

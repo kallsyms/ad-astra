@@ -15,6 +15,9 @@ type warmindInteraction struct {
 }
 
 func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
+	if err := a.reconcileLegacyEarthCheckpoint(ctx, s); err != nil {
+		return err
+	}
 	bindings, err := warmindBindings()
 	if err != nil {
 		return err
@@ -22,7 +25,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 	phase, _ := a.game.Snapshot().State["phase"].(string)
 	dispatch := func(id, kind string, data map[string]any) error {
 		data["atUnixMilli"] = time.Now().UnixMilli()
-		return a.game.Dispatch(ctx, game.Event{ID: phase + "/" + id, Type: kind, Data: data})
+		return a.game.Dispatch(ctx, game.Event{ID: legacyEarthEventScope(a.game.Snapshot().State) + phase + "/" + id, Type: kind, Data: data})
 	}
 	switch req.Kind {
 	case SAIncident:
@@ -64,26 +67,49 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		if err != nil {
 			return nil
 		}
-		for _, r := range in.Records {
+		committedSquads := a.legacyEarthCommittedSquads(s, in, 72)
+		committedObjects := a.legacyEarthCommittedObjects(s, in, 72)
+		for recordIndex, r := range in.Records {
+			if r.Sensor.Variant == 1 {
+				accepted, fresh := committedSquads[committedSquadSenseKey{r.Sensor, r.Sequence, recordIndex}]
+				if !fresh {
+					continue
+				}
+				r = accepted
+			}
 			if event, ok := warmindPipeEncounterEvent(s.restorationSocket, a.game.Snapshot().State["phase"], bindings, r); ok {
+				event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 				if err := a.game.Dispatch(ctx, event); err != nil {
 					return err
 				}
 			}
 			if event, ok := warmindPipeRoomEvent(s.restorationSocket, a.game.Snapshot().State["phase"], bindings["pipe_room"], r); ok {
+				event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 				if err := a.game.Dispatch(ctx, event); err != nil {
 					return err
 				}
 			}
 			if s.restorationSocket == 1 {
-				if event, ok := warmindDefenseEvent(r); ok && warmindDefensePhaseAllows(a.game.Snapshot().State["phase"], r) {
+				_, freshObject := committedObjects[committedObjectSenseKey{r.Sensor, r.Sequence, recordIndex}]
+				if event, ok := warmindDefenseEventForGeneration(r, a.publishedObjectGeneration(s, r.Sensor)); ok &&
+					(r.Sensor.Variant != 4 || freshObject) && warmindDefensePhaseAllows(a.game.Snapshot().State["phase"], r) {
+					event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 					if err := a.game.Dispatch(ctx, event); err != nil {
 						return err
 					}
 				}
 			}
-			if r.State != 1 || !r.Enabled || r.Sequence == 0 || len(r.Values) != 2 || r.Values[0].Schema != 0x80802021 || !r.Values[0].Bool || r.Values[1].Schema != 0x80802a74 {
+			generation := int32(1) // Public auxiliary interactions retain their original lifetime contract.
+			if s.restorationSocket == 1 {
+				generation = a.publishedObjectGeneration(s, r.Sensor)
+			}
+			if !ghostObjectInteractionSense(r, generation) {
 				continue
+			}
+			if s.restorationSocket == 1 {
+				if _, fresh := committedObjects[committedObjectSenseKey{r.Sensor, r.Sequence, recordIndex}]; !fresh {
+					continue
+				}
 			}
 			for _, name := range []string{"sparrow_link", "amplifier_ship", "amplifier_coast", "skywatch_terminal"} {
 				binding := bindings[name]

@@ -1,0 +1,41 @@
+{
+  "parent": "candidate18",
+  "files": 3054,
+  "archive_sha256": "d475877649682daece1913842123484d3c33972be51e8caf4cc67f93841093d0",
+  "manifest_sha256": "a9c77d4ac56138fa6402450e95c5be29b111c070ab98fb4f05eae3e3786007c0",
+  "overlay": "earth-moon-story/terminal-cleanup-source-manifest.json",
+  "overlay_sha256": "bc0963c1f73ae56ea7c2c3533c49fa3cea5de227f9d19c12ebe02e1aea8b6818",
+  "status": "All offline checks pass; released paired19 after Queen account teardown.",
+  "native_release": true,
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 209.825,
+      "log_sha256": "ffe997a4662497e286e0322667d4c08e5eaff8c032c30119d1cc64e9cd6fc25f"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 53.84,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.464,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "34aacaf7bc14030c75e3b8ebaacc3cf478998fe32aa43b3e1f19eb587097c30d"
+    },
+    "format": {
+      "check": "format",
+      "files": 1724,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "affected_validation": "earth-moon-story/terminal-cleanup-validation.json",
+  "affected_validation_sha256": "a7a7225417eb262a718dd794b9fa6bb3defef706086baf3408d292d433e9a627",
+  "independent_review": "shared-runtime/native-diagnostics/pair17-pre-exposure-departure/terminal-fix-independent-review.json",
+  "independent_review_sha256": "b412b3ef26d8731a2bb6859a17f8456e7c204947688f6f14bcbdbae231dfb2e7"
+}

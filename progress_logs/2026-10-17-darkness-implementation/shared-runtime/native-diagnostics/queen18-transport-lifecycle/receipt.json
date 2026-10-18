@@ -1,0 +1,88 @@
+{
+  "status": "Native transport closure precedes the previously claimed missing preload; isolated lifecycle controls pass",
+  "reviewer": "checkpoint_native_review",
+  "parent": "candidate18",
+  "source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "native_server_sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb",
+  "frozen_native_prefix_sha256": "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02",
+  "frozen_database_sha256": "74cdfbc8f2b2035ea750bffa04b96e485bb17aa6f3f1d81e812a7ea8ec3a6eff",
+  "frozen_server_log_sha256": "578d4622b97e7726d423218b0c8cb1eec2fa8a8e882f228ff951316ae7b890c0",
+  "privacy": "Only connection ordinals, frame ordinals, timestamps, body-shape facts and hashes retained here. No service tokens, peer descriptors or raw authentication envelopes.",
+  "connection_mapping": {
+    "method": "Ordered bap_connection declarations joined to server connection and close messages by each exact client endpoint; endpoint values omitted here",
+    "0": "authenticated main",
+    "1": "primary selected-account manager",
+    "2": "current-world manager with committed owned scene224 and descriptive foreign Current32",
+    "3": "current-world manager with committed owned scene32"
+  },
+  "observed_order": [
+    {
+      "event": "source3 exact final old-claim acknowledgement and whole S18",
+      "client_frame": 1420,
+      "server_frame": 1421,
+      "client_at_utc": "2026-10-17T21:10:06.722156Z",
+      "server_at_utc": "2026-10-17T21:10:06.723882Z"
+    },
+    {
+      "event": "source2 post-leave Requested32 control rejected",
+      "frame": 1422,
+      "at_utc": "2026-10-17T21:10:06.738987Z",
+      "shape": "Requested32/ee9a1f90 Kind1 Mode0, canonical empty peer, Flags6, opaque identity field0; no Current, State, Extra or Goal",
+      "server_error": "departed world withdrawal is not terminal feedback"
+    },
+    {
+      "event": "source2 session closed",
+      "at_utc": "2026-10-17T21:10:06.739Z"
+    },
+    {
+      "event": "source3 last selected-account input in frozen prefix",
+      "frame": 1423,
+      "at_utc": "2026-10-17T21:10:06.739421Z"
+    },
+    {
+      "event": "source3 session closed",
+      "at_utc": "2026-10-17T21:10:06.781Z",
+      "corresponding_frame_handling_or_writer_warning": false
+    },
+    {
+      "event": "primary State3 and whole acquisition batch",
+      "client_frame": 1441,
+      "server_frames": [1442, 1443, 1444, 1445],
+      "client_at_utc": "2026-10-17T21:10:12.849232Z",
+      "sensor_acquire_at_utc": "2026-10-17T21:10:12.851739Z",
+      "seconds_after_source3_close": 6.070739
+    }
+  ],
+  "bounded_native_facts": [
+    "The frozen prefix has exactly four BAP transports and three C03 admissions; no replacement service or C03 follows the reset.",
+    "Native Restarting and B0off remain a failure of recovery, but no source3 output can be required after its transport has closed.",
+    "The source2 rejection is not the fully cleared Current/Requested State0 Flags0 shape accepted by candidate19."
+  ],
+  "replay_omission": "The prior complete77 selected-request replay calls handleSelectedAccount directly, tolerates the source2 departed-tail error, and keeps source3 open. It does not model either production session closure or native EOF between requests. Its passing preload does not reproduce the native transport lifecycle.",
+  "isolated_checks": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-independent-checkpoint-20261017/checktree",
+    "parent_files_verified_unchanged_after": 3052,
+    "private_test_sha256": "d9600dcfbc2e563f4d3194b230d48c40bf25a10c1f31bc7cf5d9b94fcc746999",
+    "private_test_bytes": 5045,
+    "durable_test": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-transport-lifecycle/private-test.go.txt",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run '^TestQueen(15IndependentContextClose|NativeSourceEOFBeforeAcquire)$' -count=1 -v",
+    "result": "PASS2.169s; two top-level methods and two context-close subtests",
+    "context_close_control": "Full77 selected tail still whole-writes source3 preload after applying source2 production state cleanup at its first tolerated rejection. Source2 server cleanup alone does not reproduce missing source3 output.",
+    "source_eof_control": "Real admitted unbound source with delivered withdrawal, two claim receipts and retained Requested closes before actual primary acquisition. Production state cleanup preserves primary operation. Following actual primary State3 whole-acquires, closed source proof is removed, Requested retired, wake stopped and no preload prepared.",
+    "scope": "Private test files only; no production source changes and no native inputs or runs"
+  },
+  "source_paths": [
+    "v2/internal/bap/server.go: serve cleanup and Registry.unregister",
+    "v2/internal/bap/checkpoint_auxiliary_requested.go: live check retires closed-source demand",
+    "v2/internal/bap/checkpoint_auxiliary_continuation.go: closed owner cannot retain publication wake",
+    "v2/internal/bap/checkpoint_auxiliary_expiry.go: authored-socket expiry does not admit an unbound source replacement",
+    "v2/internal/bap/selected_account_departure_ack.go: departed transport rejects live Requested"
+  ],
+  "next_falsifiable_boundary": "Explain source2's authenticated C0e followed by live Requested32, including its native manager lifecycle and whether rejecting it causes source3 closure. Preserve its original224 authority distinction; do not admit foreign32 merely because both managers describe it. VM owns this diagnosis.",
+  "limits": [
+    "The close log proves source3 was closed; it does not encode io.EOF versus net.ErrClosed as a durable reason. The private EOF control models an orderly close. Exact TCP close initiator/reason remains unproven.",
+    "Source2 failure followed42ms later by source3 closure is observed ordering, not proof of a client cascade.",
+    "No native reset completion, player readiness, movement or restriction rearm is claimed.",
+    "The independent continuation contention defect remains a valid offline finding; this native prefix does not establish it as the source of Queen18 failure."
+  ]
+}

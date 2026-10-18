@@ -328,43 +328,55 @@ func TestShadowExternalDoorCircularMutationCannotInventRoomEntry(t *testing.T) {
 }
 
 func TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected(t *testing.T) {
-	definition := game.LastArrayDefinition()
-	initial := authoredPrefix(t, definition, func(send func(string, map[string]any)) {
-		send("activity.ready", nil)
-		send("strike.scene.ready", map[string]any{"id": "skywatch"})
-		send("strike.trigger", map[string]any{"name": "find_ghosts"})
-		for _, serial := range []int{31, 32} {
-			send("strike.pickup", map[string]any{"name": "ghost_pickup", "trusted": true, "target": uint32(0xda728072), "serial": serial, "mapBubble": 0})
-		}
-		send("combat.report", map[string]any{"kind": "death", "solo": true})
-	})
-	anchor := `if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;`
-	if strings.Count(definition.Source, anchor) != 1 {
-		t.Fatal("recovery mutation anchor changed")
-	}
-	for _, mutant := range []bool{false, true} {
-		t.Run(fmt.Sprintf("mutant=%t", mutant), func(t *testing.T) {
-			d := definition
-			if mutant {
-				d.Source = strings.Replace(d.Source, anchor, `if (true) return;`, 1)
-			}
-			model := Model{ID: "last-array-respawn", Goal: "recover interrupted supply while retaining two earned pickups", ClosedActionSet: true, Scope: "finite personal-respawn recovery control in public Skywatch (no Darkness checkpoint); synthetic earned-prefix assumptions", Definition: d, Initial: initial, Evaluate: domainAssumption,
-				Actions: []Action{{ID: "respawn", Kind: "event", Event: game.Event{Type: "player.respawned"}, Bind: scopeBindings(), MaxUses: 1, Finite: true}, {ID: "restore", Kind: "reopen", MaxUses: 1, Finite: true}, {ID: "repeat-respawn", DuplicateOf: "respawn"}},
-				Terminal: func(view View) bool {
-					return view.Snapshot.State["interrupted"] == false && view.Snapshot.State["recoveredGhosts"] == float64(2) && view.Snapshot.State["recoveryQuota"] == float64(1)
-				},
-			}
-			result, err := Explore(t.Context(), model, Limits{States: 30, Transitions: 60, Depth: 5})
-			if err != nil {
-				t.Fatal(err)
-			}
-			logExploration(t, result)
-			if mutant {
-				if result.Completion != nil || len(result.Trapped) == 0 || !result.CompleteModelGraph {
-					t.Fatal("recovery mutant escaped", result)
+	for _, modern := range []bool{false, true} {
+		t.Run(fmt.Sprintf("modern=%t", modern), func(t *testing.T) {
+			definition := game.LastArrayDefinition()
+			initial := authoredPrefix(t, definition, func(send func(string, map[string]any)) {
+				send("activity.ready", nil)
+				send("strike.scene.ready", map[string]any{"id": "skywatch"})
+				send("strike.trigger", map[string]any{"name": "find_ghosts"})
+				for _, serial := range []int{31, 32} {
+					send("strike.pickup", map[string]any{"name": "ghost_pickup", "trusted": true, "target": uint32(0xda728072), "serial": serial, "mapBubble": 0})
 				}
-			} else if result.Completion == nil || len(result.Trapped) != 0 {
-				t.Fatal("ordinary respawn did not recover", result)
+				death := map[string]any{"kind": "death", "solo": true}
+				if modern {
+					// Public Skywatch is an ordinary personal respawn. This explicit
+					// false must still replenish the finite missing-pickup supply.
+					death["checkpointWipe"] = false
+				}
+				send("combat.report", death)
+			})
+			// Disable the actual recovery handler, independently of whether its
+			// scene guard uses the shared checkpoint-target helper.
+			anchor := `ctx.on("player.respawned", function(event) {`
+			if strings.Count(definition.Source, anchor) != 1 {
+				t.Fatal("recovery mutation anchor changed")
+			}
+			for _, mutant := range []bool{false, true} {
+				t.Run(fmt.Sprintf("mutant=%t", mutant), func(t *testing.T) {
+					d := definition
+					if mutant {
+						d.Source = strings.Replace(d.Source, anchor, anchor+"\n        return;", 1)
+					}
+					model := Model{ID: "last-array-respawn", Goal: "recover interrupted supply while retaining two earned pickups", ClosedActionSet: true, Scope: "finite personal-respawn recovery control in public Skywatch (no Darkness checkpoint); synthetic earned-prefix assumptions", Definition: d, Initial: initial, Evaluate: domainAssumption,
+						Actions: []Action{{ID: "respawn", Kind: "event", Event: game.Event{Type: "player.respawned"}, Bind: scopeBindings(), MaxUses: 1, Finite: true}, {ID: "restore", Kind: "reopen", MaxUses: 1, Finite: true}, {ID: "repeat-respawn", DuplicateOf: "respawn"}},
+						Terminal: func(view View) bool {
+							return view.Snapshot.State["interrupted"] == false && view.Snapshot.State["recoveryInterrupted"] != true && view.Snapshot.State["recoveredGhosts"] == float64(2) && view.Snapshot.State["recoveryQuota"] == float64(1)
+						},
+					}
+					result, err := Explore(t.Context(), model, Limits{States: 30, Transitions: 60, Depth: 5})
+					if err != nil {
+						t.Fatal(err)
+					}
+					logExploration(t, result)
+					if mutant {
+						if result.Completion != nil || len(result.Trapped) == 0 || !result.CompleteModelGraph {
+							t.Fatal("recovery mutant escaped", result)
+						}
+					} else if result.Completion == nil || len(result.Trapped) != 0 {
+						t.Fatal("ordinary respawn did not recover", result)
+					}
+				})
 			}
 		})
 	}

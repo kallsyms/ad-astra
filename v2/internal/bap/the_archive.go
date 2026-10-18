@@ -44,7 +44,8 @@ func theArchiveDefinition() activityDefinition {
 		InitialPhaseHash: authoredNameHash(theArchivePhases[0]), PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(theArchivePhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "the-archive", Catalog: "the-archive", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: theArchiveRespawnRestriction},
+		Kind:               "the-archive", Catalog: "the-archive", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -56,8 +57,8 @@ func theArchiveDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(theArchiveSelection, map[string]checkpointEncounter{
-		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"clear-hall"}},
-		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"defend"}},
+		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"clear-hall", "access", "reach-vault"}},
+		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"core", "defend", "repair-1", "repair-2", "extract"}},
 	}, 4*time.Second, theArchiveLifetime)
 	return definition
 }

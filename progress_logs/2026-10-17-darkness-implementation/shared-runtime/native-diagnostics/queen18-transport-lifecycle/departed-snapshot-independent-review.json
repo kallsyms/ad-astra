@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-17",
+  "status": "PASS independent frozen generic descriptive-tail source/privacy and affected-validation review",
+  "scope": "Frozen3 no-op overlay over19 plus separate2 explicitly approved test-only repairs. No implementation, source mutation, native controls, account use or duplicate tests by reviewer.",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/departed-snapshot-source-manifest.json",
+    "sha256": "f7fdecab084302f87a5677abb105f1257a6891ef6f9e1566da6dfce88bc1e690",
+    "files": {
+      "v2/internal/bap/selected_account_departure_ack.go": "78bdb751da2c29894173f59270c486b12fca927aa0e94d75984c61ec4fbd9846",
+      "v2/internal/bap/selected_account_departure_snapshot_test.go": "bb65bb49d1f51adf8ead110e99b5a938b86123cf6e167acba625ef306ec06813",
+      "v2/internal/bap/testdata/departed-world-descriptive-snapshot.json": "726fdca111e1f73efdf6275e499b70b975b5282e349cc5449fc0374ad80ca93a"
+    }
+  },
+  "test_only_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/departed-snapshot-test-repair-manifest.json",
+    "sha256": "6d3068b571f56f27f5f4fcdf819bb70523693c8907fd17b5ea2bb93e568eeb08",
+    "files": {
+      "v2/internal/bap/selected_account_departure_ack_test.go": "af00c2e3eebdf89f2c78f6416aac00f054236fe299c226f064757fbc2a4246af",
+      "v2/internal/bap/selected_account_departure_fireteam_test.go": "6d10a69be73649786de1a478f99167f9d3abf13e690214227d37602ca33044f1"
+    }
+  },
+  "owner_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/departed-snapshot/validation.json",
+    "sha256": "ff6135806d4501cd52488f716536baf9a4f8cf03ba19b9ba094f72f59d0e3bbd"
+  },
+  "source_review": {
+    "base": "Immutable candidate19 archive independently read; source predicate delta reviewed rather than assume moving-head equality.",
+    "required_scope": [
+      "Exact completed CurrentWorld C0e receipt; current source core/resourceJoin remain absent",
+      "Live associated main, exact generation/selection, current source lease Session/role/token/generation",
+      "Retired published catalog core and exact core.Join token/selection",
+      "Prior foreign Current belongs to another service while distinct resident Requested belonged to this service",
+      "AuxiliaryScene exactly matches that resident and was visited",
+      "Only Requested exactly equals old foreign Current; no Current, State, Reset, Goal/slice, OtherFlags, identity binding/arrays, extra field or owned/nonempty peer"
+    ],
+    "uninterpreted_fields": "Presence of Flags and optional opaque identity0 is accepted without applying either. There is no hardcoded Queen32/Flags6/ConnectionIdentity0 or checkpoint-name rule.",
+    "result": "Success is silent return only: no output, allocation, admission, preload demand, authority/game mutation or socket-lifetime extension. Existing terminal/C24/mask paths retain their previous checks.",
+    "lock_review": "History checked under source mutex, then released before main.resourcePublishMu; all mutable receipt/core/lease/main/generation/selection ownership rechecked afterward. No writer/network wait or new activity lock added. Same-identity siblings are separated by exact Session/service/core receipts."
+  },
+  "fixture_privacy_join": {
+    "original_prefix_sha256": "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02",
+    "original_prefix_independently_rehashed": true,
+    "total_records": 20,
+    "exact_body_and_header_records": 17,
+    "opaque_C0e_bodies_replaced_by20zeros": 2,
+    "frame1428": "Independently derived structural Current peer bit span and zeroed exactly its78 descriptor bytes plus64-bit owner; fixture equals that transformation and no other changed bits. Test binds only owner to admitted source3.",
+    "frame1429_identity4_zero": true,
+    "security": "No raw outer service tokens/C03/authentication/peer key material retained. The only original private descriptor and owner are normalized; C0e opaque payloads omitted. Entity masks and source-qualified nonsecret control bodies remain exact.",
+    "body_hashes": "Every retained and original body hash, length, connection, kind and outer UnknownHeader independently joined to original frozen prefix."
+  },
+  "test_review": {
+    "native_topology": "Construct actual equal complete auxiliary Join.Identity/ConnectionIdentity0 before real separate-lease C03 admissions, keeping distinct issued services and correlation IDs; no admitted roles rewritten.",
+    "positive": "Actual20-control outer sequence on open transports, duplicate ordinary no-op with exact untouched state, and source3 whole preload after valid primary acquisition.",
+    "limit": "Open-source protocol replay is distinct from actual native100ms expiry. Explicit EOF-before-acquire case retires the demand/wake and permits no late preload/readmission.",
+    "negatives": "Foreign token/main/lease/core/generation/selection/same-identity sibling receipt; non-descriptive authority/lifecycle shapes; absent resident/foreign/visited/published history; partial leave without completed receipt.",
+    "test_only_repairs": "Immutable19 diff verified: first old Results test adds only error-checked package-catalog preload before unchanged deadlines; replacement-core negative adds only source.mu around mutation used by real writer. No timeout, assertion or production guard changes."
+  },
+  "validation_join": {
+    "artifact_hashes_independently_verified": 13,
+    "original19_negative": {
+      "source": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/departed-snapshot/candidate19-original-control.go.txt",
+        "sha256": "4465972cef9348924d864cb97c2411e9727c8ac4a23ca93dde798f4344f6cd97",
+        "bytes": 11002
+      },
+      "log": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/departed-snapshot/candidate19-negative.log",
+        "sha256": "4268e551182293e88e72a8f64b77a12d225d9c6b6a81cfcaea1d55d3b64d282a",
+        "bytes": 549
+      },
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run ^TestDepartedWorldDescriptiveSnapshotFullOuterPrefix$ -count=1 -v",
+      "result": "Compiles on unchanged candidate19 and fails precisely frame1422 after both whole S18 receipts; handler error retires its transport",
+      "scope": "Original first coherent constructor and single complete20-control method only; later helper-specific matrices were not claimed to run on19"
+    },
+    "normal": {
+      "methods": 23,
+      "nested_subtests": 151,
+      "package_seconds": 11.959,
+      "log_sha256": "b80e9ff58a242b8ee10f6fb1a39f8235ea234a0cde69b4ecc81d7c21e6a1a271"
+    },
+    "snapshot_race": {
+      "methods": 7,
+      "nested_subtests": 49,
+      "package_seconds": 57.7,
+      "log_sha256": "18cf6a2cadf6c2c1dec509d332fb4c62bfabb1591177318da2556408c8132be2"
+    },
+    "final_affected_race": {
+      "methods": 26,
+      "nested_subtests": 153,
+      "package_seconds": 176.267,
+      "log_sha256": "a4964e9eacbaad2e67fcaccc650532eabcb21b8abef48b205fb66d0bc5e54267"
+    },
+    "verification": "Parsed actual RUN/PASS multisets; independently derived expected method names from source regex. Final positive logs have no failures/skips/DATA RACE/omissions. Original19 control compiles and fails precisely1422 after both S18 writes.",
+    "preserved_failures": "Initial test setup mistakes and initial broad race cold deadline plus two reports from the same unlocked legacy replacement-core test are retained and disclosed. Corrected final race is separate; no claim the original run passed.",
+    "source_proof": "Owner scoped3054-parent proof hashes verified:3051 unchanged,3 existing changed (one production and two test repairs),2 new test/fixture. Current moving public-peer WIP is excluded; root owns future combined exact-tree validation."
+  },
+  "native_producer_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/receipt.json",
+    "sha256": "8e5118254412a4917e6c2fdee5da70e2a4ad3ecc02295d7898cbfcd5a6b35da2",
+    "conclusion": "Native state-cache delta can be sent after C0e; exact timeout cause and replacement dependency remain separate. Acceptance does not prevent native leave expiry."
+  },
+  "remaining_scoped_source_blockers": [],
+  "integration": "Combined full Go/staticcheck/build and public-peer fix validation remain root/other-owner work; no combined or native reset completion claimed."
+}

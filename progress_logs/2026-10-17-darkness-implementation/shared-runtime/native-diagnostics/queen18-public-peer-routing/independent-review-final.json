@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: exact frozen source and affected validation independently joined; native reset completion remains unproved",
+  "implementation_manifest": "implementation-manifest2.json",
+  "implementation_manifest_sha256": "69bacb7f3c089ab1aa9ccba5df99309a585b088d908c058d8f1946916e4463bc",
+  "owner_validation": "validation.json",
+  "owner_validation_sha256": "d3ef093908a5655153f077798ac992a4f0876d1e3e925244a467877e5d6eeca4",
+  "frozen_files": {
+    "v2/internal/bap/checkpoint_public_peer.go": "101f37efe0042296ba46fb130a1d90b634a530d9f7747c018a44fceb4905ecd1",
+    "v2/internal/bap/checkpoint_public_peer_test.go": "33f50f26bb1fa40cd32c5a7e72b358fb9f3c00c9ce05bec36ce77ac6432fdee6",
+    "v2/internal/bap/checkpoint_session.go": "ee61160022cf8e9937dec30b2cbf5e6ec0c7a3e66cf7348c5c84144fdb1f9b57",
+    "v2/internal/bap/selected_account_publication.go": "ed7417ba13269fe2c28df40306072ae229b8579f3fc0ff274bfff6e5daa417bb",
+    "v2/internal/bap/public_world_peers.go": "545bfe65c3e0fb296f6bb1740709ba8ab88af804dfccd5d8a902d5f3e90f55b7"
+  },
+  "source_review": [
+    "A validated primary Requested is retained before the existing checkpoint delivery can fail. Only that received target is published; no historical auxiliary Current, fresh service, readiness or native event is constructed.",
+    "Publication requires the target delivery's whole receipt, when nonempty, plus the existing exact primarySceneAcquired proof. Operation serial, primary core and generation, local epoch, Current occurrence and ordinary-publication producer revision fence the delayed effect.",
+    "The effect uses the existing primary publication timer and frozen work slot. The worker flushes earlier ordinary work first, uses primary lifetime rather than a request deadline, retries activity contention and transient dependency/write failures, and cannot close a replacement through stale callback ownership.",
+    "The resumer enters outside the activity lock. Its final order is main.resourcePublishMu, account peerScope lookup, then activity lock and short separate session locks. The factored ordinary metadata body has no BAP/network await or activity-reentrant callback. Registry, worldhost-directory and cancellation callgraphs were checked for a reverse acquisition.",
+    "The ordinary publisher's validated primary Current/Requested producer revision advances before entering its metadata body. Requested-only changes and A-to-B-to-A therefore supersede older checkpoint effects even if ordinary metadata publication subsequently errors. Checkpoint membership echoes do not advance this producer.",
+    "Absent peer subsystems, private package scenes, malformed descriptors, unissued owners, auxiliary sources and different targets do not acquire this effect. Existing ordinary publication behavior is preserved by factoring its locked body."
+  ],
+  "independent_checks": {
+    "hashes": "Recomputed all five frozen leaves, all three explicit snapshot dependencies, the owner manifests, six validation artifact hashes and old-negative source/log hashes.",
+    "parent": "Compared the four production leaves against immutable candidate19 archive contents. The original omission-relevant checkpoint, publisher, worker and routing files are byte-identical in candidate18 and candidate19; the diagnostic old negative executed against candidate18, as its receipt states.",
+    "tree_proof": "Checked the hashed parent-leaf-verification.json:3054 parent leaves, only three owned existing production changes and the separately reviewed VM departure predicate change, no unexpected parent change. No equality claim is made for unrelated moving workspace files.",
+    "test_coverage": "Parsed RUN/PASS rows independently. The original12-method race plus final additive reselection race cover all13 methods in the final frozen test leaf with no omissions, skips, failures or data-race reports. Ordinary/publication and native-prefix controls were also inspected.",
+    "reviewer_execution": "Read-only source/artifact review and JSON evidence creation only; no production edit, emulator control, account use or duplicated Go test run."
+  },
+  "validation": [
+    {
+      "kind": "old negative",
+      "receipt": "old-negative-receipt.json",
+      "receipt_sha256": "59fe820bdfa091be296629cc3a33a0ac31712f30d146264598effe7e4417f2d2",
+      "log_sha256": "684422144de2d22acbb129973533ff2dcd7caed625199997d6931b89392f0736",
+      "result": "Expected diagnostic failure2.062s: unarmed actual Requested updates224 to32; armed same input omits that ordinary target selection."
+    },
+    {
+      "kind": "initial focused normal",
+      "log_sha256": "6aad16e0827818ac8e7472538f27561e46b13f4bc3efec2549baac0478da1b0a",
+      "result": "11 top-level and9 nested PASS rows, package7.855s; final production hashes, before additive private/reselection tests."
+    },
+    {
+      "kind": "initial focused race",
+      "log_sha256": "333805295219089ae7fce1c0dd01f91bc3cbd4e2c68e10ba8d8461aaa0351fc3",
+      "result": "12 top-level and9 nested PASS rows, package41.499s; same final production, test leaf0ea6931d."
+    },
+    {
+      "kind": "existing native-prefix and ordinary controls",
+      "log_sha256": "e0ceff2f7c0a36776ed5067eeb29394cd481a01a2daad19d8f614ef0b6c2cc13",
+      "result": "4 top-level PASS rows, package2.179s, including private Will guard and actual departure/claim prefix controls."
+    },
+    {
+      "kind": "final reselection and ordinary peer/worker controls",
+      "log_sha256": "96b705997b5e339281c28be60885c0a3408954953c9a38a075a26ab99313b321",
+      "result": "11 top-level and2 nested PASS rows, package2.280s. Real acquired Queen primary retires through normal main reselection, fresh-generation C03 and a new ordinary target; old effect cannot change successor pointer/generation or close it."
+    },
+    {
+      "kind": "final additive reselection race",
+      "log_sha256": "8000775a6fd0a18b26bde0bf62525025be6ed08f38c37ca70e0e65913c0da16f",
+      "result": "1 top-level PASS row, package17.356s, exact final33f50f26 test leaf."
+    }
+  ],
+  "resolved_findings": [
+    "Replaced ambiguous Membership.Requested equality with the ordinary accepted-publication producer, preserving early one-shot retention and fencing ABA supersession.",
+    "Pinned timer ownership to primary lifetime and preserved the new demand through immediate replication idle reconciliation.",
+    "Made the cancellation gap test deterministic with a real peerScope DB wait, and moved the canceled acquisition-waiter proof to actual1441 because1424 can legitimately produce no output batch.",
+    "Added real main reselection and newly issued primary coverage, plus unchanged ordinary peer/authority/reservation/frozen-worker controls."
+  ],
+  "limits": [
+    "This proves the routing omission and its offline correction, not native reset completion or exclusive causation of Queen18's restarting screen.",
+    "Old auxiliary leave expiry and their usefulness after EOF remain separate from this primary Requested publication effect.",
+    "The post-selector metadata failure boundary is source-reviewed: revision increments before the ordinary body. No safe dependency existed for direct fault injection there without an unsafe global RNG hook or invalid state. Real DB retry and deterministic ABA controls were tested instead.",
+    "Root owns exact combined full-package, staticcheck, formatting, build and native-release validation."
+  ]
+}

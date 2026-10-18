@@ -804,6 +804,16 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 			return err
 		}
 		if err := s.validateMissionPublication(msg.missionPublication); err != nil {
+			// A queued peer snapshot becomes obsolete when its exact recipient
+			// leaves or rejoins. Drop only this standalone cached observation;
+			// other output and receipts must retain their normal failure path.
+			if errors.Is(err, errStoryStreamPending) && len(messages) == 1 && len(groupRows) == 1 &&
+				groupRows[0].RowKind == SAReplicateMembership && msg.missionMembershipForwarded &&
+				msg.missionMembershipOrigin == missionMembershipPeerSnapshot && msg.missionPublication != nil &&
+				(missionJoin == nil || !missionJoin.newBaseline) &&
+				msg.selectedPublication == nil && msg.activityCompletion == nil && msg.sensorWrite == nil {
+				return nil
+			}
 			return err
 		}
 		var wire []byte

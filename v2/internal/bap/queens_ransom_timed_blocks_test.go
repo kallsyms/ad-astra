@@ -89,7 +89,7 @@ func TestQueensRansomTimedBlocksSourceAndEarnedScope(t *testing.T) {
 		}
 	}
 	for name, value := range map[string]any{"scene": "juncture", "phase": "ascend", "lowerCleared": false,
-		"liftActivated": false, "ascended": false, "chasmCrossed": true} {
+		"liftActivated": false, "ascended": false, "completed": true} {
 		t.Run(name, func(t *testing.T) {
 			bad := maps.Clone(state)
 			bad[name] = value

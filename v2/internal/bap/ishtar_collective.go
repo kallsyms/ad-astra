@@ -30,7 +30,8 @@ func ishtarCollectiveDefinition() activityDefinition {
 		PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash("phase00"),
 	}
 	definition := activityDefinition{
-		Kind: "ishtar-collective", Catalog: "ishtar-collective", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: ishtarCollectiveRespawnRestriction},
+		Kind:               "ishtar-collective", Catalog: "ishtar-collective", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 11, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, Mission: adapter,
 		Global: ActivityGlobalDefinition{
@@ -48,7 +49,7 @@ func ishtarCollectiveDefinition() activityDefinition {
 			"cliffs": {Scene: checkpointScenePolicy{Index: 80, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
 				Phases: []string{"cyclops"}},
 			"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 2},
-				Phases: []string{"clear_site", "defense"}},
+				Phases: []string{"clear_site", "analyze", "defense", "return_ghost"}},
 		}, 4*time.Second, ishtarCollectiveLifetime)
 	return definition
 }

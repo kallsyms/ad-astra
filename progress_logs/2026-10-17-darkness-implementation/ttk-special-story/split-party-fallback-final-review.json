@@ -1,0 +1,145 @@
+{
+  "schema": "d1-split-checkpoint-fallback-independent-final-review-v2",
+  "reviewer": "/root/population_story_ttk_special",
+  "date": "2026-10-17",
+  "status": "PASS for the frozen fallback component, occurrence guards and exact contextual focus/broad/race validation. No unresolved finding in this reviewed scope.",
+  "scope": "Independent read-only source, production locking/publication callsite and validation-artifact review. Reviewer made no production edits, ran no builds/native controls, and took no account actions.",
+  "supersedes_initial_scope": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/split-party-fallback-source-review.json",
+    "sha256": "9a00903af0a5d1ee01f654d744bc16b0ff0375beb05c06726abefd9a54692497",
+    "qualification": "Earlier 915c/700e six-case source/focus cut is preserved as historical evidence; this receipt joins later occurrence fixes and refreshed context."
+  },
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/source-manifest-v2.json",
+    "sha256": "749fa68b94bebc1e63ee13c84ed731b5f466fecdeb36397e280ff1b9a84ce088"
+  },
+  "frozen_new_files": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback.go",
+      "sha256": "693760704b7797eaa372cb31ee92a1ef9cc4ff5291ed06b812ab4175b06992ff",
+      "bytes": 7173
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback_test.go",
+      "sha256": "a93d903b6ed3f779b1c1180cf691658b2d72ee421aa117e0c53750545ae197b1",
+      "bytes": 24855
+    }
+  ],
+  "validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/final-validation.json",
+    "sha256": "a1dd327aa1837b42591bb6b675d0ed282a34ee58a88d1696ccf45725e5171d36",
+    "tests": [
+      {
+        "kind": "focus",
+        "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=90s -v",
+        "result": "PASS",
+        "package_seconds": 3.04,
+        "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fallback-final-focus.log",
+        "sha256": "1b8110d3fe20d750179052190022a14799be203a5e8c1fe5360b0e4f27e8829b",
+        "all_seven_fallback_tests_joined": true,
+        "top_level_tests": 7
+      },
+      {
+        "kind": "broad",
+        "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"SplitCheckpointFallback|ParticipantRestriction|MissionPlayerLifecycle|CheckpointStoryHandlerRetainsRespawn|SceneObservation|RespawnRestriction\" -count=1 -timeout=180s -v",
+        "result": "PASS",
+        "package_seconds": 5.396,
+        "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-broad-v3.log",
+        "sha256": "481933ed9f7052034594731291b99b545e193e489f5e97381774277d82bce025",
+        "all_seven_fallback_tests_joined": true,
+        "top_level_tests": 28
+      },
+      {
+        "kind": "race",
+        "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=180s -v",
+        "result": "PASS",
+        "package_seconds": 34.751,
+        "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fallback-final-race.log",
+        "sha256": "c7c0e315540946e05b5e6ce5304af136e00e28488933bc288e7c7c4d5e323227",
+        "all_seven_fallback_tests_joined": true,
+        "top_level_tests": 7
+      }
+    ]
+  },
+  "exact_context": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/refreshed-context-v3.json",
+    "sha256": "282ec3862b8d0de58cff80a01a652654cdc07ef65b18e22b99a2bbf4b947a2bb",
+    "files": 98,
+    "parent": "Immutable candidate10 plus the exact context overlay",
+    "archive_sha256": "bd89ae3a50d7b414b7489f8097c94091d6e9b5f0bda209802f6176655c1ffe90",
+    "independent_archive_check": "Recomputed archive SHA and every one of its 98 file hashes without extracting or mutating the source tree.",
+    "after_validation": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/final-after.json",
+      "sha256": "7f846e0cc1ef89b0490815e660d36f834183c42934bca77bf6cd3798902dea03",
+      "all_98_equal_context": true
+    }
+  },
+  "reviewed_integration_hashes": {
+    "v2/internal/bap/mission_checkpoint_party.go": "0aa650b02402579b7d746aa09d8fc02c21a088f88c1520640088d02b9e92553f",
+    "v2/internal/bap/mission_checkpoint_target.go": "d952fce2fdd4e29df87290bb8ddf67952a66b17aa9f780924c346d7e848c9ab9",
+    "v2/internal/bap/mission_player_lifecycle.go": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0",
+    "v2/internal/bap/mission_stats.go": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "v2/internal/bap/mission_respawn_restriction.go": "19d1f3579fbcb67cc83bf597520c2fde9e2d9b844394587873d93a9b8cd48cf6"
+  },
+  "resolved_findings": [
+    {
+      "found_by": "Independent reviewer",
+      "issue": "Arbitrary latest F12 was used as the fallback death floor, including an already received live report.",
+      "resolution": "Preserve the consumed last-dead sequence; the actual respawn can use its one-shot newer live report without repetition.",
+      "test": "TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation"
+    },
+    {
+      "found_by": "Independent reviewer",
+      "issue": "Pre-Dispatch fallback installation mutated peers even if the final durable death failed and only the caller was rolled back.",
+      "resolution": "Reobtain the exact roster and activate fallback only after successful death Dispatch, before normal drain.",
+      "test": "TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable"
+    },
+    {
+      "found_by": "Implementation owner; independently reviewed",
+      "issue": "A real Current excursion and return could compare equal to the old full Current/core/load epoch when the intervening map had no readiness evaluation.",
+      "resolution": "Capture the existing PhaseScenes Current occurrence in the participant and check it when installing/suppressing/noting respawn. Dead-life preservation uses the same native-life comparator.",
+      "test": "TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion",
+      "old_source_failure_seconds": 1.873
+    },
+    {
+      "found_by": "Independent reviewer; reproduced by owner",
+      "issue": "A frozen OFF plus lifetime batch still validated after an actual same-core, same-epoch Shrine 104 -> 96 -> 104 excursion with no intermediate F12/reconciliation.",
+      "resolution": "The normal restriction publication scope captures and validates Current occurrence before send and commit; retaining an earlier deferred demand also requires that occurrence. Deferred snapshot receipts inherit the same owner guards.",
+      "test": "TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/returned-current-occurrence",
+      "old_source_failure_seconds": 1.981
+    }
+  ],
+  "verified_boundaries": [
+    "Only a complete authenticated admitted roster with recorded dead-life proof and incompatible local targets installs fallback. A missing, pending or not-yet-dead participant cannot supply that proof.",
+    "Shared activity events serialize mutations; participant checks acquire only the relevant Session lock. Serial-writer receipt validation/commit uses Session.mu without acquiring the activity event lock.",
+    "Scope includes the exact activity/session/core/generation/identity/slot/native load epoch/full Current and Current occurrence. A peer changing only shared script sceneEpoch does not replace this local life.",
+    "Fallback publishes explicit OFF through the existing immutable F16/F34 whole-write publisher. It emits no synthetic reset, scene event, movement, timer, retry or resurrection.",
+    "A half write cannot commit received OFF. A normal heartbeat completes the same frozen batch after the one-shot death; dead proof and suppression survive that failure.",
+    "Rearm requires received OFF and completed publication, an accepted real current-life respawn, and newer matching-map/load-epoch Ready/Started raw0A=false. C06 alone or C12 alone is insufficient.",
+    "Either respawn report order works, including a live report already received before installation. One participant cannot release the other dead participant.",
+    "Actual departure, new selection generation, same-reservation authenticated primary replacement, and unready Current excursions reject both old suppression and late frozen sends/commits.",
+    "Unmanaged activities and independently forced checkpoint failures retain separate behavior."
+  ],
+  "fixture_qualification": {
+    "mixed_map": "Dark Within 64 restricted / 48 unrestricted uses production protocol handlers and remains a separate native-derived arrangement.",
+    "both_restricted": "Passing supported Shrine story admission uses Wisdom 104 and Shrine 72 during earned find-shrine after the resolved Frigoris terminal. Declared constructors/preload and per-scene Playing lifetimes are delivered through the normal projector; both received and effective B0 are asserted ON.",
+    "admission_check": "Independently checked playerLimit: StoryProtocol plus directorActivityTypeStory allows three players. Shrine satisfies this production predicate.",
+    "withdrawn_attempt": "Shield Brothers is a strike ActivityType and does not qualify for cooperative mission admission. That failed fixture and the earlier static actual-admission wording do not count as passing production-admission coverage.",
+    "replacement": "The passing replacement keeps the actual reserved Join/profile. The earlier arbitrary hardware identity failed correctly.",
+    "no_native_claim": "These are offline protocol/receipt/store-failure fixtures, not emulator traversal or native party-recovery acceptance."
+  },
+  "independent_validation_checks": {
+    "focus": "All seven top-level fallback tests PASS, 3.040 s.",
+    "broad": "All seven fallback tests plus related lifecycle/scene coverage PASS, 28 top-level tests, 5.396 s.",
+    "race": "All seven fallback tests PASS under -race, 34.751 s, no data-race report.",
+    "provenance": "Recomputed every source manifest, context, post-validation and log SHA; independently joined every named fallback test to passing lines in all three logs. Both expected occurrence failures and all earlier setup failures remain preserved.",
+    "format": "New Go source was already gofmt-formatted by owner; reviewed diff whitespace and JSON/hash joins."
+  },
+  "limits": [
+    "This PASS covers the exact 98-file overlay and frozen two-leaf component. It does not certify later mutable workspace or VM auxiliary changes.",
+    "The separate local-target C20/C19 grouped-crossing routing failure remains Earth/root responsibility. It is explicitly excluded from this component PASS.",
+    "Root must validate the final integrated source/build; no integrated or native acceptance is granted by this review.",
+    "The original authored retail fallback producer/policy has not been recovered; this is a bounded explicit ordinary-respawn continuation for incompatible accepted targets."
+  ],
+  "unresolved_findings_in_scope": []
+}

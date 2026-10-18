@@ -220,3 +220,36 @@ reproduces the overlap failures. The first continuation was cleanly stopped
 after fresh digital/analog input feedback and conditional assist restoration.
 The corrected native gate/final combat/rewards check remains pending. See
 `captures/ps3/analysis/20261010-shadow-physical-gates/README.md`.
+
+## October 17 population review
+
+The complete independent scenario roster contains105 resource0/2 squads and eight
+fixed actors, plus195 group1 squads and35 group1 fixed actors.
+Ordinary builder capability covers29 private parent squads after enabled fixed
+actors are joined back to their parents, and five enabled fixed actors. These
+are authored-controller accounting counts, not retail population percentages;
+full rows and unresolved alternatives are in
+`progress_logs/2026-10-17-population-rollout/earth-moon-strikes/shadow-thief.json`.
+The group1 rows split139 squads/28 actors in public scenes and56/7 in private
+scenes (maps5/11/12/13). Private-scene group1 may be primary-owned under selected
+private activity policy. Its exact admission and activation remain unresolved;
+presence in the separate Moon world catalog establishes no coverage credit.
+The lane's `scene-ownership.json` retains the complete scene split.
+
+The existing earned Walker transition now also starts one optional
+`sq_front_right_captain` (`9f24395b:1:108`). Independent descriptor and candidate
+joins resolve definition `80d4de87` and the named `front_right_captain` policy
+on `obj_moonbay_tank` (`9f24395b:3:93`), selector19/policy18/firing-area-set216.
+The finite count1 is reconstructed from the contemporary guide's Captain
+pressure; source candidate lengths do not supply a count or recurrence.
+The exact source fixture is
+`v2/internal/bap/testdata/shadow_thief_walker_support_source.json`.
+
+This cohort adds no required kill gate. Only its current Walker-phase clear is
+retained across observer replacement/reentry; fully qualified pre-Walker
+reports cannot bank a future clear. A Ketch wipe rearms it. Actual Walker
+completion cancels future demand without replacing surviving actors. Focused
+five-alias cold-admission, source, negative-phase and lifecycle checks pass.
+Native allocation/AI for this added cohort remains pending; the earlier core
+completion is carried unchanged. Other Shank, transport and alternative
+controllers remain individually accounted unresolved rows.

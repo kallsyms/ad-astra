@@ -194,3 +194,43 @@ func TestEnemyOfMyEnemyDeathRetainsEarnedQuotaAndCountsRealDeath(t *testing.T) {
 	trial.quota("sq_cabal_miniboss", []int{1}, nil)
 	trial.phase("enter-hold")
 }
+
+func TestEnemyOfMyEnemyTerminalRetryRetainsClearAndRequiresFreshScan(t *testing.T) {
+	for _, solo := range []bool{false, true} {
+		t.Run(fmt.Sprintf("solo=%v", solo), func(t *testing.T) {
+			trial := newEnemyOfMyEnemyTrial(t)
+			for _, name := range []string{"sq_cabal_initial_center", "sq_cabal_initial_left", "sq_cabal_initial_right"} {
+				trial.quota(name, []int{1, 1}, nil)
+			}
+			trial.quota("sq_cabal_miniboss", []int{1}, nil)
+			trial.send("strike.scene.ready", map[string]any{"id": "hold"})
+			trial.quota("_sq_front_room_floor_fodder", []int{1}, nil)
+			trial.quota("_sq_final_room_terminal_core", []int{1, 1}, nil)
+			trial.phase("terminal")
+			before := trial.runtime.Snapshot().State
+			oldEpoch, oldRevision := before["sceneEpoch"].(float64), before["scanRevision"].(float64)
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "teamWipe": false, "checkpointWipe": false})
+			if trial.runtime.Snapshot().State["interrupted"] != false {
+				t.Fatal("ordinary solo death interrupted terminal work despite checkpointWipe=false")
+			}
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": true})
+			if trial.runtime.Snapshot().State["interrupted"] != false {
+				t.Fatal("new recovery phase changed an undefined-field historical death")
+			}
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": solo, "teamWipe": !solo, "checkpointWipe": true})
+			if trial.runtime.Snapshot().State["interrupted"] != true {
+				t.Fatal("terminal recovery eligibility had no interruption producer")
+			}
+			trial.send("strike.checkpoint.retry", map[string]any{"epoch": oldEpoch + 1})
+			state := trial.runtime.Snapshot().State
+			if state["interrupted"] != false || state["hullCleared"] != true || state["holdCleared"] != true ||
+				state["terminalScanned"] != false || state["scanRevision"] != oldRevision+1 {
+				t.Fatal("terminal retry lost clear or reused old scanner", state)
+			}
+			trial.scan("terminal", map[string]any{"authorityRevision": oldRevision, "restartRevision": oldRevision})
+			trial.phase("terminal")
+			trial.scan("terminal", nil)
+			trial.phase("wall")
+		})
+	}
+}

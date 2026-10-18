@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -26,11 +27,13 @@ func summoningPitsDefinitionFor(node int16, level uint8) activityDefinition {
 	spec := summoningPitsSpec()
 	return activityDefinition{
 		Kind: "summoning-pits", Catalog: "summoning-pits", Destination: "moon", WorldCatalog: "moon_world",
+		RespawnRestriction: summoningPitsRespawnRestrictionPolicy(),
 		// The level is the exact manifest activityLevel for the selected node.
 		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"gatehouse": {Scene: checkpointScenePolicy{Index: 96, Registry: summoningPitsGate, EntryPhaseIndex: 0}, Phases: []string{"gate-defense"}},
+			"gatehouse": {Scene: checkpointScenePolicy{Index: 96, Registry: summoningPitsGate, EntryPhaseIndex: 0}, Phases: []string{"deploy-ghost", "gate-defense", "reach-phogoth"}},
+			"route-5":   {Scene: checkpointScenePolicy{Index: 40, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"reach-phogoth"}},
 			"pits":      {Scene: checkpointScenePolicy{Index: 112, Registry: summoningPitsArena, EntryPhaseIndex: 4}, Phases: []string{"phogoth-chained", "phogoth"}},
 		}, 4*time.Second, summoningPitsLifetime),
 		Global: ActivityGlobalDefinition{
@@ -62,6 +65,7 @@ func summoningPitsLifetime(phase int32) ActivityLifetimeState {
 func summoningPitsSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "summoning-pits", Definition: game.SummoningPitsDefinition,
 		ResultsPhaseIndex: 5, Initialize: summoningPitsInitial, Effects: summoningPitsEffects,
+		Schedule: func(ctx context.Context, activity *activityInstance) { activity.scheduleSummoningPitsDeadline(ctx) },
 		CompletionRewards: func(instance, character, class string, level int) ([]uint16, error) {
 			return investment.OrdinaryStrikeRewards("summoning-pits", instance, character, class, level)
 		},
@@ -83,6 +87,9 @@ func summoningPitsSpec() authoredStrikeSpec {
 					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: squad.Name, Registry: summoningPitsGate, Name: squad.Name, Family: 1})
 				}
 			}
+			for _, squad := range summoningPitsLowerHall {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: squad.Name, Registry: summoningPitsGate, Name: squad.Name, Family: 1})
+			}
 		} else if mapIndex == 14 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "phogoth", Registry: summoningPitsArena,
 				Name: "sq_bossbattle_boss01__ogre", Family: 2, CombatantHash: phogothCombatant})
@@ -91,6 +98,12 @@ func summoningPitsSpec() authoredStrikeSpec {
 					name := fmt.Sprintf("sq_bossbattle_reinf%02d_%s", group, suffix)
 					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: summoningPitsArena, Name: name, Family: 1})
 				}
+			}
+			for _, squad := range summoningPitsAntiCamp {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: squad.Name, Registry: summoningPitsArena, Name: squad.Name, Family: 1})
+			}
+			for _, name := range []string{"pm_anti_camp", "pm_anti_camp_upper"} {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: summoningPitsArena, Name: name, Family: 28})
 			}
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -118,6 +131,16 @@ func summoningPitsInitial(scene packageSceneDefinition) ([]namedSensorInitialSta
 			State: ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{
 				Channel0Revision: 1, Channel0Target: 1, Channel2Revision: 1,
 			}}}}})
+	} else if scene.MapBubble == 14 {
+		retired, err := summoningPitsRetireAntiCamp()
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, retired...)
+		for _, name := range []string{"pm_anti_camp", "pm_anti_camp_upper"} {
+			commands = append(commands, storySensorCommand{Role: 1, Registry: summoningPitsArena, Name: name, Family: 28,
+				State: PlayerMonitorState{Filter: nullSensorReference()}})
+		}
 	}
 	return annotations, commands, nil
 }
@@ -163,12 +186,26 @@ func summoningPitsEffects(command game.Command, snapshot map[string]any) ([]stor
 		// channel0 does not drive motion. Closed native initial position is0.
 		commands = append(commands, storySensorCommand{Role: 1, Registry: summoningPitsGate, Name: "o_door_dummy", Family: 4,
 			DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 1}}})
-		return commands, nil
+		lowerHall, err := summoningPitsLowerHallCommands(snapshot)
+		return append(commands, lowerHall...), err
+	case "phogoth-anti-camp":
+		return summoningPitsPopulation(112, summoningPitsArena, summoningPitsAntiCamp[:1])
+	case "phogoth-anti-camp-2":
+		return summoningPitsPopulation(112, summoningPitsArena, summoningPitsAntiCamp[1:2])
+	case "phogoth-anti-camp-upper":
+		return summoningPitsPopulation(112, summoningPitsArena, summoningPitsAntiCamp[2:])
+	case "phogoth-anti-camp-retire":
+		return summoningPitsRetireAntiCamp()
 	case "phogoth-chained":
 		commands, err := summoningPitsBoss()
 		if err != nil {
 			return nil, err
 		}
+		retired, err := summoningPitsRetireAntiCamp()
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, retired...)
 		commands = append(commands, summoningPitsObject(summoningPitsArena, "o_chains", true),
 			storySensorCommand{Role: 1, Registry: summoningPitsArena, Name: "phogoth_chains_seat", Family: 37,
 				State: PassengerSensorState{Actor: SensorReference{summoningPitsArena, 2, 5}}})

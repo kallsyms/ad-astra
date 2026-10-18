@@ -167,3 +167,67 @@ func TestScourgeOfWinterRetryAndRejoinPreserveEarnedGuardAndBoarding(t *testing.
 		t.Fatal("fresh current boss witness did not complete after recovery")
 	}
 }
+
+func scourgeSupportActivations(run *game.Instance) int {
+	count := 0
+	for _, command := range run.Snapshot().Pending {
+		if command.Type == "encounter.activate" && command.Objective == "lair-support" {
+			count++
+		}
+	}
+	return count
+}
+
+func TestScourgeOfWinterOptionalLairSupportNeedsCurrentLowerRoomEntry(t *testing.T) {
+	run, send := authoredMissionTrial(t, game.ScourgeOfWinterDefinition())
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 1})
+	send("activity.ready", nil)
+	send("strike.scene.ready", map[string]any{"id": "cinders"})
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 2})
+	if scourgeSupportActivations(run) != 0 || run.Snapshot().State["lairSupportActive"] == true {
+		t.Fatal("lower-room trigger before the local Guard stage activated support")
+	}
+	send("strike.scene.ready", map[string]any{"id": "lair"})
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 3, "observationEpoch": -1})
+	send("strike.squad", map[string]any{"name": "sq_den_ledge01", "sequence": 1, "generation": 1,
+		"authorityGeneration": 1, "quota": []int{1}, "consumedByTemplate": []int{1}})
+	if scourgeSupportActivations(run) != 0 || len(run.Snapshot().State["clearedGroups"].(map[string]any)) != 0 {
+		t.Fatal("stale entry or pre-entry quota activated/cleared the optional support")
+	}
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 4})
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 5})
+	if scourgeSupportActivations(run) != 1 || run.Snapshot().State["lairSupportActive"] != true || run.Snapshot().State["phase"] != "kell-guard" {
+		t.Fatal("current source-volume entry failed or repeat presence restarted support")
+	}
+	for _, name := range []string{"guard-rifle", "guard-blade-1", "guard-blade-2"} {
+		scourgeKill(send, name)
+	}
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 6})
+	if state := run.Snapshot().State; state["guardsCleared"] != true || state["phase"] != "find-draksis" || scourgeSupportActivations(run) != 1 {
+		t.Fatal("optional support became a mandatory gate or a late trigger restarted it", state)
+	}
+}
+
+func TestScourgeOfWinterOptionalPartialClearSurvivesReconnectAndWipe(t *testing.T) {
+	run, send := scourgeTrial(t)
+	send("strike.trigger", map[string]any{"name": "lair-bottom", "serial": 11})
+	send("strike.squad", map[string]any{"name": "sq_den_ledge01", "sequence": 1, "generation": 1,
+		"authorityGeneration": 1, "quota": []int{1}, "consumedByTemplate": []int{0}})
+	send("strike.squad", map[string]any{"name": "sq_den_ledge01", "sequence": 2, "generation": 1,
+		"authorityGeneration": 1, "quota": []int{1}, "consumedByTemplate": []int{1}})
+	send("strike.observation.restarted", nil)
+	send("strike.scene.ready", map[string]any{"id": "lair"})
+	send("strike.squad", map[string]any{"name": "sq_ledge_sniper01", "sequence": 3, "generation": 1,
+		"authorityGeneration": 1, "observationEpoch": -1, "quota": []int{1}, "consumedByTemplate": []int{1}})
+	send("combat.report", map[string]any{"kind": "death", "solo": true, "serial": 31, "character": "guardian"})
+	state := run.Snapshot().State
+	send("strike.checkpoint.retry", map[string]any{"epoch": state["sceneEpoch"].(float64) + 1})
+	state = run.Snapshot().State
+	cleared := state["clearedGroups"].(map[string]any)
+	if state["phase"] != "kell-guard" || state["lairSupportActive"] != true || cleared["sq_den_ledge01"] != true || cleared["sq_ledge_sniper01"] == true || state["guardsCleared"] == true {
+		t.Fatal("optional partial clear was lost or stale/unearned progress survived reconnect/retry", state)
+	}
+	if scourgeSupportActivations(run) != 3 {
+		t.Fatal("reconnect/retry did not restore the retained finite support once per admission")
+	}
+}

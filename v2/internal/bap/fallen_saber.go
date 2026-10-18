@@ -36,7 +36,8 @@ func fallenSaberActivityDefinition(node int16, level uint8, sleeperQuest bool) a
 	}
 	return activityDefinition{
 		Kind: "fallen-saber", Catalog: "fallen-saber", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: fallenSaberRespawnRestrictionPolicy(),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"warsat": {Scene: checkpointScenePolicy{Index: 120, Registry: saberWarsat, EntryPhaseIndex: 1},
@@ -281,6 +282,16 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 		if err != nil {
 			return nil, err
 		}
+		if command.Objective == "arc_hall" {
+			cleared, _ := state["arcHallCleared"].(map[string]any)
+			for i := range commands {
+				if cleared[commands[i].Name] == true {
+					population := commands[i].State.(SquadSensorState)
+					population.DesiredMemberCounts = resourcePointer(make([]int16, len(*population.DesiredMemberCounts)))
+					commands[i].State = population
+				}
+			}
+		}
 		phase := int32(0)
 		if command.Objective == "boss_phase_1" {
 			phase = 1
@@ -329,14 +340,21 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 		case "carry":
 			retireCarry := saberCarry(false)
 			retireCarry.Restart = true
-			return []storySensorCommand{
+			commands := []storySensorCommand{
 				retireCarry,
 				saberCarryDeposit(),
 				saberObject(saberBunker, "o_electric_arc_fence", false),
 				deviceControllerMotion(saberBunker, "device_mind_a_strike_door", true),
 				deviceControllerMotion(saberBunker, "device_mind_a_exit_1", true),
 				deviceControllerMotion(saberBunker, "device_mind_a_exit_2", true),
-			}, nil
+			}
+			for _, group := range fallenSaberPopulations["arc_hall"] {
+				// The accepted deposit cancels future allocation without
+				// removing any surviving native Exploders.
+				commands = append(commands, primarySensorCommand(group.Registry, group.Name, 1,
+					SquadSensorState{DesiredMemberCounts: resourcePointer(make([]int16, len(group.Counts)))}))
+			}
+			return commands, nil
 		}
 	}
 	return nil, fmt.Errorf("unsupported Fallen SABER effect %s/%s", command.Type, command.Objective)
@@ -375,8 +393,15 @@ func fallenSaberObjective(name string, snapshot map[string]any) ([]storySensorCo
 	case "saber":
 		phase = 5
 	}
+	life := fallenSaberLifetime(phase)
+	if name == "arena" && snapshot["scene"] == "bunker" && snapshot["bunkerComplete"] == true {
+		// Retail retains the restriction skull after the accepted discharge
+		// and Locate the Breach Site objective, inside the current Mine.
+		// The waypoint still points into the crypt; spawn fields stay authored.
+		life.MapBubble = 16
+	}
 	commands := []storySensorCommand{
-		primarySensorCommand(strikeCommonRegistry, "lifetime", 16, fallenSaberLifetime(phase)),
+		primarySensorCommand(strikeCommonRegistry, "lifetime", 16, life),
 		// This scenario controller owns Decrypt Access Codes / Self-Destruct
 		// Timer, not the private event's Defend the Warsat row. Retire it on
 		// every projection, including a reload from the earlier selection.

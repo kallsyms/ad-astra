@@ -73,11 +73,12 @@ func (policy dustPalacePolicy) definition(node int16, level uint8) activityDefin
 	spec := policy.spec()
 	return activityDefinition{
 		Kind: policy.Catalog, Catalog: policy.Catalog, Destination: "mars", WorldCatalog: "mars_world",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: dustPalaceRespawnRestrictionPolicy(),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"palace":    {Scene: checkpointScenePolicy{Index: 0, Registry: policy.Atrium, EntryPhaseIndex: 1}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach"}},
-			"overwatch": {Scene: checkpointScenePolicy{Index: 136, Registry: policy.Overwatch, EntryPhaseIndex: 4}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach"}},
+			"palace":    {Scene: checkpointScenePolicy{Index: 0, Registry: policy.Atrium, EntryPhaseIndex: 1}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach", "travel"}},
+			"overwatch": {Scene: checkpointScenePolicy{Index: 136, Registry: policy.Overwatch, EntryPhaseIndex: 4}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach", "travel"}},
 			"cortex":    {Scene: checkpointScenePolicy{Index: 40, Registry: policy.Cortex, EntryPhaseIndex: 6}, Phases: []string{"deploy-ghost", "clear-approach", "flayers"}},
 		}, 4*time.Second, dustPalaceLifetime),
 		Global: ActivityGlobalDefinition{BubbleCount: 29, InitialVariables: missionObjectiveVariables(),

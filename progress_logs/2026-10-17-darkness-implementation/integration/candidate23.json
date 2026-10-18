@@ -1,0 +1,42 @@
+{
+  "parent": "candidate22",
+  "files": 3060,
+  "manifest_sha256": "11cbb06504380897c456d0f843af49b9df899d3ae6383f181d18e1678876f7de",
+  "archive_sha256": "2bb30af734d29494fa88622c2fde85f866d6c7e2e1d8dc5ab467c58076c879ab",
+  "binary_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748",
+  "status": "All offline gates pass; Queen native approved but stopped for paired account reservation",
+  "native_release": false,
+  "source_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/implementation-manifest.json",
+  "source_overlay_sha256": "bd56a11f85da714bb057a3e262dc68018e88d2f9720605b75991d8b99a0fcad5",
+  "other_packages": "Passed candidate22; only checkpoint.go and its BAP test changed in candidate23.",
+  "checks": {
+    "bap-tests": {
+      "check": "bap-tests",
+      "exit_code": 0,
+      "seconds": 203.402,
+      "log_sha256": "1ecc9b087e5843735eaa6861a253c30abe966cc35228e9525e7f0be18d65d334"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 47.314,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.327,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748"
+    },
+    "format": {
+      "check": "format",
+      "files": 1728,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "native_build_approved": true,
+  "affected_validation": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/validation.json",
+  "independent_review": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/independent-validation-review.json"
+}

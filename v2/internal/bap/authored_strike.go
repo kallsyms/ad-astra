@@ -389,7 +389,7 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 		},
 		InitializeScene: spec.initializeScene,
 		Resume: func(ctx context.Context, activity *activityInstance, transportID string) error {
-			return activity.game.Dispatch(ctx, game.Event{ID: "strike/observation/restart/" + transportID,
+			return activity.resumeMissionScene(ctx, game.Event{ID: "strike/observation/restart/" + transportID,
 				Type: "strike.observation.restarted"})
 		},
 	}

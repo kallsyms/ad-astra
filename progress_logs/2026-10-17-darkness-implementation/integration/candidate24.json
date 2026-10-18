@@ -1,0 +1,43 @@
+{
+  "parent": "candidate24a",
+  "files": 3065,
+  "manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+  "archive_sha256": "6bfc2dabc62e5fe4a7340de257027898aa89fb2621575f815f14a1f8b7f5c6cc",
+  "overlays": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen23-admission/implementation-manifest.json",
+      "sha256": "7549096f4ff9edc92c92f9f16937a3eee521ee3d88644e7d91544bc00233ea25",
+      "files": 5,
+      "deleted_files": 0
+    }
+  ],
+  "status": "Full BAP failed two old immutable-request-generation expectations; production fixes and other tests pass. Narrow test-only correction under independent review.",
+  "native_release": false,
+  "checks": {
+    "bap-tests": {
+      "check": "bap-tests",
+      "exit_code": 1,
+      "seconds": 207.252,
+      "log_sha256": "2fc4a7190b1e282a68e289d1776b8cf232e164bef9d52aa62e9fd8a0944f0cad"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 47.961,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.453,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b"
+    },
+    "format": {
+      "check": "format",
+      "files": 1732,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  }
+}

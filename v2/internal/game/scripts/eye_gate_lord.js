@@ -26,6 +26,10 @@
             effect(ctx.state.scene === "steps" ? "boss" : "travel");
             objective("kill-gate-lord");
         }
+        if (ctx.state.scene === "steps" && ctx.state.campusCleared && !ctx.state.summoned) {
+            if (ctx.state.stepsMidReached) effect("steps-mid");
+            if (ctx.state.stepsTopReached) effect("steps-top");
+        }
     }
     function advance() {
         if (ctx.state.scene === "campus" && ctx.state.phase === "clear-campus" &&
@@ -53,6 +57,8 @@
         ctx.state.gatesCleared = false;
         ctx.state.topReached = false;
         ctx.state.summoned = false;
+        ctx.state.stepsMidReached = false;
+        ctx.state.stepsTopReached = false;
         ctx.state.monitorSequence = 0;
     });
     ctx.on("activity.ready", function() {
@@ -79,6 +85,13 @@
         objective("find-steps");
     });
     ctx.on("strike.squad", function(event) {
+        var approachFlag = event.name === "optional:sq_mid_hill_snipers" ? "stepsMidReached" :
+            event.name === "optional:sq_top_hill01" ? "stepsTopReached" : "";
+        if (approachFlag && ctx.state.scene === "steps" && ctx.state.campusCleared && !ctx.state.summoned &&
+            ctx.state[approachFlag] && ["ascend-steps", "summon"].indexOf(ctx.state.phase) >= 0) {
+            if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name.substring(9)] = true;
+            return;
+        }
         var expected = ctx.state.scene === "citadel" && ctx.state.phase === "clear-conflux" ? "conflux-guards" :
             ctx.state.scene === "campus" && ctx.state.phase === "clear-campus" ? "hydra" : "";
         if (!expected || event.name !== expected || !common.observeSquad(ctx, event)) return;
@@ -121,6 +134,19 @@
         advance();
     });
     ctx.on("strike.trigger", function(event) {
+        if (common.accept(ctx.state, event) && ctx.state.scene === "steps" && ctx.state.campusCleared && !ctx.state.summoned &&
+            ["ascend-steps", "summon"].indexOf(ctx.state.phase) >= 0) {
+            if (event.name === "steps-mid" && !ctx.state.stepsMidReached) {
+                ctx.state.stepsMidReached = true;
+                effect("steps-mid");
+                return;
+            }
+            if (event.name === "steps-top" && !ctx.state.stepsTopReached) {
+                ctx.state.stepsTopReached = true;
+                effect("steps-top");
+                return;
+            }
+        }
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "steps" || !ctx.state.campusCleared ||
             ctx.state.phase !== "ascend-steps" || event.name !== "top-stairs") return;
         ctx.state.topReached = true;
@@ -147,17 +173,20 @@
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event)) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.monitorSequence = 0;
         restoreScene();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         ctx.state.monitorSequence = 0;
     });

@@ -1,0 +1,37 @@
+=== RUN   TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition
+--- PASS: TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition (1.51s)
+=== RUN   TestCheckpointBoundRequestedPartialWriteRetainsOnePublication
+--- PASS: TestCheckpointBoundRequestedPartialWriteRetainsOnePublication (0.04s)
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference
+--- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent (0.22s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5 (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference (0.06s)
+=== RUN   TestCheckpointBoundRequestedCancellationRetiresFailedReceipt
+--- PASS: TestCheckpointBoundRequestedCancellationRetiresFailedReceipt (0.04s)
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel
+2026/10/17 15:15:36 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed
+2026/10/17 15:15:36 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced
+2026/10/17 15:15:36 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+--- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner (0.17s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity (0.04s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel (0.04s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed (0.04s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced (0.05s)
+=== RUN   TestCheckpointBoundRequestedFollowsCompletedSourcePublication
+--- PASS: TestCheckpointBoundRequestedFollowsCompletedSourcePublication (0.04s)
+=== RUN   TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher
+--- PASS: TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher (0.05s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.469s

@@ -1,0 +1,117 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// Read-only builder inventory for the four custom adapters unsupported by the
+// generic Effects probe. This does not execute their scheduling predicates.
+func TestEarthMoonLegacyPopulationInventory(t *testing.T) {
+	var requests []struct {
+		Catalog string `json:"catalog"`
+		Effect  string `json:"effect"`
+	}
+	raw, err := os.ReadFile(os.Getenv("D1_LEGACY_REQUESTS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &requests); err != nil {
+		t.Fatal(err)
+	}
+	positive := []map[string]any{}
+	unresolved := []map[string]any{}
+	appendCommands := func(catalog, effect string, commands []storySensorCommand, err error) {
+		if err != nil {
+			unresolved = append(unresolved, map[string]any{"catalog": catalog, "effect": effect, "reason": err.Error()})
+			return
+		}
+		for _, command := range commands {
+			active := false
+			var counts []int16
+			switch state := command.State.(type) {
+			case ActorSensorState:
+				active = state.Enabled
+			case SquadSensorState:
+				if state.DesiredMemberCounts != nil {
+					counts = *state.DesiredMemberCounts
+					for _, count := range counts {
+						active = active || count > 0
+					}
+				}
+			}
+			if !active {
+				continue
+			}
+			target := catalog
+			if command.Role > 1 {
+				target = "patrol_world"
+			}
+			key, err := command.sensorKey(target)
+			if err != nil {
+				unresolved = append(unresolved, map[string]any{"catalog": catalog, "effect": effect, "reason": err.Error()})
+				continue
+			}
+			positive = append(positive, map[string]any{"activity_catalog": catalog, "catalog": target,
+				"effect": effect, "registry": fmt.Sprintf("%08x", key.Key), "family": key.Variant,
+				"index": key.Index, "name": command.Name, "role": max(1, command.Role), "counts": counts})
+		}
+	}
+	for _, request := range requests {
+		var commands []storySensorCommand
+		var err error
+		if request.Catalog == "guardian" {
+			commands, err = guardianEffectCommands(request.Effect)
+		} else {
+			commands, err = storyEffectCommands(request.Effect)
+		}
+		appendCommands(request.Catalog, request.Effect, commands, err)
+	}
+	// Restoration's initial Dock demand predates its later routing commands.
+	scene, err := destinationPackageScene("restoration", 104)
+	if err != nil {
+		t.Fatal(err)
+	}
+	annotations, err := generatedRestorationDockInitialAnnotations(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, annotation := range annotations {
+		if annotation.State.Squad == nil {
+			continue
+		}
+		squad := annotation.State.Squad
+		var registry uint32
+		if _, err := fmt.Sscanf(annotation.Registry, "%x", &registry); err != nil {
+			t.Fatal(err)
+		}
+		appendCommands("restoration", "initialize:dock", []storySensorCommand{{Registry: registry,
+			Name: annotation.Name, Family: 1, State: SquadSensorState{DesiredMemberCounts: squad.DesiredMemberCounts}}}, nil)
+	}
+	// Warmind first-entry pipe-room demand is also separate from its effects.
+	scene, err = destinationPackageScene("warmind", 72)
+	if err != nil {
+		t.Fatal(err)
+	}
+	annotations, err = generatedWarmindTerrestrialInitialAnnotations(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, annotation := range annotations {
+		if annotation.State.Squad != nil {
+			appendCommands("warmind", "initialize:terrestrial", []storySensorCommand{{Registry: 0x85639451,
+				Name: annotation.Name, Family: 1, State: SquadSensorState{DesiredMemberCounts: annotation.State.Squad.DesiredMemberCounts}}}, nil)
+		}
+	}
+	result, err := json.MarshalIndent(map[string]any{"positive_commands": positive, "unresolved": unresolved,
+		"limitations": []string{"Pure custom builders plus Restoration Dock and Warmind Terrestrial first-entry demand.",
+			"No natural reachability, native allocation, timing, damage, kill or complete custom startup claim."}}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_LEGACY_OUTPUT"), append(result, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

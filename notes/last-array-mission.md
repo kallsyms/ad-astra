@@ -2,6 +2,20 @@
 
 The ordinary Director selection is node 169, activity hash `b9fccac7`, story type `648999f4`, selector `08c795f3cf0b10f4b3a6a406`. Installed scenario `80cb8089` names `act_cosmo_m4_dome_c`. Node 170 is excluded. The current level-40 assisted earned chain is [independently accepted](../captures/rpcs3/analysis/20261011-last-array-native-completion/independent-review.json), with the [owner completion receipt](../captures/rpcs3/analysis/20261011-last-array-native-completion/receipt.json). It includes three genuine pickups, station combat, Ghost deployment, three defense waves, a fresh return-volume occurrence, Results, once-only XP and settled Orbit.
 
+October17 adds the previously omitted ordinary Lunar upper skirmish in private
+map8/state`bb2a1cc3`, resource group2. The seven source controllers contain three
+Hive and four Fallen groups, with eight normal member categories and no fixed
+actors. First fresh `lunar_upper` admission during `reach_ghosts` releases this
+optional encounter. It does not gate recovery; retained individual group clears
+survive reconnect/reentry, and a first late visit cannot start the earlier battle.
+The [independent source fixture](../v2/internal/bap/testdata/last-array-lunar-population-source.json)
+joins all normal template/AI identities and local faction firing areas through
+object`80cb8aa3` and geometry`80cb8ab7`. One occurrence per category and each
+faction's row0 routing are explicit reconstruction. AI polygons are not player
+collision or safe landings. Focused lifecycle and real scene-publication checks
+pass; native allocation of this added skirmish remains unverified. The accepted
+prior completion above does not establish that new population boundary.
+
 The first-drop adapter freeze is [receipt](../captures/rpcs3/analysis/20261011-last-array-first-drop-build/receipt.json). Its primary catalog retains resource groups 0 and 2; auxiliary group 1 does not become primary authority. The exact authored F35 controller `ead551eb:35:6` references Ghost entity `80cc0124`, pattern `80cc0301`, Vandal combatant `f0b819f4` and Skywatch bubble `555ccdf4`. It has no sense schema. `LootSensorState.Unknown0C` has no qualified recovery-count semantics. The earlier [bounded reuse review](../captures/ps3/analysis/20261011-last-array-loot-reuse-review/review.json) did not recover the pickup callback; the targeted source trace below supersedes that limit.
 
 Guides describe recovering three dead Ghosts in Skywatch, deploying Ghost at the station, defending three Hive waves, and returning to the console. The adapter emits the known phase/drop demands but deliberately cannot advance recovery from kills, generic collectible inputs, F35 integers or guessed messages. Finite quotas and door target 1 are reconstructed policy; the native opening, populations and real objective inputs are separately accepted below; HUD positions are never landing evidence. Primary PlayerTokens match each enabled filtered interaction. Repeated fixed-actor identity tuples are not individual required kill gates.

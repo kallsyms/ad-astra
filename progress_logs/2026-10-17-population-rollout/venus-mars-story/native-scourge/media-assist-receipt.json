@@ -1,0 +1,33 @@
+{
+  "raw_image_sha256": "8ead368abafb70d649efd6dadaa8dee8f12a360638dd0edc33c8477886bcf8b7",
+  "image_size": [
+    1280,
+    720
+  ],
+  "jpg_sha256": "57c58196a64f94edb7c0fc6ed1bf43ffc490e63d6fc1e1156911b5e7a8829d27",
+  "assist": {
+    "source": "tools/rpcs3_vitality_assist.py --combined-seconds 300",
+    "journal_sha256": "9787804f423abaf6ec69e720db6e4845d791a0682d9b678220d181fc9270a7d4",
+    "first": {
+      "time": 1792218517.094704,
+      "status": "started",
+      "pid": 24,
+      "owner": 503021707,
+      "seconds": 300.0
+    },
+    "last": {
+      "time": 1792218645.5308962,
+      "status": "failed",
+      "reason": "tracked RPCS3 process required"
+    },
+    "record_count": 809,
+    "statuses": {
+      "started": 1,
+      "written": 86,
+      "failed": 1,
+      "planned": 86,
+      "observed": 635
+    },
+    "scope": "Owned player100x vitality-limit maintenance and measured damage refresh only; no enemy/progress edits. Emulator process stopped before timer expired; guest writes do not persist after teardown."
+  }
+}

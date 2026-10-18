@@ -1,0 +1,73 @@
+{
+  "format_version": 1,
+  "status": "Offline candidate1 private continuation preparation; no native release",
+  "parent": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate1/checktree",
+  "parent_manifest_sha256": "417522e726ebdc56325e39a4536f64404eae5c216eab736853a6951a886b26fe",
+  "isolated_tree": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-cayde-private",
+  "historical_review": "captures/ps3/analysis/20261011-cayde-stash-earned-climb-continuation/setup/exact-clone-preparation.json",
+  "private_overlay": "candidate1-overlay.patch",
+  "private_source_sha256": {
+    "v2/internal/bap/activity.go": "bc6b17d9384582281e1871b9c86a37b7009b611987f36e15dbeb4016e50b7d20",
+    "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+    "v2/internal/bap/earned_cayde_stash_restore_test.go": "c9897331a509cea6778af5d24be8414ddd6f7a93ae15379e32b614a91e43861d",
+    "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+    "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+    "v2/internal/bap/selected_account_core.go": "e2b3225651559b858259048c2ecd0a08d5c9120b94ae27c923e577b3b177c5a0"
+  },
+  "fixture": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate1-policy.sqlite",
+  "fixture_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "independent_database_audit": "candidate1-database-audit.json",
+  "earned_state_migration": {
+    "revision": 461,
+    "changed_tables": [
+      "rpcn_identities",
+      "game_instances"
+    ],
+    "changed_fields": [
+      "one exact issuer/account user_id",
+      "root snapshot script_hash"
+    ],
+    "definition_hash_changed": false,
+    "other_tables_schema_row_counts_earned_state_seen_pending_events_receipts_quest_items_awards": "unchanged"
+  },
+  "tests": {
+    "command": "GOMAXPROCS=4 D1_EARNED_CAYDE_STASH_FIXTURE=/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate1-policy.sqlite go test ./v2/internal/bap -run TestEarnedCaydeStashRestoration -count=1 -v",
+    "result": "PASS;4.694s",
+    "top_level_tests": 4,
+    "negative_subtests": [
+      "owner",
+      "character",
+      "alias",
+      "snapshot",
+      "created_receipt",
+      "receipt_history",
+      "prior_award",
+      "capability",
+      "environment",
+      "strict_auth"
+    ],
+    "positive_boundaries": [
+      "Saved state and all tables unchanged by exact authenticated selection",
+      "Fresh leased C03, no inherited authority, actual Current before Ready/Started",
+      "Saved earned lift/power, statistics and original ordered history preserved",
+      "Disabled private mechanism follows normal intro",
+      "Partial baseline write fails without advancing earned state; exact frozen retry"
+    ]
+  },
+  "production_source_changed": false,
+  "server_binary_built": false,
+  "profile_configured": false,
+  "login_or_boot": false,
+  "remaining": [
+    "Root candidate2 source release and exact overlay rebase/pins",
+    "Independent review of candidate2 private delta and binary hash",
+    "Sequential RPCS3_7KCJ0UIUcU release and active process/account audit",
+    "Bounded climb off -> genuinely earned Echo on -> real death -> reset off -> fresh readiness/allocation trial"
+  ],
+  "artifacts": {
+    "candidate1-database-audit.json": "0ea8cbfd0d3258ebbd91831c8d5a764e3b9f084cbe505e26b8ffea1ad15405e7",
+    "candidate1-overlay.json": "58cbc7223dba226270b0148ccb02dcfef7488c2904e26deaf523f07712ece8e8",
+    "candidate1-overlay.patch": "13d297b458895507b7c697c8129002b8e1c761ff0eb7cdee0ae99b88fddefa54"
+  }
+}

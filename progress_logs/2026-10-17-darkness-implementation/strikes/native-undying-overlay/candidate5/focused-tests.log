@@ -1,0 +1,323 @@
+=== RUN   TestPrepareUndyingEarnedLowerDarknessPrefix
+    earned_undying_darkness_test.go:109: exact original events1–429 and all native lower-state fields match; phase=travel stats=map[deaths:0 kills:53 precision:1 primary:42]
+--- PASS: TestPrepareUndyingEarnedLowerDarknessPrefix (0.27s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/game	0.525s
+=== RUN   TestPrepareUndyingSchemaOffline
+--- PASS: TestPrepareUndyingSchemaOffline (0.00s)
+=== RUN   TestDarknessUndyingLaunchRequiresExactFixtureAndIdentity
+--- PASS: TestDarknessUndyingLaunchRequiresExactFixtureAndIdentity (0.08s)
+=== RUN   TestDarknessUndyingActualColdAdmissionAndWholeWrite
+2026/10/17 11:22:06 INFO mission instance created instance_id=undying-mind-4ae2c81251fa71846238fd6875b941c9 owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDarknessUndyingActualColdAdmissionAndWholeWrite (1.44s)
+=== RUN   TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets
+=== RUN   TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets/black-garden
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-e25b328da3b2c8a4dc5e90195a5cace9 owner=rpcn-19b43d1f499d64635d8dc035ba2e1540/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets/gardens-spire
+2026/10/17 11:22:07 INFO mission instance created instance_id=gardens-spire-edc54872de14166ba9f8fe067c026a80 owner=rpcn-06d22923a47fb596a1e54d4e322a2574/character-200000000ef38648
+--- PASS: TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets (0.15s)
+    --- PASS: TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets/black-garden (0.08s)
+    --- PASS: TestMissionDeathNativeAmbientDispatchPersistsAndDeduplicatesAcrossSockets/gardens-spire (0.07s)
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/no_spawn_witness
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-7adbcfb4fb8b6fafd7ab4f9baf0e9254 owner=rpcn-6038da815d07c5bc70246541fdbdc349/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_account
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-28d3687b737163eadf8d566e7ef95d95 owner=rpcn-0fdbae4712553ef0ad9608ba019f6a30/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_character
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-f80eb34dafe2fc968bcc1756af952b8a owner=rpcn-50310a04805d1920acfcb493657e9ddb/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_catalog
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-36a2dd198e6fcf9eb9b8857bffd14296 owner=rpcn-4fea2d209da742d6c3b069bfb7dcebcb/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_token
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-a2a0aeaca087ecf75475fa4e5274889c owner=rpcn-d88f1c46e749f897622560a5860ad04c/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/stale_generation
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-92160b78ef54f439a9b1e7fe2d8afbdc owner=rpcn-1153a8387eda64df9f3ea90b8cdcdc3f/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/missing_lease
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-cf2e2ea5091148b034d8aadb2285725a owner=rpcn-475e742eb454dacfac7692978049c829/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/missing_primary_lease
+2026/10/17 11:22:07 INFO mission instance created instance_id=black-garden-34394842606d81ebfab382a359b6bbf1 owner=rpcn-b87e89d373378933062238c400adc46e/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_lease_role
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-cfea581513ad2e6969bc4293a628e5bd owner=rpcn-eef797cff650be4a5d44fc4222f6affc/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/empty_admission
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-77e6467c3b8a170fa9e67d2842c84f69 owner=rpcn-c5eed6b84db6eafc3a1e771633b37c29/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/unpublished
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-b88efb95d7cb57ac868f68e2e5e54d0e owner=rpcn-79dec123067561bab03d0290317c9ffc/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/uninitialized
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-ee13ae509627d60ba6f6aa54ec235d78 owner=rpcn-f90adf15e7b655ee7a7ed2d132d9b766/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/withdrawn
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-507cab1d53ad777786e33616a8714630 owner=rpcn-483e65909ff66abbcd3c866f8801ebf3/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/closed
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-3b0730949b56a2adaa5e1c97570d7e3d owner=rpcn-859077dc7a27cbd396f1bd107d5ae5bb/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/other_scene
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-7c5741ea0924fa9e813972f090a72500 owner=rpcn-af05ec6c3077493ce09ed34d6a2cbd00/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/same_ordinal_other_scene
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-1a7080105fa4acd92c94095b34b1a4fb owner=rpcn-96a0d2c04147de1291b85fed90b5a502/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/pending_load
+2026/10/17 11:22:08 INFO mission instance created instance_id=black-garden-35eca5ccfc5ae4911c0bac332ea035ab owner=rpcn-908053e9b4cd28b161525bd9cd160b53/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/pending_scene
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-6ba0cb27a18e43bdf5f020c7463d2be0 owner=rpcn-84dd9bec9402645d0b921c7d524ba3dd/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/handoff
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-851d919c5cbf2e99c3be221ff64ca2c8 owner=rpcn-d7ac03fa2954ae51ceea2d389665c979/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_disconnected
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-54bf752b90c45752ac686a6cbacb3632 owner=rpcn-4b36cc2a8ba492eaf9efada573567aea/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_not_ready
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-9e1f24976beadbd7575002beed8b10c3 owner=rpcn-5c55feb9ce98ac01c87609af36930d71/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_not_started
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-bda35a7e35a390ae51777d599a128b79 owner=rpcn-88c6db8337746ae11ff8133038db5107/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_wrong_content
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-2a2a9750db37d910ccea46af7a23afd7 owner=rpcn-ef0918b3dc433a539ab84f939162b196/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/retired
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-8f94a5eb2898932f24b92fa3be2285b2 owner=rpcn-a0facf5d8e850df86a0442b55bcbb95a/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/black-garden/kill
+2026/10/17 11:22:09 INFO mission instance created instance_id=black-garden-ff10cc78f32184e88cc0051e3c19e0e9 owner=rpcn-21bf4ccef589d83db6c39ff4d17eeb6a/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/no_spawn_witness
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-804679fdedbfb88dc0b7120ec660dd29 owner=rpcn-8256b178ef2a78deb3afc8dfbec8a739/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_account
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-d3213214d20dc278d21316c0511a4863 owner=rpcn-353cf407bc4d1a33ac6ba2e8e6fd1fb2/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_character
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-bf34444aaf19eeb5f77212730acf0b81 owner=rpcn-d80e67b23c6d8b9cd5951b00c92e57fe/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_catalog
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-4f244d698e12de8d664bc7dc28645ff9 owner=rpcn-f6d369148899e1552cb96d2edcec8c29/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_token
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-753f9e132d242d9bda6a6b392c7af1cc owner=rpcn-113ecad3d72f92e9f81858f221cf387f/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/stale_generation
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-af84a6159769fa3e64ef2a38b84c6db8 owner=rpcn-5b7f5eaafb78c4cddece7d8e8165adf4/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/missing_lease
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-e6957aa99592eae7373e8d0e3d8ff6c9 owner=rpcn-4ef094aa5ebc16a0a574dd0e9234350f/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/missing_primary_lease
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-158ecfcab0bc742642691715fd47c89f owner=rpcn-de7739bc6f16ca0bbe3b261f55ea5259/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_lease_role
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-c9992f6d49386be62846e492b5b67840 owner=rpcn-4e5e79c84a3fa83411214dcb651f43dd/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/empty_admission
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-929684d26b134ead559c1c560782ceb9 owner=rpcn-4c98057b802d3b6df3530273a08f9dd6/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/unpublished
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-b4d52ed0c19dda4a66554b82e2deff31 owner=rpcn-20df3aa57509b6bed38ca9d15d59953e/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/uninitialized
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-f687762b6e51cc625220ca6e471b917c owner=rpcn-54595ec48cbb2345957b3587a51940ba/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/withdrawn
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-9db735c5abd66c09dd8a17cdab465db3 owner=rpcn-5f0a7bde1dc135ccff46248169ac3ab1/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/closed
+2026/10/17 11:22:09 INFO mission instance created instance_id=gardens-spire-e02c70593320bc9f6d36705625ec5b5d owner=rpcn-efee35b6e16d2eb7c95e3cbd3288d673/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/other_scene
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-ca6dda82e04b8adbdda8c8ff5bff979e owner=rpcn-624f5716652afa5e91d5e74509ebbd90/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/same_ordinal_other_scene
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-00dcdc0eb1625ff62e682984edc3d144 owner=rpcn-1f04c477f33ef0754c8a4ba8de1afe8a/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/pending_load
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-a233a6983b8bd7e8f64079626c1d73dd owner=rpcn-969d132554b9a32c1385cd01cb4052f0/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/pending_scene
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-29568be1f882a152397391dc2136233a owner=rpcn-3c505baaabbca0b2f8a3aea0f4b05f01/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/handoff
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-3352d89c6cc0d3759eabed51e5de2d12 owner=rpcn-f6cb7b95f4fe705f62df4c652056965d/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_disconnected
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-263f737acff91aae628a28707181af4d owner=rpcn-6ecc6ae572435bf1286bcbe4dfc486ed/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_not_ready
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-07f63fe7c875f91c154b88c308530143 owner=rpcn-c4e7b36e2c728304d32eb45a4f83a2e1/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_not_started
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-2d6a83ba61dd43aaaecaa08a6c134eb2 owner=rpcn-5cd17cd5f727071afdd64d2febce0b47/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_wrong_content
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-76238d95b191e33b08ce7e525f049da1 owner=rpcn-5aedabf2cdf6b427303b79baa6397f43/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/retired
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-8e0887bc9b23f837a1a11ef952e0c6fa owner=rpcn-f77d83c87d10b1a201192c3a13939dc7/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/kill
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-41b6654d885b67aee7e1432dc372d244 owner=rpcn-37b2382b5efacf852fe353198c304c73/character-200000000ef38648
+--- PASS: TestMissionDeathNativeAmbientAdmissionControls (2.89s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/no_spawn_witness (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_account (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_character (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_catalog (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_token (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/stale_generation (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/missing_lease (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/missing_primary_lease (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/wrong_lease_role (0.11s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/empty_admission (0.24s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/unpublished (0.35s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/uninitialized (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/withdrawn (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/closed (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/other_scene (0.06s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/same_ordinal_other_scene (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/pending_load (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/pending_scene (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/handoff (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_disconnected (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_not_ready (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_not_started (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/primary_wrong_content (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/retired (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/black-garden/kill (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/no_spawn_witness (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_account (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_character (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_catalog (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_token (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/stale_generation (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/missing_lease (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/missing_primary_lease (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/wrong_lease_role (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/empty_admission (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/unpublished (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/uninitialized (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/withdrawn (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/closed (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/other_scene (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/same_ordinal_other_scene (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/pending_load (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/pending_scene (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/handoff (0.06s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_disconnected (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_not_ready (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_not_started (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/primary_wrong_content (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/retired (0.04s)
+    --- PASS: TestMissionDeathNativeAmbientAdmissionControls/gardens-spire/kill (0.04s)
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/respawn_before_first_death
+2026/10/17 11:22:10 INFO mission instance created instance_id=black-garden-7529522196ef3bcc63e31a10fd6e77aa owner=rpcn-e2ec0b93c9d6be80ac14aa148271b66c/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/primary_before_ambient
+2026/10/17 11:22:10 INFO mission instance created instance_id=black-garden-ef228754288d45b7f0d95eb516253b99 owner=rpcn-144ae6f624c331d385be06fbadab7800/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/publication_retry
+2026/10/17 11:22:10 INFO mission instance created instance_id=black-garden-d9bdbfc6465ee22eb3ca4d2030635097 owner=rpcn-df031ac6ab2363e85ed412fb5bf0513a/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/primary_publication_retry
+2026/10/17 11:22:10 INFO mission instance created instance_id=black-garden-4a84c9b677c35c3cb51d34041614fa0d owner=rpcn-798bfca8dfc7dfc1e9296a9879087978/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/respawn_before_first_death
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-92e815b7a0f9ec4aa5bcab916af87742 owner=rpcn-0a40a0a0671eb80128f4c00b2cab2453/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/primary_before_ambient
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-6d9e2aad3d3ebfedf71521208828792d owner=rpcn-7bd96a4553dfd910e59b803580585465/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/publication_retry
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-5345504df8e78f7acda803f44f59e64d owner=rpcn-e8d5b4698b96d7475d127172ca1fc295/character-200000000ef38648
+=== RUN   TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/primary_publication_retry
+2026/10/17 11:22:10 INFO mission instance created instance_id=gardens-spire-baa45851e9d3dbf7d90df32d920ebf51 owner=rpcn-d6277e592dd9180d49939fe471757e27/character-200000000ef38648
+--- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry (0.44s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/respawn_before_first_death (0.05s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/primary_before_ambient (0.05s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/publication_retry (0.05s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/black-garden/primary_publication_retry (0.05s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/respawn_before_first_death (0.05s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/primary_before_ambient (0.06s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/publication_retry (0.06s)
+    --- PASS: TestMissionDeathNativeRespawnOrderingAndPublicationRetry/gardens-spire/primary_publication_retry (0.06s)
+=== RUN   TestMissionDeathNativeAmbientReconnectRetainsReceipt
+=== RUN   TestMissionDeathNativeAmbientReconnectRetainsReceipt/black-garden
+2026/10/17 11:22:10 INFO mission instance created instance_id=black-garden-3016d8f31a722b9eb4ecf72cc155ec80 owner=rpcn-2bbe33c413cda61981b235d4a54f3e56/character-200000000ef38648
+=== RUN   TestMissionDeathNativeAmbientReconnectRetainsReceipt/gardens-spire
+2026/10/17 11:22:11 INFO mission instance created instance_id=gardens-spire-8fa273413675d9ceb674c38b286e7a10 owner=rpcn-c4bb7a74332107f079a22692734100ff/character-200000000ef38648
+--- PASS: TestMissionDeathNativeAmbientReconnectRetainsReceipt (0.11s)
+    --- PASS: TestMissionDeathNativeAmbientReconnectRetainsReceipt/black-garden (0.05s)
+    --- PASS: TestMissionDeathNativeAmbientReconnectRetainsReceipt/gardens-spire (0.06s)
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-fa27058f25754d71514fcbc5b8cea8b3 owner=rpcn-fd78f0f4bead714394f5be7c201d7c4e/character-200000000ef38648
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/true
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-c299559e9ab0f25414173e12c72e49d8 owner=rpcn-5a8da24eba6cdfb4cb0ad39590da3316/character-200000000ef38648
+--- PASS: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle (0.21s)
+    --- PASS: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false (0.13s)
+    --- PASS: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/true (0.09s)
+=== RUN   TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-d150d292b38e206a54f529ee1e1aa1c2 owner=rpcn-533419c092881e87296fb550c3382595/character-200000000ef38648
+--- PASS: TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness (0.08s)
+=== RUN   TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter
+--- PASS: TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter (0.00s)
+=== RUN   TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter
+=== RUN   TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter/false
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-08746089aeb9a1b955ca62a79f06eef2 owner=rpcn-0fdc9a61713bb9be10b78b7ef718d2d5/character-200000000ef38648
+=== RUN   TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter/true
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-106e32d7f114080ca4936a8fdf74bd81 owner=rpcn-ce24ae99fd3839a892863a1eb4b32f53/character-200000000ef38648
+--- PASS: TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter (0.17s)
+    --- PASS: TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter/false (0.08s)
+    --- PASS: TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter/true (0.09s)
+=== RUN   TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures
+=== RUN   TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures/false
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-ec49f56be750e13e4e34f96e66409750 owner=rpcn-6a95cfa2a73eaf1baca92c175a046bde/character-200000000ef38648
+=== RUN   TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures/true
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-9a6dad59b33c9a56ebf8e5e1ef0d4ec5 owner=rpcn-3f3d96862d1cf86672c9a0dd647eeb50/character-200000000ef38648
+--- PASS: TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures (0.15s)
+    --- PASS: TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures/false (0.08s)
+    --- PASS: TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures/true (0.08s)
+=== RUN   TestQueenWorldRespawnAdoptsLiveWitnessForNextLife
+=== RUN   TestQueenWorldRespawnAdoptsLiveWitnessForNextLife/false
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-ea6a4a31b86bdae421ffb59d27aff0d6 owner=rpcn-6cb521d30031b46e157571ba9bba4648/character-200000000ef38648
+=== RUN   TestQueenWorldRespawnAdoptsLiveWitnessForNextLife/true
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-8d560a996e43d179b9953e3931442c2d owner=rpcn-45354c4ad9facb2cf1bd5db422b34f33/character-200000000ef38648
+--- PASS: TestQueenWorldRespawnAdoptsLiveWitnessForNextLife (0.18s)
+    --- PASS: TestQueenWorldRespawnAdoptsLiveWitnessForNextLife/false (0.09s)
+    --- PASS: TestQueenWorldRespawnAdoptsLiveWitnessForNextLife/true (0.09s)
+=== RUN   TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-5113d296e93e3cc39db06effbe4da9dd owner=rpcn-ea9d13a43d647951274244502a346c8f/character-200000000ef38648
+--- PASS: TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12 (0.09s)
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/primary-current
+2026/10/17 11:22:11 INFO mission instance created instance_id=queens-ransom-aec2a53045da5530bc50d0d47117ad2b owner=rpcn-3ca593139ed50f340d41a372e995dee7/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/world-current
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-fbf42bbb9f0652381acd6adcf712d51f owner=rpcn-ca2adbe4af5e17d957bce4c2f4328626/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/withdrawal
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-93c3c6192a5826092a425f9babacc015 owner=rpcn-f31aec0037a156e297bdfb54bc76fd45/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/world-core
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-52765a5729042fe54bcedaba67828141 owner=rpcn-b0c8c29f2a58979137c2d8b9c2688b03/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/primary-core
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-98ac3ad37ca49380c5a23f6f14ccad15 owner=rpcn-486b32bedf4e17a9f89c58ae6283cba2/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/world-lease
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-151946e044c1f8d68950bd75e43a48c6 owner=rpcn-45226a945cf4e7b702db01bf78a117a0/character-200000000ef38648
+=== RUN   TestQueenPendingWorldDeathRetiresOnScopeLoss/load-epoch
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-11b8ed1ba5de350802c49901b2f2837a owner=rpcn-8e5d2e4fbfc1378242d87dade5590fc2/character-200000000ef38648
+--- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss (0.57s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/primary-current (0.08s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/world-current (0.08s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/withdrawal (0.08s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/world-core (0.07s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/primary-core (0.08s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/world-lease (0.09s)
+    --- PASS: TestQueenPendingWorldDeathRetiresOnScopeLoss/load-epoch (0.08s)
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-actor
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-119949a6276f999c828e99eb9d92ae33 owner=rpcn-b202f9eeb8e11852b21dde7aabe0fe0e/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-token
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-bd060b78080a87c1a7117af349804e60 owner=rpcn-7bdd826560e0d9c3c6d804c78f3ec188/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-generation
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-4b68442d20690702f227c77a3169a0fb owner=rpcn-1f5c3cf922f6fe180b7d3914746fc96d/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-world-map
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-d595c9e4a8e2f0cb56d90e61cbda89c1 owner=rpcn-d97db11f39156a5d531c6107c60210df/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-primary-map
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-e5383d8e9e75a3610e8c9bf3de11311e owner=rpcn-dfd91fdb08fba12ef609720a10ae1c17/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/old-player-epoch
+2026/10/17 11:22:12 INFO mission instance created instance_id=queens-ransom-7fff77ca6ffee672c836ba8232b9c42f owner=rpcn-ddc28b748555bd1208f3ef32c9250477/character-200000000ef38648
+=== RUN   TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/different-connection
+2026/10/17 11:22:13 INFO mission instance created instance_id=queens-ransom-d19ac45f2cc8d72603292e058aa691cb owner=rpcn-d31514997e8bc95f2adb64ca7bf34d42/character-200000000ef38648
+--- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease (0.55s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-actor (0.07s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-token (0.08s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-generation (0.07s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-world-map (0.08s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/wrong-primary-map (0.09s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/old-player-epoch (0.08s)
+    --- PASS: TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease/different-connection (0.08s)
+=== RUN   TestQueenWorldDeathRechecksRestrictionAfterRetention
+2026/10/17 11:22:13 INFO mission instance created instance_id=queens-ransom-c135b69d46d1c7277256824009f3a021 owner=rpcn-fa44ea3c98c3069460f8f0a4fb656f9b/character-200000000ef38648
+--- PASS: TestQueenWorldDeathRechecksRestrictionAfterRetention (0.09s)
+=== RUN   TestQueenWorldRespawnRetiresUncorroboratedDeath
+2026/10/17 11:22:13 INFO mission instance created instance_id=queens-ransom-c2b0b0bad246a2becc0287e13f124c6f owner=rpcn-e1ec33f7977122c2cb8bfdfee485a7cb/character-200000000ef38648
+--- PASS: TestQueenWorldRespawnRetiresUncorroboratedDeath (0.10s)
+=== RUN   TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle
+2026/10/17 11:22:13 INFO mission instance created instance_id=queens-ransom-31aa4cabbba8cc53d8474885ed130e60 owner=rpcn-4f55d8729837bdb76c41e8b149c39b91/character-200000000ef38648
+--- PASS: TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle (0.09s)
+=== RUN   TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher
+2026/10/17 11:22:13 INFO mission instance created instance_id=queens-ransom-6c348006d18ea7f6044907e35b22e6be owner=rpcn-ea781e5dab35a9248f3ce0c8be699d09/character-200000000ef38648
+--- PASS: TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher (0.08s)
+=== RUN   TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife
+2026/10/17 11:22:13 INFO mission instance created instance_id=dark-within-8f255935134c6e8f9e2f7e4f6adfcd13 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:22:13 INFO mission instance created instance_id=dark-within-d2c847012247b29975e50cf30646c4fc owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:22:13 INFO mission fireteam peers reserved instance_id=dark-within-8f255935134c6e8f9e2f7e4f6adfcd13 session=darkness-host participants=1
+--- PASS: TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife (0.09s)
+=== RUN   TestMissionStatsOutboxDoesNotReenterRuntimeLock
+--- PASS: TestMissionStatsOutboxDoesNotReenterRuntimeLock (0.00s)
+=== RUN   TestMissionCombatHardwareCounts
+--- PASS: TestMissionCombatHardwareCounts (0.00s)
+=== RUN   TestMissionStatsWireCounters
+--- PASS: TestMissionStatsWireCounters (0.00s)
+=== RUN   TestDarkWithinXPMatchesEveryNativeSnapshot
+--- PASS: TestDarkWithinXPMatchesEveryNativeSnapshot (0.00s)
+=== RUN   TestMissionInitializationClearsAllInheritedPlayerCounters
+--- PASS: TestMissionInitializationClearsAllInheritedPlayerCounters (0.00s)
+=== RUN   TestMissionStatsReassertsOwnedCountersAfterSceneReset
+--- PASS: TestMissionStatsReassertsOwnedCountersAfterSceneReset (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	7.971s

@@ -1,9 +1,23 @@
 # Enemy of My Enemy
 
-Normal251 (`ece80ead`, story category `648999f4`) is the next epyc2/network111
-mission after accepted272. The owner source and focused preflight are frozen;
-normal integration and stopped starting setup are in progress. No251 gameplay
-or completion is claimed yet. Dynamic252 is excluded.
+Normal251 (`ece80ead`, story category `648999f4`) has accepted assisted native
+completion, once-only mission/owned38919 credit, Results and responsive Orbit.
+The complete receipt and independent review are under
+`captures/ps3/analysis/20261013-enemy-my-enemy-native-completion/`. The disclosed
+positive BODY0.10 Echo assist followed real rifle damage and required a real
+rifle finish. Dynamic252 is excluded.
+
+The October17 population review adds two finite ordinary Taken-Thrall cohorts
+(`14d44d70:F1:64/65`) when earned portal containment starts Echo. Their installed
+normal candidate is `8127fe9d`. Candidate-array lengths are alternatives, not
+requested counts; the separate F1:66 tier-two cohort remains disabled.
+Each optional clear persists through reconnect/wipe and Echo completion retires
+support. These two one-member counts and selected boss-fodder routes are explicit
+reconstruction. Focused source, policy, actual adapter publication and cold/
+restored snapshot checks pass. The coordinator deferred new native allocation/AI
+acceptance for this finite rollout; it is not claimed by the prior full mission.
+See `progress_logs/2026-10-17-population-rollout/ttk-special-story/` for the full
+authored roster, guide ordering and remaining support/anti-camping uncertainty.
 
 The installed `mission_omen` scenario `8127006e` has primary checksum
 `ffe9828b`, world checksum `3608a83b`, and nineteen private playable states.

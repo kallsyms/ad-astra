@@ -110,7 +110,7 @@ func TestDevilsLairReinforcementDeathEpochAndVictory(t *testing.T) {
 		t.Fatal("invalid/dead health spawns")
 	}
 	vitality(h, 52, 10)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	vitality(h, 53, 6)
 	for _, n := range sepiksAddNames {
 		lairGuardReport(h, n, 1, 4, 1)
@@ -156,7 +156,7 @@ func TestDevilsLairReinforcementCheckpointAndOutbox(t *testing.T) {
 	if got := h.i.Snapshot().Pending; len(got) != 1 || got[0] != want {
 		t.Fatal("outbox retry or event dedup changed", got)
 	}
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": h.epoch + 1})
 	h.epoch++
 	h.seq = map[string]int{}

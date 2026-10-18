@@ -1,0 +1,27 @@
+{
+  "candidate": "candidate9",
+  "files": 3024,
+  "archive_sha256": "785fdb55f325e5eeeee99f0980daad816d436e70f63761932c1177089150bd29",
+  "manifest_sha256": "4394bd6a39cdd7a5dc417c1d1e9ace09addfedf0289fbd1959edafa5c9547af6",
+  "source_verified": true,
+  "remote": "epyc2:~/d1-darkness-integration-20261017/candidate9/checktree",
+  "server_sha256": "15f1bd4f01b79eb9c162a747c90cc7f9da17b6aa460f814e338f798d7cc3fae6",
+  "go": "PASS all packages; BAP140.307s/game30.569s/DB30.628s",
+  "go_log_sha256": "7f49ed5129d7bb811c1fc14562205ac22f17f693d04cfc8cc581204a7ca8a7ba",
+  "staticcheck": "PASS v0.8.1",
+  "gofmt": "PASS1702 implementation Go files",
+  "diff_check": "PASS",
+  "focused_race": [
+    "Ghost49rows/91.611s",
+    "Scene24top-level/48.133s",
+    "Checkpoint acquisition8.278s"
+  ],
+  "race_reviews": [
+    "shared-re/ghost-interaction-final-validation-review.json",
+    "integration/candidate9-scene-race-review.json",
+    "shared-re/queen-checkpoint-acquisition-validation-review.json"
+  ],
+  "python": "Unchanged Python code since candidate3 PASS576/14skips; not rerun",
+  "native_release": true,
+  "limits": "Targeted native Queen and paired retests remain; not53 native playthroughs."
+}

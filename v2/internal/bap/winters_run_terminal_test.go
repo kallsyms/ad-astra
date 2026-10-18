@@ -12,7 +12,9 @@ func TestWintersRunTerminalUsesAuthoredInteractionFilter(t *testing.T) {
 		terminal   func(bool) storySensorCommand
 		population func(string) ([]storySensorCommand, error)
 	}{
-		{"winters-run", wintersDock, wintersRunTerminal, wintersRunPopulation},
+		{"winters-run", wintersDock, wintersRunTerminal, func(effect string) ([]storySensorCommand, error) {
+			return wintersRunPopulation(effect, nil)
+		}},
 		{"winters-run-taken", wintersTakenDock, wintersRunTakenTerminal, func(effect string) ([]storySensorCommand, error) {
 			return wintersRunTakenPopulation(effect, nil)
 		}},

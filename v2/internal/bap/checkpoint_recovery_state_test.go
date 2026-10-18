@@ -56,7 +56,21 @@ func TestCheckpointPublishedDoorSurvivesResetRefresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkpoint := checkpointSession{definition: definition, state: &sceneCheckpoint{scene: "lair"}, pending: &checkpointDelivery{owner: owner, plan: checkpointPlan{Next: sceneCheckpoint{scene: "lair", step: 1}, Actions: []checkpointAction{{Kind: "scene", Scene: body}}}, rows: []SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: body}}}}
+	// This unit constructs the first new-epoch delivery directly, bypassing
+	// deliver(), which normally freezes the initial scene-reset fact.
+	checkpoint := checkpointSession{
+		definition: definition,
+		state:      &sceneCheckpoint{scene: "lair"},
+		pending: &checkpointDelivery{
+			owner:      owner,
+			resetScene: true,
+			plan: checkpointPlan{
+				Next:    sceneCheckpoint{scene: "lair", step: 1},
+				Actions: []checkpointAction{{Kind: "scene", Scene: body}},
+			},
+			rows: []SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: body}},
+		},
+	}
 	if err := checkpoint.flush(context.Background(), &activityInstance{}, session); err != nil {
 		t.Fatal(err)
 	}

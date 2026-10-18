@@ -42,11 +42,32 @@ func shadowCallDefinition() activityDefinition {
 		Global: ActivityGlobalDefinition{ActivityIndex: 240, ActivityIdentifier: "quest_helium", BubbleCount: 22,
 			PrimaryChecksum: 0xf3747356, WorldChecksum: 0xe354f1ea, InitialInsertion: 8, InitialSpawnHash: shadowCallGantrySpawn,
 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables()},
+		RespawnRestriction: shadowCallRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(shadowCallSelection, map[string]checkpointEncounter{
 			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnPointName: shadowCallGantrySpawn},
 				Phases: []string{"ascent", "wizards", "failed"}},
 		}, 4*time.Second, shadowCallLifetime),
 	}
+}
+
+// The original October2015 quest recording shows Devil's Spire becoming a
+// Darkness Zone as the timed ascent starts (l-tl-z7CO3A at575s). The chest and
+// Wizards remain one timed attempt; expiry is its separate checkpoint failure.
+func shadowCallRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		deadline, validDeadline := state["deadline"].(float64)
+		if state["completed"] == true || view.SceneIndex != 8 || !validDeadline ||
+			deadline <= 0 || deadline > 9007199254740991 || math.IsNaN(deadline) || math.Trunc(deadline) != deadline {
+			return -1, false
+		}
+		switch state["phase"] {
+		case "ascent", "wizards":
+			return 8, true
+		default:
+			return -1, false
+		}
+	}}
 }
 
 func shadowCallSpec() authoredStrikeSpec {

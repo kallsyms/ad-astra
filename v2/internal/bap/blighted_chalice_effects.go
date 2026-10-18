@@ -9,7 +9,7 @@ import (
 
 func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
 	if command.Type == "objective.activate" {
-		return blightedChaliceObjectiveCommands(command.Objective)
+		return blightedChaliceObjectiveState(command.Objective, snapshot)
 	}
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Blighted Chalice effect %s/%s", command.Type, command.Objective)

@@ -1,0 +1,180 @@
+{
+  "schema": "d1-owned-overlay-validation-v1",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation-source-manifest.json",
+  "source_manifest_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+  "parent": {
+    "tree": "epyc2:~/d1-darkness-integration-20261017/candidate17/checktree",
+    "source_manifest_sha256": "db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+    "source_file_count": 3050,
+    "dependency": "Preserve all Earth17 changes including target-qualified playerReady and primarySceneAcquired. No checkpoint_session hook or change."
+  },
+  "isolated_tree": "epyc2:~/d1-darkness-story-venus-20261017/continuation17/checktree",
+  "scope": "Durable existing-worker retry for immutable checkpoint Requested; no primary state/readiness/ownership relaxation. Native cause unestablished.",
+  "commands": {
+    "focus": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointAuxiliaryContinuation -count=1 -v",
+    "affected_race_initial_tests": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpoint(Auxiliary|Queen|Unbound|BoundRequested)\" -count=1 -v",
+    "final_continuation_race": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run TestCheckpointAuxiliaryContinuation -count=1 -v",
+    "publication_controls": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"SelectedAccount.*Publication|SelectedAccount.*Coordinator|CheckpointAuxiliaryResumeDoesNotWait\" -count=1 -v"
+  },
+  "results": {
+    "focus": "PASS14.247s;5 methods/11 subtests",
+    "affected_race_initial_tests": "PASS252.943s;67 methods/151 subtests; exact final production, earlier test-only observer cut",
+    "final_continuation_race": "PASS45.332s;5 methods/11 subtests, exact final five-leaf tree",
+    "publication_controls": "PASS1.955s;4 actual selected methods",
+    "format_diff": "five owned Go files formatted; git diff --check PASS"
+  },
+  "test_only_followup": {
+    "reason": "Final review spotted a live conn swap in new failed-write observer. Final test observes an atomic Close counter on existing fake instead; production unchanged. Final five worker tests rerun normal/race.",
+    "earlier_test_hashes": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/affected-race-initial-test-hashes.txt",
+    "final_test_hashes": {
+      "v2/internal/bap/checkpoint_auxiliary_continuation_test.go": "d43dc8ec141ecd67eead7654a5051c306eb48d6aa25339250a00a39f32803b3e",
+      "v2/internal/bap/checkpoint_auxiliary_unbound_test.go": "f5b684802aa16b3bf27f1099dc981fc9e7356bbb541f1b83d095bf53b7d8ca27"
+    },
+    "existing_other_tests": "Existing fault fake only adds atomic diagnostic count to same nil-error Close; no protocol/assertion/timeout change."
+  },
+  "preserved_setup_failure": {
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/initial-focus-setup-failure.log",
+    "cause": "New test incorrectly required ordinary context nil after prior withdrawal/claim publication had already created it. Corrected to preserve original context, no timeout or protocol assertion change. Idle quarantined worker avoids unnecessary context creation."
+  },
+  "race_initial_methods": [
+    "TestCheckpointQueenCapturedAcquisitionStates",
+    "TestCheckpointQueenAcquisitionWholeWriteRetry",
+    "TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition",
+    "TestCheckpointBoundRequestedPartialWriteRetainsOnePublication",
+    "TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent",
+    "TestCheckpointBoundRequestedCancellationRetiresFailedReceipt",
+    "TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner",
+    "TestCheckpointBoundRequestedFollowsCompletedSourcePublication",
+    "TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher",
+    "TestCheckpointQueenClaimFullOuterPrefixAndNoInventedReadiness",
+    "TestCheckpointQueenClaimFailedS18RetriesBeforeAcquisition",
+    "TestCheckpointQueenClaimRetainedBeforePriorPublicationFailure",
+    "TestCheckpointQueenClaimIndependentAcquisitionAndAckOrdering",
+    "TestCheckpointQueenClaimRejectsForeignOrChangedAcknowledgement",
+    "TestCheckpointQueenClaimCoalescedProjectionRejectsLifecycleOrForeignScope",
+    "TestCheckpointQueenClaimQueuedWriterRejectsRetiredOwnership",
+    "TestCheckpointQueenClaimRejectsStaleOperation",
+    "TestCheckpointQueenClaimOrdinaryClaimProvenanceAndPurgeRemainIndependent",
+    "TestCheckpointQueenClaimProjectionRequiresWithdrawnProof",
+    "TestCheckpointQueenClaimNativeEnvelopeMaskDoesNotAuthorizeOrReject",
+    "TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput",
+    "TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement",
+    "TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt",
+    "TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake",
+    "TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication",
+    "TestCheckpointAuxiliaryExpiryRequiresOrderlyDeliveredWithdrawal",
+    "TestCheckpointAuxiliaryExpiryFreshAdmissionAndCommittedCurrent",
+    "TestCheckpointAuxiliaryExpiryReplacementOwnership",
+    "TestCheckpointAuxiliaryExpiryFailedCurrentDoesNotResumeGameplay",
+    "TestCheckpointAuxiliaryExpiryRetainsExactReferenceAfterBinding",
+    "TestCheckpointAuxiliaryExpiryKeepsPrimaryContinuationPlanner",
+    "TestCheckpointQueenMultipleClaimsFullNativePrefix",
+    "TestCheckpointQueenMultipleClaimsOrdinaryNativeOracle",
+    "TestCheckpointQueenMultipleClaimsIndependentAckOrderAndSubset",
+    "TestCheckpointQueenMultipleClaimsFailedSecondAckAndCompletedDuplicate",
+    "TestCheckpointQueenMultipleClaimsFirstAckBeforeWithdrawal",
+    "TestCheckpointQueenMultipleClaimsRejectUnbackedUnion",
+    "TestCheckpointQueenMultipleClaimsFailedContributionIsNotDelivered",
+    "TestCheckpointQueenMultipleClaimsSecondQueuedReceiptRetiresWithOperation",
+    "TestCheckpointQueenMultipleClaimsHistoryKeepsOnlyEmittedOverlapDelta",
+    "TestCheckpointQueenMultipleClaimsCompletedFirstAllowsLaterCurrentWithoutSecondPurge",
+    "TestCheckpointQueenMultipleClaimsPendingOrAbsentFirstCannotTransferPurge",
+    "TestCheckpointQueenSourceReleaseFullNativePrefix",
+    "TestCheckpointQueenSourceReleaseIndependentOrdering",
+    "TestCheckpointQueenSourceReleaseFailedWholeWriteCannotPin",
+    "TestCheckpointQueenSourceReleaseRejectsSupersededScope",
+    "TestCheckpointQueenSourceReleaseOrdinaryDepartureAndActualCurrent",
+    "TestCheckpointQueenSourceReleasePreservesNativeEnvelopeMask",
+    "TestCheckpointAuxiliaryNativePeerLeaveReloadSameTransport",
+    "TestCheckpointAuxiliaryWithdrawalPreservesRecipientLedger",
+    "TestCheckpointAuxiliaryWithdrawalRejectsLostMembership",
+    "TestCheckpointAuxiliaryReloadRejectsGameplayAndForeignOwners",
+    "TestCheckpointAuxiliaryWithdrawalRetriesFrozenPublication",
+    "TestCheckpointAuxiliaryCanceledWaiterCannotUndoCompletedWithdrawal",
+    "TestCheckpointAuxiliaryFailedCurrentDoesNotAdmitGameplay",
+    "TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate",
+    "TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher",
+    "TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards",
+    "TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication",
+    "TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner",
+    "TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested",
+    "TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission",
+    "TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference",
+    "TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls",
+    "TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication",
+    "TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal",
+    "TestCheckpointQueenUnboundAuxiliaryCapturedDeparture"
+  ],
+  "final_race_methods": [
+    "TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput",
+    "TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement",
+    "TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt",
+    "TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake",
+    "TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication"
+  ],
+  "publication_control_methods": [
+    "TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher",
+    "TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites",
+    "TestSelectedAccountPublicationTimerAndRetirement",
+    "TestSelectedAccountPublicationFailedTimerWriteClosesTransport"
+  ],
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/focus.log": {
+      "sha256": "21bfffd19803e0219d5f6de505e9d44f134e715f496bb5c100d9bd7cea146bf0",
+      "bytes": 5651
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/affected-race-initial-tests.log": {
+      "sha256": "46aaf9141cf121febb397a25255edb3383b64d900bcfe18bfe885fa32e383a47",
+      "bytes": 63586
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/affected-race-initial-test-hashes.txt": {
+      "sha256": "a88c037a6f74f0ef97da3a65842c7b07e2a97bf91b6e6e50c180d381f41a6c68",
+      "bytes": 395
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/final-continuation-race.log": {
+      "sha256": "6b6a95b257ac42ab5e7949f8e0598dc326f031dd5aa4eef50cc4fe451806a44b",
+      "bytes": 5654
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/publication-controls.log": {
+      "sha256": "3cb3353867074dd0dc704810ee1e103d26367ad49f90095637855b22097b2245",
+      "bytes": 852
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/initial-focus-setup-failure.log": {
+      "sha256": "dedc9591b49fe6bb9a3c6973997cb6700df958c18b08365d9d0be1924371f992",
+      "bytes": 4510
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/parent-verification.json": {
+      "sha256": "1685815a5b173d3fb62bc4aad3d3fff9add033d7cc224456802dc07de5b0f27a",
+      "bytes": 569
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/queen15-full-selected-receipt.json": {
+      "sha256": "7107d2169eebaf23e7a0b9cd03a6f55d79fa4d5185e0ec9f4c44b940c79c6bf7",
+      "bytes": 1830
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/queen15-full-selected-tail.log": {
+      "sha256": "e3585eb3c1e3055bfb7303243d7892787d4a7f7be3f4df42047a0b79e908003a",
+      "bytes": 16283
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation/queen15-private-tail-helper.go.txt": {
+      "sha256": "8f5f1383f7332ce339a4d241dee8a1458a72e8058117a2fda362462618cfd9fc",
+      "bytes": 2900
+    }
+  },
+  "independent_review": {
+    "source": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-continuation-source-review.json",
+    "original_negative": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/receipt.json",
+    "status": "source/fixed actual15 control closed; final artifact join requested"
+  },
+  "integration": {
+    "candidate": 18,
+    "source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+    "archive_sha256": "f5f04c73c9def051d9bae5804aa0be4410c1216985e40896420c9524bd460d04",
+    "binary_sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb",
+    "root_checks": "staticcheck/build/format PASS; fullGo pending at receipt creation"
+  },
+  "native_limits": [
+    "Queen15 both old-claim ACKs and whole primary acquire delivered, source preload absent. Sequential77 actual selected controls pass unchanged source; native cause unknown.",
+    "Synthetic lock-contention gap is repaired; no claim it caused native stall or finalCurrent/freshF12/rearm/control now passes.",
+    "No account login, native input, Current/readiness fabrication or durable mission progress in these checks."
+  ]
+}

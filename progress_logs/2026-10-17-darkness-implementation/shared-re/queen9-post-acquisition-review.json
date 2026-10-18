@@ -1,0 +1,161 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "candidate9_acquisition_delivered_native_final_swap_absent_auxiliary_serving_gaps_under_review",
+  "source": {
+    "candidate9_binary_sha256": "15f1bd4f01b79eb9c162a747c90cc7f9da17b6aa460f814e338f798d7cc3fae6",
+    "prefix_sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
+    "prefix_bytes": 1145883,
+    "consistent_database_sha256": "a8144dae591dbc329fa239e89265e32a085d678298568c8b00e48b711fffdfab",
+    "complete_stopped_trace_sha256": "d322077beef75b22e9334c71ba6ceb9db1c7939eab35e8e9d1888c488cc57de5",
+    "complete_stopped_trace_bytes": 1419825,
+    "primary_connection": 1
+  },
+  "primary_chronology": [
+    {
+      "frame": 1967,
+      "direction": "server",
+      "load_phase": 1,
+      "goal_phase": 0,
+      "sensor_epoch": 1
+    },
+    {
+      "frame": 1969,
+      "direction": "server",
+      "load_phase": 2,
+      "goal_phase": 2,
+      "target_index": 32,
+      "target_hash": "ee9a1f90"
+    },
+    {
+      "frame": 1990,
+      "direction": "client",
+      "extra": 2,
+      "goal": 2,
+      "requested_index": 32,
+      "flags": 6
+    },
+    {
+      "frame": 1994,
+      "direction": "client",
+      "goal": 3,
+      "current_index": 32,
+      "qualification": "Transient source Current before unload, not final rejoin."
+    },
+    {
+      "frame": 1995,
+      "direction": "client",
+      "current_index": -1,
+      "extra": 3
+    },
+    {
+      "frame": 2001,
+      "direction": "client",
+      "extra": 4
+    },
+    {
+      "frame": 2006,
+      "direction": "client",
+      "state": 3
+    },
+    {
+      "frame": 2010,
+      "direction": "server",
+      "load_phase": 2,
+      "goal_phase": 3,
+      "target_index": 32,
+      "target_hash": "ee9a1f90",
+      "qualification": "Acquisition delivered after real State3; the earlier exact-State2 sampling defect is corrected."
+    },
+    {
+      "frame": 2014,
+      "direction": "client",
+      "goal": 0,
+      "requested_index": 32,
+      "current_present": false,
+      "state_present": false
+    },
+    {
+      "frame": 2018,
+      "direction": "client",
+      "state": 4
+    },
+    {
+      "frame": 2019,
+      "direction": "server",
+      "load_phase": 2,
+      "goal_phase": 3,
+      "target_index": 32,
+      "target_hash": "ee9a1f90",
+      "qualification": "Final primary membership. Complete stopped trace contains no later primary authority event or rejoined Current."
+    }
+  ],
+  "next_missing_prerequisite": {
+    "planner_step": 3,
+    "required": [
+      "actual owned Current32/hash ee9a1f90",
+      "canonical empty Requested",
+      "native State5",
+      "Goal0"
+    ],
+    "observed_only": [
+      "Goal0",
+      "Requested32",
+      "State4"
+    ],
+    "conclusion": "Keep final native swap and fresh-player guards. Goal0 alone cannot release scene reconstruction or retry."
+  },
+  "auxiliary_chronology": [
+    {
+      "connection": 2,
+      "current_frame": 1333,
+      "current_index": 32,
+      "current_hash": "ee9a1f90",
+      "leave_frame": 1973,
+      "empty_release_frame": 1977,
+      "requested_frame": 1989,
+      "requested_index": 32,
+      "flags": 6
+    },
+    {
+      "connection": 3,
+      "current_frame": 1331,
+      "current_index": 32,
+      "current_hash": "ee9a1f90",
+      "empty_release_frame": 1976,
+      "claim_frame": 1981,
+      "leave_frame": 1985,
+      "requested_frame": 1986,
+      "requested_index": 32,
+      "flags": 6
+    }
+  ],
+  "concrete_serving_gaps": [
+    {
+      "source": "v2/internal/bap/checkpoint_auxiliary_reload.go:prepareCheckpointAuxiliaryReload",
+      "finding": "Existing entry requires attached missionInstance/authored socket; otherwise authenticated unbound current-world streams use ordinary retirement and reject the ensuing new Requested as nonterminal feedback. No peer/lease retention proof is currently created for these streams."
+    },
+    {
+      "source": "v2/internal/bap/checkpoint_auxiliary_reload.go:handleCheckpointAuxiliaryReload",
+      "finding": "Even existing bound path returns errStoryStreamPending before primary whole acquisition without retaining the one-shot Requested. Both captured Queen requests precede acquisition; a repeated native C15 is not observed."
+    }
+  ],
+  "native_swap_provenance": {
+    "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "access": "Ghidra12.0.4 local headless readOnly/noanalysis; no persistent project edits or native writes. Analysis-only ABI/memset no-return corrections discarded. Relevant project code ranges match the retained ELF despite differing outer executable SHA.",
+    "actual_swap": "003557a8 swaps current/requested references and membership snapshots and chooses State5, with its separately recovered minimum-delay exception. Wrapper chain00334a4c\u2192003325f4\u219200340140\u2192003557a8 is explicit.",
+    "submission": "ProcessWorldControllerInitialSliceSetLoad003336dc calls TransitionActivitySliceSet0014d738 with callback00334a4c. Nonnegative target requires same-current or registered local slice before callback/instantiation; this is distinct from native Goal completion reporting.",
+    "missing_live_join": "This static chain does not identify which current Queen native task/session predicate failed. Rejected auxiliary requests are a concrete servicing defect, but their causality for the missing final swap remains pending a corrected native trial."
+  },
+  "comparison": {
+    "reference": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-run2/receipt.json",
+    "undying_result": "Actual State2 acquisition, Current200/emptyRequested/State5/Goal0 at886, fresh player890 and ordinary movement accepted. Full trace has only main+primary streams; it does not exercise Queen two-world-stream teardown/reentry.",
+    "primary_tuple": "Independent Earth comparison found correct target sensor owner generation2, ready=false, matching own member generation and S01\u2192S02\u2192S05\u2192S0b order in both. Target Kind differs (Queen1/Undying0), unchanged from each pre-reset descriptor; no blanket Kind rewrite justified."
+  },
+  "limits": [
+    "Queen9 probe series has a roughly16-second sampling gap across countdown; do not claim a sampled Queen9 native four-second timer. Native entry-on and post-reset-off plus wire/HUD reset are supported. Queen6 and Undying6 retain independent timer observations.",
+    "No runtime fix, restart, simulated Current, synthetic readiness or manual mission progress performed by this review.",
+    "VM owns the next exact handler fixture/implementation proposal; final native recovery is unaccepted."
+  ]
+}

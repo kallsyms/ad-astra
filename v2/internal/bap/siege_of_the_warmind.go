@@ -40,7 +40,8 @@ func siegeOfTheWarmindDefinition() activityDefinition {
 		InitialPhaseHash: 0x1dc9b88e, PlayablePhaseIndex: 0, PlayablePhaseHash: 0x1dc9b88e,
 	}
 	definition := activityDefinition{
-		Kind: "siege-warmind", Catalog: "siege-warmind", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		RespawnRestriction: earthMoonRespawnRestriction("siege-warmind"),
+		Kind:               "siege-warmind", Catalog: "siege-warmind", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 12, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{

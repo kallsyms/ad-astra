@@ -1,0 +1,209 @@
+{
+  "created_utc": "2026-10-18T00:34:26.337135+00:00",
+  "result": "PASS: exact private candidate24 source rebase, prepared earned fixture and owner validation joined independently. Stopped/offline preparation only; root explicit native release and account availability are separate.",
+  "prior_source_and_assist_plan_review": {
+    "path": "candidate23-source-and-plan-review.json",
+    "sha256": "636add93ced2e47fbe1959eb4609f14ccd348d9f97287d2f229ad26b02c648ab",
+    "unchanged_scope": "All previously reviewed binder and finite assist/restoration rules remain applicable; no private scene/native/admission/effect overrides."
+  },
+  "source": {
+    "parent_manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+    "private_manifest_sha256": "3099482e597db853c155cff6f06dfdd24fd38cf825793cb51d19bdbd0effb776",
+    "parent_entries": 7134,
+    "private_entries": 7136,
+    "all_entry_review": "Independently re-walked all regular files and symlink targets remotely after owner tests/build. Exactly one activity.go launch-ID call and the two same private helper/test leaves differ; every other inherited entry is identical.",
+    "exact3": {
+      "v2/internal/bap/activity.go": "d8163b211f2b3ac3ac1518ed9f86e5e36ad29d06e1b870cfc0e2b086b9e4e424",
+      "v2/internal/bap/earned_dark_within_binding.go": "a5ee3cd98f488b051c23ad87492b785f61bc4e3913a48085b914b3559fb55868",
+      "v2/internal/bap/earned_dark_within_binding_test.go": "ea62599de6783f8c659c8a88d6b1fee030cf544d2b0a9e79ef7597b414d98cdf"
+    },
+    "private_diff_sha256": "588bba0cc44d162e80b25f5d863c191014d3028295d7163887a79031ed425e2f",
+    "same_source_and_diff_as_reviewed23": true,
+    "source_mutated_by_reviewer": false
+  },
+  "candidate24b_qualification": {
+    "manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+    "full_tree_comparison": "Independently compared normal24 against24b: exactly two existing test files differ; all production and other entries are byte-identical.",
+    "test_only_delta": {
+      "v2/internal/bap/checkpoint_sparse_initial_state_test.go": {
+        "candidate24": "cfb0145ba6be8e98b519515c896ec2d170adcd9d5642cbda2563cd476a20cd3c",
+        "candidate24b": "29f21508bdaa512653158e5789ee1af2fb1e7dad3427528fcbd1bdf497e07755"
+      },
+      "v2/internal/bap/devils_lair_checkpoint_sparse_test.go": {
+        "candidate24": "e29f8e6b4dfa9191eb9dbf689e014c7e21f62e7a446ddc47f77f366a5c705848",
+        "candidate24b": "f33908072c181dea118db5fb76217d8d5f2dedfba3bee8811bff08e42673c7f2"
+      }
+    },
+    "diff_read": "Both tests now positively check nonzero C15 request-generation restart produces one membership-only update at unchanged step3 with Ready/playerReadyAck false; zero request-generation remains rejected. Counter/foreign Current/Requested/scene-epoch/early-Extra0 negatives retained.",
+    "binary_rebuild_required_by_these_test_only_changes": false,
+    "test_result_claim": "This review does not claim private24 tests were run against24b or that root final24b full tests already passed. The private source and binary are candidate24 plus the reviewed binding only."
+  },
+  "validation": {
+    "owner_receipt_sha256": "b5d7cc4873987105b13668ea11443a9559e4225c558fbf99e21a6d54c011c89f",
+    "logs": {
+      "focused.jsonl": {
+        "top_level": 3,
+        "test_rows": 9,
+        "all_run_names_match_pass": true,
+        "fail_or_skip": 0,
+        "data_race": false,
+        "package_seconds": 2.64,
+        "test_names": [
+          "TestPrivateEarnedDarkWithinBindingOnlyPreservesAllTables",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication/guest_is_not_bound",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication/different_mission_is_not_bound",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/snapshot",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/same-count_event_body",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/missing_event",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/same-count_receipt_revision"
+        ],
+        "command": [
+          "go",
+          "test",
+          "-mod=readonly",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "TestPrivateEarnedDarkWithin",
+          "-count=1",
+          "-timeout",
+          "120s"
+        ]
+      },
+      "affected-race.jsonl": {
+        "top_level": 9,
+        "test_rows": 32,
+        "all_run_names_match_pass": true,
+        "fail_or_skip": 0,
+        "data_race": false,
+        "package_seconds": 62.923,
+        "test_names": [
+          "TestPrivateEarnedDarkWithinBindingOnlyPreservesAllTables",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication/guest_is_not_bound",
+          "TestPrivateEarnedDarkWithinScopeAndAuthentication/different_mission_is_not_bound",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/snapshot",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/same-count_event_body",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/missing_event",
+          "TestPrivateEarnedDarkWithinRejectsAlteredHistory/same-count_receipt_revision",
+          "TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence",
+          "TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence/restoration",
+          "TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence/dark-within",
+          "TestLegacyEarthResetUsesOriginalColdConstructorsAndDiscardsAttemptEvidence/warmind",
+          "TestLegacyDarkWithinLateJoinRestoresEarnedDoor",
+          "TestLegacyDarkWithinLateJoinRestoresEarnedDoor/combat-false",
+          "TestLegacyDarkWithinLateJoinRestoresEarnedDoor/combat-true",
+          "TestLegacyDarkWithinRestoreFrozenWriteAndReplacement",
+          "TestLegacyDarkWithinRestoreFrozenWriteAndReplacement/replacement-false",
+          "TestLegacyDarkWithinRestoreFrozenWriteAndReplacement/replacement-true",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/old_player_epoch",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/wrong_player_map",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/not_Started",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/dead_player",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/different_Current",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/new_occurrence",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/new_epoch",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/new_generation",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/new_core",
+          "TestLegacyDarkWithinRestoreScopeRejectsOtherLives/retired_activity_binding",
+          "TestLegacyDarkWithinRestoreLeavesEarlyProgressUntouched",
+          "TestLegacyDarkWithinRestoreHasOnlyStableResources"
+        ],
+        "command": [
+          "go",
+          "test",
+          "-mod=readonly",
+          "-race",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "TestPrivateEarnedDarkWithin|TestLegacyEarth|TestLegacyDarkWithin",
+          "-count=1",
+          "-timeout",
+          "240s"
+        ]
+      }
+    },
+    "independent_Go_reruns": 0,
+    "staticcheck": {
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "seconds": 43.329620122909546,
+      "raw_log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+      "raw_log_content": "Only automatic Go1.26.9 toolchain switch required by staticcheck; no diagnostic."
+    },
+    "build": {
+      "returncode": 0,
+      "seconds": 10.756829261779785,
+      "raw_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "binary_sha256": "9650da274c82803d53e20c90fe07caf341569d5b171f45227ca3463108b20866"
+    },
+    "stderr": "Focused and race stderr independently read as empty; their SHA is the empty-file hash.",
+    "staged_binary": "Independently hashed inactive staged a795 file, exactly matches built private24 binary9650da27\u202620866."
+  },
+  "fixture": {
+    "original_sha256": "8aefe206bf3b4b76f2519674852ccf5b3295bcab6b531d2053acb768e4697b83",
+    "prepared_sha256": "8aefe206bf3b4b76f2519674852ccf5b3295bcab6b531d2053acb768e4697b83",
+    "independent_read_only_immutable_SQLite": true,
+    "all59tables_byte_identical": true,
+    "independent_table_counts_equal": true,
+    "integrity": [
+      "ok",
+      "ok"
+    ],
+    "foreign_key_errors": [
+      0,
+      0
+    ],
+    "accepted_state": "Exact accepted revision31 post-Ghost/pre-survivor snapshot; the prior review independently pins rawsnapshot21e92f\u2026, event digest8239ec\u2026, receipt digestdf0ee5\u2026, owner/script/definition/earned facts. Byte-identical clone preserves every account/item/progression/quest/session/game/event/receipt/reward table, not merely selected mission rows.",
+    "reviewer_SQL_writes": 0,
+    "active_database_modified_by_reviewer": false
+  },
+  "native_boundary": [
+    "No reviewer controller, process, account-login or native-memory actions.",
+    "Fresh ordinary authenticated formation/C03/native allocations remain mandatory; defaultInitialInsertion56 and actual56\u219248\u219264 route unchanged.",
+    "Production stable reconstruction is the separately reviewed3-leaf Dark Within fix inherited from normal24, never a private door/effect shim.",
+    "Survivor scale100/readback and bounded120s combined assist remain diagnostic aids, with stop then exact original scale restoration before deliberate death; no invincibility claim.",
+    "Revive/split/promotion require their real input/wire/DB/probe/control acceptance; this review grants no native pass.",
+    "Native remains stopped until root explicit release and Queen account return."
+  ],
+  "artifacts": {
+    "candidate24-whole-tree.json": {
+      "sha256": "cfcaa0a84e93f06cc7076fbab861398f2938427990520473120d920f61b879e2",
+      "bytes": 2330
+    },
+    "candidate24-fixture.json": {
+      "sha256": "7ed8dd42634eb38592b79b6205480d5037b1f987587c82d7560f18f0749223d8",
+      "bytes": 2292
+    },
+    "candidate24-owner-validation.json": {
+      "sha256": "b5d7cc4873987105b13668ea11443a9559e4225c558fbf99e21a6d54c011c89f",
+      "bytes": 2203
+    },
+    "candidate24-binding-source-manifest.json": {
+      "sha256": "3099482e597db853c155cff6f06dfdd24fd38cf825793cb51d19bdbd0effb776",
+      "bytes": 939
+    },
+    "candidate24-focused.jsonl.gz": {
+      "sha256": "b8d6a914992036543f8f3c48d4d305c75524bbd0279c7482052cae14de08ce01",
+      "bytes": 1025,
+      "raw_sha256": "228ac3bf7a9302a54e82f276ca090dfefd5c3204cd216b75b7bc7001da1870a5",
+      "raw_bytes": 9491
+    },
+    "candidate24-affected-race.jsonl.gz": {
+      "sha256": "657e359880194d155cc27edebfe5b892acdd4aa053221e1744282a68e748ff78",
+      "bytes": 4245,
+      "raw_sha256": "056ff99c24b9d98edc8358ab5f5b3b38af9afee2b3c205478ed6d6f7f2b45e05",
+      "raw_bytes": 48268
+    }
+  }
+}

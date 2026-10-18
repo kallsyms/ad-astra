@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-17",
+  "production_manifest": "source-manifest-ghost-candidate8.json",
+  "production_manifest_sha256": "ed77fe127814a00e0756ddef3cae46fc952a4485503638e2d1c27237181690b5",
+  "production_files_changed_after_freeze": false,
+  "dependency": "Self-contained rootcandidate7 plus5files; new pure helper does not call newer shared scene method",
+  "focused": {
+    "log_sha256": "6550a6d1ba6a801d15f323bba5a7b1fe575d85e8e956985108d1052e9dec09cb",
+    "test_rows_passed": 49,
+    "failed_tests": [],
+    "race_reports": 0,
+    "package_final": {
+      "Time": "2026-10-17T12:42:17.27031504Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 6.755
+    }
+  },
+  "negative_control": "evidence/ghost-candidate8/negative-control.json",
+  "initial_race": {
+    "log_sha256": "ecfd915623c8f8730c70b140dad9bb5811bdf3d6d92f1512df47551a2fa8e6cb",
+    "test_rows_passed": 47,
+    "failed_tests": [
+      "TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset/warmind",
+      "TestLegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset"
+    ],
+    "race_reports": 4,
+    "package_final": {
+      "Time": "2026-10-17T12:46:31.207864542Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 87.08
+    }
+  },
+  "initial_race_diagnosis": "Only old Warmind direct-input reset fixture missed production activity.mu ownership; newly added DarkWithin tests had no race reports. This run is failed, not claimed passed.",
+  "fixture_correction": {
+    "path": "v2/internal/bap/earth_moon_darkness_test.go",
+    "sha256": "15e3a0b5ea76a2b61175273babe4201297771b05510dd4e9b1c5f7acf55d8e25",
+    "change": "Hold activity event mutex through original direct input/drain assertions; cancel deadline under same lock before release. No assertion removed.",
+    "production_contract": "story_generation.go handleGeneratedStory holds a.mu across a.input and finaldrain; mission_deadline.go declares caller must hold activitylock.",
+    "previous_candidate7_sha256": "43fa4a120f8cdaebdea70f7efba4333fe2fe945464447796e614fc791b21323d"
+  },
+  "corrected_race": {
+    "log_sha256": "26040ef6540c999c75582cc30659caa9c3e0a6e552436e2a4e413eb0ddd5bc63",
+    "test_rows_passed": 49,
+    "failed_tests": [],
+    "race_reports": 0,
+    "package_final": {
+      "Time": "2026-10-17T12:50:44.355174085Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 91.611
+    },
+    "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"Test(DarkWithin|MissionInteractionPure|RespawnRestrictionCapturedQueenStartedBeforeCurrent|LegacyPrivateGhostRequiresFreshCommittedHardwareAfterReset|MissionGroup.*(Owner|Admission|Facade))\" -count=1",
+    "remote_log": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-race-fixed.jsonl"
+  },
+  "native": "No new native acceptance claimed; ordinary pairedrelaunch remains required.",
+  "status": "offline scoped acceptance complete; combined final validation and new native mixed-pair gate verification owned by root"
+}

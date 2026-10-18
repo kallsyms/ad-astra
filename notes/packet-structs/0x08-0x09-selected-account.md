@@ -5,27 +5,45 @@ This note covers only the outer selected-account pair:
 - `0x08` client to server: selected-account request.
 - `0x09` server to client: selected-account row/update response.
 
-The payload envelope is now structural evidence, not just replay convention. Body
-semantics are still represented as named fields only where current Ghidra, Go
-code, or captures split the bytes.
+The current C08 request header is 21 bytes: `UnknownHeader` occupies `+17..+20`,
+and its declared-length native schema body begins at `+21`. C09 retains a
+17-byte header and body at `+17`. Neither envelope has a trailing word. Keep
+body semantics separate from the opaque C08 header.
 
 ## Evidence
 
-- Current Go parser/logging: `internal/bap/replay.go:8043-8065` parses `0x08`,
+- Current codec: `v2/internal/bap/selected_account_envelope.go` validates
+  `len(payload) == 21 + BodyLen`, reads `UnknownHeader` at `[17:21]` and
+  preserves the complete body at `[21:]`.
+- Current native-envelope tests: `v2/internal/bap/selected_account_native_test.go`.
+  Complete paired14c envelopes preserve header2 for the host and header1 for
+  the guest on C19/C20 and ordinary C06/C11/C15 traffic; see the
+  [independent receipt](../../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair14c-independent-review/review.json)
+  and its `envelope-inventory.json`.
+- The bounded native sender review recovers a mutable `state+0x6ba4` bitmask
+  passed to transport vtable slot `+0x18`. It does not recover the exact
+  callback serializer-to-C08-header writer. Bit semantics remain opaque;
+  do not call this a schema selector or use zero/nonzero as authorization.
+
+The following legacy replay references explain the earlier capture comparison.
+Their C08 body/trailer split was four bytes early and is superseded by the
+current codec. Old logged `trailer` values are the last four schema-body bytes.
+
+- Legacy Go parser/logging: `internal/bap/replay.go:8043-8065` parses `0x08`,
   `internal/bap/replay.go:8068-8089` parses `0x09`,
   `internal/bap/replay.go:7829-7887` validates body ranges, and
   `internal/bap/server.go:594-622` extracts encrypted BAP id/context/payload and
   logs selected-account fields.
-- Current server usage: `internal/bap/server.go:59-106` exposes
+- Legacy server usage: `internal/bap/server.go:59-106` exposes
   selected-account replay knobs, `internal/bap/server.go:628-635` routes
   encrypted replay responses, `internal/bap/replay.go:8834-8879` maps request
   `0x08` to response `0x09` without live context rewrite, and
   `internal/bap/replay.go:9007-9150` sends replayed encrypted frames after
   selected-account rewrites.
-- Current synthetic/probe usage: `internal/bap/server.go:2768-2821` can push
+- Legacy synthetic/probe usage: `internal/bap/server.go:2768-2821` can push
   direct `0x09` payloads, and `internal/bap/server.go:4619-4630` builds the
   minimal `0x11`-byte response envelope.
-- Current tests: `internal/bap/server_test.go:6146-6160` asserts the minimal
+- Legacy replay tests: `internal/bap/server_test.go:6146-6160` asserts the minimal
   response envelope; `internal/bap/replay_test.go:3721-4036` asserts token,
   request-span, status-word, and selector-preservation behavior; and
   `internal/bap/replay_test.go:4085-4116` asserts that selected-account response
@@ -44,12 +62,20 @@ code, or captures split the bytes.
   walks the 17-entry response-kind dispatch table at `0x018980e0`, and the
   selected-account kind-name pointer table starts at `0x01898168`.
 
-Ghidra does not currently define a function at `0x0048e93c`. The current packet
-map records static-disassembly corroboration for the response offsets at
+The earlier Ghidra inspection did not define a function at `0x0048e93c`. The
+packet map records static-disassembly corroboration for the response offsets at
 `notes/bap-packet-map.md:179-185`; this note uses that as corroboration only,
 not as a decompiler-backed function citation.
 
-## Current Server State
+## Server paths
+
+The generated server uses the structural envelope codec before selected-account
+admission. `lockDestinationAdmission` binds the request service token and lease
+to its selected core; checkpoint operations additionally qualify current source,
+core/generation and operation lifetime. The opaque header does not replace those
+checks. Scene ownership and entity authority are separate decoded domains.
+
+The following describes the older replay path, not the generated mission model.
 
 The server treats `0x08` as the selected-account request and `0x09` as its
 response name (`internal/bap/server.go:4408-4418`). There is no generic encrypted
@@ -77,10 +103,9 @@ response body from the captured/live request body word
 
 ## Envelope Layouts
 
-All multibyte scalar fields below are big-endian. The request kind is parsed as a
-`u32`; the current helper `capturedSelectedAccountRequestKind` returns
-`payload[12]` because all observed tracked captures use zero high bytes
-(`internal/bap/replay.go:8133-8138`).
+All multibyte scalar fields below are big-endian. Kind is a `u32` at `[9:13]`
+in both directions. The old replay helper read only `payload[12]` because its
+captured small kinds had zero high bytes; use the current full-width codec.
 
 ### Request `0x08`
 
@@ -89,9 +114,9 @@ All multibyte scalar fields below are big-endian. The request kind is parsed as 
 | `0x00` | `8` | `ServiceToken` | `[8]byte` | Go logs `payload[:8]` as `selected_account_token` (`internal/bap/replay.go:8057-8059`), stores first captured `0x08` token from `payload[:8]` (`internal/bap/replay.go:8568-8578`), and rewrites replay responses from captured/live service-token pairs (`internal/bap/replay.go:9393-9452`). |
 | `0x08` | `1` | `Variant` | `uint8` | Go logs `payload[8]` (`internal/bap/replay.go:8057-8060`); all observed captures in the scanned corpus use `1`, but it is modeled as a field. |
 | `0x09` | `4` | `Kind` | `SelectedAccountKind` / `uint32` | Go logs `binary.BigEndian.Uint32(payload[9:13])` (`internal/bap/replay.go:8057-8061`); the string table at Ghidra `0x01898168` names the same numeric kind space. |
-| `0x0d` | `4` | `BodyLen` | `uint32` | Go reads `binary.BigEndian.Uint32(payload[13:17])` for request body validation and logging (`internal/bap/replay.go:7829-7851`, `internal/bap/replay.go:8047-8064`). |
-| `0x11` | `BodyLen` | `Body` | `[]byte` | Go logs body head/tail from `payload[17:17+BodyLen]` (`internal/bap/replay.go:8051-8064`); capture examples match `payload_len == 17 + BodyLen + 4`. |
-| `0x11+BodyLen` | `4` observed | `Trailer` | `[4]byte` | Go logging separates bytes after the declared body as `selected_account_trailer` (`internal/bap/replay.go:8051-8064`); all valid scanned `0x08` captures have a 4-byte trailer. The helper named `capturedSelectedAccountRequestBody` includes this trailer in its returned slice (`internal/bap/replay.go:7829-7840`), so builders should keep it explicit. |
+| `0x0d` | `4` | `BodyLen` | `uint32` | Current codec reads `[13:17]` and requires total length `21 + BodyLen`. |
+| `0x11` | `4` | `UnknownHeader` | `uint32` | Current codec reads `[17:21]`; complete paired14c host/guest envelopes carry 2/1. Complete native meaning remains unresolved. |
+| `0x15` | `BodyLen` | `Body` | `[]byte` | Current codec reads `[21:]`; this is the complete declared-length native schema body. No trailing envelope field exists. |
 
 ### Response `0x09`
 
@@ -101,209 +126,31 @@ All multibyte scalar fields below are big-endian. The request kind is parsed as 
 | `0x01` | `8` | `ServiceToken` | `[8]byte` | Go logs `payload[1:9]` and rewrites it (`internal/bap/replay.go:8068-8088`, `internal/bap/replay.go:9404-9414`); token rewrite tests assert this offset (`internal/bap/replay_test.go:3721-3759`). |
 | `0x09` | `4` | `RowKind` | `SelectedAccountResponseKind` / `uint32` | Go logs `binary.BigEndian.Uint32(payload[9:13])` (`internal/bap/replay.go:8068-8088`); Ghidra `0x00272ca4` compares this kind against table `0x018980e0` and dispatches to a row handler. |
 | `0x0d` | `4` | `BodyLen` | `uint32` | Go reads `binary.BigEndian.Uint32(payload[13:17])` before slicing the body (`internal/bap/replay.go:7860-7887`, `internal/bap/replay.go:8068-8088`). |
-| `0x11` | `BodyLen` | `Body` | `[]byte` | Go slices `payload[17:17+BodyLen]` (`internal/bap/replay.go:7860-7887`); Ghidra `0x00272ca4` passes body pointer/length parameters into the handler selected from `0x018980e0`. No response trailer is modeled by current code or captures. |
+| `0x11` | `BodyLen` | `Body` | `[]byte` | Go slices `payload[17:17+BodyLen]` (`internal/bap/replay.go:7860-7887`); Ghidra `0x00272ca4` passes body pointer/length parameters into the handler selected from `0x018980e0`. C09 has no trailing envelope field. |
 
-## Go Skeleton
+## Go representation
 
-These types are intentionally structural. They preserve body bytes until a
-specific row/request body has enough field evidence.
+Use the maintained codec rather than rebuilding its offsets from replay logs:
 
 ```go
-package bap
-
-import "encoding/binary"
-
-type SelectedAccountKind uint32
-
-const DefaultSelectedAccountVariant uint8 = 1
-
-const (
-	SAEntitySlotsAllocated                         SelectedAccountKind = 0x00
-	SAGlobalActivityState                          SelectedAccountKind = 0x01
-	SAWorldGlobalsState                            SelectedAccountKind = 0x02
-	SAJoinRequest                                  SelectedAccountKind = 0x03
-	SAJoinResult                                   SelectedAccountKind = 0x04
-	SASensorAuthUpdate                             SelectedAccountKind = 0x05
-	SASensorSenseUpdate                            SelectedAccountKind = 0x06
-	SASensorMessage                                SelectedAccountKind = 0x07
-	SARequestActivityHost                          SelectedAccountKind = 0x08
-	SAStartActivityHost                            SelectedAccountKind = 0x09
-	SAStartActivityHostResponse                    SelectedAccountKind = 0x0a
-	SAReplicateMembership                          SelectedAccountKind = 0x0b
-	SARequestPeerReservation                       SelectedAccountKind = 0x0c
-	SAReleasePeerReservation                       SelectedAccountKind = 0x0d
-	SAPeerLeaveRequest                             SelectedAccountKind = 0x0e
-	SAActivityClientKeepaliveRequest               SelectedAccountKind = 0x0f
-	SAActivityClientKeepaliveResponse              SelectedAccountKind = 0x10
-	SAActivityClientRequestStateRefresh            SelectedAccountKind = 0x11
-	SAIncident                                     SelectedAccountKind = 0x12
-	SAAllocateEntityIndices                        SelectedAccountKind = 0x13
-	SAFreeEntityIndices                            SelectedAccountKind = 0x14
-	SAClientAuthoritativeDataUpdate                SelectedAccountKind = 0x15
-	SAClientIdentityUpdate                         SelectedAccountKind = 0x16
-	SAClaimAuthorityOverAbandonedEntitySlots       SelectedAccountKind = 0x17
-	SAPurgeAbandonedEntitySlots                    SelectedAccountKind = 0x18
-	SAAbandonEntitySlots                           SelectedAccountKind = 0x19
-	SARequestPurgeEntitySlots                      SelectedAccountKind = 0x1a
-	SAResetEntitySlotAuthorityMask                 SelectedAccountKind = 0x1b
-	SAResetEntitySlotAuthorityMaskAcknowledgement  SelectedAccountKind = 0x1c
-	SAQueryEntitySlotAuthorityMask                 SelectedAccountKind = 0x1d
-	SAQueryEntitySlotAuthorityMaskPerBubbleResult  SelectedAccountKind = 0x1e
-	SAQueryEntitySlotAuthorityMaskResult           SelectedAccountKind = 0x1f
-	SAAbdicateAuthority                            SelectedAccountKind = 0x20
-	SAProcessDebugCommand                          SelectedAccountKind = 0x21
-	SADebugRequestMigration                         SelectedAccountKind = 0x22
-	SAConnectivityFailure                          SelectedAccountKind = 0x23
-	SAMembershipAcknowledgement                    SelectedAccountKind = 0x24
-	SASendClientHeartbeat                          SelectedAccountKind = 0x25
-	SAScriptState                                  SelectedAccountKind = 0x26
-	SAScriptEvent                                  SelectedAccountKind = 0x27
-	SARequestScriptUpdates                         SelectedAccountKind = 0x28
-	SABugClaw                                      SelectedAccountKind = 0x29
-	SAAdvanceReplicationEpoch                      SelectedAccountKind = 0x2a
-	SAReservationsFailed                           SelectedAccountKind = 0x2b
-	SAReportLagSwitch                              SelectedAccountKind = 0x2c
-	SAConnectionQualityReport                      SelectedAccountKind = 0x2d
-	SASpeculativeMigration                         SelectedAccountKind = 0x2e
-	SAHighWater                                    SelectedAccountKind = 0x2f
-	SARefreshInspirations                          SelectedAccountKind = 0x30
-)
-
-type SelectedAccountResponseKind = SelectedAccountKind
-
-type SelectedAccountResponseDispatchInfo struct {
-	Name        string
-	HandlerAddr uint32
-	Observed    bool
-}
-
-var SelectedAccountResponseDispatch = map[SelectedAccountResponseKind]SelectedAccountResponseDispatchInfo{
-	SAEntitySlotsAllocated:                   {Name: "entity_slots_allocated", HandlerAddr: 0x00e2e31c, Observed: true},
-	SAGlobalActivityState:                    {Name: "global_activity_state", HandlerAddr: 0x00e2e54c, Observed: true},
-	SAWorldGlobalsState:                      {Name: "world_globals_state", HandlerAddr: 0x00e2e6f4, Observed: true},
-	SAJoinResult:                             {Name: "join_result", HandlerAddr: 0x00e2e864, Observed: true},
-	SASensorAuthUpdate:                       {Name: "sensor_auth_update", HandlerAddr: 0x00276300, Observed: true},
-	SASensorMessage:                          {Name: "sensor_message", HandlerAddr: 0x00271360, Observed: false},
-	SAStartActivityHostResponse:              {Name: "start_activity_host_response", HandlerAddr: 0x00e2e9ac, Observed: false},
-	SAReplicateMembership:                    {Name: "replicate_membership", HandlerAddr: 0x00271618, Observed: true},
-	SAIncident:                               {Name: "incident", HandlerAddr: 0x00e2e9ec, Observed: true},
-	SAClaimAuthorityOverAbandonedEntitySlots: {Name: "claim_authority_over_abandoned_entity_slots", HandlerAddr: 0x00e2eb90, Observed: true},
-	SAPurgeAbandonedEntitySlots:              {Name: "purge_abandoned_entity_slots", HandlerAddr: 0x00e2eda0, Observed: true},
-	SAResetEntitySlotAuthorityMask:           {Name: "reset_entity_slot_authority_mask", HandlerAddr: 0x00e2efa8, Observed: true},
-	SAQueryEntitySlotAuthorityMask:           {Name: "query_entity_slot_authority_mask", HandlerAddr: 0x00e2f0ec, Observed: true},
-	SAScriptState:                            {Name: "script_state", HandlerAddr: 0x00276390, Observed: false},
-	SAScriptEvent:                            {Name: "script_event", HandlerAddr: 0x00e2f230, Observed: false},
-	SAAdvanceReplicationEpoch:                {Name: "advance_replication_epoch", HandlerAddr: 0x00e2f390, Observed: true},
-	SAReservationsFailed:                     {Name: "reservations_failed", HandlerAddr: 0x00e2f52c, Observed: false},
-}
-
-type SelectedAccountRequest struct {
-	ServiceToken [8]byte
-	Variant      uint8
-	Kind         SelectedAccountKind
-	Body         []byte
-	Trailer      [4]byte
-}
-
-func NewSelectedAccountRequest(token [8]byte, kind SelectedAccountKind, body []byte, trailer [4]byte) SelectedAccountRequest {
-	return SelectedAccountRequest{
-		ServiceToken: token,
-		Variant:      DefaultSelectedAccountVariant,
-		Kind:         kind,
-		Body:         append([]byte(nil), body...),
-		Trailer:      trailer,
-	}
-}
-
-func (r SelectedAccountRequest) Marshal() []byte {
-	out := make([]byte, 17+len(r.Body)+4)
-	copy(out[0:8], r.ServiceToken[:])
-	out[8] = r.Variant
-	binary.BigEndian.PutUint32(out[9:13], uint32(r.Kind))
-	binary.BigEndian.PutUint32(out[13:17], uint32(len(r.Body)))
-	copy(out[17:], r.Body)
-	copy(out[17+len(r.Body):], r.Trailer[:])
-	return out
-}
-
-type SelectedAccountResponse struct {
-	Variant      uint8
-	ServiceToken [8]byte
-	RowKind      SelectedAccountResponseKind
-	Body         []byte
-}
-
-func NewSelectedAccountResponse(token [8]byte, kind SelectedAccountResponseKind, body []byte) SelectedAccountResponse {
-	return SelectedAccountResponse{
-		Variant:      DefaultSelectedAccountVariant,
-		ServiceToken: token,
-		RowKind:      kind,
-		Body:         append([]byte(nil), body...),
-	}
-}
-
-func (r SelectedAccountResponse) Marshal() []byte {
-	out := make([]byte, 17+len(r.Body))
-	out[0] = r.Variant
-	copy(out[1:9], r.ServiceToken[:])
-	binary.BigEndian.PutUint32(out[9:13], uint32(r.RowKind))
-	binary.BigEndian.PutUint32(out[13:17], uint32(len(r.Body)))
-	copy(out[17:], r.Body)
-	return out
-}
-
-type SelectedAccountOpaqueBody []byte
-
-type SelectedAccountSetup03 struct {
-	OpaquePrefix         []byte
-	UnkBody04           [4]byte
-	UnkBody0B           [5]byte
-	AccountIdentityAt10 [8]byte
-	UnkBody18           [8]byte
-	UnkBody30           [8]byte
-	UnkBodyD1           [9]byte
-	UnkBodyE0           [8]byte
-	OpaqueBody          []byte
-}
-
-type SelectedAccountTerminal0E struct {
-	Unk00    uint32
-	Unk04    uint32
-	Unk08    uint32
-	Selector uint32
-	TailKey   [8]byte
-}
-
-type SelectedAccountStatus05Body struct {
-	SelectorOrStatus uint32
-	OpaqueTail       []byte
+type SelectedAccountEnvelope struct {
+    ServiceToken  [8]byte
+    Variant       byte
+    Kind          SelectedAccountKind
+    UnknownHeader uint32
+    Body          []byte
 }
 ```
 
-Field basis for these body structs:
+`SelectedAccountRequest` aliases this type. `Marshal` writes the word at `[17:21]`
+and copies `Body` to `[21:]`; `ParseSelectedAccountEnvelope` checks the declared
+length and reverses that layout. `SelectedAccountResponse` remains the separate
+17-byte C09 envelope. Its body begins at `[17:]` and contains no request header.
 
-- `SelectedAccountSetup03` uses only spans that current replay code names or
-  mirrors: body `+0x04`, `+0x0b`, `+0x18`, `+0x30`, and `+0xd1` are live mirror
-  spans (`internal/bap/replay.go:9926-9936`); body `+0x10` is an account identity
-  extraction span (`internal/bap/replay.go:8476-8489`) and an optional zero/live
-  identity rewrite span (`internal/bap/replay.go:9937-9949`); body `+0x18`,
-  `+0x30`, and `+0xd1` also feed derived `0x05`/`0x0b` response rewrites
-  (`internal/bap/replay.go:9696-9758`). The aggregate scan observed kind `0x03`
-  only as `body_len=238`, `payload_len=259`, `trailer=00000000`.
-  Venus launch comparison corrects one earlier interpretation: setup field
-  `E0[2:8]` is the console MAC address, not a peer/session identity. Hardware
-  contains its physical console MAC there while RPCS3 reports zeros. Preserve
-  the live field when projecting a captured join; copying the hardware value
-  would make the response describe a foreign console.
-- `SelectedAccountTerminal0E` reflects the 20-byte body family listed in
-  `notes/bap-packet-map.md:59-82` and in the aggregate scan. Current replay
-  keeps terminal bytes strict beyond the service token
-  (`internal/bap/replay.go:7799-7817`), so these five big-endian slots should be
-  represented rather than collapsed into a magic byte string.
-- `SelectedAccountStatus05Body.SelectorOrStatus` is the first body word that
-  current server code may rewrite for `0x30` status handling
-  (`internal/bap/replay.go:9498-9539`) and that tests assert must not be broadly
-  overwritten by request-span token rewrite (`internal/bap/replay_test.go:3920-3967`).
+Typed request bodies live separately in `selected_account_join.go`,
+`world_authority.go`, `entity_authority.go` and the sensor codecs. Old replay
+setup spans, selector-plus-tail scaffolds and terminal-body offsets were based
+on the erroneous body boundary; do not copy them as current native layouts.
 
 ## Kind Names
 
@@ -389,7 +236,7 @@ selected-account/account state.
 | `0x00` | `entity_slots_allocated` | `0x00e2e31c` | Observed | Ghidra decompile decodes with descriptor `PTR_DAT_018dede4`, then ORs exactly `0x180` words into account state. The `0x600`-byte result is structurally three `0x200`-byte/4096-bit masks; individual mask roles remain unknown. |
 | `0x01` | `global_activity_state` | `0x00e2e54c` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee18`, calls the activity-client bridge at `0x0012f3a8`/vtable slot `+0x1ac`, and sets flag `0x40`. |
 | `0x02` | `world_globals_state` | `0x00e2e6f4` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee1c`, calls the adjacent activity-client bridge at `0x0012f3e8`/vtable slot `+0x1b0`, and sets flag `0x80`. |
-| `0x04` | `join_result` | `0x00e2e864` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedd8` into a 424-byte object, then `0x00270e4c` correlates the join, persists a host/session snapshot, updates fireteam/current/target-group session telemetry, and calls activity-client slot `+0x1b4`. Every checked 398-byte success body is an exact 234-byte echo of join-request body `[4:238]`, a zero result word, and a 160-byte server-added tail. See below and `notes/client-world-architecture-static-re.md`. |
+| `0x04` | `join_result` | `0x00e2e864` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedd8` into a 424-byte object, then `0x00270e4c` correlates the join, persists a host/session snapshot, updates fireteam/current/target-group session telemetry, and calls activity-client slot `+0x1b4`. Every checked 398-byte success body is an exact 234-byte echo of join-request body `[0:234]`, a zero result word, and a 160-byte server-added tail. See below and `notes/client-world-architecture-static-re.md`. |
 | `0x05` | `sensor_auth_update` | `0x00276300` | Observed | The selected-account layer forwards the raw body pointer and length through activity-client bridge `0x0012f264`/slot `+0x198`. On bridge failure it sets state flag `0x0200`. Server tests show first body word is branch/status material, not a global token rewrite target. |
 | `0x07` | `sensor_message` | `0x00271360` | Dispatch table only | Dispatch table target; not observed as a `0x09` row in the 21-file scan. |
 | `0x0a` | `start_activity_host_response` | `0x00e2e9ac` | Dispatch table only | Dispatch table target; not observed as a `0x09` row in the 21-file scan. |
@@ -421,16 +268,20 @@ join pairs in `20260728-122404`:
 request body length = 238
 result body length  = 398
 
-result[0:234]   == request[4:238]  // byte-exact in every checked pair
+result[0:234]   == request[0:234]  // request schema body starts at C08 +21
 result[234:238] == 00 00 00 00     // success/result word
 result[238:398]  = server-added 160-byte tail
 ```
 
-A conservative wire structure is therefore:
+The seven pairs were rechecked with the current C08 body offset21: June8
+request/result frames269/270 and July28 pairs829/830,13812/13813,13939/13941,
+14192/14193,18873/18874,20660/20661. The earlier `[4:238]` description used
+the old parser-relative request view. A conservative structure for these
+398-byte results is therefore:
 
 ```go
 type JoinResult398 struct {
-    EchoedRequestWithoutLeadingWord [234]byte
+    EchoedRequestPrefix             [234]byte
     ResultCode                      uint32
     HostSessionTail                 [160]byte
 }
@@ -465,42 +316,9 @@ The June 8 no-peer gold capture observes response row kinds `0x00`, `0x01`,
 `0x00`, `0x01`, `0x02`, `0x04`, `0x05`, `0x0b`, `0x12`, `0x18`, `0x1b`, `0x1d`,
 and `0x2a`.
 
-Current v2 status: selected-account row kinds with large or still-opaque body
-schemas stay fixture-backed. `v2/internal/bap/fixtures.go` tracks the guarded
-set `0x00`, `0x01`, `0x02`, `0x04`, `0x05`, `0x12`, `0x17`, `0x18`, `0x25`,
-`0x26`, and `0x27`; `v2/internal/bap/fixtures_test.go` verifies the active
-`tower-solo-gold` fixture rows for the observed subset are loaded from capture.
-The only synthetic selected-account fallback in v2 is a six-byte minimal
-row-kind `0x05` status, not a large opaque row. Fixture resolution is also
-kind-strict: tests reject broad cross-kind fixture consumption, leaving only
-same-kind ordinal shifts and content-keyed kind `0x06` family matches.
-`v2/internal/bap/packets.go` now also has capture-tested request and response
-constructors plus body helpers for fixed 4-byte scalar request bodies such as
-`0x30`, the 20-byte `0x0e` peer-leave terminal body, and row-kind `0x05`
-status bodies with the first word split as selector/status material. It also
-models the fixed 238-byte setup `0x03` request body with named rewrite spans at
-`+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`, and the
-heterogeneous `0x15` client-authoritative body as selector-plus-tail when at
-least four bytes are present. The v2 setup rewrite code now validates and reads
-setup fields through that typed parser before applying the existing
-capture-backed span replacement. Common small selected-account control bodies
-are also typed in v2: one-byte `0x0f` keepalive, eight-byte `0x11` state
-refresh, u32 `0x13` and `0x24` bodies, u32-pair `0x23` connectivity reports,
-the June 9 40-byte `0x16` client-identity update shape split into a leading
-word, selected key, account material, character key, and tail word, and the
-large `0x25` heartbeat body with known dynamic counter spans at body offsets
-`8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`. Kind `0x06`
-`sensor_sense_update` is now represented by a conservative opaque-preserving
-body helper that names only the first word plus body length/prefix/tail access;
-the existing narrow content-family fixture matchers route through that helper.
-v2 heartbeat fixture dispatch now requires the content-normalized heartbeat body
-match plus trailer equality, so the responding heartbeat bursts are no longer
-selected by kind/ordinal alone.
-v2 BAP JSONL traces now also include selected-account resolution
-`state_event` rows with the request kind, ordinal, body length, trailer, fixture
-candidates, response row shapes, and final decision (`fixture_burst`,
-`minimal_status`, `late_poll_minimal_status`, or `silent`). These rows are
-diagnostic only and do not change the wire stream.
+Current generated admission and control use the typed envelope and body codecs.
+The older fixture resolution logs and replay rewriting discussed below remain
+historical diagnostics; they do not define current request body boundaries.
 
 ### World-loading replay debt inside response bursts
 
@@ -657,7 +475,7 @@ primary activity BAP socket and later reported main `0xab` `NO CONNECTION` for
 `127.0.0.1:30001`. The cause was not graphics: v2 stayed silent on a late
 selected-account world-state neighborhood where gold sends
 `0x05/63 + 0x0b/1691`. Smoke55's live branch used `c0a00161124a` as a 57-byte
-body with trailer `0000000c`; gold's sibling request at the response-bearing
+body with schema tail `0000000c`; gold's sibling request at the response-bearing
 point is `c0a001e1124a` with the same length/trailer. v2 now has a guarded
 `c0a00161124a` sibling matcher for exact observed scalar variants `0x20`,
 `0x24`, and `0x28`, and tests verify it maps only to
@@ -693,6 +511,12 @@ that arbitrary selected-account polls should receive minimal statuses.
 
 ## Observed Request Kinds
 
+The counts and length families below are the historical 21-file scan. Its
+reported `trailer` is a schema-body tail, not an envelope field. Any quoted
+legacy body offsets include the four-byte header and must be re-derived with
+the current codec before implementation. Later typed decoders supersede the
+old selector-first and opaque-body interpretations.
+
 Aggregate scan over 21 decrypted BAP JSONLs observes exactly these request
 kinds:
 
@@ -704,29 +528,29 @@ kinds:
 
 | Kind | Name | Count | Shape notes and grounded length families |
 | ---: | --- | ---: | --- |
-| `0x03` | `join_request` | `23` | Only `body_len=238`, `payload_len=259`, `trailer=00000000`. Body has field evidence at `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0` from current rewrite/identity code. |
-| `0x06` | `sensor_sense_update` | `2004` | Highly varied content-keyed body. Common families include `16/37` trailers `00000200`, `00000300`, `00000280`, `00000700`, `00000800`, plus `43/64` trailer `00000010`. Tests show same-length bodies with different content must stay distinct, while token-only drift is ignored (`internal/bap/replay_test.go:11116-11160`). Large no-peer variants near `950/951` bytes match after stable prefix checks (`internal/bap/replay_test.go:11162-11186`). |
-| `0x0d` | `release_peer_reservation` | `1` | `body_len=16`, `payload_len=37`, trailer `d13c0000`. Opaque 16-byte body. |
-| `0x0e` | `peer_leave_request` | `13` | Always `body_len=20`, `payload_len=41`. Observed trailers: `141c102a`, `03cfbb27`, `37cfafb9`. Current replay treats it as terminal and compares all bytes after offset `0x08` strictly except service-token drift. |
-| `0x0f` | `activity_client_keepalive_request` | `386` | Always `body_len=1`, `payload_len=22`; common trailers `00000000`, `00000300`, `00002900`, `00019900`, `00002000`, `00000100`. One-byte body is opaque. |
-| `0x11` | `activity_client_request_state_refresh` | `67` | Always `body_len=8`, `payload_len=29`; common trailers `80000003`, `7fffffff`, `8000000e`, `8000000d`, `8000000c`. Body should be represented as an opaque 8-byte scalar until semantics are split. |
-| `0x12` | `incident` | `239` | Many interaction/state forms. Common families: `53/74` trailer `8e4ee280`, `57/78` trailer `00000000`, `203/224`, `83/104`, `214/235`, and `57/78` trailer `d6cccd00`. Packet-map interaction evidence ties 83- and 57-byte bodies to postmaster/vault interactions (`notes/bap-packet-map.md:215-233`). |
-| `0x13` | `allocate_entity_indices` | `19` | Always `body_len=4`, `payload_len=25`, trailer `800000fb`; body is a single big-endian word. |
-| `0x15` | `client_authoritative_data_update` | `254` | Heterogeneous. Common families: `22/43` trailer `fffea120`, `2/23` trailer `0000a1a0`, `13/34` trailers `30c40560` and `00c40940`, `2/23` trailer `0000a160`, `171/192` trailer `a8000000`. Current matching treats the first body word as a selector when present and preserves it (`internal/bap/replay.go:7698-7797`, `internal/bap/replay_test.go:3969-4007`). |
-| `0x16` | `client_identity_update` | `10` | Always `body_len=40`, `payload_len=61`; observed trailers include `bd6f1427`, `21574b9d`, `fe258bae`, `7cb54540`, `4745d6a1`, `2db4ec49`, `0e422d81`, and `44c4b76c`. June 9 line 328 shows `u32` zero at body `+0x00`, an 8-byte selected-account/resource key at body `+0x04`, account root material, and a character key. Packet-map notes classify this as normal branch state rather than a direct-response failure (`notes/bap-packet-map.md:93-108`). |
-| `0x19` | `abandon_entity_slots` | `15` | Always `body_len=1538`, `payload_len=1559`, trailer `00000080`; member of the three-4096-bit-mask authority family with small selector/metadata overhead, whose exact layout remains opaque. |
-| `0x1a` | `request_purge_entity_slots` | `12` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; member of the three-4096-bit-mask authority family with small selector/metadata overhead, whose exact layout remains opaque. |
-| `0x1c` | `reset_entity_slot_authority_mask_acknowledgement` | `2` | `body_len=4`, `payload_len=25`; trailers `80000001` and `80000016`. Body is a single big-endian word. |
-| `0x1e` | `query_entity_slot_authority_mask_per_bubble_response` | `4` | Always `body_len=1541`, `payload_len=1562`, trailer `00000000`; three-mask authority-family body plus bubble/query metadata, with exact field boundaries still opaque. |
-| `0x1f` | `query_entity_slot_authority_mask_response` | `2` | Always `body_len=1540`, `payload_len=1561`, trailer `00000000`; three-mask authority-family body plus query metadata, with exact field boundaries still opaque. |
-| `0x20` | `abdicate_authority` | `22` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; three-mask authority-family body plus small metadata, with exact field boundaries still opaque. |
-| `0x23` | `connectivity_failure` | `40` | Always `body_len=8`, `payload_len=29`; trailers `94270000`, `022f0000`, `64790000`, `c97e0000`, `36cd0000`, `43a30000`. Body is an 8-byte opaque scalar pair. |
-| `0x24` | `membership_acknowledgement` | `201` | Always `body_len=4`, `payload_len=25`; many small numeric trailers including `00000004` through `0000000a` families. Body is a single big-endian word and the final four-byte trailer participates in content-keyed replay matching. Run429 reached live trailer `8` at captured responding trailer `7`; normal replay skipped to a later no-response trailer-`8` exchange. Run430 admitted only exact capture frame `38034` for `7 -> 8` and emitted its `0x01/0x02/0x0b` burst. Capture then had `24(seq8),11,24(seq9),15(body33)` while live split the update as `11,15(body22),24(seq9),15(body12)`. Run431's exact staged adapter consumed only that split form, released the associated five-row burst, and received live sequence 10 144 ms later. This is not evidence for arbitrary trailer normalization. |
-| `0x25` | `send_client_heartbeat` | `127` | Usually `body_len=1311`, `payload_len=1332`, trailer `011c9dc5`; additional 1311-byte trailers and larger bodies such as `3285/3306`. Current matcher preserves body word0/word1, ignores selected counter-like spans at body offsets `8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`, and keeps the trailer in the match (`internal/bap/replay.go:7590-7638`, `internal/bap/replay_test.go:4187-4216`). |
-| `0x2c` | `report_lag_switch` | `3` | Always `body_len=33`, `payload_len=54`; trailers `00000c00` and `00001f68`. Body starts with a selector-like word, then opaque bytes. |
-| `0x2d` | `connection_quality_report` | `10` | Body families `77/98` trailers `fffffff8`, `00000330`, `00000318`; `45/66` trailers `4ccccd00`, `80000000`, `aaaaab00`; and `93/114` trailer `00000530`. Keep as opaque body with explicit trailer. |
-| `0x2f` | `high_water` | `14` | Always `body_len=36`, `payload_len=57`; trailers `004ff000` and `0032e800`. Current replay treats `0x2f` as a continuation boundary in selected-account matching (`notes/bap-packet-map.md:142-149`). |
-| `0x30` | `refresh_inspirations` | `23` | Always `body_len=4`, `payload_len=25`, trailer `80000000`. Body is a single big-endian word. Current server can map this request body word onto the first word of a row kind `0x05` response body (`internal/bap/replay.go:9498-9539`). |
+| `0x03` | `join_request` | `23` | Only `body_len=238`, `payload_len=259`, `schema_tail=00000000`. Body has field evidence at `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0` from current rewrite/identity code. |
+| `0x06` | `sensor_sense_update` | `2004` | Highly varied content-keyed body. Common families include `16/37` schema tails `00000200`, `00000300`, `00000280`, `00000700`, `00000800`, plus `43/64` schema tail `00000010`. Tests show same-length bodies with different content must stay distinct, while token-only drift is ignored (`internal/bap/replay_test.go:11116-11160`). Large no-peer variants near `950/951` bytes match after stable prefix checks (`internal/bap/replay_test.go:11162-11186`). |
+| `0x0d` | `release_peer_reservation` | `1` | `body_len=16`, `payload_len=37`, schema tail `d13c0000`. Opaque 16-byte body. |
+| `0x0e` | `peer_leave_request` | `13` | Always `body_len=20`, `payload_len=41`. Observed schema tails: `141c102a`, `03cfbb27`, `37cfafb9`. Current replay treats it as terminal and compares all bytes after offset `0x08` strictly except service-token drift. |
+| `0x0f` | `activity_client_keepalive_request` | `386` | Always `body_len=1`, `payload_len=22`; common schema tails `00000000`, `00000300`, `00002900`, `00019900`, `00002000`, `00000100`. One-byte body is opaque. |
+| `0x11` | `activity_client_request_state_refresh` | `67` | Always `body_len=8`, `payload_len=29`; common schema tails `80000003`, `7fffffff`, `8000000e`, `8000000d`, `8000000c`. Body should be represented as an opaque 8-byte scalar until semantics are split. |
+| `0x12` | `incident` | `239` | Many interaction/state forms. Common families: `53/74` schema tail `8e4ee280`, `57/78` schema tail `00000000`, `203/224`, `83/104`, `214/235`, and `57/78` schema tail `d6cccd00`. Packet-map interaction evidence ties 83- and 57-byte bodies to postmaster/vault interactions (`notes/bap-packet-map.md:215-233`). |
+| `0x13` | `allocate_entity_indices` | `19` | Always `body_len=4`, `payload_len=25`; `800000fb` is the entire sign-biased allocation-count schema body, not the envelope header. |
+| `0x15` | `client_authoritative_data_update` | `254` | Heterogeneous. Common families: `22/43` schema tail `fffea120`, `2/23` schema tail `0000a1a0`, `13/34` schema tails `30c40560` and `00c40940`, `2/23` schema tail `0000a160`, `171/192` schema tail `a8000000`. The old matcher treated the pre-body word as a selector; the current body is typed world-authority schema `80800c56`, separate from `UnknownHeader`. |
+| `0x16` | `client_identity_update` | `10` | Always `body_len=40`, `payload_len=61`; observed schema tails include `bd6f1427`, `21574b9d`, `fe258bae`, `7cb54540`, `4745d6a1`, `2db4ec49`, `0e422d81`, and `44c4b76c`. June 9 line 328 shows `u32` zero at body `+0x00`, an 8-byte selected-account/resource key at body `+0x04`, account root material, and a character key. Packet-map notes classify this as normal branch state rather than a direct-response failure (`notes/bap-packet-map.md:93-108`). |
+| `0x19` | `abandon_entity_slots` | `15` | Always `body_len=1538`, `payload_len=1559`, schema tail `00000080`; typed body: source-map slot byte, 1536-byte entity mask, three-bit biased enum and padding. |
+| `0x1a` | `request_purge_entity_slots` | `12` | Always `body_len=1537`, `payload_len=1558`; typed body: three-bit kind, 1536-byte entity mask and padding. |
+| `0x1c` | `reset_entity_slot_authority_mask_acknowledgement` | `2` | `body_len=4`, `payload_len=25`; schema tails `80000001` and `80000016`. Body is a single big-endian word. |
+| `0x1e` | `query_entity_slot_authority_mask_per_bubble_response` | `4` | Always `body_len=1541`, `payload_len=1562`, schema tail `00000000`; three-mask authority-family body plus bubble/query metadata, with exact field boundaries still opaque. |
+| `0x1f` | `query_entity_slot_authority_mask_response` | `2` | Always `body_len=1540`, `payload_len=1561`, schema tail `00000000`; three-mask authority-family body plus query metadata, with exact field boundaries still opaque. |
+| `0x20` | `abdicate_authority` | `22` | Always `body_len=1537`, `payload_len=1558`; typed body: source-map slot byte plus 1536-byte entity mask. |
+| `0x23` | `connectivity_failure` | `40` | Always `body_len=8`, `payload_len=29`; schema tails `94270000`, `022f0000`, `64790000`, `c97e0000`, `36cd0000`, `43a30000`. Body is an 8-byte opaque scalar pair. |
+| `0x24` | `membership_acknowledgement` | `201` | Always `body_len=4`, `payload_len=25`; many small numeric schema tails including `00000004` through `0000000a` families. Body is a single big-endian word and the final four-byte schema tail participates in content-keyed replay matching. Run429 reached live schema tail `8` at captured responding schema tail `7`; normal replay skipped to a later no-response trailer-`8` exchange. Run430 admitted only exact capture frame `38034` for `7 -> 8` and emitted its `0x01/0x02/0x0b` burst. Capture then had `24(seq8),11,24(seq9),15(body33)` while live split the update as `11,15(body22),24(seq9),15(body12)`. Run431's exact staged adapter consumed only that split form, released the associated five-row burst, and received live sequence 10 144 ms later. This is not evidence for arbitrary schema tail normalization. |
+| `0x25` | `send_client_heartbeat` | `127` | Usually `body_len=1311`, `payload_len=1332`, schema tail `011c9dc5`; additional 1311-byte schema tails and larger bodies such as `3285/3306`. Current matcher preserves body word0/word1, ignores selected counter-like spans at body offsets `8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`, and keeps the schema tail in the match (`internal/bap/replay.go:7590-7638`, `internal/bap/replay_test.go:4187-4216`). |
+| `0x2c` | `report_lag_switch` | `3` | Always `body_len=33`, `payload_len=54`; schema tails `00000c00` and `00001f68`. The old leading selector-like word is `UnknownHeader`; no body-field meaning follows from it. |
+| `0x2d` | `connection_quality_report` | `10` | Body families `77/98` schema tails `fffffff8`, `00000330`, `00000318`; `45/66` schema tails `4ccccd00`, `80000000`, `aaaaab00`; and `93/114` schema tail `00000530`. Keep as opaque body with complete schema body. |
+| `0x2f` | `high_water` | `14` | Always `body_len=36`, `payload_len=57`; schema tails `004ff000` and `0032e800`. Current replay treats `0x2f` as a continuation boundary in selected-account matching (`notes/bap-packet-map.md:142-149`). |
+| `0x30` | `refresh_inspirations` | `23` | Always `body_len=4`, `payload_len=25`, schema tail `80000000`. Body is a single big-endian word. Current server can map this request body word onto the first word of a row kind `0x05` response body (`internal/bap/replay.go:9498-9539`). |
 
 Per requested captures:
 
@@ -738,54 +562,21 @@ Per requested captures:
   `0x16`, `0x1c`, `0x1e`, `0x1f`, `0x23`, `0x24`, `0x25`, `0x2d`,
   `0x2f`, `0x30`.
 
-## Structification Stance
+## Implementation boundaries
 
-The outer request and response envelopes should be concrete structs now. Request
-body builders should be per kind and preserve `Trailer` explicitly. Response
-builders should be per row kind and keep the dispatch-table row kind in the
-envelope, with row bodies represented as `OpaqueBody` unless a field is grounded
-above.
+Preserve the opaque `UnknownHeader` in the concrete request envelope and parse
+native bodies per kind. Do not move that word into a body, synthesize a trailing
+field, or use it as source-map/simulator permission. A nonzero header is normal
+in the actual paired traffic.
 
-The highest-value concrete body splits currently supported by evidence are:
+The generated server already uses typed join, world-authority, sensor and entity
+codecs. Source-map slots in C19/C20, C1a claim subsets, current map references,
+authenticated selected-core identity and exact operation lifetime provide their
+own checks. Native sender `+6ba4` is a mutable per-index bitmask, but the bounded
+review has not recovered its narrower semantics or the final transport writer;
+keep those limits explicit when changing a caller's header guard.
 
-- `0x00 entity_slots_allocated` response: exactly three contiguous
-  `0x200`-byte/4096-bit masks. Keep the three members ordinal/opaque until their
-  semantic roles are recovered from the descriptor or a differential trace.
-  Downstream client state is now more bounded: it maintains current, previous,
-  and newly-active 65-bit activity-bubble masks for indices `0..63` plus the
-  domain-wide index `0x40`, then maps 4096-scale entity-slot handles into a
-  1024-record replication pool with parent/root relationships and accumulated
-  change masks. This is consumption-side evidence, not yet a direct ordering
-  for the three wire masks.
-- `0x03 join_request`: fixed 238-byte body with named setup spans at body
-  offsets `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`.
-- `0x04 join_result`: fixed 398-byte success body split into a 234-byte exact
-  echo of join request body `[4:238]`, a `u32` result word, and a 160-byte
-  server-added host/session tail.
-- `0x06 sensor_sense_update`: opaque-preserving request body with only the
-  first word, body length, prefix, and tail operations named; matching must
-  remain content-keyed and branch-sensitive until the inner schema is decoded.
-- `0x0e peer_leave_request`: fixed 20-byte terminal body modeled as five
-  big-endian slots, plus explicit trailer.
-- `0x15 client_authoritative_data_update`: selector-first representation when
-  `body_len >= 4`, with opaque tail and explicit trailer.
-- `0x25 send_client_heartbeat`: selector/counter-aware opaque body with the
-  stable and normalized spans named in code.
-- `0x30 refresh_inspirations`: single `u32` body plus explicit trailer.
-- `0x05 sensor_auth_update` response: first body word is a status/selector word
-  when present; remaining body is opaque and length-family dependent.
-- `0x0b replicate_membership` response: schema delta applied over an exact
-  `0x5038`-byte persistent object with 20×`0x250` and 40×`0xd8` record arrays.
-  Keep unknown inner fields opaque-preserving, but stop describing every wire
-  length as the same flat snapshot.
-
-`NetworkQualitySample24` supplies exact client-side names and quantization for
-six metrics—upstream congestion, active stream count, average latency,
-latency variance, average packet loss, and lowest reported packet loss—but no
-static call path yet proves that request kind `0x2d connection_quality_report`
-uses that exact six-field goal-value codec. Use the names as a differential-RE
-guide, not as a wire parser for `0x2d` yet.
-
-This representation is sufficient to replace large byte concatenations with
-named constructors while preserving every byte in replayed bodies that is not
-yet semantically proven.
+C19 and C20 are independent native producers. The simulator can owe authored
+abdication while a view sends only C19 for eligible held actors, or no C19 when
+none are eligible. A nonSIM view is not evidence of zero held actors. See
+[the independent producer review](../../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair14c-independent-review/README.md).

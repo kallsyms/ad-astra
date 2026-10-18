@@ -195,6 +195,36 @@
     ctx.on("combat.report", function(event) {
         if (!ctx.state.completed && MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.checkpointWipe === true && MissionCommon.isCheckpointWipe(event) && (MissionCommon.checkpointScene(ctx.state, event) === "temple" && ctx.state.phase === "reach-grave" || MissionCommon.checkpointScene(ctx.state, event) === "grave" && ["find-ritual", "kill-witches", "destroy-hive", "investigate-shard"].indexOf(ctx.state.phase) >= 0))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    // A qualified true wipe reconstructs this restricted scene's entry.
+    // Prior scenes, personal statistics and earned movie/scan facts survive.
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        common.retry(ctx.state);
+        if (ctx.state.scene === "grave") {
+            ctx.state.ritualReached = false;
+            ctx.state.witchesCleared = false;
+            ctx.state.hiveCleared = false;
+            ctx.state.wave = 0;
+            ctx.state.clearedActors = {};
+            ctx.state.clearedGroups = {};
+            ctx.state.telthorTerminal = null;
+            ctx.state.telthorDefeated = false;
+        }
+        restore();
+    });
+    ctx.on("player.respawned", function(event) {
+        event = event || {};
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        common.restartObservations(ctx.state);
+        if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

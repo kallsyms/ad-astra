@@ -273,7 +273,8 @@ func TestPublicWorldPopulationRetainsClearedDemandAndOwner(t *testing.T) {
 	for _, test := range []struct {
 		selection DirectorSelection
 		index     int32
-	}{{cosmodromePatrolActivity, 56}, {cosmodromePatrolActivity, 48}, {cosmodromePatrolActivity, 88}, {venusIshtarActivity, 80}} {
+	}{{cosmodromePatrolActivity, 56}, {cosmodromePatrolActivity, 48}, {cosmodromePatrolActivity, 88}, {venusIshtarActivity, 80},
+		{moonPatrolActivity, 16}, {marsPatrolActivity, 112}, {venusPatrolActivity, 120}, {installedStrikeActivities[288].Selection, 152}} {
 		main, s := admittedPublicWorldForTest(t, test.selection)
 		core := s.selectedCore
 		if err := s.claimPublicScene(core, test.index); err != nil {

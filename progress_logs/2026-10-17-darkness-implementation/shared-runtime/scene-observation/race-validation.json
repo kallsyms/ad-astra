@@ -1,0 +1,48 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "./v2/internal/bap",
+    "-run",
+    "^Test(SceneObservation|PartyDeathRequires|PartyReadmission|WorldRespawnSurvivesShared|RespawnRestrictionCapturedQueen|RespawnRestrictionEarlyStarted|RespawnRestrictionScriptedLoad)",
+    "-count=1",
+    "-json"
+  ],
+  "exit_code": 0,
+  "duration_wall_seconds": 84.216,
+  "passed_top_level_tests": [
+    "TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels",
+    "TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath",
+    "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+    "TestRespawnRestrictionCapturedQueenStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedRepeatedSeamlessVisits",
+    "TestRespawnRestrictionEarlyStartedRejectsStaleScopes",
+    "TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedFailedConstructorCannotRearm",
+    "TestSceneObservationConsumesUnchangedParticipantCurrents",
+    "TestSceneObservationWaitsForStartedAndFreshResetEpoch",
+    "TestSceneObservationDispatchFailureDoesNotConsumeOccurrence",
+    "TestSceneObservationMatchingArrivalPreservesEarnedState",
+    "TestSceneObservationSuccessfulDispatchSurvivesFailedDrain",
+    "TestSceneObservationActualReplacementRequiresOwnFreshArrival",
+    "TestSceneObservationDefersDuringCheckpointInterruption"
+  ],
+  "failures": [],
+  "before": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/authored_strike_input.go": "63dd391de969da21193a72fc8f5cf1f2b854c75b8f7d4df47a45655f22cadfa7",
+    "v2/internal/bap/mission_scene_observation.go": "63fb1ab0737943360deb7cf27088139b726dd3dbf72f3e6857013ec7295ee087",
+    "v2/internal/bap/mission_scene_observation_test.go": "821245ae0974c05a8cf3069693390dfe6ded9d25c70d8d03ca0927f1a04e8345",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358"
+  },
+  "after": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/authored_strike_input.go": "63dd391de969da21193a72fc8f5cf1f2b854c75b8f7d4df47a45655f22cadfa7",
+    "v2/internal/bap/mission_scene_observation.go": "63fb1ab0737943360deb7cf27088139b726dd3dbf72f3e6857013ec7295ee087",
+    "v2/internal/bap/mission_scene_observation_test.go": "821245ae0974c05a8cf3069693390dfe6ded9d25c70d8d03ca0927f1a04e8345",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358"
+  },
+  "source_stable": true,
+  "log_sha256": "acd9252e67fc2454111fecc4712f799d9b461d6a3692a9993ca649a2f8466c11"
+}

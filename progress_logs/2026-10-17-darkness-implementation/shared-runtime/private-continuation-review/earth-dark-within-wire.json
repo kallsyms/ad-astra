@@ -1,0 +1,58 @@
+{
+  "format_version": 1,
+  "scope": "Independent read-only review of the stopped candidate2 Dark Within trial; no native control or source changes",
+  "result": "PASS for the observed off, reset, new-load Started, rearm and single qualified retry sequence",
+  "parent_archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+  "trace": {
+    "host": "a3950x",
+    "path": "/home/nickgregory/d1-darkness-earth-moon-20261017/dark-within-entry-reset/traces/decrypted_bap.jsonl",
+    "sha256": "1e9f55f505fa3d574f24fbfe8d8c550439a143bf4f2a3e142ae1de96813dadba",
+    "connection": 1
+  },
+  "independent_decoding": {
+    "server_records": "Maintained tools/analyze_story_sensors.py framing; F34 and F16 field order checked against candidate2 Go authority encoders",
+    "player_records_command": "GOMAXPROCS=4 go -C <exact-candidate2-checktree> run ./v2/cmd/d1-sensor-inspect -input - -conn 1 -variant 12 -history",
+    "client_subset_window_unix": [1792229408, 1792229422],
+    "client_subset_frames": 39,
+    "client_subset_sha256": "61abb50b993532b23ea9260822677e365b401c6e097cb63a81f31e1d56b35512",
+    "decoded_batches": 39,
+    "decode_failures": 0,
+    "full_player_inspector_output_sha256": "4007620a0c48bd34ff435b49a6cd864eadd9109c04402993cb8dbc71b9b46064"
+  },
+  "ordered_evidence": [
+    {"frame": 1200, "time": 1792229409.6746714, "kind": "S05 F34 countdown", "load_epoch": 0, "sequence": 1942, "restricted": true, "timer_running": true},
+    {"frame": 1201, "time": 1792229409.748319, "kind": "C06 F12 player", "load_epoch": 0, "sequence": 5, "ready": true, "started": true, "dead": true},
+    {"frame": 1218, "time": 1792229413.6843905, "kind": "S05 F34 explicit clear", "load_epoch": 0, "sequence": 1982, "restricted": false, "timer_running": false},
+    {"frame": 1219, "time": 1792229413.6870928, "kind": "S0b reset/load publication"},
+    {"frame": 1220, "time": 1792229413.6871424, "kind": "S05 new reset baseline", "load_epoch": 1, "sequence": 1983, "stream_start": true, "restricted": false, "lifetime_phase": 0, "lifetime_map": 8},
+    {"frame": 1244, "time": 1792229414.7530577, "kind": "S05 current initializer", "load_epoch": 1, "sequence": 1992, "stream_start": true, "restricted": false, "lifetime_phase": 0, "lifetime_map": 8},
+    {"frame": 1247, "time": 1792229415.1021907, "kind": "C06 F12 fresh player", "prefix": 514, "load_epoch": 1, "sequence": 1, "content_ordinal": 8, "ready": true, "started": true, "dead": false},
+    {"frame": 1253, "time": 1792229415.656617, "kind": "S05 resumed lifetime", "load_epoch": 1, "sequence": 2001, "restricted": false, "lifetime_phase": 3, "lifetime_map": 8},
+    {"frame": 1266, "time": 1792229418.6642249, "kind": "S05 restriction rearm", "load_epoch": 1, "sequence": 2033, "restricted": true, "timer_running": false, "lifetime_phase": 3, "lifetime_map": 8}
+  ],
+  "persistence_read_back": {
+    "path": "/home/nickgregory/d1-darkness-earth-moon-20261017/dark-within-entry-reset/server/evidence/after-native-reset.sqlite",
+    "sha256": "88ce5fe31ea277dd451f1152af665bace1081e2ec97c5e52f673bda19b532be7",
+    "instance": "dark-within-72c713d028f37d78e1f354dd47668142",
+    "final_revision": 28,
+    "final_phase": "enter_hive",
+    "final_scene_epoch": 4,
+    "final_observation_epoch": 1,
+    "final_pending_commands": 0,
+    "qualified_death_events": 1,
+    "qualified_death_revision": 20,
+    "qualified_death_flags": {"checkpointWipe": true, "solo": true, "teamWipe": false},
+    "checkpoint_retry_events": 1,
+    "checkpoint_retry_revision": 21,
+    "checkpoint_retry_scene": "lunar",
+    "checkpoint_retry_epoch": 4
+  },
+  "findings": [
+    "Explicit B0 clear precedes reset/load publication and both new-epoch Initial baselines",
+    "Actual client F12 Ready and Started are present in the new committed load epoch before Playing and restriction rearm",
+    "No restriction-on record occurs between the explicit clear and frame1266 rearm in the inspected reset window",
+    "The observed current initializer uses epoch1 and Initial/off, rather than replaying the old epoch0 restricted snapshot",
+    "The persisted qualified death produces exactly one retry; subsequent genuine gameplay reaches enter_hive"
+  ],
+  "limits": "This compact join establishes decoded wire order and retained event history. The activity owner retains native probe, screenshots, fresh Ghost gameplay and stopped-process evidence; it is not a paired-fireteam or split-bubble acceptance claim. TCP receipt and whole-write ordering are also supported by the candidate2 lifecycle and the observed native reset, rather than inferred from an outbound trace row alone."
+}

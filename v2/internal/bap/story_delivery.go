@@ -148,6 +148,9 @@ func (owner *storyDeliveryOwner) advanceWrittenSnapshot() {
 // not be repeated after a replacement socket. An active publisher already owns
 // delivery, so this hook never waits for that publisher's activity lock.
 func (s *Session) resumePendingMissionPublications(ctx context.Context) error {
+	if err := s.resumeCheckpointAuxiliaryRequested(ctx); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	a, core, generation := s.activity, s.selectedCore, s.resourceJoinGeneration
 	s.mu.Unlock()

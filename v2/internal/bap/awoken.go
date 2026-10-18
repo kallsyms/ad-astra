@@ -41,6 +41,7 @@ func awokenDefinition() activityDefinition {
 	return activityDefinition{
 		Kind: awokenCatalog, Catalog: awokenCatalog, Destination: "cinematic_queen",
 		StoryProtocol: true, Mission: adapter,
+		RespawnRestriction:       unrestrictedRespawnPolicy(),
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 183, ActivityIdentifier: "act_cinematic_queen_101", BubbleCount: 3,

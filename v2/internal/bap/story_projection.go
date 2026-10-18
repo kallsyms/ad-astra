@@ -185,6 +185,13 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			state = missionPlayerState{player}
 			p.commands.retain(key, state)
 		} else {
+			if wipe, ok := command.State.(HardWipeState); ok && p.commands.core.managedRespawnRestriction() {
+				// Managed Boolean0 belongs to the explicit boundary publisher.
+				// Legacy effects may still own B1/timer fields, but cannot turn
+				// restriction on or off as an accidental whole-record default.
+				published, _ := p.initial[key].(HardWipeState)
+				command.State = wipe.withRespawnRestriction(published.RespawnRestricted)
+			}
 			if command.ActorArguments != nil {
 				command.State, err = p.commands.core.actorNamedArgumentState(key, command.ActorArguments)
 				if err != nil {

@@ -6,6 +6,12 @@ import "fmt"
 // clocks, generations, spawn seeds, statistics and rewards.
 func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 	switch effect {
+	case "encounter.activate/restoration_checkpoint_entry":
+		return legacyEarthCheckpointEntryCommands("restoration")
+	case "encounter.activate/dark_checkpoint_entry":
+		return legacyEarthCheckpointEntryCommands("dark-within")
+	case "encounter.activate/warmind_checkpoint_entry":
+		return legacyEarthCheckpointEntryCommands("warmind")
 	case "activity.player-ready/dark-within":
 		return []storySensorCommand{
 			{Role: 1,
@@ -204,7 +210,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -550,7 +556,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: true,
+				State: HardWipeState{RespawnRestricted: true,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -584,7 +590,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: true,
+				State: HardWipeState{RespawnRestricted: true,
 					Unknown01: false,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -764,6 +770,16 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Family:       12,
 				PlayerTokens: resourcePointer([]uint32{0x243999a0})},
 		}, nil
+	case "encounter.activate/restoration_archon_reinforcements_1", "encounter.activate/restoration_archon_reinforcements_2":
+		return restorationArchonReinforcements()
+	case "encounter.activate/restoration_archon_reinforcements_retire":
+		return restorationArchonRetireReinforcements()
+	case "encounter.activate/restoration_archon_support_retire_4":
+		return restorationArchonRetireSupport("archon_4"), nil
+	case "encounter.activate/restoration_archon_support_retire_6":
+		return restorationArchonRetireSupport("archon_6"), nil
+	case "encounter.activate/restoration_archon_support_retire_8":
+		return restorationArchonRetireSupport("archon_8"), nil
 	case "encounter.activate/restoration_archon_wave":
 		return []storySensorCommand{
 			{Role: 1,
@@ -869,7 +885,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -972,7 +988,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: false,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -1811,7 +1827,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -1895,7 +1911,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: false,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -2468,7 +2484,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: true,
+				State: HardWipeState{RespawnRestricted: true,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -3028,7 +3044,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: true,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,
@@ -3231,7 +3247,7 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
-				State: HardWipeState{Unknown00: false,
+				State: HardWipeState{RespawnRestricted: false,
 					Unknown01: false,
 					Unknown02: 0,
 					Timer: ActivityTimerState{Running: false,

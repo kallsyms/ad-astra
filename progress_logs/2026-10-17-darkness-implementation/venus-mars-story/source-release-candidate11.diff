@@ -1,0 +1,505 @@
+--- a/v2/internal/bap/checkpoint_auxiliary_release.go
++++ b/v2/internal/bap/checkpoint_auxiliary_release.go
+@@ -0,0 +1,123 @@
++package bap
++
++import "context"
++
++// Native Queen10 source3 sends C20 -> C19 -> C0e. The committed entity
++// release retires Current's ordinal before C0e asks to retain the same lease.
++// Keep the strictly admitted pre-release scope, not permission inferred from
++// an already inactive or negative Current. This contains no queued request.
++type checkpointAuxiliarySourceRelease struct {
++	proof         checkpointAuxiliaryReload
++	source        byte
++	occurrence    uint64
++	beforeOwner   bubbleSensorOwner
++	releasedOwner bubbleSensorOwner
++}
++
++// Only unbound managers use this hook. Bound checkpoint control can already
++// hold activity.mu when it enters handlePrivateBubbleLocked; never acquire
++// main/activity locks through that path.
++func (s *Session) prepareCheckpointAuxiliarySourceRelease(ctx context.Context, req SelectedAccountRequest, schema []byte) *checkpointAuxiliarySourceRelease {
++	if req.Kind != 0x20 || req.UnknownHeader != 0 {
++		return nil
++	}
++	mask, err := parseEntityAuthorityMask(schema, false)
++	if err != nil {
++		return nil // The ordinary handler reports malformed controls.
++	}
++	s.mu.Lock()
++	core := s.selectedCore
++	unbound := s.activity == nil && s.restorationSocket == 0
++	var occurrence uint64
++	if core != nil {
++		occurrence = core.PhaseScenes.occurrence
++	}
++	s.mu.Unlock()
++	if !unbound || core == nil {
++		return nil
++	}
++	proof := s.prepareCheckpointAuxiliaryReload(ctx, core)
++	if proof == nil || proof.socket != 0 || mask.SourceMapSlot != byte(proof.current.Index>>3) {
++		return nil
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	wire := s.restorationWire()
++	owner := wire.sensorOwners[mask.SourceMapSlot]
++	if s.selectedCore != core || core.PhaseScenes.occurrence != occurrence ||
++		wire.sensorEpoch != proof.sourceEpoch || wire.current == nil || *wire.current != proof.current ||
++		!owner.enabled || owner.owner == 0 || owner.owner != wire.sensorOwner {
++		return nil
++	}
++	return &checkpointAuxiliarySourceRelease{proof: *proof, source: mask.SourceMapSlot,
++		occurrence: occurrence, beforeOwner: owner}
++}
++
++// The ordinary release handler has completed its whole write and committed
++// the detached entity state before this hook runs. A failed/partial release
++// cannot pin proof. No purge acknowledgement is manufactured here.
++func (s *Session) commitCheckpointAuxiliarySourceRelease(ctx context.Context, release *checkpointAuxiliarySourceRelease) {
++	p := release.proof
++	a := p.activity
++	a.mu.Lock()
++	defer a.mu.Unlock()
++	if !p.live(ctx, &a.checkpoint, s) {
++		return
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	wire := s.restorationWire()
++	owner := wire.sensorOwners[release.source]
++	if owner.enabled || owner.owner != 0 || owner.generation != release.beforeOwner.generation {
++		return
++	}
++	release.releasedOwner = owner
++	if release.validLocked(s) {
++		p.core.checkpointAuxiliaryRelease = release
++	}
++}
++
++// Caller holds Session.mu. The source's own committed entity-release lineage
++// must still describe the exact pre-release tuple and publication generation.
++// pendingClaim/purgeReceived remain independent and may truthfully be pending.
++func (release *checkpointAuxiliarySourceRelease) validLocked(s *Session) bool {
++	p := release.proof
++	core, wire := s.selectedCore, s.restorationWire()
++	if s.closed.Load() || core != p.core || s.activity != nil || s.restorationSocket != 0 ||
++		!core.Published || core.PeerWithdrawn || !core.ClientSceneInitialized || core.PendingMissionSceneLoad != nil ||
++		core.Load.GoalPhase != 0 || core.Publication.loadPending() ||
++		!core.PhaseScenes.observed || core.PhaseScenes.occurrence != release.occurrence || core.PhaseScenes.current != p.current ||
++		core.AuxiliaryScene == nil || core.AuxiliaryScene.bubbleReference != p.current ||
++		wire.sensorEpoch != p.sourceEpoch || wire.sensorOwners[release.source] != release.releasedOwner || !wire.sensorReleased[release.source] {
++		return false
++	}
++	lineage := wire.entityReleases[release.source]
++	if lineage == nil || !lineage.entered || !lineage.withdrawn {
++		return false
++	}
++	expected := p.current
++	if lineage.membershipWithdrawn {
++		expected.Ordinal = -1
++	}
++	reference, committed := core.auxiliarySceneReference(nil)
++	return committed && reference != nil && reference.bubbleReference == expected && wire.current != nil && *wire.current == expected
++}
++
++// Caller holds the main publication and activity locks. A proof earned before
++// release can outlive primary whole acquisition; fresh preparation still has
++// its original step<3 boundary. Cancellation and supersession cannot reuse it.
++func (s *Session) retainedCheckpointAuxiliarySourceRelease(ctx context.Context, c *checkpointSession, core *selectedAccountCore) *checkpointAuxiliaryReload {
++	s.mu.Lock()
++	release := core.checkpointAuxiliaryRelease
++	s.mu.Unlock()
++	if release == nil || !release.proof.live(ctx, c, s) {
++		return nil
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if core.checkpointAuxiliaryRelease != release || !release.validLocked(s) {
++		return nil
++	}
++	proof := release.proof
++	return &proof
++}
+--- a/v2/internal/bap/checkpoint_auxiliary_release_test.go
++++ b/v2/internal/bap/checkpoint_auxiliary_release_test.go
+@@ -0,0 +1,266 @@
++package bap
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++)
++
++type queenSourceReleasePacket struct {
++	Frame      int
++	Connection int
++	Kind       uint32
++	BodyHex    string `json:"body_hex"`
++	BodySHA256 string `json:"body_sha256"`
++}
++
++func queenSourceReleasePackets(t *testing.T) map[int]queenSourceReleasePacket {
++	t.Helper()
++	raw, err := os.ReadFile("testdata/queen-checkpoint-source-release.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Source  string `json:"source_sha256"`
++		Records []queenSourceReleasePacket
++	}
++	if err := json.Unmarshal(raw, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if fixture.Source != "1e7e3a0aea3e39997ebe1f329137ee362e2aca8b76c7eaa585d2b3dff541a90f" || len(fixture.Records) != 4 {
++		t.Fatal("Queen10 source-release provenance changed")
++	}
++	packets := make(map[int]queenSourceReleasePacket)
++	for _, packet := range fixture.Records {
++		packets[packet.Frame] = packet
++	}
++	return packets
++}
++
++func (p queenSourceReleasePacket) request(t *testing.T, source *Session) SelectedAccountRequest {
++	t.Helper()
++	body, err := hex.DecodeString(p.BodyHex)
++	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != p.BodySHA256 || p.Connection != 3 {
++		t.Fatal("Queen10 source-release body changed", p.Frame, err)
++	}
++	return NewSelectedAccountRequest(source.serviceToken, SelectedAccountKind(p.Kind), body, 0)
++}
++
++// Constructor admission remains real. Only the native peer owner tokens are
++// rebound to its fresh authenticated C03 identities; private peer profiles are
++// omitted. Current32 belongs to source3, Requested224 belongs to source2.
++func queenSourceReleaseTrial(t *testing.T, begin bool) (playerLifecycleTrial, *Session) {
++	t.Helper()
++	if _, err := loadPackageScenes(); err != nil {
++		t.Fatal(err)
++	}
++	trial := queenPlayerLifecycleTrial(t)
++	contextSource, _ := admitTriggerReporter(t, trial.main, t.Name()+"-context", 903)
++	runQueenAuxiliaryAccountRequest(t, contextSource, NewSelectedAccountRequest(contextSource.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++	current := bubbleReference{Ordinal: 32, Index: 32, Hash: 0xee9a1f90, Kind: 1}
++	public := bubbleReference{Ordinal: 224, Index: 224, Hash: EmptyDefinitionHash, Kind: 1}
++	queenAuxiliaryCurrent(t, contextSource, &worldReference{bubbleReference: public})
++	for _, source := range []*Session{trial.primary, trial.world, contextSource} {
++		var writer SchemaBitWriter
++		writer.WriteBit(true)
++		writeWorldDelta(&writer, worldAuthority{
++			Current:   &worldReference{bubbleReference: current, Peer: &worldPeer{Role: 2, Owner: trial.world.selectedCore.Join.ServiceToken}},
++			Requested: &worldReference{bubbleReference: public, Peer: &worldPeer{Role: 2, Owner: contextSource.selectedCore.Join.ServiceToken}},
++		})
++		runQueenAuxiliaryAccountRequest(t, source, NewSelectedAccountRequest(source.serviceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
++	}
++	if reference, committed := trial.world.selectedCore.auxiliarySceneReference(nil); !committed || reference == nil || reference.bubbleReference != current {
++		t.Fatal("same-source manager lost its actual owned Current")
++	}
++	if reference, committed := contextSource.selectedCore.auxiliarySceneReference(nil); committed || reference == nil || reference.bubbleReference != public {
++		t.Fatal("context manager borrowed foreign Current32 authority")
++	}
++	if begin {
++		trial.sense(t, "2506")
++		trial.death(t, trial.world)
++		trial.stopCountdown(t)
++		runPostResetCheckpointAction(t, trial.primary, func() error {
++			trial.activity.mu.Lock()
++			defer trial.activity.mu.Unlock()
++			return trial.activity.checkpoint.beginNow(t.Context(), trial.activity, trial.primary)
++		})
++		if trial.activity.checkpoint.state == nil || trial.activity.checkpoint.state.step != 1 {
++			t.Fatal("owned actual death did not begin the checkpoint")
++		}
++	}
++	return trial, contextSource
++}
++
++func TestCheckpointQueenSourceReleaseFullNativePrefix(t *testing.T) {
++	trial, contextSource := queenSourceReleaseTrial(t, true)
++	packets := queenSourceReleasePackets(t)
++	before := trial.activity.game.Snapshot()
++	oldCore := trial.world.selectedCore
++	for _, frame := range []int{1830, 1836} {
++		runQueenAuxiliaryAccountRequest(t, trial.world, packets[frame].request(t, trial.world))
++	}
++	release := oldCore.checkpointAuxiliaryRelease
++	lineage := trial.world.towerBubble.entityReleases[4]
++	if release == nil || lineage == nil || !lineage.membershipWithdrawn || lineage.pendingClaim == nil || trial.world.towerBubble.purgeReceived || trial.world.towerBubble.current.Ordinal != -1 {
++		t.Fatal("full prefix did not retain exactly the committed release without inventing purge")
++	}
++	// The other native manager owns224. Its identical source4 mask cannot
++	// turn its foreign32 context into a same-source checkpoint permission.
++	runQueenAuxiliaryAccountRequest(t, contextSource, packets[1830].request(t, contextSource))
++	if contextSource.selectedCore.checkpointAuxiliaryRelease != nil {
++		t.Fatal("foreign context retained the other manager's source release")
++	}
++	for _, frame := range []int{1841, 1842} {
++		runQueenAuxiliaryAccountRequest(t, trial.world, packets[frame].request(t, trial.world))
++	}
++	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++	if proof.core == nil || proof.core == oldCore || proof.requested == nil || proof.requested.applied || trial.world.activity != nil || trial.world.restorationSocket != 0 {
++		t.Fatal("ordinary C0e lost same-source lease or admitted one-shot before acquisition")
++	}
++	queenAuxiliaryPrimaryAcquisition(t, trial)
++	pending := trial.activity.checkpoint.auxiliaryReloads[trial.world].requested
++	if pending == nil || pending.prepared == nil || !pending.prepared.written || !pending.applied || !trial.world.selectedCore.PeerWithdrawn || trial.world.selectedCore.ClientSceneInitialized {
++		t.Fatal("one-shot did not continue after primary whole acquisition or fabricated new Current")
++	}
++	if !reflect.DeepEqual(before, trial.activity.game.Snapshot()) || len(trial.events(t, "strike.checkpoint.retry")) != 0 || trial.activity.checkpoint.state.step != 3 {
++		t.Fatal("auxiliary release bypassed actual Current/State5/fresh-player convergence")
++	}
++}
++
++func TestCheckpointQueenSourceReleaseIndependentOrdering(t *testing.T) {
++	for _, order := range []string{"empty_abdication_then_entities", "entities_then_abdication", "primary_acquires_between_release_fragments"} {
++		t.Run(order, func(t *testing.T) {
++			trial, _ := queenSourceReleaseTrial(t, true)
++			packets := queenSourceReleasePackets(t)
++			empty := make([]byte, entityMaskBytes+1)
++			empty[0] = 4
++			if order == "entities_then_abdication" {
++				runQueenAuxiliaryAccountRequest(t, trial.world, packets[1836].request(t, trial.world))
++				if trial.world.selectedCore.checkpointAuxiliaryRelease != nil {
++					t.Fatal("entity claim alone manufactured a committed source withdrawal")
++				}
++			}
++			runQueenAuxiliaryAccountRequest(t, trial.world, NewSelectedAccountRequest(trial.world.serviceToken, 0x20, empty, 0))
++			if trial.world.selectedCore.checkpointAuxiliaryRelease == nil {
++				t.Fatal("empty own abdication lost the admitted release lineage")
++			}
++			if order == "primary_acquires_between_release_fragments" {
++				queenAuxiliaryPrimaryAcquisition(t, trial)
++			}
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[1836].request(t, trial.world))
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[1841].request(t, trial.world))
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[1842].request(t, trial.world))
++			proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++			if proof.activity == nil || proof.requested == nil {
++				t.Fatal("independent release/acquisition order lost admitted source intent")
++			}
++			if order != "primary_acquires_between_release_fragments" {
++				queenAuxiliaryPrimaryAcquisition(t, trial)
++			}
++			if !proof.requested.applied || proof.requested.prepared == nil || !proof.requested.prepared.written {
++				t.Fatal("native one-shot required an auxiliary resend")
++			}
++		})
++	}
++}
++
++func TestCheckpointQueenSourceReleaseFailedWholeWriteCannotPin(t *testing.T) {
++	trial, _ := queenSourceReleaseTrial(t, true)
++	packets := queenSourceReleasePackets(t)
++	core, before := trial.world.selectedCore, trial.world.towerBubble.current
++	fault := &checkpointAuxiliaryFaultConn{}
++	fault.fail.Store(true)
++	trial.world.conn = fault
++	err := trial.world.handleSelectedAccount(trial.world.lifetime, Plaintext{Payload: packets[1830].request(t, trial.world).Marshal()})
++	if err == nil || fault.failures.Load() == 0 || core.checkpointAuxiliaryRelease != nil || trial.world.towerBubble.current != before || trial.world.towerBubble.entityReleases[4] != nil {
++		t.Fatal("partial release write acquired committed release permission", err)
++	}
++}
++
++func TestCheckpointQueenSourceReleaseRejectsSupersededScope(t *testing.T) {
++	for _, change := range []string{"cancel", "source_core", "primary_core", "source_lease", "source_epoch", "sensor_generation", "source_occurrence"} {
++		t.Run(change, func(t *testing.T) {
++			trial, _ := queenSourceReleaseTrial(t, true)
++			packets := queenSourceReleasePackets(t)
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[1830].request(t, trial.world))
++			if trial.world.selectedCore.checkpointAuxiliaryRelease == nil {
++				t.Fatal("fixture did not capture the committed release")
++			}
++			switch change {
++			case "cancel":
++				trial.activity.mu.Lock()
++				trial.activity.checkpoint.cancel()
++				trial.activity.mu.Unlock()
++			case "source_core":
++				trial.world.mu.Lock()
++				copy := *trial.world.selectedCore
++				trial.world.selectedCore = &copy
++				trial.world.mu.Unlock()
++			case "primary_core":
++				trial.primary.mu.Lock()
++				copy := *trial.primary.selectedCore
++				trial.primary.selectedCore = &copy
++				trial.primary.mu.Unlock()
++			case "source_lease":
++				trial.main.mu.Lock()
++				lease := trial.main.activityServiceLeases[trial.world.id]
++				lease.Generation++
++				trial.main.activityServiceLeases[trial.world.id] = lease
++				trial.main.mu.Unlock()
++			case "source_epoch":
++				trial.world.mu.Lock()
++				trial.world.towerBubble.sensorEpoch++
++				trial.world.mu.Unlock()
++			case "sensor_generation":
++				trial.world.mu.Lock()
++				trial.world.towerBubble.sensorOwners[4].generation++
++				trial.world.mu.Unlock()
++			case "source_occurrence":
++				trial.world.mu.Lock()
++				trial.world.selectedCore.PhaseScenes.occurrence++
++				trial.world.mu.Unlock()
++			}
++			if proof := trial.world.prepareCheckpointAuxiliaryReload(t.Context(), trial.world.selectedCore); proof != nil {
++				t.Fatal("superseded release retained checkpoint authorization")
++			}
++		})
++	}
++}
++
++func TestCheckpointQueenSourceReleaseOrdinaryDepartureAndActualCurrent(t *testing.T) {
++	t.Run("ordinary_departure", func(t *testing.T) {
++		trial, _ := queenSourceReleaseTrial(t, false)
++		packets := queenSourceReleasePackets(t)
++		for _, frame := range []int{1830, 1836, 1841} {
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[frame].request(t, trial.world))
++		}
++		if trial.world.selectedCore != nil || trial.world.resourceJoin != nil {
++			t.Fatal("ordinary non-checkpoint release retained authentication")
++		}
++	})
++	t.Run("accepted_full_reference_change_and_return", func(t *testing.T) {
++		trial, _ := queenSourceReleaseTrial(t, true)
++		packets := queenSourceReleasePackets(t)
++		runQueenAuxiliaryAccountRequest(t, trial.world, packets[1830].request(t, trial.world))
++		original := trial.world.selectedCore.checkpointAuxiliaryRelease
++		if original == nil {
++			t.Fatal("missing original release proof")
++		}
++		current := original.proof.current
++		// Kind changes do not increment PhaseScenes' Index+Hash occurrence.
++		// An accepted native C15 must invalidate the proof independently.
++		current.Kind++
++		queenAuxiliaryCurrent(t, trial.world, &worldReference{bubbleReference: current})
++		if trial.world.selectedCore.checkpointAuxiliaryRelease != nil {
++			t.Fatal("accepted full-reference change retained old release lineage")
++		}
++		queenAuxiliaryCurrent(t, trial.world, &worldReference{bubbleReference: original.proof.current})
++		if trial.world.selectedCore.checkpointAuxiliaryRelease != nil {
++			t.Fatal("same-tuple return resurrected a prior source release")
++		}
++	})
++}
+--- a/v2/internal/bap/checkpoint_auxiliary_reload.go
++++ b/v2/internal/bap/checkpoint_auxiliary_reload.go
+@@ -51,7 +51,13 @@
+ 	a.mu.Lock()
+ 	defer a.mu.Unlock()
+ 	c, primary := &a.checkpoint, a.sockets[0]
+-	if primary == nil || c.state == nil || c.timer != nil || c.state.step < 1 || c.state.step >= 3 || !c.alive(ctx, a, primary) {
++	if primary == nil || c.state == nil || c.timer != nil || c.state.step < 1 || !c.alive(ctx, a, primary) {
++		return nil
++	}
++	if proof := s.retainedCheckpointAuxiliarySourceRelease(ctx, c, core); proof != nil {
++		return proof
++	}
++	if c.state.step >= 3 {
+ 		return nil
+ 	}
+ 	primary.mu.Lock()
+--- a/v2/internal/bap/guardian_bubble.go
++++ b/v2/internal/bap/guardian_bubble.go
+@@ -21,9 +21,14 @@
+ // Same-authority private travel uses live memberships and entity masks. The
+ // activity supplies only its new scene; public-peer admission remains separate.
+ func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
++	release := s.prepareCheckpointAuxiliarySourceRelease(ctx, req, schema)
+ 	s.bubbleMu.Lock()
+-	defer s.bubbleMu.Unlock()
+-	return s.handlePrivateBubbleLocked(ctx, req, schema, sceneFor)
++	handled, err := s.handlePrivateBubbleLocked(ctx, req, schema, sceneFor)
++	s.bubbleMu.Unlock()
++	if handled && err == nil && release != nil {
++		s.commitCheckpointAuxiliarySourceRelease(ctx, release)
++	}
++	return handled, err
+ }
+ 
+ // Caller owns bubbleMu. Strike control takes it before activity.mu so release
+--- a/v2/internal/bap/selected_account_core.go
++++ b/v2/internal/bap/selected_account_core.go
+@@ -27,8 +27,9 @@
+ 	entryBinding               activityEntryBinding
+ 	Selection                  DirectorSelection
+ 	StoryRecovery              *storyRecoveryBaseline
+-	AuxiliaryScene             *worldReference  // Copied validated admission-owned scene, independent of player membership.
+-	AuxiliaryTarget            *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
++	AuxiliaryScene             *worldReference                   // Copied validated admission-owned scene, independent of player membership.
++	AuxiliaryTarget            *bubbleReference                  // Explicit public preload target; a primary-hosted private Current is context.
++	checkpointAuxiliaryRelease *checkpointAuxiliarySourceRelease // Committed own release inside one exact checkpoint operation.
+ 	PublicWorld                *publicWorldState
+ 	Story                      *storyMissionState
+ 	PlayerCharacterKey         uint64
+@@ -616,6 +617,10 @@
+ 			unlock()
+ 			return true, errCheckpointAuxiliaryPublicationBusy
+ 		}
++		// A received authority control starts its own semantic occurrence. A
++		// prior entity-release proof cannot survive Current/Requested changes,
++		// even if the source later returns to the same tuple in this core.
++		core.checkpointAuxiliaryRelease = nil
+ 		localGroup, ok := core.localMembershipGroup()
+ 		if !ok {
+ 			unlock()
+--- a/v2/internal/bap/testdata/queen-checkpoint-source-release.json
++++ b/v2/internal/bap/testdata/queen-checkpoint-source-release.json
+@@ -0,0 +1,46 @@
++{
++  "source_sha256": "1e7e3a0aea3e39997ebe1f329137ee362e2aca8b76c7eaa585d2b3dff541a90f",
++  "records": [
++    {
++      "frame": 1830,
++      "connection": 3,
++      "kind": 32,
++      "body_hex": "0430180000ffffe0600000000f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
++      "body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f",
++      "sanitized": false,
++      "body_bytes": 1537
++    },
++    {
++      "frame": 1836,
++      "connection": 3,
++      "kind": 25,
++      "body_hex": "04cfe7f00100001f9f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
++      "body_sha256": "a1d5dcbcb3b6fb61fdb4ff2b0bef3481667aaf40739247953520b87dc883aebf",
++      "sanitized": false,
++      "body_bytes": 1538
++    },
++    {
++      "frame": 1841,
++      "connection": 3,
++      "kind": 14,
++      "body_hex": "0000000000000000000000000000000000000000",
++      "body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
++      "sanitized": true,
++      "original_body_sha256": "545f9b16c46b45313648c1af81d9dfe9493c39d65360b141e82fe3a2a8292f91",
++      "original_body_bytes": 20,
++      "transformation": "All20opaque C0e schema bytes set to zero; handler consumes only extent.",
++      "body_bytes": 20
++    },
++    {
++      "frame": 1842,
++      "connection": 3,
++      "kind": 21,
++      "body_hex": "a843dd343f210000004128020000000000000000010600",
++      "body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb",
++      "sanitized": false,
++      "body_bytes": 23
++    }
++  ],
++  "schema": "d1-queen-checkpoint-source-release-v1",
++  "scope": "Exact source3 C20/C19/C15 bodies; C0e opaque fields structurally zeroed. Authenticated test constructor supplies fresh identities; private C03/peer profile bytes are not retained."
++}

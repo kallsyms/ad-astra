@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "source": "frozen epyc2:~/d1-darkness-integration-20261017/candidate1/checktree plus exact37 handed-off overlay leaves; all37 hashes matched before test-only fix",
+  "isolated_tree": "epyc2:~/d1-darkness-story-venus-20261017/integrated1-checktree",
+  "failure": "Native current-terminal-sparse fixture prefix16/loadEpoch8 was rejected by new committed membership-load epoch fence; actual delivered trial epoch0 and generated received-seed epoch0 accepted.",
+  "production_changes": false,
+  "changed_file": "v2/internal/bap/wolves_gambit_test.go",
+  "sha256": "dc40b8a28695acdbaf7be577a973ebd42bb340dbbad67e946aad98bac4a704fa",
+  "test": "TestWolvesGambitCheckpointWholeWriteThenReceivedSeedAndFreshSparseTerminal",
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run ^TestWolvesGambitCheckpointWholeWriteThenReceivedSeedAndFreshSparseTerminal$ -count=3 -v",
+  "result": "PASS three iterations, package2.109s",
+  "fixture_changes": "Original captured body/hash untouched. Copied current envelope changes only eight-bit load epoch; independent decoded record equality requires every field other than LoadEpoch unchanged.",
+  "invariants": [
+    "actual Reset cold baseline and complete whole write",
+    "current sparse terminal cannot borrow generation before received seed",
+    "untouched stale captured epoch cannot mutate fresh seeded cohort",
+    "current seeded terminal clears only sq_intro_cap; unrelated identities/cohorts unchanged",
+    "duplicate current terminal is inert"
+  ],
+  "raw_log": "epyc2:~/d1-darkness-story-venus-20261017/wolves-integrated-epoch-regression.log",
+  "broader_integrated_focus": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap ./v2/internal/game -run WolvesGambit|VenusMars|QueensRansom|AKellRising -count=1",
+    "result": "PASS BAP8.685s/game0.926s",
+    "log": "epyc2:~/d1-darkness-story-venus-20261017/wolves-owned-integrated.log"
+  },
+  "candidate2_rerun": {
+    "base": "epyc2:~/d1-darkness-integration-20261017/candidate2/checktree",
+    "source_archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+    "change": "Includes shared LoadEpoch stamping at common record construction, covering F12/F1/F2 as well as F4.",
+    "result": "PASS BAP1.850s; unchanged full wholewrite/stale-epoch/received-seed/fresh-terminal invariant.",
+    "log": "epyc2:~/d1-darkness-story-venus-20261017/wolves-candidate2-epoch-regression.log"
+  }
+}

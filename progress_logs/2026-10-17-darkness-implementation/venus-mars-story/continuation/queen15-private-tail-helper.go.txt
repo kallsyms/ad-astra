@@ -1,0 +1,87 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestQueen15PrivateActualTailDiagnostic(t *testing.T) {
+	trial, contextSource := queenSourceReleaseTrial(t, true)
+	name := os.Getenv("QUEEN15_PRIVATE_FIXTURE")
+	if name == "" {
+		name = "queen15-private-tail.json"
+	}
+	raw, err := os.ReadFile("testdata/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []struct {
+		queenClaimPacket
+		CurrentRole int    `json:"current_peer_owner_role"`
+		Header      uint32 `json:"unknown_header"`
+	}
+	if err := json.Unmarshal(raw, &records); err != nil {
+		t.Fatal(err)
+	}
+	sources := map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}
+	for _, record := range records {
+		packet := record.queenClaimPacket
+		packet.CurrentOwner = record.CurrentRole
+		if record.CurrentRole != 0 {
+			body, err := hex.DecodeString(packet.BodyHex)
+			if err != nil {
+				t.Fatal(err)
+			}
+			delta, ok := decodeWorldAuthority(body)
+			if !ok || delta.Current == nil || delta.Current.Peer == nil {
+				t.Fatal("private peer context")
+			}
+			delta.Current.Peer.Owner = 0
+			delta.Current.Peer.Record = make([]byte, len(delta.Current.Peer.Record))
+			var writer SchemaBitWriter
+			writer.WriteBit(true)
+			writeWorldDelta(&writer, delta)
+			packet.BodyHex = hex.EncodeToString(writer.Bytes())
+			packet.BodySHA = fmt.Sprintf("%x", sha256.Sum256(writer.Bytes()))
+		}
+		if record.Header != 0 {
+			t.Fatal("unexpected nonzero header")
+		}
+		req := packet.request(t, sources)
+		err := sources[packet.Connection].handleSelectedAccount(sources[packet.Connection].lifetime, Plaintext{Payload: req.Marshal()})
+		if err != nil && !(packet.Connection == 2 && (packet.Frame == 1848 || packet.Frame == 1871)) {
+			t.Fatal(packet.Frame, err)
+		}
+		a := trial.activity
+		a.mu.Lock()
+		c := &a.checkpoint
+		proof, found := c.auxiliaryReloads[trial.world]
+		live, acquired := false, false
+		if found {
+			live = proof.live(t.Context(), c, trial.world)
+			acquired = proof.primaryAcquired(c)
+		}
+		step := -1
+		if c.state != nil {
+			step = c.state.step
+		}
+		has, applied, prepared, written := proof.requested != nil, false, false, false
+		if has {
+			applied = proof.requested.applied
+			prepared = proof.requested.prepared != nil
+			if prepared {
+				written = proof.requested.prepared.written
+			}
+		}
+		t.Logf("frame%d conn%d step%d pending=%v ownership=%v acquiredMarker=%v found=%v live=%v primaryAcquired=%v requested=%v applied=%v prepared=%v written=%v", packet.Frame, packet.Connection, step, c.pending != nil, c.ownership != nil, c.acquired != nil, found, live, acquired, has, applied, prepared, written)
+		a.mu.Unlock()
+	}
+	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
+	if proof.requested == nil || proof.requested.prepared == nil || !proof.requested.prepared.written {
+		t.Fatal("actual15 tail did not publish retained source preload")
+	}
+}

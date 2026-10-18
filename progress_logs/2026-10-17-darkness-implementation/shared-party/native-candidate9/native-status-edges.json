@@ -1,0 +1,128 @@
+{
+  "source": "Read-only guarded rpcs3_respawn_state.py; no memory writes/input",
+  "semantics": "Cached native state, not widget visibility. Edges are consecutive observed samples; gaps do not prove continuous native sampling.",
+  "probes": [
+    {
+      "scope": "guest_entry",
+      "source_private_file": "client1-entry-restriction.jsonl",
+      "source_sha256": "70eef717aedc98d60faad19da6dd806fe4dcc588db3bab27380e1633cecbce89",
+      "samples": 356,
+      "first_timestamp": 1792249203.514139,
+      "last_timestamp": 1792249383.523318,
+      "status_edges": [
+        {
+          "wall_timestamp": 1792249203.514139,
+          "restricted": false,
+          "outside_map_status": false,
+          "timer_boolean0": false,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792249276.6544495,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ]
+    },
+    {
+      "scope": "host_entry",
+      "source_private_file": "client2-entry-restriction.jsonl",
+      "source_sha256": "74da2b3012e9c4f9274335325f345fdcad0f1587510e46e3cb35698a78b29bdf",
+      "samples": 357,
+      "first_timestamp": 1792249203.5202255,
+      "last_timestamp": 1792249383.526628,
+      "status_edges": [
+        {
+          "wall_timestamp": 1792249203.5202255,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792249247.1510983,
+          "restricted": false,
+          "outside_map_status": false,
+          "timer_boolean0": false,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792249276.5169384,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ]
+    },
+    {
+      "scope": "guest_same_room_death",
+      "source_private_file": "client1-same-room-one-dead.jsonl",
+      "source_sha256": "c459d1b46960e39ee4fdf031960abde326b5dffd605018249fa2b93209622d68",
+      "samples": 474,
+      "first_timestamp": 1792249828.591026,
+      "last_timestamp": 1792250068.5987716,
+      "status_edges": [
+        {
+          "wall_timestamp": 1792249828.591026,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ]
+    },
+    {
+      "scope": "host_survivor",
+      "source_private_file": "client2-same-room-one-dead.jsonl",
+      "source_sha256": "faccbfa3f85e47d3801dab412188aac80426a7a80cc66e8a5ca38cda20003fde",
+      "samples": 265,
+      "first_timestamp": 1792249828.5926197,
+      "last_timestamp": 1792249962.6616707,
+      "status_edges": [
+        {
+          "wall_timestamp": 1792249828.5926197,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ]
+    },
+    {
+      "scope": "guest_ordinary_respawn",
+      "source_private_file": "guest-after-ordinary-respawn.jsonl",
+      "source_sha256": "51fea2bb0f78d7755499ece195ff5339f776240c23d792d393e99b217f08e814",
+      "samples": 61,
+      "first_timestamp": 1792250283.4591208,
+      "last_timestamp": 1792250313.4662452,
+      "status_edges": [
+        {
+          "wall_timestamp": 1792250283.4591208,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ]
+    }
+  ]
+}

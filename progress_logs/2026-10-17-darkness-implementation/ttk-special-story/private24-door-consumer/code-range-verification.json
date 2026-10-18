@@ -1,0 +1,84 @@
+{
+  "elf_sha256": {
+    "pristine": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "ca_analysis": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime_patch_output": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+  },
+  "ghidra_program_reported_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime_patch_manifest_sha256": "93396c5e58ed0dfe550ab86dae931aecbed487e4fa60963200cae88e789ee3a6",
+  "ranges": [
+    {
+      "name": "device_constructor",
+      "start": "005ba0a8",
+      "end_exclusive": "005ba2d8",
+      "bytes": 560,
+      "sha256": "d54815967b7700fbd1c0e5b82339b98196f8b2df8009099adf046b0e8fe21a5f",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "motion_channel_setter",
+      "start": "005ba408",
+      "end_exclusive": "005ba7a0",
+      "bytes": 920,
+      "sha256": "b393edae0d3365b92d17137419b41c9e2061182e1ed1e0f3b5815db9da40c60d",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "interpolation_step",
+      "start": "005baaf0",
+      "end_exclusive": "005bade8",
+      "bytes": 760,
+      "sha256": "038363ad7c713295af1cf8a84d2ef8343c40c969dc479ec62c5cdc437bae4e82",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "device_per_frame_update",
+      "start": "005bb07c",
+      "end_exclusive": "005bb578",
+      "bytes": 1276,
+      "sha256": "5a39a37d0aebbc813b5329176844f2f329223050bd88b3b8ca579db50db0c935",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "replicated_device_state_consumer",
+      "start": "005bb578",
+      "end_exclusive": "005bb8ac",
+      "bytes": 820,
+      "sha256": "93d4e75946e1a747d9604bbd0ec2989aaa1fa4d5721ba55a24ee4e905a1125d6",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "dynamic_argument_consumer",
+      "start": "005bbea4",
+      "end_exclusive": "005bc0a4",
+      "bytes": 512,
+      "sha256": "3cf3ae69224a8753cc120669e0c5fbb2a276416414740662802200d8b7c4c266",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "sensed_target_builder",
+      "start": "005bc0a4",
+      "end_exclusive": "005bc200",
+      "bytes": 348,
+      "sha256": "6755cb13281e7efcd02b2ae69f022e7c7aa7e0427429a290d835e21102aee975",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "motion_wrapper_ready",
+      "start": "005e4608",
+      "end_exclusive": "005e463c",
+      "bytes": 52,
+      "sha256": "3c6b0af8b548ff016cccff1c8fd327e88e23ec5ea4b338e79a995f7eaa4a29d5",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "motion_wrapper_set_immediate",
+      "start": "005e4840",
+      "end_exclusive": "005e4864",
+      "bytes": 36,
+      "sha256": "08402b699613cb192fb0c1d8cf7e0e2888f72901e80ab9ad1e2ee0fc21670d34",
+      "pristine_ca_runtime_bytes_equal": true
+    }
+  ]
+}

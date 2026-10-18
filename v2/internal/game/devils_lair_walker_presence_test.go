@@ -21,7 +21,7 @@ func walkerCheckpoint(t *testing.T, store game.Store) *strikeHarness {
 	h.startRefinery()
 	h.refinery()
 	h.arrival("blast", 2)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "blast", "epoch": 3})
 	h.scene, h.epoch = "blast", 3
 	h.phase("walker")
@@ -109,9 +109,9 @@ func TestDevilsLairWalkerThreePopulationGuards(t *testing.T) {
 				walkerReport(h, 11, 1, nil)
 			case "death":
 				walkerReport(h, 9, 3, 1)
-				h.send("combat.report", map[string]any{"kind": "death"})
+				h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 			case "late-dead":
-				h.send("combat.report", map[string]any{"kind": "death"})
+				h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 			case "checkpoint":
 				walkerReport(h, 9, 3, 1)
 				h.send("strike.checkpoint.retry", map[string]any{"scene": "blast", "epoch": 4})

@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-17",
+  "status": "interim_WIP_source_consult_not_final_acceptance",
+  "source_cut": {
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": "f4cb531570de290b845dcff8b49c2f827f0648fa94bc5f9563bad5c098d4e935",
+    "v2/internal/bap/checkpoint_session.go": "33a1bf614e2bc9fb880b86f40801b318fce6e8e409d22c9800767e3c0fc29f66",
+    "v2/internal/bap/mission_checkpoint_party.go": "083ce9e9f0f72ca02b4241218d9d87cc3715896ca8e3254a987ace8cca656a9f",
+    "v2/internal/bap/mission_checkpoint_party_ownership_test.go": "36c1f53146286c3fd5e8f1b9d7077f6ae1441f7ce83c13f5e371db9117bc3d23",
+    "v2/internal/bap/mission_darkness_runtime_test.go": "3c61f51e1f800f8ad1ee8c4b8df73f394cbe379696830e6e11ab16fb90045840"
+  },
+  "findings": [
+    {
+      "id": "recipient-versus-simulator",
+      "status": "accepted_in_design",
+      "cause": "copyWire.sensorOwner is the recipient native identity used by the existing writer projector; assigning canonical host identity to a guest can turn that view into a duplicate simulator.",
+      "resolution": "Separate sourceOwner canonical simulator from recipientOwner authenticated own hardware; use recipientOwner during acquisition and let canonical receipt-owned projection govern enabled bits."
+    },
+    {
+      "id": "whole-cohort-preflight",
+      "status": "accepted_in_design",
+      "cause": "Old party loop published host countdown before later guest arm validated; native error caused fatal guest close.",
+      "resolution": "Prepare all exact recipient constructors/ownership proofs before installing any new countdown; retain existing errStoryStreamPending nonfatal continuation for temporary server readiness."
+    },
+    {
+      "id": "real-publisher-coverage",
+      "status": "accepted_new_fixture_in_progress",
+      "cause": "Older darknessPairTrial disabled real membership publisher and enabled both native simulators, concealing the native asymmetry and owner migration order.",
+      "resolution": "Use exact hardware identities, host-only initial SIM, actual C15 room state and real writer/membership publisher; require one simulator and preserved recipient identity."
+    },
+    {
+      "id": "auxiliary-readiness",
+      "status": "coordinated_with_VM",
+      "cause": "Existing primaryAcquired/replacement guards assumed local SIM equals sourceOwner. A nonSIM recipient requires whole-written view acquisition distinct from actor simulation.",
+      "resolution": "Central primarySceneAcquired helper with acquisition receipt/core/generation/epoch; VM owns requested/expiry consumers."
+    },
+    {
+      "id": "solo-after-party-departure",
+      "status": "owner_accepted_fix_pending_final_review",
+      "cause": "Group keeps retired facade history. A later real solo arm can retain canonical room proof with c.party=nil; unconditional cohort-only branch would reject its valid acquired local simulator.",
+      "resolution": "Owner agreed strict exact local enabled canonical owner path for c.party=nil, requiring whole-write acquisition and own identity/core/generation. NonSIM acceptance remains cohort-only."
+    }
+  ],
+  "locking": "Session.mu then group.mu exists in admission/current/writer paths. Snapshot room metadata then release group.mu before inspecting peer sessions; canonical writer receipts remain independently mutable under group.mu.",
+  "native_producer_limit": "Native guest reset release sequence is still unknown; native-producer-consult.json is separate evidence. Do not set Seen20/acquired/readiness flags to make a synthetic replay appear native."
+}

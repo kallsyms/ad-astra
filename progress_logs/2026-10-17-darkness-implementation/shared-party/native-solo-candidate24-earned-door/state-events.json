@@ -1,0 +1,425 @@
+{
+  "revision": 35,
+  "state": {
+    "ghost": {
+      "2805": true,
+      "2934": true,
+      "sensed": true
+    },
+    "interrupted": false,
+    "observationEpoch": 1,
+    "participantStats": {
+      "pair-follower/pair-follower:generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "pair-leader/pair-leader:generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "phase": "enter_hive",
+    "scene": "lunar",
+    "sceneEpoch": 7,
+    "stats": {
+      "deaths": 2,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "pending": [],
+  "script_hash": "5cd388cbf1da3a35bd713a1ea75691679ba59038e41439c11d09fc9111c8025e",
+  "definition_hash": "3a4c6c00f99ac47874b6e1545add7a85851b43135e98b788f156252f3e7f0ef4",
+  "events": [
+    {
+      "revision": 1,
+      "event": {
+        "event_id": "created",
+        "type": "activity.created",
+        "data": null
+      }
+    },
+    {
+      "revision": 2,
+      "event": {
+        "event_id": "opening-ready",
+        "type": "activity.ready",
+        "data": null
+      }
+    },
+    {
+      "revision": 3,
+      "event": {
+        "event_id": "opening-ready/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 4,
+      "event": {
+        "event_id": "strike/0/0/2/56/scene.ready/route-7-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792279738528,
+          "epoch": 0,
+          "id": "route-7-0",
+          "index": 56,
+          "observationEpoch": 0,
+          "scene": "route-7-0"
+        }
+      }
+    },
+    {
+      "revision": 5,
+      "event": {
+        "event_id": "strike/1/0/2/48/scene.ready/route-6-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792279779198,
+          "epoch": 1,
+          "id": "route-6-0",
+          "index": 48,
+          "observationEpoch": 0,
+          "scene": "route-6-0"
+        }
+      }
+    },
+    {
+      "revision": 6,
+      "event": {
+        "event_id": "strike/2/0/2/64/scene.ready/lunar",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792279807343,
+          "epoch": 2,
+          "id": "lunar",
+          "index": 64,
+          "observationEpoch": 0,
+          "scene": "lunar"
+        }
+      }
+    },
+    {
+      "revision": 7,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/ff4a0c1a:29:13",
+        "type": "sensor.signal",
+        "data": {
+          "sensor": "ff4a0c1a:29:13"
+        }
+      }
+    },
+    {
+      "revision": 8,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/ff4a0c1a:29:13/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 9,
+      "event": {
+        "event_id": "legacy-earth/3/0/lunar-ghost/incident/2934/213d04ed",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2934
+        }
+      }
+    },
+    {
+      "revision": 10,
+      "event": {
+        "event_id": "legacy-earth/3/0/lunar-ghost/incident/2805/213d04ee",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2805
+        }
+      }
+    },
+    {
+      "revision": 11,
+      "event": {
+        "event_id": "legacy-earth/3/0/lunar-ghost/sense/2",
+        "type": "interaction.evidence",
+        "data": {
+          "sensor": true
+        }
+      }
+    },
+    {
+      "revision": 12,
+      "event": {
+        "event_id": "legacy-earth/3/0/lunar-ghost/sense/2/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 13,
+      "event": {
+        "event_id": "legacy-earth/3/0/lunar-ghost/sense/3",
+        "type": "interaction.evidence",
+        "data": {
+          "sensor": true
+        }
+      }
+    },
+    {
+      "revision": 14,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/41d61614:29:49",
+        "type": "sensor.signal",
+        "data": {
+          "sensor": "41d61614:29:49"
+        }
+      }
+    },
+    {
+      "revision": 15,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/41d61614:29:49/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 16,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/41d61614:29:48",
+        "type": "sensor.signal",
+        "data": {
+          "sensor": "41d61614:29:48"
+        }
+      }
+    },
+    {
+      "revision": 17,
+      "event": {
+        "event_id": "legacy-earth/3/0/sensor/41d61614:29:48/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 18,
+      "event": {
+        "event_id": "combat/player/0000000000000002/eddbdc2785fb3e7ec13617d90f971fcba234cd79f2d3f6dc79b8b64b29295d92/death/213d04ef",
+        "type": "combat.death-statistics",
+        "data": {
+          "kind": "death",
+          "participant": "pair-leader/pair-leader:generated-destination:titan-light8"
+        }
+      }
+    },
+    {
+      "revision": 19,
+      "event": {
+        "event_id": "combat/player/0000000000000002/eddbdc2785fb3e7ec13617d90f971fcba234cd79f2d3f6dc79b8b64b29295d92/death/213d04ef/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 20,
+      "event": {
+        "event_id": "combat/player/0000000000000002/eddbdc2785fb3e7ec13617d90f971fcba234cd79f2d3f6dc79b8b64b29295d92/death/213d04ef/lifecycle",
+        "type": "combat.report",
+        "data": {
+          "checkpointWipe": false,
+          "kind": "death",
+          "participant": "pair-leader/pair-leader:generated-destination:titan-light8",
+          "precision": false,
+          "primary": false,
+          "solo": false,
+          "statisticsRecorded": true,
+          "teamWipe": false,
+          "xp": 0
+        }
+      }
+    },
+    {
+      "revision": 21,
+      "event": {
+        "event_id": "combat/player/0000000000000002/107225a1eb921732ca14aeac4b0b01ec42307d1c59fc756d5e2c91b99f1c540d/death/213d04f1",
+        "type": "combat.death-statistics",
+        "data": {
+          "kind": "death",
+          "participant": "pair-follower/pair-follower:generated-destination:titan-light8"
+        }
+      }
+    },
+    {
+      "revision": 22,
+      "event": {
+        "event_id": "combat/player/0000000000000002/107225a1eb921732ca14aeac4b0b01ec42307d1c59fc756d5e2c91b99f1c540d/death/213d04f1/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 23,
+      "event": {
+        "event_id": "combat/player/0000000000000002/107225a1eb921732ca14aeac4b0b01ec42307d1c59fc756d5e2c91b99f1c540d/death/213d04f1/lifecycle",
+        "type": "combat.report",
+        "data": {
+          "checkpointTarget": {
+            "epoch": 3,
+            "index": 64,
+            "phase": "enter_hive",
+            "scene": "lunar"
+          },
+          "checkpointWipe": true,
+          "kind": "death",
+          "participant": "pair-follower/pair-follower:generated-destination:titan-light8",
+          "precision": false,
+          "primary": false,
+          "solo": false,
+          "statisticsRecorded": true,
+          "teamWipe": true,
+          "xp": 0
+        }
+      }
+    },
+    {
+      "revision": 24,
+      "event": {
+        "event_id": "checkpoint/combat/player/0000000000000002/107225a1eb921732ca14aeac4b0b01ec42307d1c59fc756d5e2c91b99f1c540d/death/213d04f1/lifecycle/4",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "scene": "lunar"
+        }
+      }
+    },
+    {
+      "revision": 25,
+      "event": {
+        "event_id": "checkpoint/combat/player/0000000000000002/107225a1eb921732ca14aeac4b0b01ec42307d1c59fc756d5e2c91b99f1c540d/death/213d04f1/lifecycle/4/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 26,
+      "event": {
+        "event_id": "legacy-earth/4/1/sensor/ff4a0c1a:29:13",
+        "type": "sensor.signal",
+        "data": {
+          "sensor": "ff4a0c1a:29:13"
+        }
+      }
+    },
+    {
+      "revision": 27,
+      "event": {
+        "event_id": "legacy-earth/4/1/lunar-ghost/incident/2934/213d04f4",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2934
+        }
+      }
+    },
+    {
+      "revision": 28,
+      "event": {
+        "event_id": "legacy-earth/4/1/lunar-ghost/incident/2805/213d04f5",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2805
+        }
+      }
+    },
+    {
+      "revision": 29,
+      "event": {
+        "event_id": "legacy-earth/4/1/lunar-ghost/sense/2",
+        "type": "interaction.evidence",
+        "data": {
+          "sensor": true
+        }
+      }
+    },
+    {
+      "revision": 30,
+      "event": {
+        "event_id": "legacy-earth/4/1/lunar-ghost/sense/2/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 31,
+      "event": {
+        "event_id": "legacy-earth/4/1/lunar-ghost/sense/3",
+        "type": "interaction.evidence",
+        "data": {
+          "sensor": true
+        }
+      }
+    },
+    {
+      "revision": 32,
+      "event": {
+        "event_id": "strike/4/1/1/56/scene.ready/route-7-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792290300360,
+          "epoch": 4,
+          "id": "route-7-0",
+          "index": 56,
+          "observationEpoch": 1,
+          "scene": "route-7-0"
+        }
+      }
+    },
+    {
+      "revision": 33,
+      "event": {
+        "event_id": "strike/5/1/1/48/scene.ready/route-6-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792290371521,
+          "epoch": 5,
+          "id": "route-6-0",
+          "index": 48,
+          "observationEpoch": 1,
+          "scene": "route-6-0"
+        }
+      }
+    },
+    {
+      "revision": 34,
+      "event": {
+        "event_id": "strike/6/1/1/64/scene.ready/lunar",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1792290398924,
+          "epoch": 6,
+          "id": "lunar",
+          "index": 64,
+          "observationEpoch": 1,
+          "scene": "lunar"
+        }
+      }
+    },
+    {
+      "revision": 35,
+      "event": {
+        "event_id": "legacy-earth/7/1/sensor/ff4a0c1a:29:13",
+        "type": "sensor.signal",
+        "data": {
+          "sensor": "ff4a0c1a:29:13"
+        }
+      }
+    }
+  ],
+  "integrity": "ok",
+  "foreign_key_errors": []
+}

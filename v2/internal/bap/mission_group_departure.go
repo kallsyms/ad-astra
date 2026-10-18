@@ -59,6 +59,12 @@ func (s *Session) retireMissionGroupStreamLocked(core *selectedAccountCore) bool
 				g.admitted[view] = false
 			}
 		}
+		view := core.MissionProjection
+		viewSlot, known := g.slots[view]
+		if known && view != nil && view.group == g && viewSlot == slot {
+			room.departedPrimaries[slot] = missionPrimaryDeparture{activity: view, core: core,
+				identity: core.Join.Identity, generation: room.state.Groups}
+		}
 		if g.slots[g.host] == slot {
 			for _, view := range g.participants {
 				if g.admitted[view] && !view.retired {

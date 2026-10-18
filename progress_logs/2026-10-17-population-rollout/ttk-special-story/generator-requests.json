@@ -1,0 +1,660 @@
+{
+  "scope": "Typed phase projections. Script reachability is separately covered by existing mission regressions; these states are explicit audit stimuli, not earned native saves.",
+  "scenarios": [
+    {
+      "catalog": "coming-war",
+      "node": 232,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "infiltration",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "approach"
+          },
+          "snapshot": {
+            "scene": "impactsite",
+            "phase": "infiltrate"
+          }
+        },
+        {
+          "label": "reveal",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "survive"
+          },
+          "snapshot": {
+            "scene": "base",
+            "phase": "survive",
+            "investigated": true
+          }
+        },
+        {
+          "label": "earned escape",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "escape"
+          },
+          "snapshot": {
+            "scene": "base",
+            "phase": "escape",
+            "syrokDead": true,
+            "arenaClears": {
+              "arena-psions-left": true,
+              "arena-psions-right": true
+            }
+          }
+        },
+        {
+          "label": "airfield",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "airfield"
+          },
+          "snapshot": {
+            "scene": "airfield",
+            "phase": "escape",
+            "syrokDead": true,
+            "arenaClears": {
+              "arena-psions-left": true,
+              "arena-psions-right": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "cayde-stash",
+      "node": 238,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "elevator",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "elevator"
+          },
+          "snapshot": {
+            "scene": "spire",
+            "phase": "elevator"
+          }
+        },
+        {
+          "label": "earned climb",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "climb"
+          },
+          "snapshot": {
+            "scene": "spire",
+            "phase": "climb",
+            "bridgePowered": true,
+            "scanRevision": 1
+          }
+        },
+        {
+          "label": "earned boss",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss"
+          },
+          "snapshot": {
+            "scene": "spire",
+            "phase": "boss",
+            "bridgePowered": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "the-dreadnaught",
+      "node": 272,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "landing",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "infiltrate"
+          },
+          "snapshot": {
+            "scene": "landing",
+            "phase": "infiltrate"
+          }
+        },
+        {
+          "label": "cores",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "cores"
+          },
+          "snapshot": {
+            "scene": "cores",
+            "phase": "cores",
+            "scanRevision": 1
+          }
+        },
+        {
+          "label": "earned tank",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "tank"
+          },
+          "snapshot": {
+            "scene": "hull",
+            "phase": "tank",
+            "beaconPlaced": true,
+            "coreDead": {
+              "breech": true,
+              "passage": true,
+              "wall": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "enemy-of-my-enemy",
+      "node": 251,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "hull",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "hull"
+          },
+          "snapshot": {
+            "scene": "hull",
+            "phase": "weaken"
+          }
+        },
+        {
+          "label": "hold",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "hold"
+          },
+          "snapshot": {
+            "scene": "hold",
+            "phase": "hold",
+            "hullCleared": true
+          }
+        },
+        {
+          "label": "contain",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "contain"
+          },
+          "snapshot": {
+            "scene": "mausoleum",
+            "phase": "contain",
+            "terminalScanned": true,
+            "firstStatueScanned": true,
+            "otherStatuesScanned": {
+              "statue:0": true,
+              "statue:1": true
+            }
+          }
+        },
+        {
+          "label": "echo",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "echo"
+          },
+          "snapshot": {
+            "scene": "mausoleum",
+            "phase": "echo",
+            "containmentCleared": true
+          }
+        },
+        {
+          "label": "echo support new",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "echo-adds"
+          },
+          "snapshot": {
+            "scene": "mausoleum",
+            "phase": "echo",
+            "containmentCleared": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "lost-to-light",
+      "node": 235,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "Baxx",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "chamber",
+            "phase": "weaken",
+            "populationReset": true
+          }
+        },
+        {
+          "label": "Taken Baxx",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "chamber",
+            "phase": "escape-chamber",
+            "crystalCollected": true,
+            "populationReset": true
+          }
+        },
+        {
+          "label": "first door",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "grave",
+            "phase": "door-1",
+            "crystalCollected": true,
+            "populationReset": true
+          }
+        },
+        {
+          "label": "second door",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "grave",
+            "phase": "door-2",
+            "crystalCollected": true,
+            "populationReset": true,
+            "delivered": {
+              "husk-1-0": true
+            }
+          }
+        },
+        {
+          "label": "third door",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "temple",
+            "phase": "door-3",
+            "crystalCollected": true,
+            "populationReset": true,
+            "delivered": {
+              "husk-1-0": true,
+              "husk-2-0": true,
+              "husk-2-1": true
+            }
+          }
+        },
+        {
+          "label": "exit",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "temple",
+            "phase": "exit",
+            "crystalCollected": true,
+            "populationReset": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "promethean-code",
+      "node": 274,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "bunker",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "bunker"
+          },
+          "snapshot": {
+            "scene": "bunker",
+            "phase": "bunker",
+            "bunkerCleared": false
+          }
+        },
+        {
+          "label": "entry",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "entry"
+          },
+          "snapshot": {
+            "scene": "mine",
+            "phase": "entry",
+            "bunkerCleared": true
+          }
+        },
+        {
+          "label": "hall",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "hall"
+          },
+          "snapshot": {
+            "scene": "mine",
+            "phase": "hall",
+            "bunkerCleared": true
+          }
+        },
+        {
+          "label": "depths",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "depths"
+          },
+          "snapshot": {
+            "scene": "mine",
+            "phase": "depths",
+            "bunkerCleared": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "last-rites",
+      "node": 265,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "bridge stealth",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "lens",
+            "phase": "key",
+            "lensEntered": true
+          }
+        },
+        {
+          "label": "funeral stealth",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "lens",
+            "phase": "funeral",
+            "lensEntered": true,
+            "huskDelivered": true,
+            "scanRevision": 1
+          }
+        },
+        {
+          "label": "coffin survival",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "lens",
+            "phase": "survive",
+            "lensEntered": true,
+            "huskDelivered": true,
+            "coffinScanned": true
+          }
+        },
+        {
+          "label": "extraction",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "lens",
+            "phase": "extract",
+            "lensEntered": true,
+            "huskDelivered": true,
+            "coffinScanned": true,
+            "survivalElapsed": true,
+            "extractionRevision": 1
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "regicide",
+      "node": 270,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "wall",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "mausoleum",
+            "phase": "wall-portal",
+            "populationReset": true
+          }
+        },
+        {
+          "label": "asylum",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "asylum",
+            "phase": "asylum",
+            "populationReset": true
+          }
+        },
+        {
+          "label": "henchmen",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "asylum",
+            "phase": "henchmen",
+            "populationReset": true
+          }
+        },
+        {
+          "label": "oryx",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "restore"
+          },
+          "snapshot": {
+            "scene": "altar",
+            "phase": "oryx",
+            "populationReset": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "first-firewall",
+      "node": 260,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "wave 0",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "vault",
+            "phase": "waves",
+            "wave": 0
+          }
+        },
+        {
+          "label": "wave 1",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "vault",
+            "phase": "waves",
+            "wave": 1
+          }
+        },
+        {
+          "label": "wave 2",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "vault",
+            "phase": "waves",
+            "wave": 2
+          }
+        },
+        {
+          "label": "wave 3",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "vault",
+            "phase": "waves",
+            "wave": 3
+          }
+        },
+        {
+          "label": "boss",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "vault",
+            "phase": "boss",
+            "wave": 4
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "shadow-call",
+      "node": 240,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "ascent",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "spire",
+            "phase": "ascent"
+          }
+        },
+        {
+          "label": "chest wizards",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "spire",
+            "phase": "wizards"
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "dread-patrol",
+      "node": 234,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "beacon0 earned scout skirmish new",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "hull",
+            "phase": "scout",
+            "beacons": [
+              true,
+              false,
+              false
+            ],
+            "scoutRevision": 2
+          }
+        },
+        {
+          "label": "hunt group 0",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "trench",
+            "phase": "hunt",
+            "huntGroup": 0
+          }
+        },
+        {
+          "label": "hunt group 1",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "trench",
+            "phase": "hunt",
+            "huntGroup": 1
+          }
+        },
+        {
+          "label": "hunt group 2",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "current"
+          },
+          "snapshot": {
+            "scene": "trench",
+            "phase": "hunt",
+            "huntGroup": 2
+          }
+        }
+      ]
+    }
+  ]
+}

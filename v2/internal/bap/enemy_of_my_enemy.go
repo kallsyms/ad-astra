@@ -39,12 +39,58 @@ func enemyOfMyEnemyDefinition() activityDefinition {
 				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
 			}),
 		},
+		RespawnRestriction: enemyOfMyEnemyRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(enemyOfMyEnemySelection, map[string]checkpointEncounter{
-			"hull":      {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"weaken"}},
-			"hold":      {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"hold", "terminal"}},
-			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"contain", "echo"}},
+			"hull":      {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"weaken", "enter-hold"}},
+			"hold":      {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"hold", "terminal", "wall"}},
+			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"wall", "rupture", "first-statue", "other-statues", "approach", "contain", "echo"}},
 		}, 4*time.Second, enemyOfMyEnemyLifetime),
 	}
+}
+
+// Contemporary retail KGFaohW8WN0 at14s shows Hull Breach / Darkness Zone.
+// Its enclosing route retains the restriction indicator through the ship,
+// terminal and statue travel into the final Echo. Completed doors and scans
+// therefore remain earned during reconstruction; travel is not an off switch.
+func enemyOfMyEnemyRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true {
+			return -1, false
+		}
+		phase, _ := state["phase"].(string)
+		switch view.SceneIndex {
+		case 8:
+			if phase == "weaken" || phase == "enter-hold" && state["hullCleared"] == true {
+				return 8, true
+			}
+		case 96:
+			if state["hullCleared"] != true {
+				break
+			}
+			if phase == "hold" || phase == "terminal" && state["holdCleared"] == true ||
+				phase == "wall" && state["terminalScanned"] == true {
+				return 96, true
+			}
+		case 152:
+			if state["terminalScanned"] != true {
+				break
+			}
+			switch phase {
+			case "wall", "rupture", "first-statue":
+				return 152, true
+			case "other-statues", "approach", "contain":
+				if state["firstStatueScanned"] == true {
+					return 152, true
+				}
+			case "echo":
+				if state["containmentCleared"] == true {
+					return 152, true
+				}
+			}
+		}
+		return -1, false
+	}}
 }
 
 func enemyOfMyEnemySpec() authoredStrikeSpec {
@@ -72,6 +118,10 @@ func enemyOfMyEnemySpec() authoredStrikeSpec {
 		if route.id == "hold" {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "terminal", Registry: enemyOfMyEnemyHold, Name: "gl_cabal_terminal", Family: 63})
 		} else if route.id == "mausoleum" {
+			for _, group := range enemyOfMyEnemyEchoAdds.Groups {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "optional:" + group.Name,
+					Registry: enemyOfMyEnemyWall, Name: group.Name, Family: 1})
+			}
 			for _, row := range []struct {
 				id, name string
 				registry uint32

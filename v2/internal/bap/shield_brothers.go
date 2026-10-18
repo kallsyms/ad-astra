@@ -43,12 +43,14 @@ func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool
 	spec := shieldBrothersVariantSpec(shotgunQuest)
 	return activityDefinition{
 		Kind: "shield-brothers", Catalog: "shield-brothers", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		RespawnRestriction: shieldBrothersRespawnRestrictionPolicy(),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_overlord", BubbleCount: 20, DisabledBubbles: []int{7},
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x2e6a6c60, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
+			"deck": {Scene: checkpointScenePolicy{Index: 88, Registry: strikeCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"travel"}},
 			"hold": {Scene: checkpointScenePolicy{Index: 12 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"tank", "travel"}},
 			"narthex": {Scene: checkpointScenePolicy{Index: 10 * 8, Registry: strikeCommonRegistry, EntryPhaseIndex: 5},
 				Phases: []string{"arena", "scan", "melee", "intermission_1", "mortar", "intermission_2", "joint"}},
@@ -194,7 +196,7 @@ func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 func shieldBrothersEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	switch command.Type {
 	case "objective.activate":
-		return shieldBrothersObjective(command.Objective)
+		return shieldBrothersObjectiveState(command.Objective, state)
 	case "encounter.activate":
 		return shieldBrothersPopulation(command.Objective, state)
 	default:
@@ -203,6 +205,10 @@ func shieldBrothersEffects(command game.Command, state map[string]any) ([]storyS
 }
 
 func shieldBrothersObjective(id string) ([]storySensorCommand, error) {
+	return shieldBrothersObjectiveState(id, nil)
+}
+
+func shieldBrothersObjectiveState(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	objectives := []struct {
 		id, name string
 		phase    int32
@@ -227,7 +233,16 @@ func shieldBrothersObjective(id string) ([]storySensorCommand, error) {
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 1,
 				Source: nullSensorReference(), Target: SensorReference{shieldMission, 44, objective.point},
 				MapBubble: objective.bubble, Position: objective.position})
-			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, shieldBrothersLifetime(objective.phase)))
+			life := shieldBrothersLifetime(objective.phase)
+			// The retail shield skull persists after the tank through both
+			// ship travel slices. Keep the owned map while each next objective
+			// retains its original waypoint and all independent spawn fields.
+			if id == "deck" && snapshot["scene"] == "hold" && snapshot["tankComplete"] == true {
+				life.MapBubble = 12
+			} else if id == "arena" && snapshot["scene"] == "deck" && snapshot["tankComplete"] == true {
+				life.MapBubble = 11
+			}
+			commands = append(commands, primarySensorCommand(strikeCommonRegistry, "lifetime", 16, life))
 		}
 		commands = append(commands, primarySensorCommand(shieldMission, objective.name, 32, state))
 	}

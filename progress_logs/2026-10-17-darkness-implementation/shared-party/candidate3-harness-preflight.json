@@ -1,0 +1,74 @@
+{
+  "recorded_at": "2026-10-17T10:23:35.570670+00:00",
+  "status": "candidate3 first client in native Orbit; paired gameplay not yet started",
+  "server_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "source_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "isolated_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017",
+  "clients": {
+    "client2": "vzMF released by Earth; signed-in correct level40/light300 Titan; ordinary native character selection and unlock cards reached Orbit",
+    "client1": "7KC remains stopped and has never logged in from this harness; Queen candidate3 reservation preserved"
+  },
+  "harness_friction": [
+    "First emulator attempt exited before login because a stopped-container restart retained only owned X99 lock/socket; verified no Xvfb/native process, removed exact stale files, restarted own Xvfb and emulator.",
+    "Character OCR missed the visible single Titan; bounded actual pad movement/Cross selected the card without emulator restart.",
+    "Linux cursor invocation requires cursor --full-screen before click subcommand; initial omitted flag failed before inputs.",
+    "New client container root layers did not inherit old container pip installs; installed only isolated /run/python-deps and a private container .pth file. No shared profile or image mutation."
+  ],
+  "dependencies": {
+    "payload": {
+      "Pillow": "11.3.0",
+      "PyYAML": "6.0.3"
+    },
+    "client2_actual_default_import": {
+      "Pillow": "11.3.0",
+      "PyYAML": "5.4.1 existing system package"
+    },
+    "client1_stopped_environment_import": {
+      "Pillow": "11.3.0",
+      "PyYAML": "6.0.3"
+    },
+    "stopped_preflight": "network-disabled tooling-only one-off container, same image, readonly client1 volumes, explicit Python entrypoint; no RPCS3/account login"
+  },
+  "tool_preflight": {
+    "cursor": "both profiles parse rpcs3ctl.py cursor --full-screen click --help; active native menu cursor bounded separately",
+    "route": "both profiles rpcs3_mission_route.py validate /run/tools/input_examples/routes/dark_within_graphics_check.json -> valid true / hops5"
+  },
+  "controls_and_assists": "One controller, standard rpcs3ctl native pad only; no in-world travel, teleport, vitality/super, enemy/counter or protocol inputs yet.",
+  "acceptance": "Setup evidence only; none of the four paired mission cases is claimed.",
+  "tower_ready_addendum_2026_10_17": {
+    "recorded_at": "2026-10-17T10:37:38.549424+00:00",
+    "native_current": {
+      "index": 24,
+      "original_connection": 1,
+      "frame": 450,
+      "timestamp": 1792232714.2899811
+    },
+    "standard_tower_helper": "in_world, no error",
+    "ordinary_input": "left strafe0.5/0 for0.5seconds followed by Cross0.2seconds",
+    "pose_before": [
+      0.09643188118934631,
+      -44.82763671875,
+      0.41579264402389526
+    ],
+    "pose_after": [
+      0.3269728422164917,
+      -44.83305740356445,
+      1.2521109580993652
+    ],
+    "camera_mode_before_and_after": 0,
+    "screenshot_sha256": "adf1cbe41bc0ccf757a43c8ffb2f34f595e6e8d7d81dde43c952cb5dde7b81c5",
+    "native_guarded_probe": {
+      "sha256": "de457d6f8e33ab148eeb5813f9661da08b47657d9aa2f4391b06e73fdb322d08",
+      "samples": 7,
+      "restriction": false,
+      "outside_map_status": false,
+      "timer_running": false,
+      "memory_writes": 0,
+      "inputs_sent": 0,
+      "interpretation": "Tower baseline only, not a paired mission acceptance"
+    },
+    "privacy": "Public, selected in native Orbit roster before Tower",
+    "account_gate": "7KC client1 still stopped, reserved for Queen validation",
+    "per_client_trace_guards": "Derived .21/client1 and .22/client2 views include only original corresponding TCP connections, retain conn_index/frame_order and raw payloads; immutable-prefix checked complete-line mirror retains original trace."
+  }
+}

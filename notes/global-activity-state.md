@@ -973,11 +973,12 @@ whether guarded producer `0x00392f60 -> 0x0038d068` owns the exact runtime
 record copied by `0x003adfe0`; only then should its local-slot/resource input be
 treated as the next server-control boundary.
 
-The typed Ghidra annotation for the earlier `0x00354acc` phase remains useful
-but is no longer the immediate blocker: its `0x00340c08(2)` query addresses
-goal member 2, `atomic-cascade-join-data`, and its bit-`0x40` branch accepts
-member status 2 or 3. This describes an earlier stage and must not be used as
-evidence that the final group requires bit `0x40`.
+The public-transition phase `0x00354acc` queries matchmaking/controller slot 2
+through `0x00340c08(2)` (record stride `0x6368`). Its bit-`0x40` branch accepts
+controller status 2 or 3. The received requested member's `Ready` bit separately
+permits local-world fallback and schedules flag `0x20`; neither branch proves
+that the final polling group requires bit `0x40`. See the
+[native member and slot-creation review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json).
 
 Longer captures may end with zero to six byte-alignment padding bits. Those
 bits are not unparsed fields. The 302-byte Tower form happens to end exactly on

@@ -1,0 +1,173 @@
+{
+  "source_manifest_sha256": "61e12dd363b55afb23cd014847602a09d2613e2516c9667ef86b9c54901186b9",
+  "baseline_files": 2981,
+  "changed": [
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "038d546737548ebf7d91ddda3347567ed0a5353cccbfe6502824994082ee7e29"
+    }
+  ],
+  "added": [
+    {
+      "path": "v2/internal/bap/earned_will_population.go",
+      "sha256": "a7a05ccc0e80507f18f594e1a1632efa99d2a5f19fe535aa5b57d88b24ac0063"
+    },
+    {
+      "path": "v2/internal/bap/earned_will_population_test.go",
+      "sha256": "b251d6100440262eb7b2fb4c86f9f94629aece4128efe843f6e0add0b103bf36"
+    },
+    {
+      "path": "v2/internal/db/population_will_auth_test.go",
+      "sha256": "e29c5844a2f8cee6234c5b14328d9fecbe98aa10bdabce8044b98013313357d0"
+    }
+  ],
+  "binary_sha256": "860a684b9d0c9c0a4a7d8e4f91f2f32697cf565326e4ea13843bd9b70065c3ff",
+  "docker_comparison": {
+    "server": {
+      "ConfigDiff": [
+        "Hostname"
+      ],
+      "HostConfigDiff": [
+        "NetworkMode",
+        "OomKillDisable",
+        "Mounts"
+      ],
+      "environment_equal": true,
+      "memory": 0,
+      "swap": 0,
+      "ulimits": [],
+      "devices_equal": true,
+      "security_equal": true,
+      "network": "d1-population-will-20261017",
+      "state": "created"
+    },
+    "client": {
+      "ConfigDiff": [
+        "Hostname"
+      ],
+      "HostConfigDiff": [
+        "Binds",
+        "NetworkMode",
+        "OomKillDisable"
+      ],
+      "environment_equal": true,
+      "memory": 25769803776,
+      "swap": 51539607552,
+      "ulimits": [
+        {
+          "Name": "nofile",
+          "Hard": 65536,
+          "Soft": 65536
+        }
+      ],
+      "devices_equal": true,
+      "security_equal": true,
+      "network": "d1-population-will-20261017",
+      "state": "created"
+    }
+  },
+  "auth": {
+    "account_id": "generated-destination",
+    "actual_calls": [
+      "Open(seed=none)",
+      "IssueLogin(verified issuer,user423109)",
+      "AuthenticateLogin",
+      "FindRPCNAccount",
+      "WithAccount",
+      "SelectedAccount",
+      "ListCharacters"
+    ],
+    "awards": 1,
+    "character_id": "generated-destination:titan-light8",
+    "character_owner": "generated-destination",
+    "fixture_sha256": "9b2b8b6eaa149b2df7a3e3de1caed5166e493f7f8fa14b5576e9567b550c41e4",
+    "journal": 5014,
+    "level": 40,
+    "light": 300,
+    "pass": true,
+    "roster_count": 1,
+    "writes": "only temporary test copy; prepared trial DB unchanged"
+  },
+  "historical_milestone_comparison": {
+    "all_state_fields_equal": true,
+    "fields": [
+      "scene",
+      "sceneEpoch",
+      "observationEpoch",
+      "phase",
+      "completed",
+      "interrupted",
+      "stats",
+      "actors",
+      "squads",
+      "objects",
+      "terrestrialComplete"
+    ],
+    "replay_revision": 1768,
+    "expected_path": "captures/rpcs3/analysis/20261010-will-jovian-ghost/milestone.json",
+    "new_field_only": "hillsideThrallsStarted=false; hillsideStarted absent"
+  },
+  "preparation": {
+    "original_sha256": "eda07254bc4da4f488d54c2805df752d851f11f18988f673273d932220fde0e1",
+    "prepared_sha256": "9b2b8b6eaa149b2df7a3e3de1caed5166e493f7f8fa14b5576e9567b550c41e4",
+    "changed_tables": [
+      "game_instances",
+      "rpcn_identities"
+    ],
+    "unchanged_tables": 47,
+    "numeric_identity_row_changes": 1,
+    "identity_remap": {
+      "from": "439663",
+      "to": "423109",
+      "account": "generated-destination",
+      "issuer_qualified": true
+    },
+    "character_edits": 0,
+    "display_edits": 0,
+    "history": {
+      "game_events": 5014,
+      "game_event_receipts": 4891,
+      "activity_awards": 1
+    },
+    "replay_revision": 1768,
+    "prepared_highwater": 5014,
+    "earned_state": {
+      "actors": {},
+      "bossReinforcements": 0,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "hillsideThrallsStarted": false,
+      "interrupted": false,
+      "objects": {},
+      "observationEpoch": 2,
+      "phase": "pursuit",
+      "scene": "",
+      "sceneEpoch": 4,
+      "squads": {},
+      "stage": null,
+      "stageCleared": {
+        "sq_objective_endsquad": true
+      },
+      "stats": {
+        "deaths": 0,
+        "kills": 72,
+        "precision": 0,
+        "primary": 24
+      },
+      "terrestrialComplete": true
+    }
+  },
+  "ordinary_node": 300,
+  "activity_hash": 4227723347,
+  "scope": "Actual first138 then final139 native entry; exact six fixed actors. Stop before141; no fullstrike.",
+  "checks": {
+    "exact_replay": "PASS0.386s through recordedGhost1759 and original receipts; independent milestone1768 all fields equal",
+    "cold_c03": "PASS2.063s actual C03+capturedWillC11 beforeheartbeat; normalCurrent80+Ready-only negative+Started; no Thralls",
+    "actual_auth": "PASS0.491s temporary copy actual IssueLogin/AuthenticateLogin/selectedoriginalTitan40/300",
+    "build": "PASS GOMAXPROCS2",
+    "network118": "No existing network/host route collision; new isolated namespace; stopped containers cloned complete known-working signature",
+    "overlay_initializer_correction": "Initial private cold test refused nil player token command; standard currentMissionPlayer token projection added before native launch."
+  },
+  "native_started": false
+}

@@ -1,0 +1,68 @@
+{
+  "date": "2026-10-17",
+  "scope": "Independent read-only frozen pair12 ordering and simulation ownership review; Earth owns production/test fix.",
+  "status": "native_failure_cause_confirmed_fix_review_pending",
+  "frozen_artifacts": {
+    "reset-prefix.jsonl": {
+      "sha256": "c305146f54f0c399bc5fb8823f67d829f5cfa4b607399b731d4b87fb2d36a109",
+      "bytes": 8279651,
+      "remote": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate12-pair-reset/reset-prefix.jsonl"
+    },
+    "server.log": {
+      "sha256": "20119f58dbb690e85f2572367d2c9ccf4af21dec33f3e4098dd3e4ed66064e54",
+      "bytes": 101923,
+      "remote": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate12-pair-reset/server.log"
+    },
+    "freeze.json": {
+      "sha256": "ff18e00183b42f237939a012d18b2b512f67a712d7f4332b7f580711b786aab6",
+      "bytes": 1283,
+      "remote": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate12-pair-reset/freeze.json"
+    }
+  },
+  "analysis_elf": {
+    "elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "patch_scope": "Retained analysis ELF with TLS CA bundle patch; same hash as earlier native audits.",
+    "project": "destiny / EBOOT.1.24.elf",
+    "access": "Existing Ghidra project, analyzeHeadless -readOnly -noanalysis; temporary analysis normalization discarded. MCP discovery found no running instances; GUI launch rejected headless environment."
+  },
+  "tools": {
+    "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+    "verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+    "analyze_story_sensors.py": "4f74c97a28abe11c99c354f22fc02c54d2e0ae5ec38af5a30669f679806ccc1e"
+  },
+  "ownership_evidence": {
+    "path": "ownership-evidence.json",
+    "sha256": "473cb5b96c7166166bb44031be2ea0a90a1aa39fe0fedd3dbc3c90964c702b32"
+  },
+  "inspector": {
+    "path": "ownership-review.py",
+    "sha256": "6bcd29c5a6ee209f90d1a488486ddec50e35b60826bd1b20c0d29725bf1bd70c"
+  },
+  "facts": [
+    "Map8 canonical owner is authenticated host hardware on both views; host projection is enabled, guest projection disabled, generation1 after frames4687/4688.",
+    "Only host receives F34 countdown: frame8937@1792258030.0276804, restricted=true, Running=true, remaining40ticks. Guest receives no running F34 in frozen prefix.",
+    "Guest final S05 frame8936@1792258030.0220594 precedes checkpoint current sensor owner unavailable at17:27:10.027Z; session then closes.",
+    "Host membership frame8939@1792258030.0290594 reports connectedMask1/reservedMask3/recipientMask1, reflecting departed guest.",
+    "Neither client enters a reset release handshake in the captured failure: guest has no later C15/C19/C20; host C15 frame9410 is identity-only."
+  ],
+  "causal_path": [
+    "Checkpoint party arming can publish host countdown before guest validates.",
+    "checkpointSession.arm requires locally enabled sensorOwners[current>>3] and uses zero as unavailable.",
+    "Real admitted guest is correctly view-only, so this guard fails before its checkpoint state/countdown installs and propagates a fatal request error.",
+    "Thus initial failed arm/transport loss precedes readiness convergence; host exposed countdown is a partial cohort side effect."
+  ],
+  "review_requirements": [
+    "Preflight every exact current primary recipient and authored constructor before any new cohort countdown.",
+    "Bind canonical enabled simulator to exact room/core/slot/authenticated hardware and receipt-owned generation.",
+    "Keep recipient hardware identity separate from canonical simulator; never assign host identity into guest wire.sensorOwner to bypass the local guard.",
+    "Retain frozen write receipts and unavailable-server continuations without treating valid peer input as malformed.",
+    "Run asymmetric production-handler fixture with actual membership-publisher/ownership reconciliation or clearly separate that coverage; assert one simulator, preserved recipient identity and independent player readiness."
+  ],
+  "limits": [
+    "The native trial never reached reset release/readiness, so this trace cannot validate post-fix ownership reacquisition or retry.",
+    "No production edits, new native action, account action or independent test run in this review."
+  ]
+}

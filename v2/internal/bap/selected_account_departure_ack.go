@@ -37,6 +37,7 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 	if !departed {
 		return false, nil
 	}
+	descriptiveSnapshot := false
 	switch req.Kind {
 	case SAMembershipAcknowledgement:
 		if len(req.Body) != 4 {
@@ -48,6 +49,11 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 			terminal = terminalDepartedPrimaryWithdrawal(req.Body)
 		}
 		if !terminal {
+			s.mu.Lock()
+			descriptiveSnapshot = descriptiveDepartedWorldSnapshot(receipt, req.Body)
+			s.mu.Unlock()
+		}
+		if !terminal && !descriptiveSnapshot {
 			return true, fmt.Errorf("departed world withdrawal is not terminal feedback")
 		}
 	case selectedAccountEntityAbdication:
@@ -67,6 +73,11 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 	defer main.resourcePublishMu.Unlock()
 	main.mu.Lock()
 	current := !main.closed.Load() && main.resourceActivity.Generation == receipt.generation && main.resourceActivity.Selection == receipt.selection
+	if descriptiveSnapshot {
+		lease, exists := main.activityServiceLeases[s.id]
+		current = current && exists && lease.Session == s && lease.Role == SelectedAccountCurrentWorldStream &&
+			lease.Generation == receipt.generation && lease.Token == receipt.token
+	}
 	main.mu.Unlock()
 	s.mu.Lock()
 	valid := current && !s.closed.Load() && s.selectedCore == nil && s.resourceJoin == nil &&
@@ -82,6 +93,52 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 		return true, fmt.Errorf("departed acknowledgement does not match its completed leave")
 	}
 	return true, nil
+}
+
+// C15 is a delta of the native activity-view cache, not a new connection
+// request: 0033bde0 -> 00273e50 -> 0027203c/002720e4 can still publish it after
+// the manager sends C0e and enters state7. Queen18 frame1422 describes the same
+// foreign Current already received by its retired manager. Consume that exact
+// descriptive class only after its own whole leave; do not apply Requested,
+// Flags or identity0, retain a preload demand, or restore any admission.
+// See ttk-special-story/queen18-native-postleave/receipt.json in the audit log.
+// Caller holds the source mutex; the retired core supplies history only.
+func descriptiveDepartedWorldSnapshot(receipt *selectedAccountDeparture, body []byte) bool {
+	if receipt == nil || receipt.core == nil {
+		return false
+	}
+	core := receipt.core
+	if core.Role != SelectedAccountCurrentWorldStream || !core.Published || core.Catalog == "" ||
+		core.Selection != receipt.selection || core.Join.ServiceToken == 0 ||
+		core.Join.ServiceToken != binary.BigEndian.Uint64(receipt.token[:]) {
+		return false
+	}
+	index, found := core.localMembershipGroup()
+	if !found || core.Membership.Slots[index].Authority == nil {
+		return false
+	}
+	old := core.Membership.Slots[index].Authority
+	current, resident := old.Current, old.Requested
+	if current == nil || resident == nil || core.AuxiliaryScene == nil || current.Index < 0 || resident.Index < 0 ||
+		current.Index == resident.Index || current.Extra != nil || resident.Extra != nil || core.AuxiliaryScene.Extra != nil ||
+		current.Peer == nil || current.Peer.Owner == 0 || current.Peer.Owner == core.Join.ServiceToken ||
+		resident.Peer == nil || resident.Peer.Owner != core.Join.ServiceToken ||
+		core.AuxiliaryScene.bubbleReference != resident.bubbleReference || !core.VisitedScenes[resident.Index] {
+		return false
+	}
+	authority, ok := decodeWorldAuthority(body)
+	if !ok || !authority.WorldPresent || authority.Current != nil || authority.Requested == nil || authority.Flags == nil ||
+		authority.State != nil || authority.OtherFlags != nil || authority.ResetState != nil || authority.SliceTransitionState != nil ||
+		len(authority.IdentityArrays) != 0 || authority.Requested.Extra != nil || authority.Requested.bubbleReference != current.bubbleReference {
+		return false
+	}
+	for field := range authority.Identity {
+		if field != 0 {
+			return false
+		}
+	}
+	peer := authority.Requested.Peer
+	return peer != nil && peer.Flags == 0 && peer.Role == 0 && peer.Owner == 0 && len(peer.Record) == 0
 }
 
 // Native fireteam idle exit sends auxiliary C0e then an empty C20 for its old
@@ -129,8 +186,8 @@ func terminalDepartedEntityPurge(core *selectedAccountCore, body []byte) bool {
 // A new Current/Requested, identity binding or reset still requires admission.
 func terminalDepartedWorldWithdrawal(body []byte) bool {
 	authority, ok := decodeWorldAuthority(body)
-	if !ok || !authority.WorldPresent || authority.Current != nil || authority.Requested == nil ||
-		authority.State == nil || *authority.State != 0 || authority.Flags != nil || authority.OtherFlags != nil ||
+	if !ok || !authority.WorldPresent || authority.Requested == nil ||
+		authority.State == nil || *authority.State != 0 || authority.OtherFlags != nil ||
 		authority.ResetState != nil || authority.SliceTransitionState != nil || len(authority.IdentityArrays) != 0 {
 		return false
 	}
@@ -139,12 +196,21 @@ func terminalDepartedWorldWithdrawal(body []byte) bool {
 			return false
 		}
 	}
-	return terminalDepartedWorldReference(authority.Requested)
+	if !terminalDepartedWorldReference(authority.Requested) {
+		return false
+	}
+	if authority.Current == nil {
+		return authority.Flags == nil // Existing sparse auxiliary terminal form.
+	}
+	// Pair17 frame9404 fully clears both references and explicitly sends
+	// flags0/state0. This is inert feedback after its completed owned C0e,
+	// not authority to restore either scene or interpret identity field0.
+	return authority.Flags != nil && *authority.Flags == 0 && terminalDepartedWorldReference(authority.Current)
 }
 
 // Trial6 primary idle exit (frames6265/6266) clears both references and the
-// membership flags. Preserve this explicit normalized shape separately from
-// the earlier auxiliary tail, which omits Current and Flags entirely.
+// membership flags. Primary terminal feedback continues to require identity
+// absence; auxiliary tails permit only the unapplied field0 discriminator.
 func terminalDepartedPrimaryWithdrawal(body []byte) bool {
 	authority, ok := decodeWorldAuthority(body)
 	return ok && authority.WorldPresent && authority.Current != nil && authority.Requested != nil &&

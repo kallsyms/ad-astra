@@ -1,0 +1,56 @@
+{
+  "status": "Independent scoped-normal/race and mutation-control join PASS. Integrated16 full suite failed and production map qualification follow-up remains required; no native acceptance.",
+  "owner_receipt": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-native-envelope-validation.json",
+  "owner_receipt_sha256": "9dcdddecaf83528c73cb258d58b701f88952890da8e48b62cf64c3b5ab64af0e",
+  "validation": {
+    "normal": {
+      "top": 8,
+      "rows": 22,
+      "elapsed": 6.088,
+      "raw_sha256": "b55075c8e37d53bccc3879dd4342ce3016d6ec1c2278d59a4f38648953c9c995"
+    },
+    "race": {
+      "top": 32,
+      "rows": 94,
+      "elapsed": 158.634,
+      "raw_sha256": "d0c0fe4b31d43d1732e3179cf9420d73b2be578c09360366c37b1aac158fb612"
+    }
+  },
+  "negative_controls": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-old-header-selector.jsonl.gz",
+      "sha256": "c2fffba5baa642d1858edb80d4c058e263b7bb91f76f2652ee8b75bb43d2cc66",
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-view-requires-c20.jsonl.gz",
+      "sha256": "9e00098a1f02f48f08ff5222f93ec85e5ae463140287250b7decf2fd120115f5",
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-same-epoch-discards-f12.jsonl.gz",
+      "sha256": "5719d8ad5df108289b5fcc520ca94f1d7cfb0c3f479ac921f6cdada73c0fb685",
+      "failed_tests": [
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry/captured",
+        "TestPartyCheckpointFullNativeEnvelopesReachSharedRetry"
+      ]
+    }
+  ],
+  "prior_source_review": "candidate16-source-review.json",
+  "integrated_failure": "candidate16-full-suite-followup.json",
+  "matching_map_negative_log": {
+    "path": "candidate16-matching-map-negative.jsonl",
+    "sha256": "01252e27ecad7858cc726e0adc8a776ec3bcf197ea45f8cdda0f0c89628bd54d"
+  },
+  "matching_map_negative_exact_source": {
+    "path": "candidate16-matching-map-negative-source.json",
+    "sha256": "a721481824c672f7168817425fa2b7dee3284f8ee732be441af24d785a7e16cd"
+  },
+  "checks": "Recomputed all compressed/raw log hashes, normal/race counts and zero fail/skip/race reports; read all three intended old-behavior negative failures; source before/after receipts identical and exact root16 join qualified. No test rerun."
+}

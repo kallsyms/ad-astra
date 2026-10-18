@@ -2,6 +2,8 @@ package bap
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -38,7 +40,29 @@ func caydeStashDefinition() activityDefinition {
 				ActivityVariable{Key: 0x2d5bb36e, Value: &ActivityVariableValue{Schema: activityVariableInteger, Integer: 0}},
 				ActivityVariable{Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4}}),
 		},
+		RespawnRestriction: caydeStashRespawnRestriction(),
+		// The climb's named respawn groups remain ordinary travel recovery.
+		// The Echo encounter has a distinct same-scene reset at its installed
+		// boss spawn, after the bridge and ascent have already been earned.
+		Checkpoints: spec.checkpointPolicy(caydeStashSelection, map[string]checkpointEncounter{
+			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3,
+				SpawnPointName: 0xf2714b62}, Phases: []string{"boss"}},
+		}, 4*time.Second, caydeStashLifetime),
 	}
+}
+
+// Upper climb deaths use ordinary respawn. At the Echo trigger, both original
+// retail perspectives show the restriction skull with Kill the Echo:
+// L3oovu93SGA1110s and nOA2N1neMR8740s. The cache follows the boss clear.
+func caydeStashRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] != true && view.SceneIndex == 8 && state["phase"] == "boss" &&
+			state["bridgePowered"] == true && state["bossDead"] != true {
+			return 8, true
+		}
+		return -1, false
+	}}
 }
 
 var caydeStashTriggers = []struct {

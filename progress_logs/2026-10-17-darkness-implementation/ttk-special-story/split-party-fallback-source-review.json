@@ -1,0 +1,92 @@
+{
+  "schema": "d1-split-checkpoint-fallback-independent-review-v1",
+  "reviewer": "/root/population_story_ttk_special",
+  "date": "2026-10-17",
+  "status": "PASS for the frozen helper source and exact focused validation. Refreshed context broad/race and integrated/native acceptance remain separate.",
+  "scope": "Independent read-only source/test/production-callsite review. No production edits, builds, native control or account actions by this reviewer.",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/source-manifest.json",
+    "sha256": "c84db4f34e3e08d86cbbea5800e437e3588ad86dcdb44c62dcda058664f91f67"
+  },
+  "new_files": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback.go",
+      "sha256": "915cfd7fd42b3191b2d8813595904f8d11fad57a208076298a505e3c592b62b8",
+      "bytes": 6985
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_fallback_test.go",
+      "sha256": "700e71c0d113d18435deb9d63be79c45c182de6ec1306d3de430ea12c25d9c91",
+      "bytes": 22844
+    }
+  ],
+  "resolved_findings": [
+    {
+      "issue": "Fallback installation raised the consumed death floor to an arbitrary latest F12, which could already be the one-shot live report preceding its respawn incident.",
+      "resolution": "Installation retains life.deathSequence. A matching newer live report may precede either the accepted respawn incident or fallback installation without needing repetition.",
+      "regression": "TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation"
+    },
+    {
+      "issue": "Final-death qualification installed fallback on peers before durable Dispatch, while the error path rolled back only the calling life. A failed final death could therefore leave peer suppression installed.",
+      "resolution": "Only a successful death Dispatch invokes commitCheckpointDeathFallback, which reobtains the exact roster and installs fallback before normal drain. The qualifier no longer mutates peer fallback.",
+      "regression": "TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable"
+    }
+  ],
+  "verified_contract": [
+    "Activation requires the complete authenticated admitted roster, positively recorded dead lives, and incompatible full local Current targets. Missing, reserved or live participants cannot authorize fallback.",
+    "The shared activity event serializer protects life and fallback state. Per-participant checks take only that participant Session.mu; publication completion takes Session.mu without acquiring the activity lock.",
+    "Suppression binds the exact activity, Session, core, generation, identity, slot, full Current and native load epoch. Only shared script sceneEpoch is omitted because peers can advance it without replacing the local native life.",
+    "No synthetic reset, scene signal, movement, resurrection, timer or retry is emitted. Desired OFF uses the existing frozen F16/F34 control publisher and whole-write receipt.",
+    "A partial OFF does not change received B0. Normal heartbeat retries the exact frozen publication after a one-shot death, retaining original dead-life proof.",
+    "Rearm waits for received OFF, completed pending publication, an accepted current-life respawn incident, and newer matching-map/load-epoch Ready+Started raw0A=false evidence. Either native report order works; one participant cannot release another dead participant.",
+    "New Current, launch generation, departure or actual authenticated primary replacement cannot inherit suppression or deliver/commit the old frozen OFF receipt.",
+    "Unmanaged activities and independently forced checkpoint failures retain their existing paths."
+  ],
+  "actual_callsite_snapshot": {
+    "v2/internal/bap/mission_checkpoint_target.go": "d952fce2fdd4e29df87290bb8ddf67952a66b17aa9f780924c346d7e848c9ab9",
+    "v2/internal/bap/mission_checkpoint_party.go": "36cc664ddc265f67735a9747b8e305a5d42480b74b0cfbda73b571072765f08b",
+    "v2/internal/bap/mission_player_lifecycle.go": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0",
+    "v2/internal/bap/mission_stats.go": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "v2/internal/bap/mission_respawn_restriction.go": "fe8e77e6f464436e68592772bd6343b585b3cae0b48f5b87e7fae1147fdf3855",
+    "v2/internal/bap/activity.go": "8352a26bff1a3b962205534ec9728e149eef6b3a9dcf2a559c587d0e3f176981",
+    "v2/internal/bap/mission_group.go": "6cd0a235e773cd7332f432fec817b791c2ddb608a34816466fb8b5ba7cee3b4c",
+    "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+    "v2/internal/bap/mission_group_admission.go": "0cf18df7b9eda21cc272158c05fa384a7b450eeddb8f0dd8e55bb19f204664fc"
+  },
+  "focused_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/focused-validation.json",
+    "sha256": "07d7eee842cbe06909d6528ac1254e1f6f9056c4c14cdeced433ee9809ce2f9b",
+    "context": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/initial-focused-context.json",
+    "context_sha256": "55e38e302050dd0c85b096c6d3f1c13299ebd87411ece1f07795a36f016fa8be",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=90s -v",
+    "result": "PASS",
+    "package_seconds": 3.032,
+    "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-sixth.log",
+    "log_sha256": "c31527751e7fa76377ed3e56be9276c39a884ba8dd8e706325725b621db7ca88",
+    "top_level_tests": 6,
+    "tests": [
+      "TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs",
+      "TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic",
+      "TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries",
+      "TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable",
+      "TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation",
+      "TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope"
+    ],
+    "independent_checks": "Recomputed every manifest/log SHA; inspected all six passing cases and prior failure diagnoses; new files pass diff whitespace checks."
+  },
+  "fixture_qualification": {
+    "mixed_map": "Dark Within Current64 restricted / Current48 unrestricted reproduces the native-derived split arrangement through production protocol handlers; this is offline protocol coverage.",
+    "two_restricted_maps": "Supported Shrine story factory and selection, real cooperative admission, source-declared Wisdom104/Shrine72 in earned find-shrine after resolved Frigoris terminal. Each local Playing lifetime is delivered through the normal projector and both received/effective restrictions are asserted ON.",
+    "setup": "Gatehouse/Wisdom constructors plus the adjacent source Shrine preload supply authored passage authorities. Full earned outbox and Current transitions run normally; no discarded commands or policy mutation.",
+    "not_native": "No claim that emulator traversal produced these fixture lifetimes or that split-party fallback has native acceptance.",
+    "correction": "An attempted Shield Brothers fixture was rejected by the production playerLimit predicate: strike ActivityType does not receive cooperative mission admission. My earlier static phrase actual-admission for that attempted fixture is withdrawn; only passing supported Shrine handler proof counts.",
+    "replacement": "The final replacement uses the exact reserved old Join/profile. An arbitrary replacement hardware identity was correctly rejected in the prior setup attempt.",
+    "failed_attempts": "All five earlier setup-failure logs remain in focused-validation.json; none count as passing coverage."
+  },
+  "limits": [
+    "The3.032s focused run uses its pinned initial context cut. Later forced-target/context changes are not covered by that earlier result.",
+    "Refreshed broad/race validation and final integrated source/build release belong to the coordinator and implementation owners; not claimed here.",
+    "This source review does not establish retail authored fallback policy or native party recovery behavior."
+  ],
+  "unresolved_source_findings": []
+}

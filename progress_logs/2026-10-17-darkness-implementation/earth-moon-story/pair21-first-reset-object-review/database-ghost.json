@@ -1,0 +1,131 @@
+{
+  "database_sha256": "8aefe206bf3b4b76f2519674852ccf5b3295bcab6b531d2053acb768e4697b83",
+  "revision": 31,
+  "snapshot_sha256": "21e92f017bf9489042b6c67b85deea2243e30ee92e37de91c04307a555b1c7e8",
+  "state": {
+    "phase": "enter_hive",
+    "scene": "lunar",
+    "sceneEpoch": 4,
+    "observationEpoch": 1,
+    "interrupted": false,
+    "ghost": {
+      "2805": true,
+      "2934": true,
+      "sensed": true
+    },
+    "stats": {
+      "deaths": 2,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "pending_count": 0,
+  "event_type_counts": {
+    "activity.created": 1,
+    "activity.ready": 1,
+    "command.delivered": 9,
+    "strike.scene.ready": 3,
+    "sensor.signal": 4,
+    "interaction.evidence": 8,
+    "combat.death-statistics": 2,
+    "combat.report": 2,
+    "strike.checkpoint.retry": 1
+  },
+  "selected_events": [
+    {
+      "journal_ordinal": 7,
+      "type": "sensor.signal",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 9,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 10,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 11,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 13,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 14,
+      "type": "sensor.signal",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 16,
+      "type": "sensor.signal",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 20,
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "solo": false,
+        "teamWipe": false,
+        "checkpointWipe": false
+      }
+    },
+    {
+      "journal_ordinal": 23,
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "solo": false,
+        "teamWipe": true,
+        "checkpointWipe": true,
+        "checkpointTarget": {
+          "epoch": 3,
+          "index": 64,
+          "phase": "enter_hive",
+          "scene": "lunar"
+        }
+      }
+    },
+    {
+      "journal_ordinal": 24,
+      "type": "strike.checkpoint.retry",
+      "data": {
+        "scene": "lunar",
+        "epoch": 4
+      }
+    },
+    {
+      "journal_ordinal": 26,
+      "type": "sensor.signal",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 27,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 28,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 29,
+      "type": "interaction.evidence",
+      "data": {}
+    },
+    {
+      "journal_ordinal": 31,
+      "type": "interaction.evidence",
+      "data": {}
+    }
+  ]
+}

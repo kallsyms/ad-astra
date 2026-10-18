@@ -1,0 +1,19 @@
+=== RUN   TestProduction24PromotionWrittenReleaseDiagnostic
+2026/10/18 04:20:08 INFO mission instance created instance_id=dark-within-09f35a1d9cf4ac181173efb0c2fe6107 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:20:08 INFO mission instance created instance_id=dark-within-ed9d71bd5a256657a3bafc8268c48fc7 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:20:10 INFO mission fireteam peers reserved instance_id=dark-within-09f35a1d9cf4ac181173efb0c2fe6107 session=darkness-host participants=1
+2026/10/18 04:20:10 WARN v2 bap typed resource sequence persistence failed session_id=follower parent_type=4 parent_key=0x4d5073fd722bfd32 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:20:10 WARN v2 bap app sequence persistence failed session_id=follower err="sql: no rows in result set"
+2026/10/18 04:20:10 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=0 parent_key=0x43305c1414a7e883 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:20:10 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+2026/10/18 04:20:10 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=2 parent_key=0x43305c1414a7e883 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:20:10 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+2026/10/18 04:20:10 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=4 parent_key=0x43305c1414a7e883 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 04:20:10 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+    promotion24_reproduction_test.go:65: before release: canonical=16 written=17 generation=2 connected=2 reserved=3 old_retired=false main_bound=true
+    promotion24_reproduction_test.go:84: after release: reserved=3 solo=false
+    promotion24_reproduction_test.go:86: actual written membership revision could not release the departed reservation
+--- FAIL: TestProduction24PromotionWrittenReleaseDiagnostic (1.50s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.884s
+FAIL

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "base": "candidate19",
+  "base_manifest_sha256": "a9c77d4ac56138fa6402450e95c5be29b111c070ab98fb4f05eae3e3786007c0",
+  "files": {
+    "v2/internal/bap/checkpoint_public_peer.go": "101f37efe0042296ba46fb130a1d90b634a530d9f7747c018a44fceb4905ecd1",
+    "v2/internal/bap/checkpoint_public_peer_test.go": "33f50f26bb1fa40cd32c5a7e72b358fb9f3c00c9ce05bec36ce77ac6432fdee6",
+    "v2/internal/bap/checkpoint_session.go": "ee61160022cf8e9937dec30b2cbf5e6ec0c7a3e66cf7348c5c84144fdb1f9b57",
+    "v2/internal/bap/selected_account_publication.go": "ed7417ba13269fe2c28df40306072ae229b8579f3fc0ff274bfff6e5daa417bb",
+    "v2/internal/bap/public_world_peers.go": "545bfe65c3e0fb296f6bb1740709ba8ab88af804dfccd5d8a902d5f3e90f55b7"
+  },
+  "test_dependencies": {
+    "v2/internal/bap/selected_account_departure_ack.go": "78bdb751da2c29894173f59270c486b12fca927aa0e94d75984c61ec4fbd9846",
+    "v2/internal/bap/selected_account_departure_snapshot_test.go": "bb65bb49d1f51adf8ead110e99b5a938b86123cf6e167acba625ef306ec06813",
+    "v2/internal/bap/testdata/departed-world-descriptive-snapshot.json": "726fdca111e1f73efdf6275e499b70b975b5282e349cc5449fc0374ad80ca93a"
+  },
+  "remote_checktree": "epyc2:~/d1-darkness-independent-checkpoint-20261017/peer19/checktree",
+  "excludes": [
+    "No story_generation.go or story_delivery.go edits",
+    "No native run or control from this lane"
+  ],
+  "validation_status": "All initial new methods focused race PASS41.499s; final reselection plus existing ordinary peer/worker controls normal PASS2.280s; final reselection race pending.",
+  "previous_manifest_sha256": "1580cdb38cf65d043861ad9eb97db69653eadc902df8f003dde9c70286a6a1bc",
+  "delta_from_previous": "Only checkpoint_public_peer_test.go adds real ordinary reselection/new primary control; all four production leaves unchanged."
+}

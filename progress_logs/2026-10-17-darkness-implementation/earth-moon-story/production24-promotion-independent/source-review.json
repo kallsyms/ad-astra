@@ -1,0 +1,50 @@
+{
+  "status": "PASS: independent source and regression-design review; owner validation and root integration remain separate.",
+  "reviewer": "population_story_earth_moon",
+  "manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion24/implementation-manifest.json",
+    "sha256": "9443cb3748693523041995f2bb21690a5d199ee45cab0853b167964ee4eb325f",
+    "base": "candidate24tools",
+    "base_manifest_sha256": "8eff9394a08023df2503d4b31dbe5c7194d59ab8d52b9facd81f836c4860ae95",
+    "production_base": "candidate24b",
+    "production_base_manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab"
+  },
+  "independently_verified_overlay_files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+    "v2/internal/bap/mission_group.go": "cfb28e0a25336c50a1895166d35cc8fc6fa7c5ae0018e9cea13b9c8156227f42",
+    "v2/internal/bap/mission_group_departure.go": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+    "v2/internal/bap/mission_group_membership_wire.go": "3c866c3a9d8178646c319e18e3411f12b395770e1d4f4b4b4b6d4309d9b95e50",
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go": "eeb8bb47e49a1c7f7428713868a1da81ade2848152e59b12672086677311f17a",
+    "v2/internal/bap/testdata/production24-promotion-input.json": "52acbbbcf0f2aeec7a67172d0d86295d5fe275ffb83dcb937a8199888d2be415"
+  },
+  "independently_verified_prior_production_files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "13a92dc3bf13a8b0f4f910d4857fe43745a63bd438a75891efd4983d4b617190",
+    "v2/internal/bap/mission_group.go": "6cd0a235e773cd7332f432fec817b791c2ddb608a34816466fb8b5ba7cee3b4c",
+    "v2/internal/bap/mission_group_departure.go": "8ddd2b46c87e8763b208627db25f74fd24d1791804daa496198c4aac33ce6bee",
+    "v2/internal/bap/mission_group_membership_wire.go": "cfbb28ce6ea11c4d92b877ff3d42f64065cc4857a7005e9506a7544fcfd75a9f"
+  },
+  "native_causal_evidence": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/production24-promotion-independent/receipt.json",
+    "sha256": "4c6c3da3e23060c4291c67dbf05839c4e46708681c37bf2ececa7f0a94016c33"
+  },
+  "source_invariants": [
+    "Writer preparation revalidates the current core and exact room under Session.mu then group.mu. Reserving the chosen wire serial raises only the canonical serial floor; successful-write authority remains core.MembershipWireRevision.",
+    "A later reservation atomically allocates a logical lifetime strictly above earlier prepared wire serials. Final publication cannot lower the concurrently advanced floor. Exhaustion is checked before allocation/adoption.",
+    "Incoming C0d retains exact current core, room host, room generation, target hardware and reservation-lifetime checks, and may not exceed this core's successful wire high-water. Prepared, failed or future output is not a receipt.",
+    "A single departure fact per slot records only the exact retired primary core/MissionProjection and its authenticated identity after host promotion. Reservation renewal clears that fact.",
+    "The stale client-report exception requires the same group/current room generation, a known nonadmitted former facade, exact historical core/identity, canonical zero reusable slot and no connected/reserved/recipient bit. Existing survivor membership/current identity checks remain. Unknown, live, pending or renewed foreign accounts retain their veto.",
+    "No global participation-cache clearing, slot renumbering, gameplay event/reward replay, timer relaxation or native assist is introduced."
+  ],
+  "closed_review_findings": [
+    "Moved reservation-floor allocation into the locked current-host/generation check so concurrent writer advancement cannot cause a post-check MaxUint32 wrap.",
+    "Capture the departure fact once from exact core.MissionProjection; historical same-slot facades cannot overwrite it by map iteration order.",
+    "Blocked-writer regression now installs sync.Once cleanup, and uses the independently running real membership publisher rather than an activity-lock-serialized identity handler."
+  ],
+  "fixture_and_regression_review": {
+    "independent_fixture_match": "Exact actual01f900 payload/context/SHA and release header1/death/later-sole coordinates were independently compared to immutable prefix5b8ce3e0; all equal. Fixture contains no service token, hardware identity, peer descriptor or private credential.",
+    "positive": "Actual Change Character handling plus ordinary serving EOF/Registry.unregister produces the real membership boundary; release fields are adapted from the emitted S0b. Earlier two-account report remains intact. Independent captured owned-death input must qualify exactly one solo checkpoint before the later explicit-sole report.",
+    "negative_matrix": "Unknown/renewed reported accounts, failed/unwritten/future/Max input serials, and blocked prepared write versus normal C0c renewal are behaviorally asserted without room/wire counter injection.",
+    "limits": "Serving EOF is modeled by the existing cleanup helper. Authenticated runtime identities and response-dependent C0d generation/revision/hardware are rebound; death packets come from the existing independent paired-death fixture. These are offline handler/receipt regressions, not a native candidate25 promotion pass."
+  },
+  "validation_scope": "No independent Go rerun or native action. Owner reported final4methods/6RUN-PASS rows2.440s; raw log/old-negative/broad/race joins are pending a separate validation receipt. Source staging may proceed; release depends on root checks."
+}

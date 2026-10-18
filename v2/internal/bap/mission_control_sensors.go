@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"math"
 )
 
 // HolderSensorState is8080065c. Native+08 selects a filter; when that
@@ -201,12 +202,15 @@ func (s ObjectFilterState) record(reset bool) (initialSensorRecord, error) {
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
 
-// HardWipeState is808004a4. Its embedded80800ab3 timer is the same native
-// timer used by80800725, without the latter's native+1c/+20 extension.
+// HardWipeState is808004a4. Boolean0 enables restricted respawn when Current's
+// map equals ActivityLifetimeState.MapBubble (native00391574/00395388). Boolean1
+// and the standalone enum retain their offset names pending consumer proof.
+// The embedded80800ab3 timer is independent of that restriction predicate.
 type HardWipeState struct {
-	Unknown00, Unknown01 bool
-	Unknown02            int8
-	Timer                ActivityTimerState
+	RespawnRestricted bool
+	Unknown01         bool
+	Unknown02         int8
+	Timer             ActivityTimerState
 }
 
 func (s HardWipeState) record(reset bool) (initialSensorRecord, error) {
@@ -216,9 +220,34 @@ func (s HardWipeState) record(reset bool) (initialSensorRecord, error) {
 	var w SchemaBitWriter
 	w.WriteBit(reset)
 	w.WriteBit(true)
-	w.WriteBit(s.Unknown00)
+	w.WriteBit(s.RespawnRestricted)
 	w.WriteBit(s.Unknown01)
 	w.WriteUint(uint64(s.Unknown02+1), 2)
 	s.Timer.writeCore(&w)
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+}
+
+func (s HardWipeState) withRespawnRestriction(restricted bool) HardWipeState {
+	s.RespawnRestricted = restricted
+	return s
+}
+
+func readHardWipeRecord(record initialSensorRecord) (HardWipeState, error) {
+	r := newBubbleReader(record.Data)
+	r.bit()
+	if !r.bit() {
+		return HardWipeState{}, fmt.Errorf("hard wipe authority absent")
+	}
+	s := HardWipeState{RespawnRestricted: r.bit(), Unknown01: r.bit(), Unknown02: int8(r.u(2)) - 1}
+	s.Timer.Running = r.bit()
+	s.Timer.MinElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Timer.MaxElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Timer.ElapsedTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Timer.RemainingTicks = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Timer.SampleTick = int32(uint32(r.u(32)) ^ 0x80000000)
+	s.Timer.Rate = math.Float32frombits(uint32(r.u(32)))
+	if r.err != nil || r.Position != record.Bits || !r.padding() {
+		return s, fmt.Errorf("invalid hard wipe authority extent")
+	}
+	return s, nil
 }

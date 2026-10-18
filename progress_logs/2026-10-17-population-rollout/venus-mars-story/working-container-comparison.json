@@ -1,0 +1,158 @@
+{
+  "client": {
+    "image_equal": true,
+    "old_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "new_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "config_equal": {
+      "Entrypoint": true,
+      "Cmd": true,
+      "User": true,
+      "WorkingDir": true
+    },
+    "environment_names_differing": [
+      "RPCS3_BIN"
+    ],
+    "host_config_differences": {
+      "Binds": {
+        "old": [
+          "/home/nickgregory/d1-nexus-population-20261016/tools:/run/tools:ro",
+          "/home/nickgregory/d1c/rpcs3-config:/config-lower:ro",
+          "/home/nickgregory/d1-nexus-population-20261016/client:/run",
+          "/home/nickgregory/d1-nexus-population-20261016/client/cache:/root/.cache/rpcs3",
+          "/home/nickgregory/d1-generated-acceptance-20260926/rpcs3:/run/rpcs3:ro"
+        ],
+        "new": null
+      },
+      "NetworkMode": {
+        "old": "d1-nexus-population-20261016",
+        "new": "d1-population-story-venus-20261017"
+      }
+    },
+    "new_mounts": [
+      {
+        "destination": "/run/tools",
+        "source": "/home/nickgregory/d1-population-story-venus-20261017/tools",
+        "readonly": true
+      },
+      {
+        "destination": "/config-lower",
+        "source": "/home/nickgregory/d1c/rpcs3-config",
+        "readonly": true
+      },
+      {
+        "destination": "/run",
+        "source": "/home/nickgregory/d1-population-story-venus-20261017/client",
+        "readonly": false
+      },
+      {
+        "destination": "/root/.cache/rpcs3",
+        "source": "/home/nickgregory/d1-population-story-venus-20261017/client/cache",
+        "readonly": false
+      },
+      {
+        "destination": "/run/rpcs3",
+        "source": "/home/nickgregory/d1-generated-acceptance-20260926/rpcs3",
+        "readonly": true
+      }
+    ],
+    "old_mount_destinations": [
+      [
+        "/run/tools",
+        true
+      ],
+      [
+        "/config-lower",
+        true
+      ],
+      [
+        "/run",
+        false
+      ],
+      [
+        "/root/.cache/rpcs3",
+        false
+      ],
+      [
+        "/run/rpcs3",
+        true
+      ]
+    ],
+    "new_networks": [
+      "d1-population-story-venus-20261017"
+    ],
+    "state": "running"
+  },
+  "server": {
+    "image_equal": true,
+    "old_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "new_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "config_equal": {
+      "Entrypoint": true,
+      "Cmd": true,
+      "User": true,
+      "WorkingDir": true
+    },
+    "environment_names_differing": [],
+    "host_config_differences": {
+      "Binds": {
+        "old": [
+          "/home/nickgregory/d1-nexus-population-20261016/bin:/run/bin:ro",
+          "/home/nickgregory/d1-nexus-population-20261016/server:/run/server",
+          "/home/nickgregory/d1-strikes-20261008/certs:/run/certs:ro"
+        ],
+        "new": null
+      },
+      "NetworkMode": {
+        "old": "d1-nexus-population-20261016",
+        "new": "d1-population-story-venus-20261017"
+      }
+    },
+    "new_mounts": [
+      {
+        "destination": "/run/server",
+        "source": "/home/nickgregory/d1-population-story-venus-20261017/server",
+        "readonly": false
+      },
+      {
+        "destination": "/run/certs",
+        "source": "/home/nickgregory/d1-strikes-20261008/certs",
+        "readonly": true
+      },
+      {
+        "destination": "/run/bin",
+        "source": "/home/nickgregory/d1-population-story-venus-20261017/bin",
+        "readonly": true
+      }
+    ],
+    "old_mount_destinations": [
+      [
+        "/run/bin",
+        true
+      ],
+      [
+        "/run/server",
+        false
+      ],
+      [
+        "/run/certs",
+        true
+      ]
+    ],
+    "new_networks": [
+      "d1-population-story-venus-20261017"
+    ],
+    "state": "running"
+  },
+  "nexus_profile": {
+    "PPU": "Recompiler (LLVM)",
+    "SPU": "Recompiler (LLVM)",
+    "renderer": "Vulkan",
+    "adapter": "NVIDIA GeForce RTX 3060 Ti"
+  },
+  "story_profile": {
+    "PPU": "Recompiler (LLVM)",
+    "SPU": "Recompiler (LLVM)",
+    "renderer": "Vulkan",
+    "adapter": "NVIDIA GeForce RTX 3060 Ti"
+  }
+}

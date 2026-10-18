@@ -272,6 +272,9 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	if err := core.restoreStoryBaselineRecords(records); err != nil {
 		return nil, err
 	}
+	if err := core.initializeRespawnRestriction(records, initializeActivity); err != nil {
+		return nil, err
+	}
 	body, err := marshalSensorRecords(records, reset)
 	if err == nil && reset {
 		if core.VisitedSensors == nil {
@@ -331,6 +334,16 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if core == nil || !core.Published {
 		unlock()
 		return nil, fmt.Errorf("destination observation before publication")
+	}
+	// Native001d8518 copies the committed membership-load epoch into the C06
+	// prefix. A delayed previous-reset batch cannot seed new player or NPC
+	// observations even when its constructor reused a sequence/generation.
+	if byte(update.Prefix>>1) != s.restorationWire().sensorEpoch {
+		core.freshSquadSenseGenerations = nil
+		core.freshActorSenseGenerations = nil
+		core.freshObjectSenses = nil
+		unlock()
+		return nil, nil
 	}
 	playerKey := core.primaryPlayerSensorKey()
 	playerRegistry, firstPlayer := playerKey.Key, playerKey.Index
@@ -405,6 +418,7 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 		if !core.admitSenseSequence(record) {
 			continue
 		}
+		core.noteRespawnRestrictionPlayer(s, record)
 		core.Senses[record.Sensor] = record
 		core.noteCommittedSquadSense(record, recordIndex)
 		core.noteCommittedActorSense(record, recordIndex)

@@ -19,6 +19,22 @@ var nexusApproachGroups = map[string][]nexusApproachGroup{
 	"nexus_servitors_2": {
 		{nexusRegistry, "engineering_phase.sq_floor1_fallen04", "engineering_phase.obj_engineering_strike_phase", 7, 6, []int16{3, 1, 3, 2}},
 	},
+	// Admitted only after the three required Servitors. Source categories and
+	// available routes are authored. Assignment and guide-sized finite demand
+	// are reconstruction; candidate-array lengths never supply a quota.
+	"nexus_engineering_clear": {
+		{nexusUpperRegistry, "sq_floor2_fallen01", "obj_engineering_strike", 2, 0, []int16{4}},
+		{nexusUpperRegistry, "sq_floor2_fallen02", "obj_engineering_strike", 5, 3, []int16{1}},
+		{nexusUpperRegistry, "sq_floor2_fallen03", "obj_engineering_strike", 6, 4, []int16{1}},
+		{nexusUpperRegistry, "sq_floor2_fallen04", "obj_engineering_strike", 6, 4, []int16{1}},
+		{nexusUpperRegistry, "sq_floor2_fallen05", "obj_engineering_strike", 5, 3, []int16{3}},
+	},
+	"nexus_guards": {
+		{nexusEntranceRegistry, "sq_ruins_ledge01", "obj_ruins_strike_entrance", 1, 0, []int16{1}},
+		{nexusEntranceRegistry, "sq_ruins_ledge02", "obj_ruins_strike_entrance", 1, 0, []int16{1}},
+		{nexusEntranceRegistry, "sq_ruins_ledge03", "obj_ruins_strike_entrance", 1, 0, []int16{1}},
+		{nexusEntranceRegistry, "sq_ruins_ledge04", "obj_ruins_strike_entrance", 1, 0, []int16{1}},
+	},
 	"nexus_dig_site": {
 		{0x5de7d8e2, "sq_strike09", "obj_dig_site", 2, 1, []int16{4}},
 		{0x5de7d8e2, "sq_strike01", "obj_dig_site", 1, 0, []int16{4}},
@@ -30,17 +46,22 @@ var nexusApproachGroups = map[string][]nexusApproachGroup{
 	},
 }
 
-func nexusApproachCommands(scene packageSceneDefinition, effect string) ([]storySensorCommand, error) {
+func nexusApproachCommands(scene packageSceneDefinition, effect string, snapshot map[string]any, retire bool) ([]storySensorCommand, error) {
 	var commands []storySensorCommand
+	cleared, _ := snapshot["clearedApproachGroups"].(map[string]any)
 	for _, group := range nexusApproachGroups[effect] {
 		members, err := missionSquadMembers("nexus", scene, group.Registry, group.Name)
 		if err != nil {
 			return nil, err
 		}
+		counts := group.Counts
+		if retire || cleared["optional:"+group.Name] == true {
+			counts = make([]int16, len(counts))
+		}
 		batch, err := missionSquadCommands(scene, missionSquadDefinition{
 			Registry: group.Registry, Name: group.Name, Objective: group.Objective,
 			Selector: group.Selector, Attachment: group.Attachment, Members: members,
-		}, group.Counts, true)
+		}, counts, true)
 		if err != nil {
 			return nil, err
 		}

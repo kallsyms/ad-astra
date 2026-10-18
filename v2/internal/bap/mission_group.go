@@ -3,8 +3,10 @@ package bap
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"sort"
 	"sync"
 	"time"
@@ -70,23 +72,35 @@ type missionGroup struct {
 	pendingMembership    map[*missionReplicationRoom]towerMembership
 	publishingMembership bool
 	worlds               map[string]*publicWorldState
+	checkpointAttempt    *missionCheckpointAttempt // Accessed under events, never the membership publisher.
 }
 
 type missionReplicationRoom struct {
-	primary             bool
-	state               towerMembership
-	host                *Session
-	streams             map[*Session]int
-	allocated           [entityMaskBytes]byte
-	entityOwners        entitySlotOwners
-	reservationRevision [20]uint32
-	deferredRelease     [20]*deferredTowerReservationRelease
-	world               *publicWorldState
-	sensorOwnership     *[65]bubbleSensorOwner
-	entityEpoch         *byte
-	admissionToken      uint64 // Current native host's validated service lease, required for direct peer C03.
-	cores               map[*Session]*selectedAccountCore
-	epochReady          map[*Session]*selectedAccountCore // Exact cores whose S04 has reached their serial writer.
+	primary               bool
+	state                 towerMembership
+	host                  *Session
+	streams               map[*Session]int
+	allocated             [entityMaskBytes]byte
+	entityOwners          entitySlotOwners
+	reservationRevision   [20]uint32
+	membershipSerialFloor uint32 // Reserved wire clock; independent of semantic room-state receipts.
+	deferredRelease       [20]*deferredTowerReservationRelease
+	departedPrimaries     [20]missionPrimaryDeparture
+	world                 *publicWorldState
+	sensorOwnership       *[65]bubbleSensorOwner
+	entityEpoch           *byte
+	admissionToken        uint64 // Current native host's validated service lease, required for direct peer C03.
+	cores                 map[*Session]*selectedAccountCore
+	epochReady            map[*Session]*selectedAccountCore // Exact cores whose S04 has reached their serial writer.
+}
+
+// Retain only an authenticated primary retirement, independently of the
+// client's slower participation report. Renewal clears this slot's fact.
+type missionPrimaryDeparture struct {
+	activity   *activityInstance
+	core       *selectedAccountCore
+	identity   SelectedAccountJoinIdentity
+	generation uint32
 }
 
 func (a *activityInstance) initializeMissionGroup(main *Session) {
@@ -330,10 +344,21 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 	defer a.mu.Unlock()
 	g.mu.Lock()
 	stillCurrent := !a.retired && room.host == s && (!room.primary || g.host == a) && generation == room.state.Groups
-	g.mu.Unlock()
 	if !stillCurrent {
+		g.mu.Unlock()
 		return true, fmt.Errorf("mission host changed during peer reservation")
 	}
+	floor := max(room.state.Revision, room.membershipSerialFloor)
+	if floor == math.MaxUint32 {
+		g.mu.Unlock()
+		return true, fmt.Errorf("mission membership revision exhausted")
+	}
+	// Reserve this admission's source-order boundary before rebinding facades.
+	// A concurrent serial writer may raise the floor, but cannot make this
+	// already allocated reservation wrap or precede an older prepared reply.
+	reservationRevision := floor + 1
+	room.membershipSerialFloor = reservationRevision
+	g.mu.Unlock()
 	for _, admission := range admissions {
 		main, view := admission.main, admission.view
 		if view.group != g {
@@ -346,11 +371,12 @@ func (s *Session) handleMissionPeerReservation(ctx context.Context, req Selected
 		}
 	}
 	g.mu.Lock()
-	delta.Revision = room.state.Revision + 1
+	delta.Revision = max(room.state.Revision, reservationRevision)
 	for slot, peer := range delta.Slots {
 		if len(peer.Identity) == 40 {
-			room.reservationRevision[slot] = delta.Revision
+			room.reservationRevision[slot] = reservationRevision
 			room.deferredRelease[slot] = nil
+			room.departedPrimaries[slot] = missionPrimaryDeparture{}
 		}
 	}
 	mergeTowerMembership(&room.state, delta)
@@ -370,41 +396,30 @@ func (s *Session) missionRoomKey() string {
 
 func (g *missionGroup) publishMissionMembership(ctx context.Context, room *missionReplicationRoom, delta towerMembership, exclude *Session) error {
 	g.mu.Lock()
-	var peers []*Session
+	peers := make(map[*Session]*selectedAccountCore)
 	for peer := range room.streams {
 		if peer != exclude && !peer.closed.Load() {
-			peers = append(peers, peer)
+			peers[peer] = room.cores[peer]
 		}
 	}
 	g.mu.Unlock()
-	for _, peer := range peers {
-		peer.mu.Lock()
-		local := cloneMembershipDelta(delta)
-		// A peer may be preparing its own newer Current concurrently. Its
-		// local authority is acknowledged by its own ordered publication,
-		// never rewound by this other participant's cached full snapshot.
-		if core := peer.selectedCore; core != nil {
-			slot := core.MissionGroupSlot
-			local.Slots[slot] = towerGroup{}
-			if local.Members != nil {
-				members := towerBubbleState{localGroup: slot, current: peer.towerBubble.current, requested: peer.towerBubble.requested, memberVersion: peer.towerBubble.memberVersion, members: local.Members}
-				members.reconcileMembers(nil)
-				local.Members = members.members
-			}
+	for peer, core := range peers {
+		row := g.prepareMissionMembershipPeer(peer, core, delta)
+		if row == nil {
+			continue
 		}
-		if local.Members != nil && peer.selectedCore != nil {
-			local.Load = peer.selectedCore.Load.Marshal()
-		}
-		row := peer.towerBubble.generatedResponse(peer.serviceToken, SAReplicateMembership, local.marshal())
-		row.missionMembershipForwarded = true
-		row.missionMembershipOrigin = missionMembershipPeerSnapshot
-		peer.mu.Unlock()
 		sendCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		err := peer.sendSelectedAccountResponsesAndWait(sendCtx, []SelectedAccountResponse{row})
+		// The serial writer refreshes and commits this exact admission's peer
+		// snapshot. Observing it before writing could revive a retired manager
+		// or reconcile old membership against a replacement admission.
+		err := peer.enqueueBatchAndWait(sendCtx, selectedAccountResponseBatch([]SelectedAccountResponse{*row}))
 		cancel()
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
+			}
+			if errors.Is(err, errStoryStreamPending) {
+				continue
 			}
 			slog.Warn("mission peer membership write failed", "session", peer.id, "error", err)
 			if peer.conn != nil {
@@ -415,20 +430,60 @@ func (g *missionGroup) publishMissionMembership(ctx context.Context, room *missi
 	return nil
 }
 
+// The room's peer list can outlive an admission while another account finishes
+// leave or rejoins on the same transport. Recheck its exact core before even
+// reserving a response context; the receipt protects the later queued write.
+func (g *missionGroup) prepareMissionMembershipPeer(peer *Session, expected *selectedAccountCore, delta towerMembership) *SelectedAccountResponse {
+	peer.mu.Lock()
+	defer peer.mu.Unlock()
+	core := peer.selectedCore
+	if expected == nil || core != expected || core.MissionGroup != g || peer.closed.Load() {
+		return nil
+	}
+	local := cloneMembershipDelta(delta)
+	// A peer's own Current and load follow its separately ordered publication.
+	slot := core.MissionGroupSlot
+	local.Slots[slot] = towerGroup{}
+	if local.Members != nil {
+		members := towerBubbleState{localGroup: slot, current: peer.towerBubble.current, requested: peer.towerBubble.requested, memberVersion: peer.towerBubble.memberVersion, members: local.Members}
+		members.reconcileMembers(nil)
+		local.Members = members.members
+		local.Load = core.Load.Marshal()
+	}
+	row := peer.towerBubble.generatedResponse(peer.serviceToken, SAReplicateMembership, local.marshal())
+	row.missionMembershipForwarded = true
+	row.missionMembershipOrigin = missionMembershipPeerSnapshot
+	row.missionPublication = &missionPublicationReceipt{core: core, generation: peer.resourceJoinGeneration}
+	return &row
+}
+
 func (s *Session) releaseMissionPeerReservation(ctx context.Context, a *activityInstance, req SelectedAccountRequest) error {
 	release, err := parseTowerReservationRelease(req.Body)
 	if err != nil {
 		return err
 	}
 	g := a.group
-	key := s.missionRoomKey()
-	g.mu.Lock()
-	room := g.rooms[key]
-	if room == nil || room.host != s || release.Generation != room.state.Groups || release.Revision > room.state.Revision {
-		g.mu.Unlock()
+	s.mu.Lock()
+	core := s.selectedCore
+	if core == nil || core.MissionGroup != g || s.closed.Load() {
+		s.mu.Unlock()
 		return nil
 	}
-	delta := towerMembership{Revision: room.state.Revision + 1, Groups: room.state.Groups}
+	g.mu.Lock()
+	room := g.rooms[core.MissionRoomKey]
+	if room == nil || room.cores[s] != core || room.host != s || release.Generation != room.state.Groups ||
+		core.MembershipWireRevision == 0 || release.Revision > core.MembershipWireRevision {
+		g.mu.Unlock()
+		s.mu.Unlock()
+		return nil
+	}
+	floor := max(room.state.Revision, room.membershipSerialFloor)
+	if floor == math.MaxUint32 {
+		g.mu.Unlock()
+		s.mu.Unlock()
+		return fmt.Errorf("mission membership revision exhausted")
+	}
+	delta := towerMembership{Revision: floor + 1, Groups: room.state.Groups}
 	mask := uint32(0)
 	if room.state.Counters[1] != nil {
 		mask = *room.state.Counters[1]
@@ -451,10 +506,13 @@ func (s *Session) releaseMissionPeerReservation(ctx context.Context, a *activity
 	}
 	if !found {
 		g.mu.Unlock()
+		s.mu.Unlock()
 		return nil
 	}
 	delta.Counters[1] = &mask
+	room.membershipSerialFloor = delta.Revision
 	mergeTowerMembership(&room.state, delta)
 	g.mu.Unlock()
+	s.mu.Unlock()
 	return g.publishMissionMembership(ctx, room, delta, nil)
 }

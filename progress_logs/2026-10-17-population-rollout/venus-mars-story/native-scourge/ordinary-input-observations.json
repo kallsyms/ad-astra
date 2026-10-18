@@ -1,0 +1,70 @@
+{
+  "provenance": "Exact positions copied from rpcs3ctl memory actor stdout in this trial; --output is only a write journal for that command and did not persist readonly actor snapshots. Original guarded route write journals remain ignored; this compact observation is an explicit transcript record.",
+  "pid": 24,
+  "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "owner_after_respawn": 503021707,
+  "inputs": [
+    {
+      "kind": "guarded known floor hops",
+      "route": "tools/input_examples/routes/scourge_lair_optional_population.json",
+      "start_hop": "lair-upper-standing",
+      "output": "ignored scourge-live/known-route3",
+      "standing": [
+        -245.92080688476562,
+        598.0293579101562,
+        72.02242279052734
+      ]
+    },
+    {
+      "kind": "ordinary forward4seconds",
+      "position": [
+        -247.02488708496094,
+        590.60302734375,
+        72.00006103515625
+      ]
+    },
+    {
+      "kind": "ordinary forward4seconds",
+      "position": [
+        -246.1571044921875,
+        584.7364501953125,
+        71.99991607666016
+      ],
+      "physics_read": "one readonly auto-physics sample refused during compaction; actor-only fresh read succeeded; no writes retried"
+    },
+    {
+      "kind": "ordinary forward5seconds",
+      "position": [
+        -247.73928833007812,
+        578.2400512695312,
+        72.00003051757812
+      ]
+    },
+    {
+      "kind": "ordinary forward2seconds",
+      "position": [
+        -247.85313415527344,
+        578.2410888671875,
+        72.00003051757812
+      ],
+      "observation": "standing behind north edge obstruction; support still absent"
+    },
+    {
+      "kind": "controller jump300ms then forward3seconds",
+      "position": [
+        -247.34889221191406,
+        572.3635864257812,
+        68.94831085205078
+      ],
+      "result": "inside exact triggerXYZ; both source squads allocated"
+    },
+    {
+      "kind": "ordinary camera right-stick x-.6 for1second",
+      "position": [
+        -247.77664184570312,
+        570.9107055664062,
+        68.78013610839844
+      ]
+    }
+  ]
+}

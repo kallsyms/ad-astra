@@ -1,0 +1,210 @@
+{
+  "format_version": 1,
+  "scope": "Sanitized evidence for candidate17 auxiliary terminal C15 after successful ordinary leave; no runtime change or authority replay.",
+  "source": {
+    "private_prefix": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate17-pre-exposure-departure/prefix.jsonl",
+    "sha256": "38157dcd7eeb50c6383a0f3a742f7db4b88c004cf7c1f17651b44524cfff8232",
+    "bytes": 8980263
+  },
+  "privacy": {
+    "terminal_C15": "Complete strict authority decoder exhausts the body: identity field0=4 only, negative Current/Requested, flags0/state0; no opaque arrays, peer records, nonzero peer owner, reset or slice/load data. Contains no RPCN auth, private peer/session key or service token after stated envelope transform.",
+    "C0e": "Original opaque20-byte body is not retained here."
+  },
+  "ownership_context": {
+    "source_connection": 15,
+    "C03_frame": 7566,
+    "C03_body_sha256": "b47a3f0af7c1c7a2aab05ad1d4d407bfa549e349f3897487f564f2e610078cdb",
+    "C03_outer_token_equals_join_token": true,
+    "terminal_and_leave_token_equals_own_C03": true,
+    "primary_connection_11_C03_frame": 6166,
+    "source_role_basis": "Auxiliary/current-world service admitted after the same account primary; source15 has its own C03 lease. Actual successful C0e is followed by peer membership removal before the rejected tail.",
+    "last_reference_frame": 8216,
+    "last_current": {
+      "index": 64,
+      "hash": 4138881012,
+      "kind": 0,
+      "empty_peer": true
+    },
+    "last_requested_source": {
+      "index": 48,
+      "hash": 2837932771,
+      "kind": 1,
+      "peer_role": 2,
+      "peer_owner_equals_own_C03_token": true,
+      "private_peer_record_bytes": 78
+    },
+    "no_director_selection_between_C0e_and_tail": true,
+    "no_new_C03_on_source_between_C0e_and_tail": true,
+    "limit": "Captured traffic does not serialize the in-memory receipt fields. Later guard validity should be demonstrated with the existing real-admission outer-handler fixture, preserving every receipt/generation/selection/owner check."
+  },
+  "records": [
+    {
+      "frame": 9392,
+      "conn_index": 15,
+      "frame_ts": 1792270183.8452888,
+      "outer_message_id": 8,
+      "outer_context": 159,
+      "selected_account_kind": 14,
+      "unknown_header": 1,
+      "original_envelope_bytes": 41,
+      "original_envelope_sha256": "0904e67b3810ccd178020593cca4d614555cf6bd347cafe440710fe592eae3da",
+      "original_body_bytes": 20,
+      "original_body_sha256": "7c3928c75e79c1f5a3bb94bad1efeaa820579befe2fd648c2454a7f5fbf07a32",
+      "sanitized_inner_hex": "0000000000000000000000000000000000000000",
+      "inner_byte_identical": false,
+      "transformation": "Opaque C0e body omitted from durable evidence and replaced by equal-length zeros; original private source/hash retained. Leave handling depends on admission ownership and publication completion, not these opaque body bytes."
+    },
+    {
+      "frame": 9404,
+      "conn_index": 15,
+      "frame_ts": 1792270184.0998821,
+      "outer_message_id": 8,
+      "outer_context": 160,
+      "selected_account_kind": 21,
+      "unknown_header": 1,
+      "original_envelope_bytes": 56,
+      "original_envelope_sha256": "a8460409feb7b282958186b2d15c2b79d998ec0214b0dcc369381ec27e51db2d",
+      "original_body_bytes": 35,
+      "original_body_sha256": "1a90d696d4846cf738c6594d0fc064f7161b029fd2f28423c65145e306141898",
+      "sanitized_envelope_hex": "000000000000000001000000150000002300000001e80180102393b8afffffffea400811c9dc57fffffff540100000000000000000080240",
+      "inner_hex": "e80180102393b8afffffffea400811c9dc57fffffff540100000000000000000080240",
+      "inner_byte_identical": true,
+      "transformation": "Zero only C08 outer service-token bytes [0:8]; all remaining C08 bytes and exact terminal C15 body unchanged.",
+      "decoded": {
+        "identity": {
+          "0": 4
+        },
+        "current": {
+          "ordinal": -1,
+          "hash": 2166136261,
+          "index": -1,
+          "kind": 0,
+          "mode": 0
+        },
+        "requested": {
+          "ordinal": -1,
+          "hash": 2166136261,
+          "index": -1,
+          "kind": 0,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 0,
+            "record": "",
+            "owner": 0
+          }
+        },
+        "flags": 0,
+        "state": 0
+      }
+    },
+    {
+      "frame": 9405,
+      "conn_index": 11,
+      "frame_ts": 1792270184.1332176,
+      "outer_message_id": 8,
+      "outer_context": 262,
+      "selected_account_kind": 14,
+      "unknown_header": 1,
+      "original_envelope_bytes": 41,
+      "original_envelope_sha256": "f7eecbee91b4693343158c738e426584fe0b43f47e42e7ab1bb48c5d248ea0f6",
+      "original_body_bytes": 20,
+      "original_body_sha256": "cde3a7411fa5277eff5ae6694a057ebd59a4d3a146cb8666bf11d29b1706f40c",
+      "sanitized_inner_hex": "0000000000000000000000000000000000000000",
+      "inner_byte_identical": false,
+      "transformation": "Opaque C0e body omitted from durable evidence and replaced by equal-length zeros; original private source/hash retained. Leave handling depends on admission ownership and publication completion, not these opaque body bytes."
+    },
+    {
+      "frame": 9406,
+      "conn_index": 11,
+      "frame_ts": 1792270184.1356235,
+      "outer_message_id": 8,
+      "outer_context": 263,
+      "selected_account_kind": 21,
+      "unknown_header": 1,
+      "original_envelope_bytes": 54,
+      "original_envelope_sha256": "e745270ad33f6832a12a47f0b8120eab6ccc198119d8b157ad39afc59f060fe1",
+      "original_body_bytes": 33,
+      "original_body_sha256": "49ee818d60621782c92caa6ab9999af5d38258e0c7b9d4debc55c2e8b2e67e74",
+      "sanitized_envelope_hex": "000000000000000001000000150000002100000001b00204727715fffffffd480102393b8afffffffea8020000000000000000010048",
+      "inner_hex": "b00204727715fffffffd480102393b8afffffffea8020000000000000000010048",
+      "inner_byte_identical": true,
+      "transformation": "Zero only C08 outer service-token bytes [0:8]; all remaining C08 bytes and exact terminal C15 body unchanged.",
+      "decoded": {
+        "current": {
+          "ordinal": -1,
+          "hash": 2166136261,
+          "index": -1,
+          "kind": 0,
+          "mode": 0
+        },
+        "requested": {
+          "ordinal": -1,
+          "hash": 2166136261,
+          "index": -1,
+          "kind": 0,
+          "mode": 0,
+          "peer": {
+            "flags": 0,
+            "role": 0,
+            "record": "",
+            "owner": 0
+          }
+        },
+        "flags": 0,
+        "state": 0
+      }
+    }
+  ],
+  "chronology": [
+    {
+      "frame": 9392,
+      "meaning": "Source15 native C0e begins departure",
+      "time": 1792270183.8452888
+    },
+    {
+      "frame": 9394,
+      "meaning": "Survivor source14 receives shared membership removal",
+      "time": 1792270183.8470173
+    },
+    {
+      "frame": 9404,
+      "meaning": "Source15 completely empty terminal Current+Requested C15",
+      "time": 1792270184.0998821
+    },
+    {
+      "time": "2026-10-17T20:49:44.099Z",
+      "meaning": "Existing auxiliary terminal predicate rejects shape before testing receipt ownership",
+      "server_error": "departed world withdrawal is not terminal feedback"
+    },
+    {
+      "frame": 9405,
+      "meaning": "Primary11 native C0e",
+      "time": 1792270184.1332176
+    },
+    {
+      "frame": 9406,
+      "meaning": "Primary11 terminal negative Current+Requested",
+      "time": 1792270184.1356235
+    }
+  ],
+  "qualification": {
+    "classification": "Supported missing terminal-shape handling, distinct from intentional stale/live authority rejection; post-leave empty no-op only. Native inactivity departure began before this error.",
+    "source_path": "selected_account_departure_ack.go: terminalDepartedWorldWithdrawal requires Current absent and Flags absent, so actual9404 fails solely shape with otherwise inert negative refs. Existing primary terminal shape already permits both negative refs/flags0; auxiliary9404 also carries permitted opaque identity discriminator0=4.",
+    "not_proven": "No live receipt object dump; no claim that relaxing shape would reverse native inactivity or complete recovery."
+  },
+  "smallest_proposed_actual_handler_regression": {
+    "basis": "Reuse ordinaryDepartureTrial/runPublicDepartureOuterRequest or fireteamIdleDepartureContext/runDepartureAccountRequest; real current-world admitted core, owned C0e through outer handleSelectedAccount, then exact9404 with only current session ServiceToken substituted.",
+    "positive_assertions": [
+      "C0e commits selectedDeparture.owner for the exact old core/generation/selection.",
+      "Replay9404 twice through outer dispatcher; no error, no output/authority allocation, no core/resourceJoin/activity revival, no replacement retirement and complete game snapshot unchanged.",
+      "Allow same harmless terminal tail after a separate fresh auxiliary admission without affecting that admission."
+    ],
+    "negative_assertions": [
+      "Wrong token, no completed C0e, nil/closed owner, closed old transport, unleased source, new generation/selection, replacement core remain rejected.",
+      "Positive Current or Requested, changed hash/index/ordinal, nonempty/nonzero peer, nonzero flags/state, non-discriminator identity, reset/goal/slice fields, malformed/truncated body remain rejected."
+    ],
+    "minimal_design": "Keep existing sparse auxiliary terminal form. Add only a fully cleared auxiliary form with both terminal refs + explicit flags0/state0 and existing identity0-only rule. Preserve unchanged handleDepartedSelectedAccountTail role/receipt/owner/token/generation/current-selection/unleased/replacement checks; no generic re-admission, gameplay dispatch or publication."
+  },
+  "execution": "Read-only source/capture analysis only; no new test or source edit, no native control."
+}

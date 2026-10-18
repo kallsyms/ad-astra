@@ -173,6 +173,29 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.checkpointWipe === true && MissionCommon.isCheckpointWipe(event) && ["temple-hive", "temple-court", "collect-ghost"].indexOf(ctx.state.phase) >= 0)
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    // A qualified true wipe reconstructs this restricted scene's entry.
+    // Prior scenes, personal statistics and earned movie/scan facts survive.
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        AuthoredStrikeCommon.retry(ctx.state);
+        ctx.state.hiveCleared = false;
+        ctx.state.wizardCleared = false;
+        gateHive.concat(["vurok"]).forEach(function(name) { delete ctx.state.clearedActors[name]; });
+        delete ctx.state.clearedGroups.sq_court_low_b;
+        restoreCurrentScene();
+    });
+    ctx.on("player.respawned", function(event) {
+        event = event || {};
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        AuthoredStrikeCommon.restartObservations(ctx.state);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

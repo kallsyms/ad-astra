@@ -1,0 +1,12 @@
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false
+2026/10/17 16:34:37 INFO mission instance created instance_id=queens-ransom-5c67a11ecac3183139dc19967a9435a8 owner=rpcn-fd78f0f4bead714394f5be7c201d7c4e/character-200000000ef38648
+    mission_player_lifecycle_test.go:219: normal admission handler did not finish context deadline exceeded
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/true
+2026/10/17 16:34:49 INFO mission instance created instance_id=queens-ransom-daac1a8a841283f09fc07eb9564589fe owner=rpcn-5a8da24eba6cdfb4cb0ad39590da3316/character-200000000ef38648
+--- FAIL: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle (13.69s)
+    --- FAIL: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false (11.61s)
+    --- PASS: TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/true (2.08s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	15.751s
+FAIL

@@ -59,7 +59,9 @@ type collectibleCatalog struct {
 
 var collectibleCatalogs = sync.OnceValues(func() (map[string]collectibleCatalog, error) {
 	catalogs := map[string]collectibleCatalog{}
-	for _, name := range publicEncounterCatalogNames {
+	// Population and collectible reconstruction have independent coverage.
+	// Registering a world's ambient squads does not invent its harvest policy.
+	for _, name := range []string{"patrol_world", "moon_world", "venus_world", "mars_world"} {
 		data, err := sensorCatalogFiles.ReadFile("content/" + name + "_collectibles.json")
 		if err != nil {
 			return nil, err

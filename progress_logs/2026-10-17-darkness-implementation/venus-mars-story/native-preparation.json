@@ -1,0 +1,125 @@
+{
+  "status": "prepared_stopped; released binary pending; no RPCS3/server boot",
+  "root": "/home/nickgregory/d1-darkness-queen-20261017",
+  "RPCN_NPId": "RPCS3_7KCJ0UIUcU",
+  "RPCN_account_id": 397255,
+  "selected_character": "generated-destination:titan-light8",
+  "class_level_light": [
+    "titan",
+    40,
+    300
+  ],
+  "source_database": "/home/nickgregory/d1-strikes-20261008/server-queens-ransom1-normal-story/server.sqlite",
+  "source_database_sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+  "cloned_database_sha256": "fd0c956aa44ba89dca5a4ff625f4b35c7c06609772fc50ea17f020c20a71bdb0",
+  "all_tables_preserved": true,
+  "table_count": 49,
+  "real_Queen_owned39128": true,
+  "same_profile_account_binding": true,
+  "known_working_invocation_comparison": {
+    "client": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "DISPLAY",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "NVIDIA_DRIVER_CAPABILITIES",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "QT_QPA_PLATFORM_PLUGIN_PATH",
+        "RPCS3_BIN",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "1675147461c04db3fc581881b68999b446fa35fcc797c5762f26463bfa54e0ae",
+      "entrypoint": [
+        "/bin/bash"
+      ],
+      "cmd": [
+        "/run/launch.sh"
+      ],
+      "HostConfig_matches_after_isolation": true,
+      "default_representation_difference": "OomKillDisable null versus false; OOM killing remains enabled",
+      "mounts_match_after_isolation": true,
+      "stopped": true
+    },
+    "server": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "38b04bfd6e6c616b8f278c63e5451f9857f56a063d67c881469cf0b214b51f3a",
+      "entrypoint": [
+        "/bin/sh"
+      ],
+      "cmd": [
+        "/run/server/start.sh"
+      ],
+      "HostConfig_matches_after_isolation": true,
+      "default_representation_difference": "OomKillDisable null versus false; OOM killing remains enabled",
+      "mounts_match_after_isolation": true,
+      "stopped": true
+    }
+  },
+  "PPU": "LLVM",
+  "SPU": "LLVM",
+  "profile_unchanged_except_network": true,
+  "network": "d1-darkness-queen-20261017",
+  "subnet": "172.29.128.0/24",
+  "containers": {
+    "client": "d1-darkness-queen-client-20261017",
+    "server": "d1-darkness-queen-server-20261017"
+  },
+  "new_containers_stopped": true,
+  "server_binary_staged": false,
+  "setup_only_attempts": [
+    "Unreadable stale cache/RPCS3.log.gz omitted; all compiled caches/profile copied.",
+    "Order-only Config.Env comparison corrected to unique-key map equality; no environment values differed."
+  ],
+  "tool_overlay": {
+    "status": "Current named guarded tools and qualified Queen route overlaid without starting containers; AST parse passed.",
+    "read_only_native_respawn_probe_sha256": "348d1897651ccc299d716f59e20e4f413ace2922fbd96c62038e1fcfb30ca6b1",
+    "route_sha256": "1081603a979c4ec1496976aef0c5c223f98e45e2756c659964d434b6183652f0",
+    "binary_present": false
+  },
+  "released_update_2026_10_17": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-released-binding-check.json",
+    "probe_sha256": "348d1897651ccc299d716f59e20e4f413ace2922fbd96c62038e1fcfb30ca6b1",
+    "server_binary_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+    "root_release": true,
+    "actual_7KC_username_live_collision_before_boot": false
+  }
+}

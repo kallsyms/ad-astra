@@ -154,7 +154,10 @@ func testShadowCallCheckpointCapturedFirstReload(t *testing.T, competingDeath bo
 		ClientSceneInitialized: true, Story: &storyMissionState{Kind: definition.Kind, Ready: true, Started: true},
 		Join: join, Membership: initialSelectedAccountMembership(join),
 		MissionAuthority: map[StorySensorKey]missionSensorState{}, VisitedSensors: map[StorySensorKey]bool{}, VisitedScenes: map[int32]bool{}}
-	if err := shadowCallSpec().initializeScene(core, scene); err != nil {
+	// Use the serving constructor, including managed cold-admission B0-off.
+	// Calling only the mission initializer would retain its historical B0-on
+	// baseline and conceal a timeout countdown that accidentally re-enables it.
+	if _, err := core.buildDestinationSensorSnapshot(8, true, true); err != nil {
 		t.Fatal(err)
 	}
 	session.selectedCore = core
@@ -178,10 +181,12 @@ func testShadowCallCheckpointCapturedFirstReload(t *testing.T, competingDeath bo
 	wire.sensorSequence = 2775
 	// Acknowledged outbound writes exercise the same frozen delivery receipts
 	// used by the live adapter. The test does not mutate native admission state.
+	written := make(chan []outboundMessage, 64)
 	go func() {
 		for {
 			select {
 			case batch := <-session.outbound:
+				written <- batch.messages
 				if batch.done != nil {
 					batch.done <- nil
 				}
@@ -209,6 +214,34 @@ func testShadowCallCheckpointCapturedFirstReload(t *testing.T, competingDeath bo
 	if err != nil {
 		t.Fatal(err)
 	}
+	countdowns := shadowCheckpointWrittenWipes(t, written)
+	if len(countdowns) != 1 || countdowns[0].RespawnRestricted || !countdowns[0].Timer.Running || countdowns[0].Timer.RemainingTicks <= 0 {
+		t.Fatalf("forced timeout did not publish its unrestricted running countdown: %+v", countdowns)
+	}
+	countdown := countdowns[0]
+	activity.mu.Lock()
+	err = activity.reconcileRespawnRestriction(ctx, runtime.Snapshot().State, true)
+	retained, hasWipe := core.MissionAuthority[checkpoint.definition.Wipe].(HardWipeState)
+	activity.mu.Unlock()
+	if err != nil || !hasWipe || retained != countdown {
+		t.Fatal("managed timeout reconciliation changed the delivered countdown", retained, countdown, err)
+	}
+	if changes := shadowCheckpointWrittenWipes(t, written); len(changes) != 0 {
+		t.Fatal("managed timeout reconciliation rewrote the running countdown", changes)
+	}
+	// This is an independently failed encounter, rather than a reversible
+	// all-dead vote. A personal respawn cannot enter party-revive cancellation.
+	activity.mu.Lock()
+	before, serial := checkpoint.state, checkpoint.serial
+	handled, respawnErr := activity.checkpointRespawnInput(ctx, session, game.Event{
+		ID: "native-timeout/personal-respawn", Type: "player.respawned",
+		Data: map[string]any{"scene": "spire", "epoch": runtime.Snapshot().State["sceneEpoch"]},
+	})
+	if !handled || respawnErr != nil || checkpoint.state != before || checkpoint.serial != serial || checkpoint.respawnEvent != nil {
+		activity.mu.Unlock()
+		t.Fatal("personal respawn cancelled the forced timeout", handled, respawnErr)
+	}
+	activity.mu.Unlock()
 	if checkpoint.definition.Admission.FirstPlayer != 5 {
 		t.Fatal("checkpoint replaced the named admission layout")
 	}
@@ -310,5 +343,45 @@ func testShadowCallCheckpointCapturedFirstReload(t *testing.T, competingDeath bo
 	state := runtime.Snapshot().State
 	if state["phase"] != "waiting" || state["sceneEpoch"] != float64(2) || state["interrupted"] != false || state["checkpointRequired"] != false || state["deadline"] != float64(0) {
 		t.Fatal("native handshake failed the real script retry boundary", state)
+	}
+}
+
+// Decode the actual acknowledged S05 payloads, rather than deriving the
+// expected B0 from the policy callback or inspecting a countdown builder alone.
+func shadowCheckpointWrittenWipes(t *testing.T, written <-chan []outboundMessage) []HardWipeState {
+	t.Helper()
+	var states []HardWipeState
+	for {
+		select {
+		case messages := <-written:
+			for _, message := range messages {
+				if message.msgID != MsgSelectedAccountResp {
+					continue
+				}
+				row, err := ParseSelectedAccountResponse(message.payload)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if row.RowKind != SASensorAuthUpdate {
+					continue
+				}
+				stream, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, record := range stream.Records {
+					if record.Key.Variant != 34 {
+						continue
+					}
+					state, err := readHardWipeRecord(record.initialSensorRecord)
+					if err != nil {
+						t.Fatal(err)
+					}
+					states = append(states, state)
+				}
+			}
+		default:
+			return states
+		}
 	}
 }

@@ -1,0 +1,38 @@
+=== RUN   TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition
+--- PASS: TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition (1.43s)
+=== RUN   TestCheckpointBoundRequestedPartialWriteRetainsOnePublication
+    checkpoint_auxiliary_bound_requested_test.go:221: bound continuation did not reach its actual half-write failure pending publication write did not commit
+--- FAIL: TestCheckpointBoundRequestedPartialWriteRetainsOnePublication (0.06s)
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference
+--- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent (0.19s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5 (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal (0.04s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference (0.04s)
+=== RUN   TestCheckpointBoundRequestedCancellationRetiresFailedReceipt
+    checkpoint_auxiliary_bound_requested_test.go:274: bound continuation did not reach its actual half-write failure pending publication write did not commit
+--- FAIL: TestCheckpointBoundRequestedCancellationRetiresFailedReceipt (0.05s)
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel
+2026/10/17 15:12:04 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed
+2026/10/17 15:12:04 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced
+2026/10/17 15:12:04 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+--- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner (0.18s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity (0.04s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel (0.04s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed (0.05s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced (0.05s)
+=== RUN   TestCheckpointBoundRequestedFollowsCompletedSourcePublication
+--- PASS: TestCheckpointBoundRequestedFollowsCompletedSourcePublication (0.04s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.336s
+FAIL

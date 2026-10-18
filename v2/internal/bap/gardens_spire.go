@@ -51,7 +51,8 @@ func gardensSpireDefinition() activityDefinition {
 		PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(gardensSpirePhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "gardens-spire", Catalog: "gardens-spire", Destination: "mars", WorldCatalog: "mars_world",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: gardensSpireRespawnRestriction},
+		Kind:               "gardens-spire", Catalog: "gardens-spire", Destination: "mars", WorldCatalog: "mars_world",
 		MissionLevel: 16, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
@@ -64,9 +65,9 @@ func gardensSpireDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsGardensSpireActivity, map[string]checkpointEncounter{
 		"gatehouse": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 4},
-			Phases: []string{"ambush-1", "ambush-2", "ambush-3", "gate"}},
+			Phases: []string{"gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "reach-warbase", "travel"}},
 		"warbase": {Scene: checkpointScenePolicy{Index: 224, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
-			Phases: []string{"preboss", "ascend", "wake", "primus", "claim"}},
+			Phases: []string{"warbase", "preboss", "ascend", "wake", "primus", "claim"}},
 	}, 4*time.Second, gardensSpireLifetime)
 	return definition
 }

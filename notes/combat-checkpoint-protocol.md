@@ -243,8 +243,11 @@ transition and membership serialization share the typed world-load codecs.
 Behavior tests cover unequal ticks, reference bytes1/2/3 and rejection of an
 operation changing its reference. This does not extend checkpoint party policy.
 
-The server-side all-dead predicate, multiplayer coordination, S04 Load phases,
-and the separate four-second solo-wipe initiation policy remain unrecovered.
+The original server-side all-dead producer, multiplayer coordination and S04
+Load phases remain unrecovered. Later F34 decoding qualifies four-second
+initiation grace for two ordinary Ishtar resets; see the restricted-respawn
+controls section below. That capture evidence does not establish universal
+retail party-wipe timing.
 
 ### October 9: independent reset and transition progress
 
@@ -317,8 +320,9 @@ and State were absent from that delta. Requiring an explicit State2 at this
 initial admission rejected a valid sparse report. The planner now permits
 absent State there, while rejecting any present state other than2. It retains
 the exact request/reference/tick, operation, ownership and release fences.
-Acquisition still requires Goal3, explicit State2 and empty Current; no later
-Goal3 was captured in the failed sequence to justify changing that boundary.
+That fix retained the then-observed Goal3/State2/empty-Current acquisition
+boundary because the failed sequence had no later Goal3. The October17
+Queen capture and native State producer below provide the missing evidence.
 
 The [three original report bodies](../captures/rpcs3/analysis/20261010-saber-mine-sparse-reset/native-reset.json)
 and [independent decode](../captures/rpcs3/analysis/20261010-saber-mine-sparse-reset/independent-admission-evidence.json)
@@ -327,6 +331,58 @@ delivery/retry, explicit conflicts, missing release masks and six acquisition
 field orders. The reviewed build passes those tests and an old-planner negative
 control. Fresh Mine entry and early player-assist attachment are qualified
 separately; actual reset recovery on this build remains pending.
+
+### October 17: acquisition State is a timed status
+
+Queen215's actual death produces same-operation Goal3, exact Requested32,
+Flags6 and a canonical empty Current, followed by sparse State3 and State4.
+It never reports State2. The server remains at Load2/Goal2 because its exact
+State2 acquisition condition cannot accept that native sequence.
+
+C15's State comes from slice-set manager `+0x1d2`: `003509d8` returns that
+manager's `+0x90` snapshot and `0033bde0` copies snapshot `+0x142`.
+`00352138`, `003525f0` and `003536f8` compute statuses2/3/4 from remaining
+time and readiness conditions; they are not three mandatory acknowledgement
+steps. `003557a8` separately swaps the current/requested records and selects
+completed status5, subject to its own minimum-delay gate. The independently
+scoped Goal3 still proves that `003adf8c` submitted the target and observed
+its slice index through `00350a8c`/`00158e1c`.
+
+The supported acquisition status set is therefore explicitly2/3/4 within an
+already begun, same-operation Goal3 handshake, retaining exact scene/hash,
+request, initial generation, release, purge and empty-Current checks. This does not
+qualify absent/idle/completed statuses or alter sparse initial admission.
+The [native trace and code provenance](../progress_logs/2026-10-17-darkness-implementation/shared-re/queen-checkpoint-acquisition.json)
+record the acquisition evidence. Once that exact unloaded target has been
+acquired, a nonzero requested-transition version may change within the retained
+target and Extra/Goal operation. Its member `GroupStates` version follows the
+accepted report; omitted State preserves readiness. This version is separate
+from the reset clocks and player readiness; see
+[the native producer contract](bubble-transitions.md#captured-sequence).
+
+### October 17: solo Queen public-world reset acceptance
+
+Candidate24 completed one NPC-caused Queen's Ransom Citadel death and reset.
+The native probe observed ON, countdown, OFF and ON again. The primary's
+State3 received target-member Ready, and a fresh normally issued world service
+received the complete admission and scene baseline after the old world
+transports closed. Primary and fresh world then reported exact Current32,
+empty Requested and State5. The primary supplied fresh C11/map4 and F12
+sequence1 for load epoch1 with Ready+Started and raw0A false, followed by
+delivered Load4 and its own Extra0. Ordinary post-reset input moved the same
+owned player 0.944 metres with continued primary and world traffic.
+
+The frozen database contains one death and exactly one `strike.checkpoint.retry`,
+advancing Citadel scene epoch 2 to 3 and clearing `interrupted` and `needsRestore`.
+Known travel used guarded position hops; enemy exposure and post-reset movement
+used ordinary input. The bounded travel health helper issued no writes and had
+ended before exposure. This accepts one solo recovery and rearm cycle, with no
+full-mission or repeated-cycle claim. Flags6 remained unchanged through this
+recovery; the same-target Flags6→7 retry seen on candidate23 remains covered by
+the independent native producer contract and offline regressions. This positive
+does not isolate the cause among the accumulated fixes. The
+[independent native review](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen24-native-review/receipt.json)
+joins the exact wire, database, probes, control and trial limitations.
 
 ## Door arguments: repeated commands, not a boolean enum
 
@@ -379,12 +435,78 @@ target. Their visible door behavior remains the evidence for each specific
 object's target direction. This does not independently validate the separate
 hangar door26 write. See [object/interaction evidence](mission-player-interaction-state.md).
 
+## Restricted-respawn native controls
+
+October17 read-only native and original-capture evidence establishes the shared
+control, independently of checkpoint eligibility. F34/class80800680 authority
+808004a4 starts at component+108. Boolean0 at+108 enables predicate00391574
+only when the current map (`0014b560`/`0014dcf4`) equals F16 MapBubble
+(`00c08078`, component+114). That predicate selects the Darkness respawn delay
+11fec628 in00395388 and Darkness revive delayd0fb01b3 in003954e8.
+Normal/co-op delay parameters and the Boolean activity variables
+`join_in_progress_dead`/`join_in_progress_dead_always` are additional inputs.
+The native join path combines the former with this predicate; the latter
+applies independently. The understood Go field is now
+`HardWipeState.RespawnRestricted`, formerly `Unknown00`; this changes no wire
+layout. Boolean1 and the standalone enum retain their unknown names.
+
+The predicate does not test F16 Initial/Playing. An idle timer likewise does
+not clear restriction: the old `idleHardWipeState` set Boolean0 true. Explicit
+Boolean0 false makes the predicate false during reset/readmission; fresh owned
+readiness and intended live policy must govern rearm. With Boolean0 retained
+true, map mismatch clears the predicate only until map equality returns.
+This is not a terminal cleanup latch.
+
+Readiness is scoped to the actual admitted Current and the committed membership
+load epoch echoed by C06, not the script's scene counter. A valid native Started
+report can arrive before Current: the Queen trial observed this ordering by
+2.829 ms, with no later repeated report. Requiring every Started sequence to
+follow constructor initialization stranded that arrival. The shared handler now
+retains an actually committed target report when the source map already has its
+own readiness proof and the report advances the existing native sequence domain.
+Only the next matching Current and completed constructor may consume it. This
+supports repeated visits; it is not a first-visit exception. Scripted sequence
+resets still require their existing whole-written load receipt. Withdrawal,
+replacement and reset cannot inherit an old arrival. See the
+[native negative](../progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate2-negative.json)
+and [ordering review](../progress_logs/2026-10-17-darkness-implementation/shared-re/ordering-review.json).
+
+Boolean1 at+109 gates a separate outside-map status:
+`Boolean0 && !00391574 && Boolean1`. Matching-map restriction flows through
+activity status+5d to HUD model+2f3d; outside-map status flows through+60 to
+HUD+2f41. Exact widget wording still needs native observation. The timer's
+Running Boolean is at+10c and is read by00c07c54. Earlier notes called this
+the standalone enum getter; that was incorrect. Schema80800ab3 independently
+confirms the timer layout. The actual standalone enum at+10a remains unknown.
+Native00392820 copies Boolean0, Timer.Running and the remaining/total floats
+independently into its cached timer structure. The first copied byte is not
+proof of a renderer-enable condition or a reason to turn restriction on for
+an otherwise unrestricted forced encounter failure.
+
+MapBubble has no identified direct spawn consumer in this bounded trace.
+Spawn-weight preference uses separate authority+4c4 (`Unknown4C4`);
+named-spawn slice/name use+4c8/+4cc and00c0849c/003a9718. Specific incorrect
+Playing map publications can therefore be repaired while preserving phase,
+objective destination and every spawn field, followed by targeted native
+travel/death/readmission validation; this does not justify broad lifetime
+normalization.
+
+Original July28 Ishtar has two F34 starts with40 remaining ticks, followed
+by client reset reports4.107/4.319seconds later. This supports four-second
+initiation grace for those ordinary-story resets, separately from30-second
+strike respawn delay; it is not universal retail party-wipe timing. Original
+June16 Dark Within combines Boolean0 true and lifetime map8 before client
+Current64 entry, before the later Ghost door interaction. Exact records,
+hashes, ELF provenance and limits are retained in
+[the native control report](../progress_logs/2026-10-17-darkness-implementation/shared-re/README.md)
+and [original change history](../progress_logs/2026-10-17-darkness-implementation/shared-re/hardware-f34-history.json).
+
 ## Mission timing: preserve separate mechanisms
 
 Checkpoint support is registered on `activityDefinition.Checkpoints` in
 `v2/internal/bap/activity_definitions.go` (with the raid definitions constructed
 in `crotas_end.go`). The policy supplies eligible scenes/phases, entry scene
-metadata, solo-roster authority, retry event, countdown, scene generator and
+metadata, admitted-roster authority, retry event, countdown, scene generator and
 reset callback. `checkpoint_definition.go` resolves admission/wipe controller
 identities from that activity's authored catalog. Shared transport, combat and
 startup handlers consult this capability rather than strike/raid names.
@@ -392,9 +514,125 @@ startup handlers consult this capability rather than strike/raid names.
 The common unload/rejoin state machine lives in `checkpoint*.go`, with request
 routing in `mission_checkpoint_transport.go` and ownership checks in
 `mission_checkpoint_hooks.go`. Encounter constructors still own their authored
-sensor state. An absent policy or unlisted scene/phase does not enable recovery;
-the existing verified-solo restriction remains. Crota's four-second countdown
-is reconstructed policy, not recovered retail party-wipe timing.
+sensor state. An absent policy or unlisted scene/phase does not enable recovery.
+Managed activities additionally require receipt-complete native restriction in
+the current admitted life. A shared story wipe requires every exact admitted
+current life in the same native scene to be positively dead; an unknown,
+replacement, disconnected or unready admission cannot supply that proof. Each
+remaining participant completes its own reset and fresh readiness before one
+shared retry. A precommit revive clears every published countdown before its
+marked cancellation resumes the unchanged live encounter. Nil restriction
+policies preserve the earlier unmanaged behavior, including Crota's solo
+qualification. Candidate19 has native acceptance for the first same-room
+shared wipe, reset, rearm and post-retry control, as detailed under
+[paired primary reset envelopes](#paired-primary-reset-envelopes-and-player-proof).
+Normal production24 additionally accepted actual Revive with control and
+split-map ordinary respawn/regroup; production25 accepted the promoted guest's
+first new death and recovery. The stronger all-dead incompatible-map fallback
+and precommit shared-countdown cancellation retain offline coverage without a
+native acceptance claim. Crota's four-second countdown is
+reconstructed policy, not recovered retail party-wipe timing.
+
+A shared room has one canonical simulator, not one simulator per view. The
+recipient's authenticated identity, the room's simulator identity, and that
+recipient's committed view acquisition are distinct proofs. Before a party
+countdown, validate every admitted recipient and the canonical owner projection.
+A transiently unready server-side ownership transfer retains the qualified
+one-shot death for retry instead of disconnecting the guest or publishing only
+half the countdown. A queued, unwritten countdown cannot be retagged after
+owner departure; retire its stale receipt and reprepare against the normal
+revoke/grant result. A newer revive cancels it without reconstructing the scene.
+
+A guest's whole-written view acquisition does not grant shared simulation
+permission. The server continuation tests exercise actual membership publication
+with the guest's local simulation disabled. Candidate19 also confirms the
+native view recipient's C19-only release and completed reset; this does not
+grant that guest simulator authority. The earlier
+[paired ownership review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/final-review.json)
+records the source and offline boundaries.
+
+Restriction policy receives each participant's own admitted Current and the
+shared earned encounter state separately. A peer's advance or backtrack must
+not change a stationary player's geographic restriction. A qualified death
+records a unique local checkpoint target from that Current and earned phase;
+the retry reconstructs that target only after the actual reset completes.
+Ordinary revival and explicit Resume retire transient target/interruption
+metadata while preserving earned gates. Forced mission failure retains its
+separate required-reset semantics.
+
+If every admitted participant is positively dead but their native scenes
+cannot share a checkpoint retry, the server explicitly clears restriction for
+each one after the durable lifecycle event succeeds. This permits ordinary
+respawn and regrouping rather than inventing a cross-map reset. The temporary
+clear is bound to the exact admission, life and Current occurrence, and lasts
+until fresh respawn/readiness. A→B→A travel cannot reuse an old death witness
+or frozen clear receipt. See the
+[participant-local recovery review](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/local-checkpoint-final-review-follow-up.json)
+and [split-party review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/split-party-fallback-final-review.json).
+
+Managed checkpoint activities may receive a personal death or respawn on the
+current-world service without a matching primary incident. That service remains
+an evidence source: an exact
+authenticated lease, character, current scene, primary admission and load epoch
+must join it to the owned primary. Only the primary can dispatch checkpoint
+lifecycle events. Canonical statistics and lifecycle receipts deduplicate world
+and attached reports separately. Ordinary unrestricted world deaths remain
+statistics-only; unsupported/non-checkpoint primary adapters retain their
+existing personal behavior.
+
+Do not assume C12 precedes or follows primary F12. Original June16 hardware
+has world death and respawn incidents before their matching primary reports;
+Queen's October17 native death has the opposite order. Ready and Started stay
+true while dead. The incident-correlated raw `PlayerCore.Unknown0A` transition
+corroborates this bounded join; it is not a recovered general-purpose native
+getter. Hardware primary `PlayerState.CharacterKey` is zero, so identity comes
+from the owned sensor and authenticated JoinIdentity, not that sensed field.
+Exact original rows and limits are in
+[the hardware lifecycle receipt](../progress_logs/2026-10-17-darkness-implementation/shared-re/hardware-player-lifecycle-flags.json).
+
+One scoped incident can wait through unrelated alive F12 updates and failed
+statistics/countdown writes without a repeated native incident. A positive
+respawn or admission/current/reset scope change retires it. A world respawn
+requires a newer matching primary live report than the consumed death; after
+the clear receipt, that already received live report admits the next life.
+The bridge rechecks effective received restriction before death dispatch,
+including a policy boundary that changes while the incident waits.
+
+An already armed checkpoint retains its trusted primary respawn through the
+existing exact controller/core/generation owner even when a current F12 is
+unavailable. It records the newer clear before retrying a failed countdown.
+Canonical lifecycle receipts reject historical respawns before they can affect
+a later armed death. World-origin evidence keeps the additional primary F12
+corroboration above.
+
+Shared scene observation belongs to each admitted primary's actual Current
+occurrence and native reset epoch. Repeated feedback from a participant still
+in its previous bubble must not replay that arrival after a peer advances the
+shared script. Matching-scene arrivals are consumed too; actual backtracking,
+fresh readmission and checkpoint reset remain new observations. Interrupted
+scripts retain the arrival until cancellation or retry makes it eligible.
+Scene readiness is a pure check and may precede the final load acknowledgement;
+it must not consume the early Started proof needed by later constructors or
+the stricter restriction publication gate. A personal respawn with unchanged
+native Current preserves the survivor's shared scene and earned state.
+Actual Current changes also capture a scene-specific F12 freshness floor.
+An ordinary excursion and return cannot reuse a predeparture matching-map
+report, including an excursion before the original observation was consumed.
+Exact bound early-Started evidence can retain its prior floor without consuming
+constructor readiness. A reset epoch restarts this floor even when Current is
+unchanged. Duplicate Current reports do not raise it.
+
+Explicit same-core Resume is a separate local reconstruction demand. It captures
+its floor before the durable Resume event, so a one-shot Started arriving during
+Dispatch remains usable. Successful Resume with a new or unobserved manager
+needs no additional floor. Neither shared observationEpoch nor a peer's Resume
+can make an unchanged manager replay a consumed arrival. Scene reconstruction
+uses initialized Current and matching local-epoch Ready/Started; it does not
+depend on the stricter B0 publication floor or a script-specific ready flag.
+The [final source freeze](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/scene-observation/regression-source-manifest-final.json)
+records the cold/restore repair following the initial
+[source and race review](../progress_logs/2026-10-17-darkness-implementation/shared-re/scene-observation-validation-review.json).
+Combined validation and paired native acceptance remain separate gates.
 
 There are at least three distinct mechanisms, which should not share one
 mission wall-clock timer:
@@ -442,3 +680,128 @@ comparisons. The positive policy fixture substitutes the source-derived shotgun
 category into an independently decoded owned terminal report; it is not an
 actual shotgun final-blow capture. Ordinary strike validation should retain
 such a capture when available. Incident tags `1165` and `1167` remain unnamed.
+
+### Paired primary reset envelopes and player proof
+
+Native C08 `UnknownHeader` carries a mutable selected-client sender bitmask;
+it is not a schema selector or reset epoch. The paired capture uses nonzero
+values on ordinary C11/C15/C06 and entity controls. Checkpoint and private
+auxiliary handlers retain that opaque word and validate the admitted service,
+core, generation, operation and decoded source instead. Its narrower peer-bit
+meaning remains unresolved; this does not authorize another manager's input.
+
+Reset recipient and simulator are separate identities. The canonical simulator
+qualified immediately before reset owes C20 authored-source abdication. A
+view-only recipient can send C19 held-actor abandonment without C20, as the
+actual paired capture demonstrates. C19 contributions are independently
+optional, not a completion terminator: absence does not prove zero held actors,
+and the server allocation bitmap is not native eligibility. Received Seen19/
+Seen20 remain factual; only actually received matching-source mask bits are
+purged. Normal later ownership migration cannot retrofit another C20 obligation.
+
+Only the first new load-epoch scene publication invalidates old player proof.
+A fresh own F12 can precede sparse Goal0 and must survive a later same-epoch
+scene echo and a failed write. Final readiness still requires its admitted load
+epoch, native live-core condition, C11 agreement and the armed target's exact
+resource-map (`Current.Index >> 3`); matching C11/F12 from another map cannot
+release the shared retry. The earlier candidate14c stalled prefix has no
+Extra0; its corrected offline replay and target-map checks are recorded in the
+[source and validation follow-up](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-native-envelope-recovery.md)
+and [target-map validation receipt](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/checkpoint-player-target-validation.json).
+
+Candidate19's actual Dark Within same-room wipe now completes those native
+gates. After two NPC-caused deaths, the canonical host sent C20 plus C19 and
+the view-only guest sent C19 without C20; the delivered S18 masks matched their
+received contributions. Both clients reported Current−1→64, their own fresh
+F12 epoch1/sequence1 with map8 Ready+Started and raw0A false, then actual Extra0
+for epoch1. The database contains exactly one `strike.checkpoint.retry`
+(journal26, lunar/epoch4), two death reports and final revision27 with
+`interrupted=false`. Both native probes observed ON→four-second countdown→OFF→ON,
+and ordinary post-retry input moved both owned players. The
+[independent first-wipe receipt](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-first-shared-wipe/receipt.json)
+joins the frozen wire, consistent database, native probes and measured control.
+This accepts the first shared wipe only. A later centered guest/SIM Square hold
+within1.258m produced no Ghost prompt, incident or progress after that retry.
+The delivered object/filter/token state matched cold entry, including object
+generation1 after the prior object had acknowledged generation1. The earlier
+[view-limited comparison](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair19-postretry-ghost-review.json)
+is historical; the centered failure and complete sensed-record survey are
+joined in the [object lifetime contract](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/object-lifetime-generation/generation-contract.json).
+
+Native002151d0/00215b2c require a strictly increasing signed generation to
+retire/create a networked fixed-object lifetime. Checkpoint reconstruction now
+allocates one value above the delivered/qualified prior floor per full F4 key,
+joins only numeric maxima across recipients, and freezes that value through
+Initial, retry, whole-write Reset and later scene publication. Disabled and
+later-enabled objects use the same allocator; ordinary refresh retains its
+current lifetime. Signed exhaustion rejects instead of wrapping. Private legacy
+Ghost/array consumers compare the actual published generation. Candidate21 then
+passed the targeted paired retry and restored-object gate. Read-only probes
+before death and immediately after both actual Extra0 reports show authority
+generation1→2, sensed generation2 and new bound entities on both clients. The
+host's sensed-live flag remained true and the guest's remained false; both had
+bound entities before and after reset. The host then received a real Deploy
+Ghost prompt, held Square, emitted new owned2934/2805 incidents and generation2
+F4 interaction facts, and walked through the raised shutter. The consistent
+database retains two deaths, exactly one `strike.checkpoint.retry`, and the
+newly earned Ghost facts. The [independent native review](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/receipt.json)
+joins the applied probes, original wire, database and control evidence. No
+predeparture applied entity/generation read exists for candidate19, so this
+accepts the repaired behavior without claiming generation was its sole cause.
+Normal production24 subsequently demonstrated Revive in the same room followed
+by ordinary movement, and ordinary respawn of the restricted player in a 64/48
+split while the peer remained alive. The
+[remaining-party receipt](../progress_logs/2026-10-17-darkness-implementation/shared-party/native-production24-remaining/receipt.json)
+keeps those results separate from all-dead incompatible-map fallback and
+precommit shared-countdown cancellation, which retain offline coverage without
+a native acceptance claim.
+
+Solo promotion retains the admitted native slot. EOF retires connected
+authority but does not release a reservation. C0d must come from the exact
+current host/core and room generation, match the departed hardware, and echo a
+successfully written host serial that is fresh for that reservation. Transport
+preparation reserves a separate serial floor; a renewed reservation follows
+older prepared serials without changing the logical room revision used by
+frozen withdrawal receipts. A stale client roster can ignore only an
+authenticated former primary whose reservation is released and whose departure
+reached the survivor's written membership. Unknown, live, pending or renewed
+participants still veto solo recovery. The
+[offline promotion review](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/production24-promotion-independent/validation-review.json)
+joins the source and receipt regressions. Normal production25 then passed the
+promoted guest's first new Thrall-caused death and recovery. Actual Change
+Character by the former leader led to C0d generation2/revision93 and written
+membership masks2/2/2; the survivor retained slot 1. Its own fresh F12
+epoch1/map8, Current64/State5 and actual Extra0 preceded native restriction
+rearm. The database contains one death report and one checkpoint retry, with
+`interrupted=false`; ordinary input moved the recovered player 1.163m. The
+[independent native review](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion25-native-review/receipt.json)
+joins full sensed records, written membership, database and control evidence.
+The main report naturally became sole 41.857s before this death, so the stale
+two-account report exception remains independently exercised offline rather
+than isolated by this native pass. The former host emulator/Main stayed
+running through the freeze; its departure screenshot shows loading, not a
+settled character-select menu. This accepts one promoted recovery, not full
+mission or repeated-reset parity.
+
+Fresh Dark Within managers can project explicitly selected earned console,
+door, objective and lifetime authority after their own admitted scene/player
+proof. The [late-join regressions](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/legacy-latejoin-restore/validation.json)
+verify this wire-state projection, frozen-write recovery and unchanged earned
+runtime; they do not establish physical fresh-manager parity. Ordinary
+transport replacement retains its existing typed authority. Reusing a saved
+mission ID in a new process remains a private diagnostic fixture, not a
+production restart/re-entry feature.
+
+That private candidate24 fixture kept the shutter closed in both paired and
+solo admission, despite the F4 controller's channel2 current and target both
+reaching1. The measured controller device `80aad787` is distinct from physical
+shutter device `80ce10d3`, although both name the same authored group. Native
+group forwarding updates a destination device only when that physical entity's
+own authority bit is set. The physical device's current/target and authority
+were not measured; an unready controller motion wrapper is not itself a cause.
+The [bounded source review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/receipt.json)
+does not justify an immediate/revision/delay change or sequence replay. An
+actual fresh participant joining a live canonical runtime has not demonstrated
+this physical failure or a physical pass; the
+[applicability closure](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/legacy-latejoin-restore/native-candidate24-earned-door/applicability.json)
+keeps that boundary separate from candidate21's accepted normal Ghost passage.

@@ -45,7 +45,8 @@ func scourgeOfWinterDefinition() activityDefinition {
 		InitialPhaseHash: authoredNameHash(scourgePhases[0]), PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(scourgePhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "scourge-of-winter", Catalog: "scourge-of-winter", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: scourgeRespawnRestriction},
+		Kind:               "scourge-of-winter", Catalog: "scourge-of-winter", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 14, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -58,7 +59,7 @@ func scourgeOfWinterDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(scourgeOfWinterSelection, map[string]checkpointEncounter{
 		"lair":    {Scene: checkpointScenePolicy{Index: 184, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"kell-guard"}},
-		"cinders": {Scene: checkpointScenePolicy{Index: 48, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"find-draksis", "storm-ketch"}},
+		"cinders": {Scene: checkpointScenePolicy{Index: 48, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"find-draksis", "storm-ketch", "assault-throne"}},
 		"ketch":   {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"assault-throne", "kill-draksis"}},
 	}, 4*time.Second, scourgeLifetime)
 	return definition
@@ -95,7 +96,7 @@ func scourgeOfWinterSpec() authoredStrikeSpec {
 		for _, trigger := range scourgeTriggers {
 			if trigger.Map == route.Map {
 				// These are private mission controllers reported on primary.
-				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: scourgeMission, Name: trigger.Name, Family: 29})
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry, Name: trigger.Name, Family: 29})
 			}
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -106,19 +107,21 @@ func scourgeOfWinterSpec() authoredStrikeSpec {
 type scourgeTrigger struct {
 	ID, Name string
 	Map      int32
+	Registry uint32
 }
 
 var scourgeTriggers = []scourgeTrigger{
-	{"dock", "phase_ketch_infiltrate.pt_goto_dock", 6},
-	{"ketch-entry", "phase_ketch_infiltrate.pt_ketch", 11},
-	{"throne", "phase_ketch_goto_throne.pt_goto_throne", 11},
+	{"lair-bottom", "pt_bottom", 23, scourgeLair},
+	{"dock", "phase_ketch_infiltrate.pt_goto_dock", 6, scourgeMission},
+	{"ketch-entry", "phase_ketch_infiltrate.pt_ketch", 11, scourgeMission},
+	{"throne", "phase_ketch_goto_throne.pt_goto_throne", 11, scourgeMission},
 }
 
 func scourgeTriggerCommands(mapBubble int32, active map[string]bool) []storySensorCommand {
 	var commands []storySensorCommand
 	for _, trigger := range scourgeTriggers {
 		if trigger.Map == mapBubble {
-			commands = append(commands, storySensorCommand{Role: 1, Registry: scourgeMission, Name: trigger.Name, Family: 29,
+			commands = append(commands, storySensorCommand{Role: 1, Registry: trigger.Registry, Name: trigger.Name, Family: 29,
 				State: TriggerInitialState{Enabled: active[trigger.ID]}})
 		}
 	}

@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "result": "PASS narrow changed trigger/allocation/ownership/AI movement boundary",
+  "activity": "Scourge of Winter",
+  "node": 188,
+  "selector_hex": "08cffc95d50c10f4b3a6a406",
+  "host": "a7950x",
+  "trial": "d1-population-story-venus-20261017",
+  "instance": "scourge-of-winter-f46d24130555c044aaf0655dede18a2b",
+  "binary_sha256": "1fd01f83dffe68349fe462911f69e3dcd872ef4e21d86878a5af7fd69c65165e",
+  "source_trigger": {
+    "key": "993ee7f8",
+    "family": 29,
+    "index": 22,
+    "name": "pt_bottom",
+    "bounds": [
+      [
+        -262.451019,
+        554.138184,
+        65.5
+      ],
+      [
+        -228.814255,
+        576.93158,
+        81.5
+      ]
+    ],
+    "native_C12": {
+      "events": [
+        2665
+      ],
+      "connection": 1,
+      "frame": 2570,
+      "time": 1792218609.9787686
+    },
+    "persisted_revision": 1694
+  },
+  "before": "lair/kell-guard; support false; both source-native squads member_count0",
+  "after": "lair/kell-guard; support true; both squads member_count1; all3fixed Guards nonretired; guardsCleared/completed false",
+  "movement_elapsed_seconds": 16.00916051864624,
+  "source_owned_native_movement": [
+    {
+      "index": 5,
+      "owner": 586907785,
+      "actor_handle": "72f58002",
+      "from": [
+        -190.72940063476562,
+        581.7911376953125,
+        78.46820831298828
+      ],
+      "to": [
+        -188.64242553710938,
+        589.31201171875,
+        83.15110778808594
+      ],
+      "distance": 9.10211835939987
+    },
+    {
+      "index": 14,
+      "owner": 1845198970,
+      "actor_handle": "1af58001",
+      "from": [
+        -186.5,
+        592.25,
+        83.2358627319336
+      ],
+      "to": [
+        -201.94671630859375,
+        593.5106201171875,
+        83.16964721679688
+      ],
+      "distance": 15.498212551532475
+    }
+  ],
+  "stats": {
+    "kills": 0,
+    "deaths": 1,
+    "death_scope": "one prior unassisted player death during pause before bounded assistance; ownership freshly reacquired"
+  },
+  "assists": "Existing bounded combined300second player vitality maintenance/refresh; guarded player known-floor relocation only. No enemy, trigger, completion or progression writes. See media-assist-receipt.json.",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "native_limits": [
+    "No support kills or full Guard/Draksis replay requested or claimed.",
+    "Repeated/stale/reconnect/final-retirement and mandatory summit controls have offline coverage, not a new native claim.",
+    "Member reader marks life unknown; same exact actors moving after allocation is the positive AI evidence."
+  ],
+  "teardown": {
+    "RPCS3_PID24": "stopped, status process list empty",
+    "owned_client_and_server_containers": "stopped",
+    "mirror": "stop requested",
+    "guest_assist": "ended after tracked emulator stopped; isolated guest memory discarded",
+    "unowned_containers": "untouched"
+  },
+  "files": {
+    "lair-support-journal.json": "eb2854f5fdab8617db04780826d20ebc4fca17f21861c1a206f04d0530fcdb4f",
+    "ordinary-input-observations.json": "eda06cb690973d3bb010af3eee70eb6f1df8d1996f2d604e0360474787613f05",
+    "lair-after-squads4.json": "63ed30bc93c409896b6a5f21ebb24db2f66b779542d1a8ddd98a4011c374e4b5",
+    "lair-state-earned.json": "637c2c68f300cc03eded488b0edc3c9971719afe74201c7c069abe47865ed211",
+    "lair-after-support.jpg": "57c58196a64f94edb7c0fc6ed1bf43ffc490e63d6fc1e1156911b5e7a8829d27",
+    "media-assist-receipt.json": "17e80727d6b0b21e3ca2e9ca9290192dfa4791dbd7cf82c1360ad8cbbbd4e1a5",
+    "lair-before-squads.json": "075e10e704441a27ee727d2f983100b688984f9cf766d5c08e66a5f0e3f6b62d",
+    "lair-after-squads2.json": "b17ebb2734e0174c93b0856982656f6a27160added977253516b9e6decf96077",
+    "lair-after-squads3.json": "ec46e46befb3fca438f3c2ef43f30c2bfcc1e13417201d9235e3c69c22b35621",
+    "lair-state-after.json": "32be29a66470b2e6ca926cb9bf0054852432cd1c9805abcd1fea0e32a6558b33",
+    "source-trigger-incident.json": "a95177a84fe98884918bcc3d3381b5ed64bd28ba47ecf0d8dcc55c6042f24add",
+    "lair-after-squads1.json": "d3c670ccd99189d4852a8a50729182b9e2dd352714f512df040cff4ded6813b6"
+  },
+  "status": "pass",
+  "native_gaps": []
+}

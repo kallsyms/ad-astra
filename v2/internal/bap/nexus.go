@@ -10,7 +10,9 @@ import (
 )
 
 const (
-	nexusRegistry uint32 = 0x0a302429
+	nexusRegistry         uint32 = 0x0a302429
+	nexusUpperRegistry    uint32 = 0x97438d09
+	nexusEntranceRegistry uint32 = 0x9cf47ad5
 	// Native C12 takes initializer80801333+10 through actor runtime+38.
 	nexusSekrionCombatant uint32 = 0x04d9ce0e
 	nexusEngineeringScene int32  = 7 * 8
@@ -25,7 +27,8 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 	spec := nexusSpec()
 	definition := activityDefinition{
 		Kind: "nexus", Catalog: "nexus", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true,
+		RespawnRestriction: nexusRespawnRestrictionPolicy(),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true,
 		PrimaryHostsPrivateAreas: true, Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{
 			ActivityIdentifier: "venus_portal_1", BubbleCount: 29, DisabledBubbles: []int{14, 19},
@@ -38,7 +41,8 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(installedStrikeActivities[node].Selection,
 		map[string]checkpointEncounter{
-			"engineering": {Scene: checkpointScenePolicy{Index: nexusEngineeringScene, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitors"}},
+			"engineering": {Scene: checkpointScenePolicy{Index: nexusEngineeringScene, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitors", "travel"}},
+			"dig_site":    {Scene: checkpointScenePolicy{Index: 40, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"travel"}},
 			"ruins":       {Scene: checkpointScenePolicy{Index: nexusRuinsScene, Registry: strikeCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"guards", "boss"}},
 		}, 4*time.Second, nexusLifetime)
 	return definition
@@ -55,7 +59,7 @@ func nexusSpec() authoredStrikeSpec {
 			Name: fmt.Sprintf("engineering_phase.sq_objective%02d", i), Family: 1,
 		})
 	}
-	for _, effect := range []string{"nexus_engineering", "nexus_servitors_2"} {
+	for _, effect := range []string{"nexus_engineering", "nexus_servitors_2", "nexus_engineering_clear"} {
 		for _, group := range nexusApproachGroups[effect] {
 			engineering.Bindings = append(engineering.Bindings, authoredStrikeBinding{
 				ID: "optional:" + group.Name, Registry: group.Registry, Name: group.Name, Family: 1})
@@ -72,6 +76,10 @@ func nexusSpec() authoredStrikeSpec {
 			ID: fmt.Sprintf("guard_%d", i), Registry: nexusRegistry,
 			Name: fmt.Sprintf("ruins_phase.sq_boss_guard%02d", i), Family: 1,
 		})
+	}
+	for _, group := range nexusApproachGroups["nexus_guards"] {
+		ruins.Bindings = append(ruins.Bindings, authoredStrikeBinding{
+			ID: "optional:" + group.Name, Registry: group.Registry, Name: group.Name, Family: 1})
 	}
 	ruins.Bindings = append(ruins.Bindings, authoredStrikeBinding{ID: "sekrion", Registry: nexusRegistry,
 		Name: "ruins_phase.sq_boss__ultra_hydra", Family: 2, CombatantHash: nexusSekrionCombatant})
@@ -108,7 +116,7 @@ func nexusLifetime(phase int32) ActivityLifetimeState {
 
 func nexusInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{strikeCommonRegistry, nexusRegistry, 0x5de7d8e2},
+		Registries: []uint32{strikeCommonRegistry, nexusRegistry, nexusUpperRegistry, nexusEntranceRegistry, 0x5de7d8e2},
 		Lifetime:   nexusLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
@@ -148,7 +156,7 @@ func nexusEffects(command game.Command, snapshot map[string]any) ([]storySensorC
 		return nexusObjective(command.Objective, snapshot)
 	}
 	if command.Type == "encounter.activate" {
-		return nexusPopulation(command.Objective)
+		return nexusPopulationForSnapshot(command.Objective, snapshot)
 	}
 	return nil, fmt.Errorf("unsupported Nexus projection %s/%s", command.Type, command.Objective)
 }
@@ -180,8 +188,14 @@ func nexusObjective(name string, snapshot map[string]any) ([]storySensorCommand,
 	default:
 		return nil, fmt.Errorf("unknown Nexus objective %q", name)
 	}
+	life := nexusLifetime(phase)
+	if name == "nexus_travel" && snapshot["scene"] == "engineering" && snapshot["engineeringComplete"] == true {
+		// Retail Find the Nexus keeps the skull inside N/GEN after the
+		// Servitors. The Dig Site waypoint is not the current restriction map.
+		life.MapBubble = 7
+	}
 	commands := []storySensorCommand{
-		{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: nexusLifetime(phase)},
+		{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: life},
 	}
 	for _, candidate := range []string{
 		"engineering_phase.engineering_bubble_objective._player_objective",

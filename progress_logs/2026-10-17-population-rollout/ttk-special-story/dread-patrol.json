@@ -1,0 +1,60 @@
+{
+  "activity": "Dread Patrol",
+  "catalog": "dread-patrol",
+  "node": 234,
+  "scenario": "812700e8",
+  "scenario_sha256": "6cae07fc1f5a80766666e622ea3fddde9aeed542ab948d48cf62528dbb5e61ae",
+  "source_complete": true,
+  "roster_counts": {
+    "unique_resource_0_2_f1": 250,
+    "unique_resource_0_2_f2": 26,
+    "unique_resource_1_f1": 133,
+    "unique_resource_1_f2": 10,
+    "unique_private_scene_group1_f1": 133,
+    "unique_private_scene_group1_f2": 10,
+    "unique_public_scene_group1_f1": 0,
+    "unique_public_scene_group1_f2": 0,
+    "unique_private_scene_all_groups_f1": 383,
+    "unique_private_scene_all_groups_f2": 36,
+    "classification_counts": {
+      "unresolved_policy": 400,
+      "activated": 19
+    }
+  },
+  "groups_file": "dread-patrol-groups.json",
+  "guide": {
+    "url": "https://www.destinypedia.com/Dread_Patrol",
+    "published": "D1 transcript, accessed 2026-10-17",
+    "accessed": "2026-10-17",
+    "scope": "Destiny 1 Taken King; mechanics only, no numeric wire identities"
+  },
+  "activation_order": [
+    "Plant the intelligence beacon, then observe the Hive/Cabal skirmish from the vantage.",
+    "Plant and test the race beacon, then plant the Taken-hunt beacon.",
+    "Clear the successive Taken blight packs and final champion."
+  ],
+  "changes": [
+    "New finite opposing Hull F1:32/59 squads after physical beacon0, retained clears and stable generation on repeated scout publication; no kill requirement."
+  ],
+  "checks": [
+    "Independent full signed-manifest resource0/1/2 roster and candidates complete.",
+    "Exact phase stimuli passed production Effects callback and cold scene initialization; explicit request errors:0.",
+    "Changed Enemy/Dread game+BAP focused suite passed; actual serving adapter publication and snapshot regressions cover both additions."
+  ],
+  "native_needed": [],
+  "native_result": {
+    "status": "passed_changed_boundary",
+    "receipt": "captures/rpcs3/analysis/20261017-dread-patrol-scout-population/receipt.json",
+    "scope": "Actual first-beacon interaction, zero members before, one exact owned actor per new private cohort after, and both actors moving under native AI. Mission remains incomplete in scout with zero statistics. Owned processes stopped."
+  },
+  "unresolved": [
+    "The transcript establishes a skirmish during scouting but not retail counts. New private Hull supply is two finite opposing actors after beacon0; the other retained private ambient/world-event controllers remain unresolved.",
+    "All unresolved_policy rows retain their exact scoped source identity; no activation or retail denominator is inferred."
+  ],
+  "limitations": [
+    "Source completeness covers authored roster/candidates, not reconstruction of the original server script.",
+    "Positive commands identify builder capability in explicit phase stimuli; existing script regressions establish policy reachability separately.",
+    "Resource group and runtime owner are separate: private-scene group1 remains in this primary-owned mission audit, while public-scene group1 requires separate world admission and shared-policy review.",
+    "Actor counts, candidate alternatives, source controllers, native allocations and personal kills are separate quantities."
+  ]
+}

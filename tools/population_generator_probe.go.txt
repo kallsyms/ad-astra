@@ -1,0 +1,263 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Installed temporarily by population_roster_audit.py in an isolated checkout.
+// This invokes production builders; it does not execute script prerequisites,
+// infer state reachability, allocate native actors, or grant gameplay acceptance.
+func TestOfflinePopulationGeneratorProbe(t *testing.T) {
+	type effectRequest struct {
+		Label      string         `json:"label"`
+		Command    game.Command   `json:"command"`
+		Snapshot   map[string]any `json:"snapshot"`
+		SceneIndex *int32         `json:"scene_index,omitempty"`
+	}
+	type scenarioRequest struct {
+		Catalog      string          `json:"catalog"`
+		Node         int16           `json:"node"`
+		Initialize   bool            `json:"initialize"`
+		Capabilities bool            `json:"capabilities"`
+		Effects      []effectRequest `json:"effects"`
+	}
+	type ambientRequest struct {
+		Catalog string `json:"catalog"`
+		Seed    uint64 `json:"seed"`
+		Budget  int    `json:"budget"`
+	}
+	var request struct {
+		Scenarios []scenarioRequest `json:"scenarios"`
+		Ambient   []ambientRequest  `json:"ambient"`
+	}
+	raw, err := os.ReadFile(os.Getenv("D1_POPULATION_REQUESTS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &request); err != nil {
+		t.Fatal(err)
+	}
+	type observation struct {
+		ActivityCatalog string         `json:"activity_catalog"`
+		Catalog         string         `json:"catalog"`
+		Node            int16          `json:"node"`
+		Effect          string         `json:"effect"`
+		Registry        string         `json:"registry"`
+		Family          int            `json:"family"`
+		Index           int            `json:"index"`
+		Name            string         `json:"name"`
+		Role            int            `json:"role"`
+		Counts          []int16        `json:"counts,omitempty"`
+		SceneIndex      *int32         `json:"scene_index,omitempty"`
+		SceneIndices    []int32        `json:"scene_indices,omitempty"`
+		Routing         map[string]any `json:"routing,omitempty"`
+	}
+	positive := []observation{}
+	unresolved := []map[string]any{}
+	requestResults := []map[string]any{}
+	addUnresolved := func(catalog, label, reason string) {
+		unresolved = append(unresolved, map[string]any{"catalog": catalog, "effect": label, "reason": reason})
+	}
+	packageScenes, err := loadPackageScenes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	appendState := func(activityCatalog, catalog string, node int16, label, name string, role int, key StorySensorKey, value missionSensorState, sceneIndex *int32) {
+		var counts []int16
+		var routing map[string]any
+		active := false
+		switch state := value.(type) {
+		case SquadSensorState:
+			routing = map[string]any{
+				"ai_objective":         state.AIObjective,
+				"unknown68_selector":   state.Unknown68,
+				"objective_attachment": state.ObjectiveAttachment,
+				"member_selection":     state.MemberSelection,
+				"placement_source":     state.PlacementSource,
+			}
+			if state.DesiredMemberCounts != nil {
+				counts = *state.DesiredMemberCounts
+				for _, count := range counts {
+					active = active || count > 0
+				}
+			}
+		case ActorSensorState:
+			active = state.Enabled
+		}
+		if active {
+			indices := []int32{}
+			for _, scene := range packageScenes[catalog] {
+				for _, sensor := range scene.Sensors {
+					if candidate, err := sensor.sensorKey(); err == nil && candidate == key {
+						indices = append(indices, scene.MapBubble*8+scene.StateIndex)
+						break
+					}
+				}
+			}
+			positive = append(positive, observation{
+				ActivityCatalog: activityCatalog, Catalog: catalog, Node: node, Effect: label,
+				Registry: fmt.Sprintf("%08x", key.Key), Family: key.Variant, Index: key.Index,
+				Name: name, Role: role, Counts: counts, SceneIndex: sceneIndex,
+				SceneIndices: indices, Routing: routing,
+			})
+		}
+	}
+	for _, selected := range request.Scenarios {
+		var selection DirectorSelection
+		var definition activityDefinition
+		matches := 0
+		for candidate, registered := range activityDefinitions {
+			if registered.Catalog == selected.Catalog && registered.Global.ActivityIndex == selected.Node {
+				selection, definition = candidate, registered
+				matches++
+			}
+		}
+		if matches != 1 {
+			addUnresolved(selected.Catalog, "selection", fmt.Sprintf("node %d resolved %d exact selections", selected.Node, matches))
+			continue
+		}
+		adapter := definition.Mission
+		if selected.Initialize {
+			catalogs, err := loadPackageScenes()
+			if err != nil {
+				addUnresolved(selected.Catalog, "initialize", err.Error())
+			} else if adapter == nil || adapter.InitializeScene == nil {
+				addUnresolved(selected.Catalog, "initialize", "no generic InitializeScene callback; custom cold admission remains unprobed")
+			} else {
+				for _, source := range catalogs[selected.Catalog] {
+					index := source.MapBubble*8 + source.StateIndex
+					label := fmt.Sprintf("initialize:%d", index)
+					scene, err := destinationPackageScene(selected.Catalog, index)
+					if err != nil {
+						addUnresolved(selected.Catalog, label, err.Error())
+						continue
+					}
+					core := &selectedAccountCore{Selection: selection, Catalog: selected.Catalog, Role: SelectedAccountPrimaryStream, MissionSeed: 1,
+						MissionAuthority: map[StorySensorKey]missionSensorState{}, SensorAuthority: map[StorySensorKey]SensorInitialState{}}
+					before := len(positive)
+					if err := adapter.InitializeScene(core, scene); err != nil {
+						addUnresolved(selected.Catalog, label, err.Error())
+						continue
+					}
+					for key, state := range core.MissionAuthority {
+						name := ""
+						for _, sensor := range scene.Sensors {
+							if candidate, err := sensor.sensorKey(); err == nil && candidate == key {
+								name = sensor.Name
+							}
+						}
+						appendState(selected.Catalog, selected.Catalog, selected.Node, label, name, 1, key, state, &index)
+					}
+					requestResults = append(requestResults, map[string]any{"catalog": selected.Catalog, "node": selected.Node, "label": label, "positive_command_count": len(positive) - before})
+				}
+			}
+		}
+		effects := append([]effectRequest(nil), selected.Effects...)
+		if selected.Capabilities {
+			if mission, supported := definition.gameDefinition(); supported {
+				for _, capability := range mission.Commands {
+					if capability.Type != "encounter.activate" && capability.Type != "objective.activate" && capability.Type != "guardian.effect" {
+						continue
+					}
+					for _, name := range capability.Names {
+						effects = append(effects, effectRequest{Label: "capability:" + capability.Type + "/" + name, Command: game.Command{Type: capability.Type, Objective: name}})
+					}
+				}
+			}
+		}
+		for _, effect := range effects {
+			if adapter == nil || adapter.inventorySpec == nil || adapter.inventorySpec.Effects == nil {
+				addUnresolved(selected.Catalog, effect.Label, "no generic authored Effects callback; custom projector remains unprobed")
+				continue
+			}
+			commands, err := adapter.inventorySpec.Effects(effect.Command, effect.Snapshot)
+			if err != nil {
+				addUnresolved(selected.Catalog, effect.Label, err.Error())
+				continue
+			}
+			before := len(positive)
+			for _, command := range commands {
+				catalog := selected.Catalog
+				if command.Role == 2 {
+					catalog = definition.WorldCatalog
+				}
+				key, err := command.sensorKey(catalog)
+				if err != nil {
+					addUnresolved(catalog, effect.Label, err.Error())
+					continue
+				}
+				appendState(selected.Catalog, catalog, selected.Node, effect.Label, command.Name, command.Role, key, command.State, effect.SceneIndex)
+			}
+			requestResults = append(requestResults, map[string]any{"catalog": selected.Catalog, "node": selected.Node, "label": effect.Label,
+				"command": effect.Command, "snapshot": effect.Snapshot, "positive_command_count": len(positive) - before})
+		}
+	}
+	ambient := []map[string]any{}
+	catalogs, err := publicEncounterCatalogs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selected := range request.Ambient {
+		if !hasPublicEncounters(selected.Catalog) {
+			addUnresolved(selected.Catalog, "ambient", "catalog has no public encounter registration")
+			continue
+		}
+		for _, source := range catalogs[selected.Catalog] {
+			scene, err := destinationPackageScene(selected.Catalog, source.MapBubble*8+source.StateIndex)
+			if err != nil {
+				addUnresolved(selected.Catalog, "ambient", err.Error())
+				continue
+			}
+			core := &selectedAccountCore{Catalog: selected.Catalog, Role: SelectedAccountCurrentWorldStream, PublicWorld: &publicWorldState{}}
+			world, err := core.newPublicScene(scene, selected.Seed, selected.Budget)
+			if err != nil {
+				addUnresolved(selected.Catalog, "ambient", err.Error())
+				continue
+			}
+			for _, squad := range source.Squads {
+				sensor, err := scene.sensorNamed(squad.Key, squad.Name, 1)
+				if err != nil {
+					addUnresolved(selected.Catalog, "ambient", err.Error())
+					continue
+				}
+				key, _ := sensor.sensorKey()
+				policy, err := reviewedPublicAmbientPolicy(selected.Catalog, scene, squad)
+				if err != nil {
+					addUnresolved(selected.Catalog, "ambient", err.Error())
+					continue
+				}
+				var counts []int16
+				if state, ok := world.Authority[key].(SquadSensorState); ok && state.DesiredMemberCounts != nil {
+					counts = *state.DesiredMemberCounts
+				}
+				ambient = append(ambient, map[string]any{"catalog": selected.Catalog, "map": scene.MapBubble, "state": scene.StateIndex,
+					"registry": squad.Key, "family": 1, "index": squad.Index, "name": squad.Name, "seed": selected.Seed, "budget": selected.Budget,
+					"reviewed_eligible": policy != nil, "legacy_name_eligible": ambientSquadName(squad.Name), "default_seed_counts": counts})
+				index := scene.MapBubble*8 + scene.StateIndex
+				appendState(selected.Catalog, selected.Catalog, 0, fmt.Sprintf("ambient:%d:%d", selected.Seed, selected.Budget), squad.Name, 2, key, world.Authority[key], &index)
+			}
+		}
+	}
+	sort.Slice(positive, func(i, j int) bool {
+		a, b := positive[i], positive[j]
+		return fmt.Sprint(a.Catalog, a.Node, a.Effect, a.Registry, a.Family, a.Index) < fmt.Sprint(b.Catalog, b.Node, b.Effect, b.Registry, b.Family, b.Index)
+	})
+	output := map[string]any{"format_version": 1, "request_sha256": offlineDigest(raw), "requests": requestResults,
+		"positive_commands": positive, "ambient": ambient, "unresolved": unresolved,
+		"limitations": []string{"Production builder capability only; explicit snapshots may be unreachable.",
+			"Custom adapters and effects missing from requests remain unresolved. Zero emitted commands only describes the exact request.",
+			"No native allocation, actor visibility, damage, timing or retail population completeness is established."}}
+	encoded, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_POPULATION_OUTPUT"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

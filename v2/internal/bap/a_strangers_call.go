@@ -29,7 +29,8 @@ func aStrangersCallDefinitionFor(node int16, level uint8) activityDefinition {
 		RetiredEvent: "stranger.outro.retired", PhaseIndex: 5, PhaseHash: authoredNameHash("phase_engineering_outro"),
 	}}
 	definition := activityDefinition{
-		Kind: "a-strangers-call", Catalog: "a-strangers-call", WorldCatalog: "venus_world", Destination: "venus",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: aStrangersCallRespawnRestriction},
+		Kind:               "a-strangers-call", Catalog: "a-strangers-call", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: adapter,
 		Global: ActivityGlobalDefinition{

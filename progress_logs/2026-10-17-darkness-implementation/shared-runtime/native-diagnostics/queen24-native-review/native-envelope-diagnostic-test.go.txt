@@ -1,0 +1,160 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// This private diagnostic decodes immutable native evidence. It neither
+// replays packets into a session nor supplies any game input or state.
+func TestQueen24FrozenNativeEnvelopeDiagnostic(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("D1_QUEEN24_PREFIX"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "0adbf0e4ca440fcc9aaff18f9e75cdb4d419b2176ec98863b30d28c46c1e1fa6" {
+		t.Fatal("frozen native24 prefix changed")
+	}
+	var events []map[string]any
+	appendEvent := func(f traceFrame, kind string, fields map[string]any) {
+		fields["frame"], fields["at"], fields["connection"], fields["kind"] = f.FrameOrder, f.FrameTS, f.ConnIndex, kind
+		events = append(events, fields)
+	}
+	ref := func(r *worldReference) any {
+		if r == nil {
+			return nil
+		}
+		value := map[string]any{"ordinal": r.Ordinal, "index": r.Index, "hash": fmt.Sprintf("%08x", r.Hash), "kind": r.Kind, "mode": r.Mode}
+		if r.Peer != nil {
+			value["peer_role"], value["peer_owner_nonzero"], value["peer_record_bytes"] = r.Peer.Role, r.Peer.Owner != 0, len(r.Peer.Record)
+		}
+		return value
+	}
+	var extra0, primaryCurrent, worldCurrent, freshPlayer, readyMember bool
+	var conn4Rows []int
+	scanner := bufio.NewScanner(bytes.NewReader(raw))
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	for scanner.Scan() {
+		var f traceFrame
+		if err := json.Unmarshal(scanner.Bytes(), &f); err != nil {
+			t.Fatal(err)
+		}
+		if f.Kind != "bap_frame" || f.FrameOrder < 1200 {
+			continue
+		}
+		payload, err := hex.DecodeString(f.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if f.Direction == "client_to_server" && f.ID == 8 {
+			req, err := ParseSelectedAccountRequest(payload)
+			if err != nil {
+				t.Fatal(f.FrameOrder, err)
+			}
+			switch req.Kind {
+			case 0x15:
+				d, ok := decodeWorldAuthority(req.Body)
+				if !ok {
+					t.Fatal("actual C15 did not decode", f.FrameOrder)
+				}
+				fields := map[string]any{"body_sha256": fmt.Sprintf("%x", sha256.Sum256(req.Body)), "state": d.State, "flags": d.Flags, "current": ref(d.Current), "requested": ref(d.Requested)}
+				if len(d.ResetState) > 0 {
+					s, err := ParseWorldResetState(d.ResetState)
+					if err != nil {
+						t.Fatal(f.FrameOrder, err)
+					}
+					fields["extra"], fields["extra_tick"], fields["extra_unknown01"] = s.Phase, s.StartTick, s.Unknown01
+					extra0 = extra0 || f.ConnIndex == 1 && s.Phase == 0
+				}
+				if len(d.SliceTransitionState) > 0 {
+					s, err := ParseWorldSliceTransitionState(d.SliceTransitionState)
+					if err != nil {
+						t.Fatal(f.FrameOrder, err)
+					}
+					fields["goal"], fields["goal_tick"], fields["goal_index"] = s.Phase, s.StartTick, s.Reference.Index
+				}
+				appendEvent(f, "C15", fields)
+				if d.Current != nil && d.Current.Index == 32 && d.State != nil && *d.State == 5 {
+					primaryCurrent = primaryCurrent || f.ConnIndex == 1
+					worldCurrent = worldCurrent || f.ConnIndex == 4
+				}
+			case 0x11:
+				s, err := ParseActivityClientRefresh(req.Body)
+				if err != nil {
+					t.Fatal(f.FrameOrder, err)
+				}
+				appendEvent(f, "C11", map[string]any{"map": s.MapBubbleIndex})
+			case 0x06:
+				s, err := DecodeStorySense(req.Body)
+				if err != nil {
+					t.Fatal(f.FrameOrder, err)
+				}
+				for _, r := range s.Records {
+					if r.Sensor.Variant != 12 || len(r.PlayerCore) != 9 {
+						continue
+					}
+					br := newBubbleReader(r.PlayerCore)
+					p := readPlayerCore(br)
+					if br.err != nil {
+						t.Fatal(f.FrameOrder, br.err)
+					}
+					appendEvent(f, "F12", map[string]any{"sensor_index": r.Sensor.Index, "sequence": r.Sequence, "load_epoch": byte(s.Prefix >> 1), "map": p.ContentOrdinal, "ready": p.Ready(), "started": p.Started(), "unknown0a": p.Unknown0A})
+					freshPlayer = freshPlayer || f.ConnIndex == 1 && byte(s.Prefix>>1) == 1 && p.ContentOrdinal == 4 && p.Ready() && p.Started() && !p.Unknown0A
+				}
+			}
+		}
+		if f.Direction == "server_to_client" && f.ID == 9 {
+			row, err := ParseSelectedAccountResponse(payload)
+			if err != nil {
+				t.Fatal(f.FrameOrder, err)
+			}
+			if f.ConnIndex == 4 {
+				conn4Rows = append(conn4Rows, int(row.RowKind))
+				appendEvent(f, "fresh_world_response", map[string]any{"row_kind": row.RowKind, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(row.Body))})
+			}
+			if row.RowKind != SAReplicateMembership {
+				continue
+			}
+			m, ok := decodeTowerMembership(row.Body)
+			if !ok {
+				t.Fatal("actual S0b did not decode", f.FrameOrder)
+			}
+			for _, member := range m.Members {
+				if member.Index != 32 {
+					continue
+				}
+				fields := map[string]any{"body_sha256": fmt.Sprintf("%x", sha256.Sum256(row.Body)), "target_index": member.Index, "ready": member.Ready, "owner": member.Owner, "count": member.Count, "group_version": member.GroupStates[0], "descriptor_bytes": len(member.Name)}
+				if len(m.Load) > 0 {
+					load, err := ParseMembershipLoadState(m.Load)
+					if err != nil {
+						t.Fatal(f.FrameOrder, err)
+					}
+					fields["load_phase"], fields["goal_phase"], fields["load_epoch"], fields["goal_index"] = load.Phase, load.GoalPhase, load.Epoch, load.Goal.Index
+				}
+				appendEvent(f, "target_S0b", fields)
+				readyMember = readyMember || f.ConnIndex == 1 && member.Ready && member.GroupStates[0] == 6
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if !extra0 || !primaryCurrent || !worldCurrent || !freshPlayer || !readyMember {
+		t.Fatal("native recovery envelope incomplete", extra0, primaryCurrent, worldCurrent, freshPlayer, readyMember)
+	}
+	out := map[string]any{"prefix_sha256": fmt.Sprintf("%x", sha256.Sum256(raw)), "prefix_bytes": len(raw), "events": events, "fresh_world_response_kinds": conn4Rows, "checks": map[string]bool{"primary_extra0": extra0, "primary_current32_state5": primaryCurrent, "world_current32_state5": worldCurrent, "primary_fresh_epoch1_map4_ready_started": freshPlayer, "target_ready_version6": readyMember}}
+	encoded, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_QUEEN24_DIAGNOSTIC"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("decoded %d safe native events; all recovery-envelope checks passed", len(events))
+}

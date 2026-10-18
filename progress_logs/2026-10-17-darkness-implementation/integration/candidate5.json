@@ -1,0 +1,24 @@
+{
+  "candidate": "candidate5",
+  "files": 3013,
+  "archive_sha256": "8d069ed083488e2c88c6ffd54a2c24e338bd13db09a676681ba698cc8d8b6ad0",
+  "manifest_sha256": "0c8b408102a5f2984d01e0ffd8f85974f51aff8d558b9398aa5af6dbc5037ba2",
+  "remote": "epyc2:~/d1-darkness-integration-20261017/candidate5/checktree",
+  "source_verified": true,
+  "server_sha256": "b25995dd798f0ebf23544fa1088eb890c678e77c2558809d13cf9787a1ea1701",
+  "staticcheck": "PASS v0.8.1",
+  "gofmt": "PASS1696 implementation Go files",
+  "diff_check": "PASS",
+  "go": "FAIL one BAP behavior test; all other packages passed",
+  "failure": {
+    "test": "TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry",
+    "location": "v2/internal/bap/devils_lair_checkpoint_clock_test.go:367",
+    "message": "mission publication did not arrive",
+    "bap_seconds": 150.462
+  },
+  "go_log_sha256": "b0e392ebfd77e58b07868a08b3e1699e62dfb7d02b1b27bb722c617dd73c4b63",
+  "focused": "PASS40 tests/10.017s",
+  "race": "PASS21 tests/76.517s",
+  "python": "unchanged from candidate3; prior576 tests/14skips retained, not rerun",
+  "native_release": false
+}

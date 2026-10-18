@@ -1,0 +1,19 @@
+2026/10/17 16:27:00 INFO mission instance created instance_id=dark-within-2b1fad7ff4e504f1603fd2d2c28e4285 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:27:00 INFO mission instance created instance_id=dark-within-b53b3b29aa4aba9c5efbada7577f38d0 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:27:01 INFO mission fireteam peers reserved instance_id=dark-within-2b1fad7ff4e504f1603fd2d2c28e4285 session=darkness-host participants=1
+2026/10/17 16:27:01 INFO mission instance created instance_id=dark-within-5dff9504e6e242e224bd598d8d47e879 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:27:01 INFO mission instance created instance_id=dark-within-413a34df3f01790c0f4fe67152f248ae owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:27:01 INFO mission fireteam peers reserved instance_id=dark-within-5dff9504e6e242e224bd598d8d47e879 session=darkness-host participants=1
+2026/10/17 16:27:02 INFO mission instance created instance_id=dark-within-a9a6724a7a79cdd9dba959cab830ee4f owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:27:02 INFO mission instance created instance_id=dark-within-73e9a435570061debc44f0200172eb0d owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:27:02 INFO mission fireteam peers reserved instance_id=dark-within-a9a6724a7a79cdd9dba959cab830ee4f session=darkness-host participants=1
+--- FAIL: TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing (1.69s)
+    --- FAIL: TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing/kind19 (1.49s)
+        mission_checkpoint_release_routing_test.go:37: ordinary foreign-source traffic was claimed by failed checkpoint io: read/write on closed pipe
+    --- FAIL: TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing/kind20 (0.10s)
+        mission_checkpoint_release_routing_test.go:37: ordinary foreign-source traffic was claimed by failed checkpoint io: read/write on closed pipe
+    --- FAIL: TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing/kind1a (0.10s)
+        mission_checkpoint_release_routing_test.go:37: ordinary foreign-source traffic was claimed by failed checkpoint io: read/write on closed pipe
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.073s
+FAIL

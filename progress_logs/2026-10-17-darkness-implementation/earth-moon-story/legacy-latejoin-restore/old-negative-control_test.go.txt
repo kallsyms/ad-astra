@@ -1,0 +1,196 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Authentication, reservation and C03 are real handlers. Only completion of
+// the initial native load is a fixture precondition; Current and own F12 then
+// enter through their normal handlers. No earned object or NPC state is set.
+func legacyRestoreEnterLunar(t *testing.T, session *Session, readyOnly ...bool) darknessParticipantTrial {
+	t.Helper()
+	activity := session.missionInstance()
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	core.Publication.stop()
+	core.Published, core.ClientSceneInitialized = true, true
+	core.Load.GoalPhase = 0
+	core.PendingMissionSceneLoad = nil
+	core.Story.Ready, core.Story.Started = true, true
+	wire.active, wire.handoff, wire.purgeReceived = true, false, false
+	wire.pendingScene = nil
+	session.mu.Unlock()
+	trial := darknessParticipantTrial{activity: activity, session: session}
+	started := len(readyOnly) == 0 || !readyOnly[0]
+	enterObservedMissionScene(t, trial, 64, 1, started)
+	waitCheckpointMembershipPublisher(t, activity.group)
+	return trial
+}
+
+func legacyRestoreEarnGhost(t *testing.T, trial darknessParticipantTrial) {
+	t.Helper()
+	owner := trial.session.selectedCore.Join.Identity.CharacterKey
+	arrival := triggerIncidentBody(t, owner, StorySensorKey{0xff4a0c1a, 29, 13})
+	fixture := darkWithinPairedGhostBodies(t)
+	shortBody, _ := hex.DecodeString(fixture.Rows[0].Body)
+	shortIncident, err := DecodeStoryIncident(shortBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	short, err := DecodeGhostInteractionReport(shortIncident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targetBody, _ := hex.DecodeString(fixture.Rows[1].Body)
+	targetIncident, err := DecodeStoryIncident(targetBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target, err := DecodeInteractionIncident(targetIncident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target.Header.Subject.Key, target.Player.CharacterKey = owner, owner
+	for _, body := range [][]byte{arrival, ghostShortReportBody(t, short.Header.Serial, owner), darkWithinGhostInteractionBody(t, target)} {
+		request := NewSelectedAccountRequest(trial.session.currentServiceToken(), SAIncident, body, 2)
+		if err := trial.session.handleGeneratedStory(t.Context(), request); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body, _ := pair19AcknowledgedObject(t)
+	request := NewSelectedAccountRequest(trial.session.currentServiceToken(), SAKind06, body, 2)
+	if err := trial.session.handleGeneratedStory(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+	if state := trial.activity.game.Snapshot().State; state["phase"] != "enter_hive" {
+		t.Fatal("real owned interaction did not earn the door", state)
+	}
+}
+
+func legacyRestoreDoorOpen(t *testing.T, session *Session) bool {
+	t.Helper()
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	object, ok := session.selectedCore.MissionAuthority[StorySensorKey{0x41d61614, 4, 0}].(ObjectInitialState)
+	if !ok || !object.Enabled {
+		return false
+	}
+	for _, argument := range object.Arguments {
+		if argument.Fields != nil && argument.Fields.Channel2Revision > 0 && argument.Fields.Channel2Target == 1 {
+			return true
+		}
+	}
+	return false
+}
+
+func legacyRestoreLateGuest(t *testing.T, combat bool) (darknessParticipantTrial, *Session, *Session, SelectedAccountJoin, game.Snapshot) {
+	t.Helper()
+	leader, follower, nativeJoin, reservation := newMissionGroupPair(t)
+	host := admitMissionGroupNativePrimary(t, leader, "earned-host", missionGroupJoinIdentity(t, leader, nativeJoin, 1))
+	trial := legacyRestoreEnterLunar(t, host)
+	trial.activity.mu.Lock()
+	err := trial.activity.ready(t.Context())
+	trial.activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacyRestoreEarnGhost(t, trial)
+	if !legacyRestoreDoorOpen(t, host) {
+		t.Fatal("host lacks the actually earned open door")
+	}
+	if combat {
+		body := triggerIncidentBody(t, host.selectedCore.Join.Identity.CharacterKey, StorySensorKey{0xff4a0c1a, 29, 14})
+		if err := host.handleGeneratedStory(t.Context(), NewSelectedAccountRequest(host.currentServiceToken(), SAIncident, body, 2)); err != nil {
+			t.Fatal(err)
+		}
+		if trial.activity.game.Snapshot().State["phase"] != "combat" {
+			t.Fatal("actual Hive entry did not earn the combat phase")
+		}
+	}
+	earned := trial.activity.game.Snapshot()
+	guestJoin := missionGroupJoinIdentity(t, follower, nativeJoin, 2)
+	trial.activity.group.mu.Lock()
+	generation := trial.activity.group.rooms["primary"].state.Groups
+	trial.activity.group.mu.Unlock()
+	if err := host.handleGeneratedStory(t.Context(), missionGroupReservation(t, host, reservation, generation, guestJoin.Identity)); err != nil {
+		t.Fatal("native late reservation", err)
+	}
+	guest := admitMissionGroupNativePrimary(t, follower, "earned-late-guest", guestJoin)
+	if guest.selectedCore.MissionGroupSlot != 1 || guest.missionInstance().game != trial.activity.game {
+		t.Fatal("late join did not retain its own authenticated slot around the earned runtime")
+	}
+	return trial, guest, follower, guestJoin, earned
+}
+
+func legacyRestoreAuthorityBytes(t *testing.T, session *Session, families ...int) map[StorySensorKey]string {
+	t.Helper()
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	result := map[StorySensorKey]string{}
+	for key, state := range session.selectedCore.MissionAuthority {
+		for _, family := range families {
+			if key.Variant == family {
+				data, err := json.Marshal(state)
+				if err != nil {
+					t.Fatal(err)
+				}
+				result[key] = string(data)
+			}
+		}
+	}
+	return result
+}
+
+func TestLegacyDarkWithinLateJoinRestoresEarnedDoor(t *testing.T) {
+	for _, combat := range []bool{false, true} {
+		t.Run(fmt.Sprintf("combat-%t", combat), func(t *testing.T) {
+			trial, guest, _, _, earned := legacyRestoreLateGuest(t, combat)
+			hostBefore := legacyRestoreAuthorityBytes(t, trial.session, 1, 2, 4, 5)
+			late := legacyRestoreEnterLunar(t, guest, true)
+			if legacyRestoreDoorOpen(t, guest) {
+				t.Fatal("Ready-only proof reconstructed the earned door")
+			}
+			beforeNPC := legacyRestoreAuthorityBytes(t, guest, 1, 2, 5)
+			feedbackObservedMissionScene(t, late, 2, true)
+			if !legacyRestoreDoorOpen(t, guest) {
+				t.Fatal("fresh late-join manager kept the closed constructor despite earned Ghost/open-door state")
+			}
+			if !reflect.DeepEqual(beforeNPC, legacyRestoreAuthorityBytes(t, guest, 1, 2, 5)) ||
+				!reflect.DeepEqual(hostBefore, legacyRestoreAuthorityBytes(t, trial.session, 1, 2, 4, 5)) ||
+				!reflect.DeepEqual(earned, trial.activity.game.Snapshot()) {
+				t.Fatal("late reconstruction replayed gameplay, NPCs or the existing host")
+			}
+			guest.mu.Lock()
+			key := guest.selectedCore.primaryPlayerSensorKey()
+			player := guest.selectedCore.MissionAuthority[key].(missionPlayerState)
+			life := guest.selectedCore.MissionAuthority[guest.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState)
+			guest.mu.Unlock()
+			if key.Index != 6 || player.CharacterKey != legacyRestoreGuestCharacter(guest) || player.Core.ContentOrdinal != 8 || !player.Core.Ready() || !player.Core.Started() {
+				t.Fatal("restore changed the guest's own player admission", key, player)
+			}
+			if combat && (life.PhaseIndex != 1 || life.PhaseHash != 0x1bd2fa6c || life.MapBubble != 8) {
+				t.Fatal("combat restoration used the earlier entry lifetime", life)
+			}
+			after := legacyRestoreAuthorityBytes(t, guest, 1, 2, 4, 5, 12, 16, 32)
+			for range 3 {
+				observeMissionScene(t, late)
+			}
+			if !reflect.DeepEqual(after, legacyRestoreAuthorityBytes(t, guest, 1, 2, 4, 5, 12, 16, 32)) {
+				t.Fatal("sparse traffic recreated the current earned lifetime")
+			}
+		})
+	}
+}
+
+func legacyRestoreGuestCharacter(guest *Session) uint64 {
+	guest.mu.Lock()
+	defer guest.mu.Unlock()
+	return guest.selectedCore.Join.Identity.CharacterKey
+}
+

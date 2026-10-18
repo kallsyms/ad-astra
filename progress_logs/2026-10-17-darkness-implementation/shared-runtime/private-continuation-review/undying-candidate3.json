@@ -1,0 +1,89 @@
+{
+  "scope": "Independent offline candidate3 rebase review of the already accepted private Undying lower continuation; no native login/control or production changes",
+  "result": "PASS for the exact source, unchanged standalone database and private binary below; native release remains with root",
+  "parent": {
+    "source_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+    "source_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+    "source_files": 3010,
+    "normal_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32"
+  },
+  "reused_prior_reviews": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/undying-candidate2.json",
+      "sha256": "93828a7f1e88a8e03210d45d3dd14502e937cde6584a9e8b17e0b108c39eb879"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/undying-candidate2-clean-session-addendum.json",
+      "sha256": "ee7575a607792a716b8dfdbb888f8c8781d2c7324f75329c1d6e7a15631ba51c"
+    }
+  ],
+  "independent_source_check": {
+    "parent_files_verified": 3010,
+    "modified_existing": [
+      "v2/internal/bap/activity.go"
+    ],
+    "private_change": "Same five-line exact launch binding hook",
+    "new_leaves": [
+      "v2/internal/bap/earned_undying_launch.go",
+      "v2/internal/bap/earned_undying_launch_test.go",
+      "v2/internal/game/earned_undying_darkness_test.go"
+    ],
+    "private_source_sha256": {
+      "v2/internal/bap/activity.go": "7b2fe37df7f925d33f3d56e22e4e42a1f87413c215124f76348cdd08dd8b215e",
+      "v2/internal/bap/earned_undying_launch.go": "3b88dfa45f0720252fcbc900b6f8143bb5072360f99cc7cfefda286bc2d1f54c",
+      "v2/internal/bap/earned_undying_launch_test.go": "e263e79d16851082fe72facc96d99a83696dcddbbfe8f0002341c678cd358b9a",
+      "v2/internal/game/earned_undying_darkness_test.go": "8b8eca2eca1dc47095da4fcd0199041d8d50bce87b24b9499d3a817c3d12b0e7"
+    },
+    "same_private_helper_and_tests_as_final_candidate2": true,
+    "every_other_parent_file_byte_identical": true,
+    "all_seven_shared_ordering_leaves_byte_identical": true,
+    "ordinary_global_insertion_spawn": "Unchanged ordinary Director 303 / actual 104 / spawn fb76ecc4"
+  },
+  "independent_reused_database_check": {
+    "standalone_sha256": "5735c99cbdc58d14526745faea162a214ad6e8513f7697853cb5a16dfc2072be",
+    "whole_snapshot_sha256": "bc5a2af05732f904fd913c75a6cc3d9a3457a985ee7dbba57c24703f0077cb7e",
+    "immutable_read_only_main_check": true,
+    "integrity": "ok",
+    "nonempty_wal": false,
+    "revision": 2578,
+    "journal_rows": 2578,
+    "receipt_rows": 2442,
+    "phase": "travel",
+    "scene": "",
+    "prior_table_binding_and_migration_proof_reused_because_file_identical": true
+  },
+  "historical_assistance": "The accepted original 1..429 prefix contains authorized positive five-percent Hydra body preconditioning before the real kill. The continuation does not independently earn lower combat; this review authorizes no new enemy or sensor write.",
+  "reviewed_tests": {
+    "owner_result": "PASS game 0.584s and BAP 1.863s",
+    "scope": "Exact original 1..429 replay with activity metadata, exact owner/selection/full-snapshot guards, real C03/C11/heartbeat/current/Ready-only/fresh Started, failed whole-write retry, normal persisted ActivitySession and warning-free sequence persistence",
+    "reviewer_reran_go_tests": false,
+    "receipt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate3/focused-tests.log",
+      "sha256": "dea65765040c150df45f7ec4bd7bc91203bdaa60aea9d32033084c31b87c0e9a"
+    }
+  },
+  "private_binary_sha256_independently_read_back": "0f3cf357a3b08d107b36fe9bdfd14523a8c55d420a5c420256aed4d3206a4806",
+  "auth_binary_sha256_independently_read_back": "b10fe093b365afa2c36e848202ec24d2b5559e42434082fc1db60a8db84ea048",
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate3/source-diff.json",
+      "sha256": "b7d30adfb82180035ee27580665fcef40ada01e3b7adb8c9a5940a3622bf8caf"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate3/activity.diff",
+      "sha256": "3d27f16c8a80babf762c8afe02b4f29a5c572bb59523f92021259d1c0d71bc7d"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate3/focused-tests.json",
+      "sha256": "8231214dba767ae145e04150173935c4331c6c70790ec3fbcef10e66584fc454"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-overlay/candidate3/runtime-preparation.json",
+      "sha256": "fc18ae41ef64b9c297a191b72bec3308616c611045dfbd5108b4817588336ae4"
+    }
+  ],
+  "limits": [
+    "Offline review does not authorize a login or imply native acceptance.",
+    "No synthetic upper progress, completion/reward, sensed-state or death input is added. Scene-empty metadata only permits fresh actual lower admission."
+  ]
+}

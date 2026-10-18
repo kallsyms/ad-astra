@@ -1,0 +1,18 @@
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.listing.Function;
+
+// Read-only analysis normalization only; analyzeHeadless discards project changes.
+public class ClearKnownNoReturnForInspection extends GhidraScript {
+    @Override
+    protected void run() throws Exception {
+        if (!isRunningHeadless()) {
+            throw new IllegalStateException("headless read-only inspection only");
+        }
+        Function function = getFunctionAt(toAddr(0x009a746c));
+        if (function == null) {
+            throw new IllegalStateException("known memset function missing");
+        }
+        println("Clearing erroneous noreturn annotation for " + function.getEntryPoint());
+        function.setNoReturn(false);
+    }
+}

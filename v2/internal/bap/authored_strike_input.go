@@ -737,14 +737,40 @@ func (a *activityInstance) reconcileAuthoredStrikeScene(ctx context.Context, ses
 		valid = found && authoredStrikeSceneMatches(core, wire.current, scene) && player.Sequence > 0 && player.PlayerState != nil &&
 			player.PlayerState.Core.ContentOrdinal == scene.Index>>3 &&
 			player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+		if valid && core.managedRespawnRestriction() {
+			// Scene reconstruction follows its admitted Current/Started proof.
+			// Restriction publication has a separate constructor floor; applying
+			// that floor here can suppress a fresh manager's earned projection.
+			valid = !core.PeerWithdrawn && player.LoadEpoch == wire.sensorEpoch
+		}
 	}
 	join := session.resourceJoinGeneration
+	var observation missionSceneObservation
+	restore := false
+	if valid {
+		observation = core.currentMissionSceneObservation(session, wire)
+		if demand := core.missionSceneRestore; demand != nil {
+			restore = demand.core == core && demand.observation == observation &&
+				core.Senses[core.primaryPlayerSensorKey()].Sequence > demand.after
+		}
+		valid = core.missionScenePlayerFresh(observation, core.Senses[core.primaryPlayerSensorKey()]) &&
+			(restore || core.missionSceneObservation == nil || *core.missionSceneObservation != observation)
+	}
 	session.mu.Unlock()
 	if !valid {
 		return nil
 	}
 	state := a.game.Snapshot().State
-	if state["scene"] == scene.ID {
+	if state["interrupted"] == true {
+		// Several scripts defer scene arrivals during their checkpoint hold.
+		// Keep this native occurrence pending until cancellation or reset has
+		// made its ordinary scene handler eligible again.
+		return nil
+	}
+	if state["scene"] == scene.ID && !restore {
+		// A peer may leave this scene later. This manager's unchanged Current
+		// must not then replay an arrival which it already observed here.
+		session.commitMissionSceneObservation(core, observation)
 		return nil
 	}
 	id := fmt.Sprintf("strike/%v/%v/%d/%d/scene.ready/%s", state["sceneEpoch"], state["observationEpoch"], join, scene.Index, scene.ID)
@@ -754,6 +780,9 @@ func (a *activityInstance) reconcileAuthoredStrikeScene(ctx context.Context, ses
 	}}); err != nil {
 		return err
 	}
+	// Dispatch is durable independently of the effect outbox. A failed wire
+	// publication retries those effects, not another shared scene transition.
+	session.commitMissionSceneObservation(core, observation)
 	return a.drain(ctx)
 }
 

@@ -38,7 +38,7 @@ def squad_members(blob):
     return members
 
 
-def export(tags, scenario, resource_groups=(1,)):
+def export(tags, scenario, resource_groups=(1,), catalog_builder=None):
     authored = package.parse_scenario(tags[scenario][1])
     scene_rows = []
     objects = set()
@@ -46,7 +46,7 @@ def export(tags, scenario, resource_groups=(1,)):
         scene = package.scene_objects(tags, int(state['entry_tag'], 16))
         scene_rows.append((state, scene))
         objects.update(int(tag, 16) for tag in scene['objects'])
-    catalog = package.build_catalog(tags, objects)
+    catalog = (catalog_builder or package.build_catalog)(tags, objects)
     definitions, objectives, missing = {}, {}, set()
     for obj in catalog['objects']:
         for placement in obj['placements']:

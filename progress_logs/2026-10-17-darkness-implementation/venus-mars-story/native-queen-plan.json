@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "status": "preparation_only; no new profile/network/container/binary or emulator launch",
+  "host": "a7950x",
+  "proposed_root": "~/d1-darkness-queen-20261017",
+  "proposed_network": {
+    "name": "d1-darkness-queen-20261017",
+    "subnet": "172.29.128.0/24",
+    "server": "172.29.128.10",
+    "client": "172.29.128.20",
+    "stun": [
+      "172.29.128.11",
+      "172.29.128.12"
+    ]
+  },
+  "holds": [
+    "Root confirms cross-host RPCN assignment; profiles sharing a username may exist in old containers.",
+    "Root releases coherent integrated binary and source manifest after combined checks."
+  ],
+  "account": {
+    "previous_profile_NPId": "RPCS3_7KCJ0UIUcU",
+    "previous_RPCN_account_id": 397255,
+    "final_assignment": "root pending"
+  },
+  "known_working_profile": "a7950x:~/d1-population-story-venus-20261017/client",
+  "image": "d1-rpcs3-runtime-validation:20260811",
+  "custom_emulator": "a7950x:~/d1-generated-acceptance-20260926/rpcs3",
+  "game_lower_readonly": "a7950x:~/d1c/rpcs3-config",
+  "decoder_requirement": {
+    "PPU": "LLVM",
+    "SPU": "LLVM"
+  },
+  "source_database": {
+    "path": "a7950x:~/d1-strikes-20261008/server-queens-ransom1-normal-story/server.sqlite",
+    "preflight": "Stopped, quick_check OK, actual owned Queen39128 present. Own prior Scourge DB lacks this quest and will not be amended.",
+    "clone_contract": "Read-only SQLite backup to a new disposable DB; logical table hashes/row counts preserved, new activity created only by ordinary launch. No progression/unlock edits."
+  },
+  "configuration_contract": "Clone the entire known-working Docker Config/HostConfig and profile renderer/LLVM settings. Change only isolated paths/network/account explicitly assigned by root. Compare Env hash/keys, entrypoint/cmd, mounts, devices/GPU requests, groups, IPC/security/network before any boot. Preserve all unowned containers.",
+  "process_collision_check": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-preparation-account-check.json",
+    "sha256": "598041dbaaf87e49fe34c1bddb203cd2efcbc3eac12ef0cab6127b6d2cbccd52"
+  },
+  "cold_trial": [
+    {
+      "step": "normal launch",
+      "expect": "ordinary215 launch; fresh actual Current224/content28 Started; baseline native restriction off",
+      "proof": [
+        "HUD",
+        "persisted state",
+        "tools/rpcs3_respawn_state.py read-only sample"
+      ]
+    },
+    {
+      "step": "qualified known road bend",
+      "route": {
+        "path": "tools/input_examples/routes/queens_ransom_waking_road_bend.json",
+        "sha256": "1081603a979c4ec1496976aef0c5c223f98e45e2756c659964d434b6183652f0"
+      },
+      "guards": "Fresh game/process/owner/full physics/loaded224 and normal250m distance; no blind retry or new unqualified floor."
+    },
+    {
+      "step": "ordinary Citadel entry",
+      "expect": "Current32/content4 Ready then Started; current Playing map4 with F32 destination12 unchanged; actual native restriction on."
+    },
+    {
+      "step": "one actual solo fall/death",
+      "expect": "No protective health assist. Real controller fall/attack traffic qualifies death; four-second checkpoint grace, restriction cleared before reset, fresh readiness and new owner before rearm."
+    },
+    {
+      "step": "bounded readmission and exit",
+      "expect": "Current32 map4 remains correct after reset; earned lower gates unchanged; known Citadel32\u2192Juncture96 corridor settles currentmap12/destination12 without false admission."
+    }
+  ],
+  "citadel_route_provenance": {
+    "path": "tools/input_examples/routes/queens_ransom.md",
+    "sha256": "c62e1d64c6f03675e138e65e305714a2a1a1c936d0ff899daaa6fac0963c0888"
+  },
+  "off_interval_secondary": {
+    "status": "optional exact earned continuation; requires separate disposable instance and approved harness construction from released candidate",
+    "source_audit": {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/earned514-audit.json",
+      "sha256": "9fb44dd7af48a593801224623aed0c58ef397a4d990d31f17a9b5ce9e3d2f38b"
+    },
+    "source_snapshot": {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/earned514-game-snapshot.json",
+      "sha256": "e1ef6f1e1e65bc6fe4beedc3362cb63d1d5c2dc688923be863c74bba20d841dc"
+    },
+    "original_instance": "queens-ransom-d2aa56841f7af8e171d21b2947e1c09e",
+    "revision": 514,
+    "snapshot_sha256": "e1ef6f1e1e65bc6fe4beedc3362cb63d1d5c2dc688923be863c74bba20d841dc",
+    "source_database_sha256": "88b7546f4be396fe6706a72a28c2e88fc100b3fa71803714ed4c1a25cea47c2b",
+    "scene": "juncture",
+    "phase": "ascend",
+    "facts": "Actual lower cohorts/Hydra and accepted lift interaction already earned; no new kills or rewards fabricated.",
+    "prefix_contract": "Exact original journal/persisted snapshot replay, new-instance identity, separate normal observation restart/readiness; preserve historical49 tables and prior receipts/awards.",
+    "native_expect": "Fresh owned Current96/content12 ascend is unrestricted; powered lift and known console floor remain traversable; actual Terminus192 admission rearms restriction. No full mission replay."
+  },
+  "limits": [
+    "Known source/marker coordinates alone do not qualify a landing.",
+    "If ordinary route/floor/ownership guards fail, preserve concrete gap; no prolonged visual rediscovery or uncertain-write retry.",
+    "Native restriction/HUD/recovery acceptance remains pending; original full mission completion is separate."
+  ],
+  "teardown": "Stop only owned assists/emulator/server/containers and restore player limits. Recheck account liveness before later paired trials.",
+  "preparation_update_2026_10_17": {
+    "status": "prepared_stopped; no emulator/server boot; no v2 binary staged",
+    "account_assignment": "Root cross-host audit confirms RPCS3_7KCJ0UIUcU free and reserved for Queen wave1, then paired trial before later Cayde use.",
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-preparation.json",
+    "remaining_hold": "Root releases reviewed integrated binary after all checks, including Wolves stale-epoch fixture correction."
+  }
+}

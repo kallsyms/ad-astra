@@ -1,0 +1,182 @@
+{
+  "task": "Private24 earned Dark Within door: exact source binding and bounded native consumer contract",
+  "scope": "Read-only source/package and original PS3 1.24 analysis. No production edits, native reads/writes, emulator controls or new trial.",
+  "finding": "Delivered/sensed channel target1 does not prove native current1, map-device-group resolution, ready motion wrapper or open geometry. Non-immediate motion has an existing frame update path; the necessity of immediate reconstruction is not established by this analysis.",
+  "observed_trial_context": {
+    "owner": "population_story_earth_moon; native controller population_final_review",
+    "activity": "Dark Within147, actualCurrent64, object41d61614:4:0",
+    "wire": "Private24 constructors followed by earned restore: door generation1/channel2 revision1/immediateRevision0/target1; console46 revision2/target1. Host7 C06 frame5160 acknowledges retained target/revision. No later F4 overwrite reported in the independently reviewed frozen prefix.",
+    "positive": "Both native F4 objects bound to entities. Resource probes did not read actual device current/target or binding wrapper.",
+    "negative": "Shutter remained closed and ordinary passage was blocked. No pre-teardown device current/group/wrapper witness was captured.",
+    "independent_state_ordering": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/pair24-earned-shutter/state-ordering-review.json",
+    "independent_state_ordering_sha256": "aef181406e624dadf3470ce3d05d81b277990976e60a686a66bef93ca3238cfe"
+  },
+  "exact_source_join": {
+    "config": {
+      "tag": "80cb8925",
+      "sha256": "5a6736b9afc40770a72e64758d3512a3a6915a55fb4f4039bc7733a51fc33929",
+      "object_definition_offset": "0x334",
+      "class": "808007dd",
+      "placement_offset": "0x3c0"
+    },
+    "entity": {
+      "tag": "80ccb1dc",
+      "bytes": 2116,
+      "sha256": "9076b8449eb4b559a4c03671b4991566e8e604e319b1e024dbe5c962a39d98a4"
+    },
+    "initializer": {
+      "schema": "808028fa",
+      "placement_offset": "0x444",
+      "component_ordinal": 0,
+      "device_group": "dg_cosmo_dome_a_door01"
+    },
+    "device": {
+      "tag": "80aad787",
+      "bytes": 2288,
+      "sha256": "5ffb1a0ec305b5b17d50a29ba3b01c53311c43b53da98ec0e9caf98f452099b8",
+      "runtime_schema": "808028ef",
+      "runtime_native_size": "0x460",
+      "root_definition_offset": "0x4b4",
+      "root_definition_schema": "808025e3",
+      "expected_root_header": [
+        "80aad787",
+        "000004b4",
+        "808025e3"
+      ]
+    },
+    "interface": {
+      "schema": "80800568",
+      "guid": "bd097d7a",
+      "definition_view_offset": "0x52c",
+      "export_index": 13,
+      "note": "Interface lookup takes GUID, not schema; its definition view offset is not the runtime root definition header."
+    },
+    "authored_profile": {
+      "definition_plus_0x240_float": 3.0,
+      "definition_plus_0x304_float": 0.0,
+      "limit": "First value is an interpolation profile input, not a new server delay; exact time/curve formula is not asserted."
+    },
+    "fresh_fetch": "Only entity80ccb1dc and its directly declared device80aad787 were fetched. Each verified one tag/one block with zero issues under signed-manifest71b93e17. Raw game assets remain ignored."
+  },
+  "native_contract": [
+    {
+      "address": "005ba0a8",
+      "meaning": "Constructor initializes group handle+60 to ffffffff, resolves the nonempty typed group name via004a139c, and initializes motion current+190/target+198 to0. Channel revision/immediate pairs+3e0/+3e8/+3f0 begin at-1; wrapper+3fc is separately initialized."
+    },
+    {
+      "address": "005bbea4",
+      "meaning": "Dynamic8080279a consumer is gated by entity-authority bit indexed from component owner+1c. A strictly newer channel revision invokes its setter. Immediate revision selects immediate application; earlier channel changes can also affect later setter immediate flags. Group propagation through004a1b20 requires group+60!=ffffffff. This authority bit is not equated here to wire SIM ownership."
+    },
+    {
+      "address": "005ba408",
+      "meaning": "Channel2 clamps target0..1 and stores+198. Immediate true also copies target to current+190 and updates a ready wrapper directly. Non-immediate changes schedule native motion/interpolation work; no repeated revision packet is required per frame."
+    },
+    {
+      "address": "005bb07c",
+      "meaning": "First update may import map-group defaults only while the corresponding channel revision is still-1; explicit accepted revision prevents that default pull. Current/target difference drives005baaf0 with the authored profile; pending delay+29c and dirty byte+298 are separate native fields. Ready wrapper+3fc receives evolving motion."
+    },
+    {
+      "address": "005bb578",
+      "meaning": "Replica consumer is under complementary authority gate, can resolve an initially empty group name, and propagates accepted remote current/target through setters and resolved group. This analysis does not establish which branch private24 executed."
+    },
+    {
+      "address": "005bc0a4",
+      "meaning": "Sensed80802a74 contains retained revisions and targets, not interpolated current values."
+    },
+    {
+      "address": "005e4608",
+      "meaning": "Motion wrapper is ready only when raw words at wrapper+c,+14,+18 are each notffffffff. This is exact sentinel comparison, not a signed-nonnegative check."
+    },
+    {
+      "address": "005e4840",
+      "meaning": "Immediate wrapper update clamps normalized motion and writes wrapper+0."
+    }
+  ],
+  "bounded_reader_contract": {
+    "existing_pattern": "captures/rpcs3/analysis/20261014-queens-ransom-hydra-lift-native/read_lift_devices_final2.py; this old hard-bound script must not be run on this activity.",
+    "resolve": "Guarded exact F4/resource/entity then discover_owned_component for80aad787/808025e3, resolve full component handle and verify root header, owner association, PID/start/UUID/activity/current/load brackets before and after.",
+    "fields": [
+      {
+        "type": "float32 current/target pairs",
+        "offsets": [
+          "78/80",
+          "2d8/2e0",
+          "190/198"
+        ]
+      },
+      {
+        "type": "raw signed32 revision/immediate pairs",
+        "offsets": [
+          "3e0/3e4",
+          "3e8/3ec",
+          "3f0/3f4"
+        ]
+      },
+      {
+        "type": "raw32 map-device-group handle",
+        "offset": "60",
+        "valid_sentinel_test": "!=ffffffff; no pointer follow"
+      },
+      {
+        "type": "raw32 wrapper8words",
+        "offsets": "3fc..418 inclusive",
+        "ready_sentinel_word_offsets": [
+          "408",
+          "410",
+          "414"
+        ]
+      }
+    ],
+    "missing_entity": "Valid diagnostic result. Auth/sense F4 resource fields can be read under their own guards without a bound entity; device-component fields cannot.",
+    "not_recovered": "No maintained exact guarded read for native0020f858 activity-current&&!previous predicate was found in the bounded existing helpers. Observed resource activity and wire Current/SIM are distinct evidence, not a substitute native predicate witness."
+  },
+  "limits": [
+    "No applied device current/group/wrapper values were read from the stopped private24 trial. No sole root cause or corrected native door pass is claimed.",
+    "Immediate current assignment is recovered, but selecting it for stable reconstruction requires the qualified applied-state witness and source-owner review. No guessed timer, repeated revision, delay, generation bump or mission-specific wire is proposed.",
+    "F4 entity binding, device group binding, activity eligibility and motion-wrapper binding are distinct prerequisites. A persistent F5/group-controller dependency is not categorically excluded without additional evidence.",
+    "Decompiler output can lose floating register and signed interpretation. The exact interpolation formula is not asserted; relevant original code bytes were compared across pristine, CA and runtime ELFs.",
+    "The Ghidra project was read-only; all temporary analysis normalization was discarded. The read-only lease was released after completed headless calls."
+  ],
+  "references": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/entity-receipt.json",
+      "bytes": 697,
+      "sha256": "7c82137a86ff6c2d6dfdbc33f4f3de3a9d542b843eacecfb2ef0db247ae0a7d6"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/device-receipt.json",
+      "bytes": 697,
+      "sha256": "51f8c4340696e6af5d2c565ed73c00d5cfc4079eed47c0a87c81809445358a6b"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/typed-door-placement.json",
+      "bytes": 828,
+      "sha256": "a9e5c4f3282a67e9a049bd3f1a03b64ac19b7add959d16f76fbfce3bdfe8cdd5"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/door-interface-exports.json",
+      "bytes": 633,
+      "sha256": "d323c5b2c47bb9a3a16802a482ca8e005b9cfe66585e5c07035da1f0a236ed1c"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/device-layout.json",
+      "bytes": 964,
+      "sha256": "114bb5886cd962c8ad1cf7a4df8a6d81187b82269966365dde9d8c4b247ad48f"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/code-range-verification.json",
+      "bytes": 3030,
+      "sha256": "e2e758554e8a863cf7cbb58655ea9cbc1ac1c7757030107b019bc3b8515f0c32"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/native-evidence.txt",
+      "bytes": 42904,
+      "sha256": "85bd92943cac147f6d9d099d6897f4e37bcbffa37e2edf71c8e16618c6aafb8d"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/NormalizeDoorMath.java.txt",
+      "bytes": 455,
+      "sha256": "100cfd46c8e4d9ff5cbb27ff5ab5a702752d570ff87eee6ce0922f118b95e2ba"
+    }
+  ]
+}

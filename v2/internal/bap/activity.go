@@ -46,6 +46,10 @@ type activityInstance struct {
 	missionTimerGeneration    uint64
 	devilsInteraction         devilsInteractionEvidence
 	checkpoint                checkpointSession
+	checkpointLife            missionCheckpointLife
+	playerLifecycle           *missionPlayerLifecycleEvidence
+	processingPlayerLifecycle bool
+	respawnRestriction        *missionRespawnRestrictionPublication
 	retired                   bool
 	projectingCommands        bool
 	guardianCompletionRunning bool
@@ -117,10 +121,17 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		if !old.retired && s.server != nil {
 			s.server.Metrics.WorldEvent(old.kind, "retired")
 		}
+		party := old.checkpoint.party
 		old.checkpoint.cancel()
+		old.cancelRespawnRestriction()
 		old.cancelMissionDeadline()
 		old.retired = true
 		old.leaveMissionGroup()
+		if party != nil && party.committed {
+			if err := party.resume(ctx); err != nil {
+				slog.Warn("party checkpoint launch departure continuation", "instance_id", old.id, "error", err)
+			}
+		}
 		if s.server != nil && s.server.Store != nil {
 			if account, character, ok := old.ownerIdentity(); ok {
 				departErr = s.server.Store.DepartGameParticipant(ctx, old.id, account, character)
@@ -161,7 +172,20 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
-	participants := a.missionParticipants()
+	// Replacement admissions obtain their own baseline; a committed retry
+	// cannot wait on a departed participant's previous writer.
+	participants := a.missionProjectionParticipants()
+	if a.group != nil && a.group.checkpointAttempt != nil && a.group.checkpointAttempt.cancelEvent != nil {
+		return a.group.checkpointAttempt.cancelForRevive(ctx)
+	}
+	for _, participant := range participants {
+		if participant.checkpointPolicy() != nil {
+			participant.observeCheckpointLife()
+		}
+		if err := participant.reconcileRespawnRestriction(ctx, snapshot.State, false); err != nil {
+			return err
+		}
+	}
 	previousProjection := make(map[*activityInstance]bool, len(participants))
 	for _, participant := range participants {
 		previousProjection[participant] = participant.projectingCommands
@@ -179,6 +203,11 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		participant.projectingCommands = previousProjection[participant]
 	}
 	if err == nil {
+		for _, participant := range participants {
+			if err := participant.reconcileRespawnRestriction(ctx, snapshot.State, true); err != nil {
+				return err
+			}
+		}
 		coordinator := a
 		if a.group != nil {
 			coordinator = a.group.host
@@ -194,6 +223,9 @@ func (a *activityInstance) drain(ctx context.Context) error {
 				return err
 			}
 		}
+	}
+	if err == nil {
+		return a.resumeMissionPlayerLifecycle(ctx)
 	}
 	return err
 }

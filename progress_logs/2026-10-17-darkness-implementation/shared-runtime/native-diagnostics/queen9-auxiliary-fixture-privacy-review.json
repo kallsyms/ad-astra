@@ -1,0 +1,29 @@
+{
+  "status": "SANITIZATION_REQUIRED_FOR_OPAQUE_C0E",
+  "reviewed_fixture_sha256": "f6d84e6a8dd93064ec5aa637d26ee0758535321fe65860410e29205ad2e95573",
+  "source_prefix_sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
+  "codec_scope": {
+    "C0e": "SelectedAccountPeerLeaveBody decodes three u32 words and an opaque eight-byte TailKey. Only the 20-byte structural extent is consumed by leave/reload handling; opaque selector/tail semantics are unrecovered.",
+    "C15": "Both schema bodies contain only the 32/ee9a1f90 Requested reference, empty peer record with zero owner, Flags 6; frame 1989 also has the small identity flag 7. No account/character IDs, private peer/session keys, RPCN auth or credential fields.",
+    "C19_C20": "One-byte source map slot, three 4096-bit entity class masks and optional three-bit enum. No peer/session/auth schema fields."
+  },
+  "opaque_records": [
+    {
+      "frame": 1973,
+      "connection": 2,
+      "original_body_bytes": 20,
+      "original_body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+      "required_transform": "Sanitize unused opaque C0e selector/tail bytes in the tracked structural fixture; retain original hash/length and explicit transform metadata. Exact raw body remains ignored."
+    },
+    {
+      "frame": 1985,
+      "connection": 3,
+      "original_body_bytes": 20,
+      "original_body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
+      "required_transform": "Sanitize unused opaque C0e selector/tail bytes in the tracked structural fixture; retain original hash/length and explicit transform metadata. Exact raw body remains ignored."
+    }
+  ],
+  "prior_receipt_qualification": "queen9-auxiliary-fixture-independent-join.json independently verifies exact source/body joins. Its blanket credential-exclusion wording does not independently establish confidentiality semantics of the opaque C0e tail; this review qualifies that statement and requests sanitization. No raw C0e bytes or original keys are included in this review.",
+  "owner": "/root/population_story_venus_mars",
+  "authorization": "Parent explicitly approved sanitizing unused opaque C0e selector/tail bytes; exact non-secret C15/bitmask bodies remain unchanged."
+}

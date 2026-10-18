@@ -68,7 +68,8 @@ func blackGardenDefinition() activityDefinition {
 		RetiredEvent: "black-garden.heart.retired", PhaseIndex: 5, PhaseHash: authoredNameHash(blackGardenPhases[5]),
 	}}
 	definition := activityDefinition{
-		Kind: "black-garden", Catalog: "black-garden", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 18,
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: blackGardenRespawnRestriction},
+		Kind:               "black-garden", Catalog: "black-garden", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 18,
 		Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{

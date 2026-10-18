@@ -1,0 +1,9 @@
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.listing.Function;
+public class NormalizeDoorMath extends GhidraScript {
+ public void run() throws Exception {
+  if(!isRunningHeadless())throw new IllegalStateException("headless only");
+  Function function=getFunctionAt(toAddr(0x0012e2fcL));
+  if(function!=null){println("analysis-only noReturn="+function.hasNoReturn()+" at "+function.getEntryPoint());function.setNoReturn(false);}
+ }
+}

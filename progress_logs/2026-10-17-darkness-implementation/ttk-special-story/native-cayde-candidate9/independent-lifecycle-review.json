@@ -1,0 +1,835 @@
+{
+  "status": "Independent offline lifecycle chronology; no source edits, tests or native controls.",
+  "source": {
+    "trace": ".d1/darkness-implementation-20261017/ttk-native-candidate9/final-decrypted_bap.jsonl",
+    "sha256": "3f8e0cae13ae8b8bd312abb547f11db7d8633e9a6317f6547474d892e36aa299",
+    "bytes": 3223925,
+    "primary_connection": 1
+  },
+  "decoding": {
+    "player_tool": ".d1/bin/d1-sensor-inspect-parent",
+    "player_tool_sha256": "d75564dd9997a22b6278ad7ea32f8458ce9209641aa1c83e4f1a70801e966367",
+    "player_command": ".d1/bin/d1-sensor-inspect-parent -input TRACE -conn 1 -variant 12 -history",
+    "player_tool_build_source_revision": "Not recorded by this consult; binary hash qualifies actual executed tool. Do not equate current source hashes with its build.",
+    "player_output_sha256": "a9dcb7f17eb3ab1cec6ecd16c573179ea0a51674c2e711f6120b89d34942516b",
+    "sense_batches": 3988,
+    "decoded_batches": 3988,
+    "matching_player_records": 32,
+    "failures": [],
+    "load_epoch": "(C06 prefix >> 1) & 255, independently established native membership-load epoch convention.",
+    "combat_and_authority_decoder": "NativeSchemaReader with ELF descriptors; complete80803021 tail extent checked for each1662 incident. S05 framing uses maintained sensor_records; F34/F16 use native auth_schema bindings.",
+    "native_elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "native_address_delta": "00010000",
+    "source_sha256": {
+      "tools/offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "tools/resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+      "tools/decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+      "tools/verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+      "tools/analyze_collection_trial.py": "a3c8a31813236ab41a74b6ec426c3cf9eedf9c87db7aab7e308607f06dd2d43a",
+      "tools/analyze_story_sensors.py": "4f74c97a28abe11c99c354f22fc02c54d2e0ae5ec38af5a30669f679806ccc1e",
+      "tools/audit_combat_checkpoint.py": "9360e63ce85c6d3f8aaacfbf325f0168e811318df50844cec73071fccd327872",
+      "tools/audit_mission_scenes.py": "80ca89b38394db8d7fb549ed475877de8a26c2e2b3d0c8eb8e4719da17c08bc7"
+    },
+    "combat_decode_failures": []
+  },
+  "finding": {
+    "new_unique_death_count": 15,
+    "unique_serial_count": 15,
+    "serial_stride": 4,
+    "inherited_deaths_from_owner_fixture": 5,
+    "reconciled_final_deaths": 20,
+    "fresh_alive_epochs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "conclusion": "Repeated resets follow distinct native lives and distinct owned-player death incidents. The frozen trace does not show replay of one old dead report as multiple wipes.",
+    "first_respawn_to_next_death_seconds": 40.456325,
+    "first_rearm_to_next_death_seconds": 37.016434
+  },
+  "first_cycle": [
+    {
+      "frame": 1028,
+      "timestamp": 1792245601.6093383,
+      "utc": "2026-10-17T14:00:01.609338+00:00",
+      "observation": "Victim-owned native death606/1662, first new death of this run; distinct NPC attacker."
+    },
+    {
+      "frame": 1030,
+      "timestamp": 1792245601.623906,
+      "utc": "2026-10-17T14:00:01.623906+00:00",
+      "observation": "F34 restriction remains on; countdown timer Running=true."
+    },
+    {
+      "frame": 1032,
+      "timestamp": 1792245601.9239557,
+      "utc": "2026-10-17T14:00:01.923956+00:00",
+      "observation": "F12 epoch0 sequence3 Ready+Started with raw0A=true corroborates native death."
+    },
+    {
+      "frame": 1039,
+      "timestamp": 1792245605.6260276,
+      "utc": "2026-10-17T14:00:05.626028+00:00",
+      "observation": "F34 restriction off and timer stopped before reset publication."
+    },
+    {
+      "frame": 1040,
+      "timestamp": 1792245605.630421,
+      "utc": "2026-10-17T14:00:05.630421+00:00",
+      "observation": "S0b new membership load epoch1, load phase1, goal0."
+    },
+    {
+      "frame": 1041,
+      "timestamp": 1792245605.630486,
+      "utc": "2026-10-17T14:00:05.630486+00:00",
+      "observation": "Epoch1 stream-start: F16 Initial/map1, F34 off, original player observations reset."
+    },
+    {
+      "frame": 1042,
+      "timestamp": 1792245605.630556,
+      "utc": "2026-10-17T14:00:05.630556+00:00",
+      "observation": "S0b epoch1 load2/goal2 requests checkpoint scene8."
+    },
+    {
+      "frame": 1050,
+      "timestamp": 1792245606.5690713,
+      "utc": "2026-10-17T14:00:06.569071+00:00",
+      "observation": "Native C15 Requested8, Flags2, State2, reset2/slice2."
+    },
+    {
+      "frame": 1054,
+      "timestamp": 1792245606.570436,
+      "utc": "2026-10-17T14:00:06.570436+00:00",
+      "observation": "Native C15 Current withdrawn and slice3."
+    },
+    {
+      "frame": 1058,
+      "timestamp": 1792245606.5716429,
+      "utc": "2026-10-17T14:00:06.571643+00:00",
+      "observation": "S0b epoch1 load2/goal3 acquires target."
+    },
+    {
+      "frame": 1061,
+      "timestamp": 1792245606.9601254,
+      "utc": "2026-10-17T14:00:06.960125+00:00",
+      "observation": "Native C15 State4 and slice0; not yet the final Current witness."
+    },
+    {
+      "frame": 1062,
+      "timestamp": 1792245607.283891,
+      "utc": "2026-10-17T14:00:07.283891+00:00",
+      "observation": "Native C15 Current8, empty Requested and State5 proves final target acquisition."
+    },
+    {
+      "frame": 1066,
+      "timestamp": 1792245607.5376205,
+      "utc": "2026-10-17T14:00:07.537621+00:00",
+      "observation": "Fresh F12 prefix514: local epoch1/sequence1/map1, Ready+Started, raw0A=false."
+    },
+    {
+      "frame": 1074,
+      "timestamp": 1792245607.9432597,
+      "utc": "2026-10-17T14:00:07.943260+00:00",
+      "observation": "F16 Playing/map1 and F34 still off; owned player authority alive from fresh native admission."
+    },
+    {
+      "frame": 1101,
+      "timestamp": 1792245610.9741647,
+      "utc": "2026-10-17T14:00:10.974165+00:00",
+      "observation": "Native C15 reset machine phase0 idle."
+    },
+    {
+      "frame": 1104,
+      "timestamp": 1792245610.9775121,
+      "utc": "2026-10-17T14:00:10.977512+00:00",
+      "observation": "First F34 restriction rearm in epoch1; timer remains stopped."
+    },
+    {
+      "frame": 1330,
+      "timestamp": 1792245647.9939458,
+      "utc": "2026-10-17T14:00:47.993946+00:00",
+      "observation": "Second distinct victim-owned native death606/1662, different NPC attacker."
+    },
+    {
+      "frame": 1333,
+      "timestamp": 1792245648.00533,
+      "utc": "2026-10-17T14:00:48.005330+00:00",
+      "observation": "F12 epoch1/sequence2 Ready+Started with raw0A=true corroborates second death."
+    },
+    {
+      "frame": 1351,
+      "timestamp": 1792245652.0056136,
+      "utc": "2026-10-17T14:00:52.005614+00:00",
+      "observation": "Second-cycle F34 off after the next four-second countdown."
+    },
+    {
+      "frame": 1353,
+      "timestamp": 1792245652.0102983,
+      "utc": "2026-10-17T14:00:52.010298+00:00",
+      "observation": "Epoch2 Initial/map1 reset starts, F34 off."
+    }
+  ],
+  "deaths": [
+    {
+      "frame": 1028,
+      "timestamp": 1792245601.6093383,
+      "utc": "2026-10-17T14:00:01.609338+00:00",
+      "serial": "5ff44b3b",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 1330,
+      "timestamp": 1792245647.9939458,
+      "utc": "2026-10-17T14:00:47.993946+00:00",
+      "serial": "5ff44b3f",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 1628,
+      "timestamp": 1792245692.322987,
+      "utc": "2026-10-17T14:01:32.322987+00:00",
+      "serial": "5ff44b43",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 1968,
+      "timestamp": 1792245743.389376,
+      "utc": "2026-10-17T14:02:23.389376+00:00",
+      "serial": "5ff44b47",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 2288,
+      "timestamp": 1792245790.123042,
+      "utc": "2026-10-17T14:03:10.123042+00:00",
+      "serial": "5ff44b4b",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 2613,
+      "timestamp": 1792245838.5770123,
+      "utc": "2026-10-17T14:03:58.577012+00:00",
+      "serial": "5ff44b4f",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 2929,
+      "timestamp": 1792245884.9402483,
+      "utc": "2026-10-17T14:04:44.940248+00:00",
+      "serial": "5ff44b53",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 3247,
+      "timestamp": 1792245931.4750328,
+      "utc": "2026-10-17T14:05:31.475033+00:00",
+      "serial": "5ff44b57",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 3572,
+      "timestamp": 1792245979.859291,
+      "utc": "2026-10-17T14:06:19.859291+00:00",
+      "serial": "5ff44b5b",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 3891,
+      "timestamp": 1792246025.6189525,
+      "utc": "2026-10-17T14:07:05.618953+00:00",
+      "serial": "5ff44b5f",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 4221,
+      "timestamp": 1792246074.580973,
+      "utc": "2026-10-17T14:07:54.580973+00:00",
+      "serial": "5ff44b63",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 4569,
+      "timestamp": 1792246126.030544,
+      "utc": "2026-10-17T14:08:46.030544+00:00",
+      "serial": "5ff44b67",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 4877,
+      "timestamp": 1792246170.4772604,
+      "utc": "2026-10-17T14:09:30.477260+00:00",
+      "serial": "5ff44b6b",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 5210,
+      "timestamp": 1792246219.9883504,
+      "utc": "2026-10-17T14:10:19.988350+00:00",
+      "serial": "5ff44b6f",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "6a037438",
+      "consumed_payload_bits": 1563,
+      "subject_nonzero": true
+    },
+    {
+      "frame": 5543,
+      "timestamp": 1792246268.941847,
+      "utc": "2026-10-17T14:11:08.941847+00:00",
+      "serial": "5ff44b73",
+      "event_tags": [
+        606,
+        1484,
+        1662,
+        2184
+      ],
+      "schema": "80803021",
+      "subject_kind": 1,
+      "victim_matches_subject": true,
+      "attacker_matches_subject": false,
+      "attacker_combatant_name_hash": "fdbd7070",
+      "consumed_payload_bits": 1595,
+      "subject_nonzero": true
+    }
+  ],
+  "player_witnesses": [
+    {
+      "frame": 216,
+      "timestamp": 1792245418.5936007,
+      "utc": "2026-10-17T13:56:58.593601+00:00",
+      "load_epoch": 0,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": false,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 243,
+      "timestamp": 1792245437.2513916,
+      "utc": "2026-10-17T13:57:17.251392+00:00",
+      "load_epoch": 0,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 1032,
+      "timestamp": 1792245601.9239557,
+      "utc": "2026-10-17T14:00:01.923956+00:00",
+      "load_epoch": 0,
+      "sequence": 3,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 1066,
+      "timestamp": 1792245607.5376205,
+      "utc": "2026-10-17T14:00:07.537621+00:00",
+      "load_epoch": 1,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 1333,
+      "timestamp": 1792245648.00533,
+      "utc": "2026-10-17T14:00:48.005330+00:00",
+      "load_epoch": 1,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 1377,
+      "timestamp": 1792245653.7218184,
+      "utc": "2026-10-17T14:00:53.721818+00:00",
+      "load_epoch": 2,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 1632,
+      "timestamp": 1792245692.3382123,
+      "utc": "2026-10-17T14:01:32.338212+00:00",
+      "load_epoch": 2,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 1682,
+      "timestamp": 1792245697.990108,
+      "utc": "2026-10-17T14:01:37.990108+00:00",
+      "load_epoch": 3,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 1972,
+      "timestamp": 1792245743.4150653,
+      "utc": "2026-10-17T14:02:23.415065+00:00",
+      "load_epoch": 3,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 2023,
+      "timestamp": 1792245749.0225399,
+      "utc": "2026-10-17T14:02:29.022540+00:00",
+      "load_epoch": 4,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 2291,
+      "timestamp": 1792245790.1312785,
+      "utc": "2026-10-17T14:03:10.131279+00:00",
+      "load_epoch": 4,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 2339,
+      "timestamp": 1792245795.3862414,
+      "utc": "2026-10-17T14:03:15.386241+00:00",
+      "load_epoch": 5,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 2617,
+      "timestamp": 1792245838.5958579,
+      "utc": "2026-10-17T14:03:58.595858+00:00",
+      "load_epoch": 5,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 2666,
+      "timestamp": 1792245844.1242118,
+      "utc": "2026-10-17T14:04:04.124212+00:00",
+      "load_epoch": 6,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 2932,
+      "timestamp": 1792245884.9537938,
+      "utc": "2026-10-17T14:04:44.953794+00:00",
+      "load_epoch": 6,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 2985,
+      "timestamp": 1792245890.7071493,
+      "utc": "2026-10-17T14:04:50.707149+00:00",
+      "load_epoch": 7,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 3250,
+      "timestamp": 1792245931.4836037,
+      "utc": "2026-10-17T14:05:31.483604+00:00",
+      "load_epoch": 7,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 3300,
+      "timestamp": 1792245937.290181,
+      "utc": "2026-10-17T14:05:37.290181+00:00",
+      "load_epoch": 8,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 3575,
+      "timestamp": 1792245979.8698618,
+      "utc": "2026-10-17T14:06:19.869862+00:00",
+      "load_epoch": 8,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 3626,
+      "timestamp": 1792245985.5904088,
+      "utc": "2026-10-17T14:06:25.590409+00:00",
+      "load_epoch": 9,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 3894,
+      "timestamp": 1792246026.056691,
+      "utc": "2026-10-17T14:07:06.056691+00:00",
+      "load_epoch": 9,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 3942,
+      "timestamp": 1792246031.361136,
+      "utc": "2026-10-17T14:07:11.361136+00:00",
+      "load_epoch": 10,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 4224,
+      "timestamp": 1792246074.9720082,
+      "utc": "2026-10-17T14:07:54.972008+00:00",
+      "load_epoch": 10,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 4273,
+      "timestamp": 1792246080.2537463,
+      "utc": "2026-10-17T14:08:00.253746+00:00",
+      "load_epoch": 11,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 4573,
+      "timestamp": 1792246126.5094345,
+      "utc": "2026-10-17T14:08:46.509434+00:00",
+      "load_epoch": 11,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 4622,
+      "timestamp": 1792246131.8049915,
+      "utc": "2026-10-17T14:08:51.804991+00:00",
+      "load_epoch": 12,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 4880,
+      "timestamp": 1792246170.493184,
+      "utc": "2026-10-17T14:09:30.493184+00:00",
+      "load_epoch": 12,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 4931,
+      "timestamp": 1792246176.145371,
+      "utc": "2026-10-17T14:09:36.145371+00:00",
+      "load_epoch": 13,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 5214,
+      "timestamp": 1792246220.002874,
+      "utc": "2026-10-17T14:10:20.002874+00:00",
+      "load_epoch": 13,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 5263,
+      "timestamp": 1792246225.5582345,
+      "utc": "2026-10-17T14:10:25.558234+00:00",
+      "load_epoch": 14,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    },
+    {
+      "frame": 5546,
+      "timestamp": 1792246268.9526083,
+      "utc": "2026-10-17T14:11:08.952608+00:00",
+      "load_epoch": 14,
+      "sequence": 2,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": true
+    },
+    {
+      "frame": 5597,
+      "timestamp": 1792246274.6046584,
+      "utc": "2026-10-17T14:11:14.604658+00:00",
+      "load_epoch": 15,
+      "sequence": 1,
+      "content_ordinal": 1,
+      "ready": true,
+      "started": true,
+      "raw_0a_dead_corroboration": false
+    }
+  ],
+  "limits": [
+    "Trace proves native identity/epoch/readiness/death chronology; it does not establish post-respawn movement, safe spawn placement, or retail checkpoint placement.",
+    "Combatant name hashes identify distinct native attackers but are not mapped here to named enemies.",
+    "No first-cycle cached-memory probe exists: the file named first-death-probe.log began14:10:09.918UTC after many cycles. Its later samples must not be described as first-cycle native-cache evidence.",
+    "Operator reports no further controller/combat/assist input after the west step before13:59:23UTC. This consult did not independently inspect controller journals.",
+    "Current8/map1 are different representations of the same selected content slice, not competing map witnesses.",
+    "TTK lane owns DB events, complete control-wire analysis, durable trace excerpts and gameplay acceptance; this receipt does not claim a mission completion or movement pass."
+  ]
+}

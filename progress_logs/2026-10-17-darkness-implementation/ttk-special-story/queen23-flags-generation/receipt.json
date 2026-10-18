@@ -1,0 +1,156 @@
+{
+  "schema": "d1-native-c15-request-generation-contract-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_story_ttk_special",
+  "status": "Bounded native source contract recovered; no production change or native rerun by this reviewer.",
+  "scope": "Read-only native producer and generation consumer review for the exact Queen23 failure. The independent checkpoint reviewer owns reproduction/production fixes and VM owns capture ordering.",
+  "immutable_candidate": {
+    "candidate": 23,
+    "integration": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/integration/candidate23.json",
+      "sha256": "6b9bfd7f715e8219f3baeabdff4693367af744cbcf465974b24aeaca4cf72fb0"
+    },
+    "checkpoint_source": {
+      "path": "/home/nickgregory/d1-darkness-integration-20261017/candidate23/checktree/v2/internal/bap/checkpoint.go",
+      "sha256": "16f7879045ad7324317d9e1d3b2de620c160ccf1d0107ad623d1dbd7d06a67f8",
+      "immutable_guard_present": true,
+      "acquire_captures_received_flags": true,
+      "member_mirror_present": true
+    },
+    "source_review_limit": "Read-only exact immutable23 file anchors; no comparison with a moving workspace is used as candidate provenance."
+  },
+  "actual_native_boundary": {
+    "private_prefix": ".d1/darkness-implementation-20261017/queen23/reset-prefix.jsonl",
+    "prefix_sha256": "6f0bf1beabfa62540a4f045795963867127836492f616f886c2f8b1751c3a0c4",
+    "prefix_bytes": 1293526,
+    "primary_connection": 1,
+    "last_prior_explicit_flags": {
+      "frame": 1727,
+      "value": 6
+    },
+    "progress_before_error": [
+      "Primary State3 frame1743; target member now receives corrected availability.",
+      "Primary Requested same32/Role1 frame1754; fresh78-byte descriptor frame1756.",
+      "Distinct new-world connection4 C03 frame1761 rejected because historical room candidates were ambiguous."
+    ],
+    "offending_report": {
+      "frame": 1764,
+      "time": 1792281312.320845,
+      "body_sha256": "ae0ec5f8b7d826c5635be166f0169b12a4739f3b5ba2c8a524b83209dde11dd3",
+      "flags": 7,
+      "state": 2,
+      "requested": {
+        "ordinal": 32,
+        "index": 32,
+        "hash": "ee9a1f90",
+        "kind": 1,
+        "mode": 0,
+        "peer": "canonical empty: Role0/owner0/record0"
+      },
+      "absent": [
+        "Current",
+        "Extra/reset state",
+        "Goal/slice-transition state"
+      ]
+    },
+    "server_error": "checkpoint member generation changed at23:55:12.322Z; primary closes at12.323.",
+    "evidence_ownership": "Exact offending body/typed values independently supplied by checkpoint_native_review from its maintained Go decoder on immutable23; VM supplied frame/time ordering. This reviewer verified raw prefix SHA and native source semantics, without duplicating their full typed decode."
+  },
+  "field_identity": {
+    "native_schema": "80800c56 contains optional world80800d9f at+b8. The world child has optional unsigned8 Flags at+140, OtherFlags at+141 and signed3 State at+142.",
+    "producer": "003509d8 returns slice manager+90. Builder0033c154..0033c170 copies snapshot+140/+141/+142 to outgoing object+1f8/+1f9/+1fa.",
+    "semantic_name": "Requested slice transition generation/version. Historical codec name Flags is not a recovered bitfield meaning.",
+    "distinct_fields": [
+      "C08 opaque/mutable selected-account header word at packet+17 is outside C15 body+21; it is not this byte.",
+      "80800c21 Extra and80800d9e Goal carry independent phase/start-tick identity; Flags does not replace those operation guards.",
+      "F4 object generation, F12 load epoch, S05 simulator generation and the native activity-slot state enum are separate domains."
+    ]
+  },
+  "native_writer": {
+    "function": "00352138..003525f0",
+    "meaning": "Install or restart a requested slice transition.",
+    "writes_before_generation": [
+      "outer+89 = native requested-transition mode argument (not BAP WorldPeer.Role)",
+      "outer+130 = requested ordinal/scene-selector argument; full80800d82 also has its separate index at+138",
+      "outer+134 = requested hash argument",
+      "requested reference metadata, including the separate index, is refreshed"
+    ],
+    "generation_instructions": "003522ec loads old unsigned byte at outer+1d0;00352308 adds1;0035230c masks low8;00352314 stores;00352318..00352320 replace zero with1.",
+    "rule": "next = low8(old+1), except zero becomes1; therefore255\u21921. The transition-start routine increments unconditionally, rather than preserving a checkpoint-wide value.",
+    "state_is_separate": "The same routine subsequently computes timed State2/3/4 using native time/member conditions and writes outer+1d2. Equal requested index/hash does not imply equal generation or monotonically increasing State."
+  },
+  "same_target_retry_proof": {
+    "function": "00353a94..00353c7c",
+    "target_slot": "Native manager domain1/bank1 via0033502c and00335940; these native domains are not inferred from BAP WorldPeer.Role.",
+    "gates": [
+      "Requested reference peer Role at outer+141 (80800d82+10 then80800b18+1) is nonzero. This is distinct from the native domain/bank selected separately.",
+      "00335a54(slotState) returns exactly slotState>=9. This is the native internal slot state, not C15 State2/3/4.",
+      "Retry count outer+1d8 and time budget via00126e54+30/+38 permit retry.",
+      "Additional0035b398/0035b584 scheduling predicates permit it."
+    ],
+    "action": "After00342f08, instructions00353bf4..00353c14 pass the EXISTING native transition mode+89, requested ordinal/scene selector+130 and hash+134 to00352138. The constructor refreshes full reference metadata separately; retry count+1d8 is incremented afterward.",
+    "conclusion": "A native local-world retry can retain the requested scene selector/hash and transition mode while advancing C15 Flags and returning to State2. It need not start a different Extra/Goal reset operation. Same full index/reference in a server report remains an independently validated requirement, not an assumption from this caller.",
+    "actual_queen_limit": "Queen23 same32 Flags6\u21927/State2 after new-world admission rejection is consistent with this producer. No applied native slot-state/retry-counter/timer snapshot exists, so this receipt does not assert that this precise branch executed or that the earlier room error is the sole cause."
+  },
+  "server_contract_implications": [
+    "Treat the byte as mutable requested-transition generation within an independently qualified checkpoint operation; the immutable23 equality rejection conflates two lifetimes.",
+    "The native member consumer00351df0 and status paths compare received member group version with current requested generation. Merely ignoring changed Flags while continuing to mirror old checkpoint.generation is insufficient.",
+    "A qualified new accepted version must remain coherent with the target member through the existing frozen whole-write/receipt path, retaining exact admission/core/current/epoch/target and Extra/Goal identity checks. No new target, readiness, reset or retry may be inferred solely from Flags.",
+    "Omitted fields remain sparse. Native schema gives Flags an independent presence bit from State and references. An actual Flags-only delta is structurally representable; no actual Queen Flags-only report or final per-field differ was recovered in this review.",
+    "The writer increments each invocation, while the outgoing builder samples current manager state separately. No requirement that every increment be transmitted, no immediate-successor guarantee on received reports, and no numeric greater-than ordering across byte rollover was recovered.",
+    "Keep reset/player/load/simulator/object generations separate. Preserve the received State3/4 availability correction; a request-generation update must not fabricate Current, fresh F12, State5 or Extra0."
+  ],
+  "existing_capture_cross_checks": [
+    {
+      "path": "notes/bubble-transitions.md:86",
+      "finding": "Hardware Tower pending-world preparation advances optional Flags2\u21923 and mirrors it to active member group version; not a checkpoint-operation identity."
+    },
+    {
+      "evidence": {
+        "path": "captures/rpcs3/analysis/20261009-earth-native-recovery/proof.json",
+        "sha256": "d06c65bcbb1bc74677d1f9320466777ed25ae0812548052be77ba87ee6fec3c0"
+      },
+      "finding": "Accepted ordinary Will reset has Flags3 at acquisition1040; neighboring requested-world preparation later has Flags4 at1095. OtherFlags-only sparse delta1051 demonstrates independent scalar sparsity, but not a Flags-only checkpoint restart positive."
+    }
+  ],
+  "evidence": {
+    "native": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/native-evidence.txt",
+      "sha256": "d1f9c8fd2f76c6ba005b4cf818719855de7fb8031da8b8353f84f1893139d816"
+    },
+    "schema": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/schema-fields.json",
+      "sha256": "ca37a73e6f262f897174eb24fa0665c18d4a7a66ebec1132afc9ef431054959b"
+    },
+    "verified_code": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/code-range-verification.json",
+      "sha256": "0ac1937570070c102e0419dfbe4756f870cfc8c5df064c5f0527923a2698f4f7"
+    },
+    "bounded_callers": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/bounded-callers.json",
+      "sha256": "0cdd425c0fbed445b5faf6e717da7489acdf8de0818badaca7ae0d0da865d9c3"
+    },
+    "analysis_script": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/GhidraBoundedFlagWriters.java.txt",
+      "sha256": "75ea9ff440672b2a1be616f6e61700bf8e04ba54ceb11ae4c9c71184e08ba7ba"
+    },
+    "earlier_member_consumer": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+      "sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593"
+    }
+  },
+  "analysis_provenance": {
+    "project": ".d1/ghidra-v124-headless destiny_v124 / EBOOT.elf",
+    "mode": "analyzeHeadless -readOnly -noanalysis; project changes discarded after every pass.",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "code_equivalence": "Seven named inspected spans byte-identical in pristine, CA analysis and runtime-patched ELFs. Full file hashes and span hashes are in code-range-verification.json.",
+    "analysis_normalization": "Known GCC register-save calls temporarily normalized only in discarded analysis. One initial scalar scan saw only preexisting disassembly; the final bounded script explicitly disassembled the same24KiB slice-manager interval before filtering exact relevant offsets. Sparse initial scans are not absence proof.",
+    "lease": "Shared audit confirmed no lease before this review; parent notified. All headless processes completed and the read-only Ghidra lease was explicitly released before this receipt."
+  },
+  "limits": [
+    "No native controls, emulator/account actions, executable patches or production source edits.",
+    "No guarantee that a generation change alone is legitimate; authentication, current target, operation and delivery proof remain required.",
+    "No guarantee of Queen recovery from a Flags fix alone. The independently reproduced ambiguous-room selection failure and actual final reset/control remain separate work.",
+    "This contract supports source design/reproduction. It does not approve an unreviewed production patch or native release."
+  ]
+}

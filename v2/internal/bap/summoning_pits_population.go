@@ -33,6 +33,46 @@ var summoningPitsBossGuards = []summoningPitsSquad{
 	{Name: "sq_bossbattle_snipers03", Objective: "obj_bossbattle_hive", Selector: 6, Attachment: 5, Counts: []int16{2, 1}},
 }
 
+// Source80d4d483 selectors6/7 resolve FNV1(default_lowerhall_bouncer01)
+// and FNV1(default_lowerhall_hive01), with distinct policy rows4/5. The
+// walkthrough's postgate Ogre/Hive fight is optional traversal combat.
+var summoningPitsLowerHall = []summoningPitsSquad{
+	{Name: "sq_lowerhall_bouncer01", Objective: "obj_uppercitadel_trash", Selector: 6, Attachment: 4, Counts: []int16{1, 1}},
+	{Name: "sq_lowerhall_hive01", Objective: "obj_uppercitadel_trash", Selector: 7, Attachment: 5, Counts: []int16{3, 3}},
+}
+
+// Source80d4d581 policy row16 selects entry firing area41:157 through42:112;
+// row17 selects upper areas41:165/159/166 through42:113..115. Those authored
+// routes overlap the corresponding camping volumes. The original selector
+// names and server script are unrecovered; this assignment, counts and cadence
+// are reconstructed policy. Independent member categories are not counts.
+var summoningPitsAntiCamp = []summoningPitsSquad{
+	{Name: "sq_anti_camp", Objective: "obj_bossbattle_hive", Selector: 20, Attachment: 16, Counts: []int16{1, 1}},
+	{Name: "sq_anti_camp_2", Objective: "obj_bossbattle_hive", Selector: 20, Attachment: 16, Counts: []int16{1}},
+	{Name: "sq_anti_camp_upper", Objective: "obj_bossbattle_hive", Selector: 21, Attachment: 17, Counts: []int16{2, 1, 1}},
+}
+
+func summoningPitsLowerHallCommands(snapshot map[string]any) ([]storySensorCommand, error) {
+	cleared, _ := snapshot["travelCleared"].(map[string]any)
+	groups := make([]summoningPitsSquad, len(summoningPitsLowerHall))
+	copy(groups, summoningPitsLowerHall)
+	for index := range groups {
+		if cleared[groups[index].Name] == true {
+			groups[index].Counts = make([]int16, len(groups[index].Counts))
+		}
+	}
+	return summoningPitsPopulation(96, summoningPitsGate, groups)
+}
+
+func summoningPitsRetireAntiCamp() ([]storySensorCommand, error) {
+	groups := make([]summoningPitsSquad, len(summoningPitsAntiCamp))
+	copy(groups, summoningPitsAntiCamp)
+	for index := range groups {
+		groups[index].Counts = make([]int16, len(groups[index].Counts))
+	}
+	return summoningPitsPopulation(112, summoningPitsArena, groups)
+}
+
 func summoningPitsPopulation(index int32, registry uint32, groups []summoningPitsSquad) ([]storySensorCommand, error) {
 	scene, err := destinationPackageScene("summoning-pits", index)
 	if err != nil {

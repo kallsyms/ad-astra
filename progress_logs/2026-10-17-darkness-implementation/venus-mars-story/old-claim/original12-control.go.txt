@@ -1,0 +1,91 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+type queenClaimPacket struct {
+	Frame, Connection          int
+	Kind                       uint32
+	BodyHex                    string `json:"body_hex"`
+	BodySHA                    string `json:"body_sha256"`
+	CurrentOwner, RequestOwner int
+}
+
+func queenClaimPackets(t *testing.T) []queenClaimPacket {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/queen-checkpoint-old-claim.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Source  string `json:"source_prefix_sha256"`
+		Records []struct {
+			queenClaimPacket
+			CurrentRole int `json:"current_peer_owner_role"`
+			RequestRole int `json:"requested_peer_owner_role"`
+		}
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.Source != "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8" || len(fixture.Records) != 16 {
+		t.Fatal("Queen12 full reset-prefix provenance changed")
+	}
+	packets := make([]queenClaimPacket, len(fixture.Records))
+	for index, record := range fixture.Records {
+		packets[index] = record.queenClaimPacket
+		packets[index].CurrentOwner, packets[index].RequestOwner = record.CurrentRole, record.RequestRole
+	}
+	return packets
+}
+
+func (packet queenClaimPacket) request(t *testing.T, sources map[int]*Session) SelectedAccountRequest {
+	t.Helper()
+	body, err := hex.DecodeString(packet.BodyHex)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != packet.BodySHA {
+		t.Fatal("Queen12 reset body changed", packet.Frame, err)
+	}
+	if packet.CurrentOwner != 0 || packet.RequestOwner != 0 {
+		authority, ok := decodeWorldAuthority(body)
+		if !ok {
+			t.Fatal("sanitized peer context lost its typed authority")
+		}
+		for _, reference := range []struct {
+			value *worldReference
+			role  int
+		}{{authority.Current, packet.CurrentOwner}, {authority.Requested, packet.RequestOwner}} {
+			if reference.role != 0 {
+				if reference.value == nil || reference.value.Peer == nil || reference.value.Peer.Owner != 0 || sources[reference.role] == nil {
+					t.Fatal("fixture peer-role projection changed")
+				}
+				reference.value.Peer.Owner = sources[reference.role].selectedCore.Join.ServiceToken
+			}
+		}
+		var writer SchemaBitWriter
+		writer.WriteBit(true)
+		writeWorldDelta(&writer, authority)
+		body = writer.Bytes()
+	}
+	return NewSelectedAccountRequest(sources[packet.Connection].serviceToken, SelectedAccountKind(packet.Kind), body, 0)
+}
+
+func TestCheckpointQueenClaimOriginal12FullPrefixControl(t *testing.T) {
+	trial, contextSource := queenSourceReleaseTrial(t, true)
+	sources := map[int]*Session{1: trial.primary, 2: contextSource, 3: trial.world}
+	for _, packet := range queenClaimPackets(t) {
+		request := packet.request(t, sources)
+		err := sources[packet.Connection].handleSelectedAccount(sources[packet.Connection].lifetime, Plaintext{Payload: request.Marshal()})
+		if packet.Connection == 2 && packet.Frame == 1374 {
+			continue
+		}
+		if err != nil {
+			t.Fatalf("original12 actual outer prefix failed at frame%d: %v", packet.Frame, err)
+		}
+	}
+}

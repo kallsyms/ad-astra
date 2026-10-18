@@ -1,0 +1,55 @@
+{
+  "candidate": "candidate15",
+  "parent": "candidate14c",
+  "files": 3048,
+  "source_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+  "archive_sha256": "fc4c7e68ecd2002330e3a6c33bede329bece51ee67acfe35be4e8e6109021731",
+  "overlay": "venus-mars-story/multiple-claim-source-manifest.json",
+  "overlay_sha256": "1545f47817ebff30b673d5269216057ac12c808bf95108b3673e88a87044eae3",
+  "source_review": "shared-runtime/native-diagnostics/queen13-multiple-claim-source-review.json",
+  "source_review_sha256": "584c15dbded046541970fc25ab7d86e24ace4274c9e4d52c98cf9a81e545a079",
+  "format": "PASS1720 Go files",
+  "staticcheck": "PASS v0.8.1,56.101s",
+  "server_sha256": "9d9dd5aac517ac174d5da320845e7b1a99ba8dae398400ec6d22a01db5f21276",
+  "full_go": "PASS all packages,193.298s",
+  "native_release": true,
+  "native_scope": "Queen actual recovery after paired accounts released; no changes to ongoing14c trial",
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 193.298,
+      "log_sha256": "ca760f3632c9ede26f4914c6f55186e760beb43a4097d3327c895c6e5e3e5251"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 56.101,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.099,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "9d9dd5aac517ac174d5da320845e7b1a99ba8dae398400ec6d22a01db5f21276"
+    },
+    "format": {
+      "check": "format",
+      "files": 1720,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "affected_race": "PASS44 top-level methods/100 subtests,183.203s",
+  "owner_validation": {
+    "path": "venus-mars-story/multiple-claim-validation.json",
+    "sha256": "8fbd60bda4544bf032b03531888159d3b174f0007fcf2590652edbe6ac7a59b6"
+  },
+  "status": "Offline checks passed; Queen native waits paired account release.",
+  "independent_final_review": {
+    "path": "shared-runtime/native-diagnostics/queen13-multiple-claim-final-review.json",
+    "sha256": "f3a6240970c9eccab1131734c718b7942fcda5839fedb08dc686369fac788c90"
+  },
+  "native_release_scope": "Queen15 only, vzMF423109, after explicitpairteardown"
+}

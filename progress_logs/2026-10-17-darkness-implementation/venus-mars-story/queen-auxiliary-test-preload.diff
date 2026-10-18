@@ -1,0 +1,24 @@
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
++++ candidate10-fixture-preload/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
+@@ -94,6 +94,11 @@
+ 
+ func queenUnboundCheckpointTrialCount(t *testing.T, count int) (playerLifecycleTrial, []*Session) {
+ 	t.Helper()
++	// Match normal admission: resolve one-time package metadata before the
++	// existing per-request deadline (also used by checkpointWipeSession).
++	if _, err := loadPackageScenes(); err != nil {
++		t.Fatal(err)
++	}
+ 	trial := queenPlayerLifecycleTrial(t)
+ 	packet := queenAuxiliaryPackets(t)[1986]
+ 	authority, ok := decodeWorldAuthority(packet.request(t, trial.world).Body)
+@@ -280,6 +285,9 @@
+ // running Session.writer. No live queue or goroutine is replaced underneath it.
+ func queenManualAuxiliaryTrial(t *testing.T) playerLifecycleTrial {
+ 	t.Helper()
++	if _, err := loadPackageScenes(); err != nil {
++		t.Fatal(err)
++	}
+ 	trial := queenPlayerLifecycleTrial(t)
+ 	packets := queenAuxiliaryPackets(t)
+ 	runQueenAuxiliaryAccountRequest(t, trial.world, packets[1985].request(t, trial.world))

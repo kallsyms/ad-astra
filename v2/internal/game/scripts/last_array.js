@@ -1,6 +1,8 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
     var stationSquads = ["sq_fallen_controlentrance01", "sq_fallen_controlentrance_guards"];
+    var lunarSquads = ["sq_hive_upper01", "sq_hive_upper02", "sq_hive_upper03",
+        "sq_fallen_upper_front01", "sq_fallen_upper_back01", "sq_fallen_upper_sniper01", "sq_fallen_upper_anchors01"];
     var waveSquads = [
         ["sq_hive_assault_thrall_first1", "sq_hive_assault_heavy01a"],
         ["sq_hive_assault_trooper02a", "sq_hive_assault_heavy02a"],
@@ -20,6 +22,10 @@
         objective("defense");
     }
     function resumeScene() {
+        if (ctx.state.scene === "lunar_upper") {
+            if (ctx.state.phase === "reach_ghosts") ctx.state.lunarReleased = true;
+            if (ctx.state.lunarReleased === true) effect("lunar-skirmish");
+        }
         if (ctx.state.phase === "reach_ghosts" || ctx.state.phase === "recover_ghosts") {
             if (ctx.state.phase === "recover_ghosts") recoveryQuota();
             effect(ctx.state.phase);
@@ -49,6 +55,8 @@
         ctx.state.recoveryExhausted = false;
         ctx.state.wave = 0;
         ctx.state.currentClears = {};
+        ctx.state.lunarReleased = false;
+        ctx.state.optionalClears = {};
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.ready || ctx.state.completed) return;
@@ -85,7 +93,7 @@
     // exact enabled primary F35 target and current world/primary readiness.
     // Kills, generic collectibles and the unknown F35 integer supply no count.
     ctx.on("strike.pickup", function(event) {
-        if (!common.accept(ctx.state, event) || ctx.state.ready !== true ||
+        if (ctx.state.recoveryInterrupted || !common.accept(ctx.state, event) || ctx.state.ready !== true ||
             ctx.state.scene !== "skywatch" || ctx.state.phase !== "recover_ghosts" ||
             event.trusted !== true || event.name !== "ghost_pickup" ||
             event.target !== 0xda728072 || event.mapBubble !== 0 ||
@@ -108,6 +116,14 @@
         }
     });
     ctx.on("strike.squad", function(event) {
+        if (ctx.state.scene === "lunar_upper" && ctx.state.lunarReleased === true &&
+            lunarSquads.indexOf(event.name) >= 0) {
+            if (common.observeSquad(ctx, event)) {
+                if (!ctx.state.optionalClears) ctx.state.optionalClears = {};
+                ctx.state.optionalClears[event.name] = true;
+            }
+            return;
+        }
         if (ctx.state.scene === "skywatch" && ctx.state.phase === "recover_ghosts" &&
             event.name === "recovery_vandals") {
             if (common.observeSquad(ctx, event)) {
@@ -145,18 +161,31 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true &&
-            ["recover_ghosts", "station", "defense"].indexOf(ctx.state.phase) >= 0) ctx.state.interrupted = true;
+        if (event.kind === "death" && ctx.state.phase === "recover_ghosts" &&
+            (event.solo === true || event.teamWipe === true)) {
+            // Preserve the retained journal's original observation hold. New
+            // ordinary deaths have explicit false and use no checkpoint flag.
+            if (event.checkpointWipe === undefined) MissionCommon.interruptCheckpoint(ctx.state, event);
+            else ctx.state.recoveryInterrupted = true;
+        }
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (["station", "defense"].indexOf(ctx.state.phase) >= 0 ||
+                event.checkpointWipe === true && ctx.state.phase === "terminal")) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         resumeScene();
     });
     ctx.on("player.respawned", function(event) {
-        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        event = event || {};
+        if ((!ctx.state.interrupted && !ctx.state.recoveryInterrupted) || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        ctx.state.recoveryInterrupted = false;
         common.restartObservations(ctx.state);
         // Public Skywatch has no Darkness checkpoint. Only the existing owned
         // personal-respawn incident starts another finite supply occurrence;

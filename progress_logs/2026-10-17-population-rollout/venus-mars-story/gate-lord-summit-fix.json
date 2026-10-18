@@ -1,0 +1,23 @@
+{
+  "recorded_utc": "2026-10-17T06:19:06.314727+00:00",
+  "issue": "Optional Gate Lord effects disabled required summit trigger because arming depended on encounter effect name.",
+  "fix": "Arm current source summit trigger from earned approach state until topReached, independent of effect name.",
+  "changed_source": {
+    "v2/internal/bap/eye_gate_lord_population.go": "95cef179074319d2560d3fe44d380496090a5ad91163c329e31a2ecbd66f0d29",
+    "v2/internal/bap/eye_gate_lord_optional_population_test.go": "0462f05d4fa57f15bd9b5f4aae79dcfc6c7398507a862ba2f0e0535dc1e97ef9"
+  },
+  "positive_check": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap ./v2/internal/game -run \"Test(ScourgeOfWinter|EyeGateLord)\" -count=1 -v",
+    "BAP_seconds": 2.876,
+    "game_seconds": 0.48,
+    "log": "gate-lord-summit-fix-focused.log"
+  },
+  "negative_check": {
+    "source": "immutable candidate2 old projector in isolated lane only, then fixed source restored",
+    "failure": "optional projection changed the mandatory summit trigger",
+    "log": "gate-lord-old-projector-control.log"
+  },
+  "test_scope": "Trusted fixtures earn already-accepted earlier combat. Actual ordinary C03, Current/Started, source-bound reordered optional C12, serving snapshots and mandatory summit C12 are exercised. Summit reaches summon without optional kills; existing pillar participant-mask filter remains unchanged.",
+  "Scourge_native": "candidate2 unchanged; current trial proceeds independently",
+  "GateLord_native": "must use corrected candidate3 or later, pending root integrated checks"
+}

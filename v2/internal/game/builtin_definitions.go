@@ -19,7 +19,7 @@ func BuiltinDefinition(activity string) (Definition, bool) {
 		d.Commands = []CommandCapability{
 			{Type: "objective.activate", Names: []string{"dark_reach_skywatch", "dark_deploy_ghost", "dark_enter_hive", "dark_clear_hive"}},
 			{Type: "objective.complete", Names: []string{"dark_hive"}},
-			{Type: "encounter.activate", Names: []string{"dark_lunar_47", "dark_lunar_48", "dark_lunar_49", "dark_lunar_50", "dark_lunar_51", "dark_lunar_52", "dark_lunar_53", "dark_lunar_54", "dark_lunar_55"}},
+			{Type: "encounter.activate", Names: []string{"dark_checkpoint_entry", "dark_lunar_47", "dark_lunar_48", "dark_lunar_49", "dark_lunar_50", "dark_lunar_51", "dark_lunar_52", "dark_lunar_53", "dark_lunar_54", "dark_lunar_55"}},
 			{Type: "activity.complete", Names: []string{"dark_within"}},
 			{Type: "activity.results", Names: []string{"dark_within"}},
 			{Type: "activity.stats", Names: []string{"current"}},

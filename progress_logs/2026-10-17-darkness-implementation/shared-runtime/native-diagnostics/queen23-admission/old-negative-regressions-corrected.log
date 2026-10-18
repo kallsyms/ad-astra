@@ -1,0 +1,65 @@
+=== RUN   TestCheckpointRequestGenerationCapturedRetry
+2026/10/18 00:20:09 INFO mission instance created instance_id=queens-ransom-12951810ae92e459ab69333cbb1c12be owner=rpcn-bc6dc3efa80864f639928462a78167b7/character-200000000ef38648
+    checkpoint_request_generation_test.go:53: actual same-target retry rejected checkpoint member generation changed
+--- FAIL: TestCheckpointRequestGenerationCapturedRetry (1.55s)
+=== RUN   TestCheckpointRequestGenerationSparseWrapAndCoalesced
+    checkpoint_request_generation_test.go:76: checkpoint member generation changed
+--- FAIL: TestCheckpointRequestGenerationSparseWrapAndCoalesced (0.00s)
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/state5
+--- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope (0.01s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/state5 (0.00s)
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/retry
+    checkpoint_request_generation_test.go:138: actual retry did not prepare one membership checkpoint member generation changed
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/cancel
+    checkpoint_request_generation_test.go:138: actual retry did not prepare one membership checkpoint member generation changed
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/replacement
+    checkpoint_request_generation_test.go:138: actual retry did not prepare one membership checkpoint member generation changed
+--- FAIL: TestCheckpointRequestGenerationFrozenWriteLifetime (0.00s)
+    --- FAIL: TestCheckpointRequestGenerationFrozenWriteLifetime/retry (0.00s)
+    --- FAIL: TestCheckpointRequestGenerationFrozenWriteLifetime/cancel (0.00s)
+    --- FAIL: TestCheckpointRequestGenerationFrozenWriteLifetime/replacement (0.00s)
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings
+2026/10/18 00:20:10 INFO mission instance created instance_id=queens-ransom-a59d6365937ba49f636e3e1ba7c329a5 owner=rpcn-f3e7a9a5efaccb0ec8a838d667db3280/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed
+2026/10/18 00:20:10 INFO mission instance created instance_id=queens-ransom-343180bf931c6551a0de190b2439753a owner=rpcn-f7a0c21bdd5944c90dadf5198f6b9106/character-200000000ef38648
+    mission_group_retired_world_admission_test.go:177: fresh manager borrowed an old live or departed sibling room
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host
+2026/10/18 00:20:10 INFO mission instance created instance_id=queens-ransom-cd540818570bb0a156347f6dcf27bdde owner=rpcn-699cbac2cf5e3764419dd4585fd5b8af/character-200000000ef38648
+    mission_group_retired_world_admission_test.go:177: fresh manager borrowed an old live or departed sibling room
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset
+2026/10/18 00:20:11 INFO mission instance created instance_id=queens-ransom-9235ffc580888b2e4c2f0db5c5077153 owner=rpcn-422c2605d6319638e5e49c7cf475d8a9/character-200000000ef38648
+    mission_group_retired_world_admission_test.go:171: fresh issued world service rejected mission world admission matches multiple reserved managers
+--- FAIL: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers (0.92s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings (0.63s)
+    --- FAIL: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed (0.10s)
+    --- FAIL: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host (0.08s)
+    --- FAIL: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset (0.10s)
+=== RUN   TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations
+2026/10/18 00:20:11 INFO mission instance created instance_id=dark-within-7515dd30d64a3245f5358a5c7b8db3cf owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 00:20:11 INFO mission instance created instance_id=dark-within-0ced6228f0bd021c9b2f7bdbe8d607f8 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 00:20:11 INFO mission fireteam peers reserved instance_id=dark-within-7515dd30d64a3245f5358a5c7b8db3cf session=host-primary participants=1
+2026/10/18 00:20:11 INFO mission fireteam peers reserved instance_id=dark-within-7515dd30d64a3245f5358a5c7b8db3cf session=live-source participants=1
+2026/10/18 00:20:11 INFO mission fireteam peers reserved instance_id=dark-within-7515dd30d64a3245f5358a5c7b8db3cf session=live-target participants=1
+--- PASS: TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations (0.11s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.956s
+FAIL

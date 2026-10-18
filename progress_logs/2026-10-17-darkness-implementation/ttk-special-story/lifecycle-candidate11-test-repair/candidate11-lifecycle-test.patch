@@ -1,0 +1,83 @@
+--- candidate11/v2/internal/bap/mission_player_lifecycle_test.go
++++ corrected/v2/internal/bap/mission_player_lifecycle_test.go
+@@ -290,6 +290,11 @@
+ 			trial.death(t, trial.world)
+ 			trial.stopCountdown(t)
+ 			before := trial.activity.game.Snapshot().State
++			if !reflect.DeepEqual(before["checkpointTarget"], map[string]any{
++				"scene": "citadel", "phase": "approach", "index": float64(32), "epoch": float64(2),
++			}) {
++				t.Fatal("fixture lacks the exact owned Queen checkpoint target", before["checkpointTarget"])
++			}
+ 			if liveFirst {
+ 				trial.player(t, 5, false)
+ 			}
+@@ -302,8 +307,10 @@
+ 			}
+ 			runTriggerAdmissionRequest(t, trial.primary, trial.respawnRequest(t, trial.primary))
+ 			before["interrupted"] = false
++			delete(before, "checkpointTarget")
+ 			after := trial.activity.game.Snapshot().State
+-			if !reflect.DeepEqual(before, after) || trial.activity.checkpointLife.dead ||
++			_, retainedTarget := after["checkpointTarget"]
++			if retainedTarget || !reflect.DeepEqual(before, after) || trial.activity.checkpointLife.dead ||
+ 				trial.activity.checkpoint.state != nil || trial.activity.playerLifecycle != nil || len(trial.events(t, "player.respawned")) != 1 {
+ 				t.Fatal("qualified revive did not preserve exact live encounter/deduplicate routes", before, after)
+ 			}
+@@ -615,6 +622,10 @@
+ 	trials := darknessPairTrial(t)
+ 	host, guest := trials[0], trials[1]
+ 	for _, member := range trials {
++		// The pair helper settles Current directly. Establish its actual
++		// occurrence before recording death; the first native F12 must not
++		// become a new arrival that correctly retires that older dead scope.
++		reportObservedMissionCurrent(t, member, 64)
+ 		member.reconcile(t)
+ 	}
+ 	main := host.session.associatedMain()
+@@ -624,11 +635,15 @@
+ 	trial := playerLifecycleTrial{main: main, primary: host.session, world: world, activity: host.activity, fixture: capturedPlayerLifecycle(t)}
+ 	host.activity.mu.Lock()
+ 	solo, team, wipe := host.activity.checkpointDeathQualification(host.session, "split-native-death")
++	deathParticipant := host.activity.checkpointLife.participant
+ 	host.activity.mu.Unlock()
+-	if solo || team || wipe || !host.activity.checkpointLife.dead || guest.activity.checkpointLife.dead {
++	if solo || team || wipe || !host.activity.checkpointLife.dead || guest.activity.checkpointLife.dead || deathParticipant.occurrence == 0 {
+ 		t.Fatal("fixture needs one dead admitted player and a live survivor")
+ 	}
+ 	trial.player(t, 2, true)
++	if !host.activity.checkpointLife.dead || host.activity.checkpointLife.participant != deathParticipant {
++		t.Fatal("dead primary feedback changed the established native life")
++	}
+ 	runTriggerAdmissionRequest(t, world, trial.respawnRequest(t, world))
+ 	if host.activity.playerLifecycle == nil {
+ 		t.Fatal("C12-first world respawn did not wait for primary live proof")
+@@ -674,6 +689,11 @@
+ 	trial.death(t, trial.world)
+ 	trial.stopCountdown(t)
+ 	before := trial.activity.game.Snapshot().State
++	if !reflect.DeepEqual(before["checkpointTarget"], map[string]any{
++		"scene": "citadel", "phase": "approach", "index": float64(32), "epoch": float64(2),
++	}) {
++		t.Fatal("fixture lacks the exact owned Queen checkpoint target", before["checkpointTarget"])
++	}
+ 	conn := &missionMembershipCaptureConn{key: bytes.Clone(trial.primary.crypto.key), nonce: bytes.Clone(trial.primary.crypto.txNonce), fail: true}
+ 	trial.primary.mu.Lock()
+ 	// The exact armed owner must not require a repeated current F12 to retain
+@@ -698,10 +718,13 @@
+ 	runTriggerAdmissionRequest(t, trial.primary, respawn)
+ 	runTriggerAdmissionRequest(t, trial.world, trial.respawnRequest(t, trial.world))
+ 	before["interrupted"] = false
+-	if trial.activity.checkpoint.state != nil || trial.activity.checkpoint.pending != nil ||
++	delete(before, "checkpointTarget")
++	after := trial.activity.game.Snapshot().State
++	_, retainedTarget := after["checkpointTarget"]
++	if retainedTarget || trial.activity.checkpoint.state != nil || trial.activity.checkpoint.pending != nil ||
+ 		trial.activity.checkpointLife.dead || len(trial.events(t, "player.respawned")) != 1 ||
+-		!reflect.DeepEqual(before, trial.activity.game.Snapshot().State) {
+-		t.Fatal("owned clear failed exact cancellation or canonical route deduplication")
++		!reflect.DeepEqual(before, after) {
++		t.Fatal("owned clear failed exact cancellation or canonical route deduplication", before, after)
+ 	}
+ 
+ 	// A consumed respawn A must not clear B's retained failed countdown.

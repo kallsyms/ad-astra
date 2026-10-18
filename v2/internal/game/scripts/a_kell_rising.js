@@ -208,8 +208,31 @@
         ctx.state.scene = "";
     });
     ctx.on("combat.report", function(event) {
-        if (!ctx.state.completed && MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+        if (ctx.state.completed) return;
+        if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        // Historical journals predate this recovery capability. Only a new
+        // runtime-qualified death may introduce checkpoint interruption.
+        if (event.checkpointWipe !== undefined && MissionCommon.isCheckpointWipe(event) &&
+            MissionCommon.checkpointScene(ctx.state, event) === "den" && ctx.state.summitCleared &&
+            ["den-approach", "den-intro", "den-captains", "defense-1", "defense-2", "defense-3"].indexOf(ctx.state.phase) >= 0)
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        common.retry(ctx.state);
+        restore();
+    });
+    ctx.on("player.respawned", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        common.restartObservations(ctx.state);
+        restore();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

@@ -1,0 +1,28 @@
+{
+  "status": "Exact proposed swap reviewed before mutation",
+  "authorization": "Root explicitly authorized atomic sameissuer two-row user_id swap397255\u2194423109 in disposable clone only",
+  "before_main_sha256": "b1df36e439f73dc109dd04f7221de12ceb39e9623c7f55662443fd4176a50ace",
+  "stored_issuer_sha256": "477e1a1d11c218d23662ebd7dc2c8cc0ab0e9d57e3c618ecdc664c97e630d57d",
+  "independent_before_rows": [
+    {
+      "user_id": "397255",
+      "account_id": "generated-destination"
+    },
+    {
+      "user_id": "423109",
+      "account_id": "rpcn-337b428b2bb2bd83482470e0cbeba502"
+    }
+  ],
+  "schema": "PRIMARY KEY(issuer,user_id), UNIQUE(issuer,account_id), account_id FK. No rpcn_identities UPDATE trigger.",
+  "sentinel": "cayde-private9-swap-temp-20261017",
+  "sentinel_absent_globally_independently_verified": true,
+  "proposal": [
+    "Proper SQLite backup before; BEGIN IMMEDIATE; exact two-row and sentinel-absence assertions",
+    "Guarded UPDATE397255/generated-destination\u2192sentinel, rowcount1",
+    "Guarded UPDATE423109/rpcn-337b...\u2192397255, rowcount1",
+    "Guarded UPDATEsentinel/generated-destination\u2192423109, rowcount1",
+    "Exact final two rows/no sentinel, unchanged raw461 snapshot, COMMIT; any guard failure ROLLBACK",
+    "Proper standalone after backup; full59 schema/row comparison allowing only two existing user_id fields; integrity/FKs/earned/history/profile/items/quests/rewards preserved"
+  ],
+  "limit": "Prewrite scope acceptance only. No mutation or native control performed by auditor. Actual after-state and final private source/tests/build audited separately."
+}

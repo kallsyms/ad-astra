@@ -120,6 +120,8 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 	wire.entityReleases = map[byte]*entityAuthorityRelease{byte(slot): {entered: true, withdrawn: true, membershipWithdrawn: true}}
 	wire.entityReleases[byte(slot)].claimed[0] = 1
 	var fail atomic.Bool
+	var failInitial atomic.Bool
+	failedInitialBatch := -1
 	var mu sync.Mutex
 	var batches [][]outboundMessage
 	go func() {
@@ -128,9 +130,21 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 			case b := <-s.outbound:
 				mu.Lock()
 				batches = append(batches, append([]outboundMessage(nil), b.messages...))
+				initial := false
+				for _, row := range feedbackBatchRows(t, b) {
+					if row.RowKind != SASensorAuthUpdate {
+						continue
+					}
+					parsed, err := parseSensorInitializationRecords(row.Body)
+					initial = initial || err == nil && len(parsed.Records) > 2
+				}
+				failThisInitial := initial && failInitial.Swap(false)
+				if failThisInitial {
+					failedInitialBatch = len(batches) - 1
+				}
 				mu.Unlock()
 				var e error
-				if fail.Swap(false) {
+				if fail.Swap(false) || failThisInitial {
 					e = fmt.Errorf("injected write failure")
 				}
 				if b.done != nil {
@@ -179,7 +193,9 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 		t.Fatal("lost solo proof began reload")
 	}
 	solo = true
-	fail.Store(true)
+	// A managed activity first publishes explicit B0-off. Fail the actual
+	// scene Initial below, preserving this test's frozen reconstruction check.
+	failInitial.Store(true)
 	if err = c.beginNow(ctx, a, s); err == nil || c.pending == nil || c.state.step != 0 {
 		t.Fatalf("failed delivery state: error=%v pending=%t step=%d", err, c.pending != nil, c.state.step)
 	}
@@ -197,30 +213,34 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 		t.Fatal("checkpoint scene reconstruction retained old source entity identities")
 	}
 	mu.Lock()
-	same := reflect.DeepEqual(batches[1], batches[2])
+	same := failedInitialBatch >= 0 && reflect.DeepEqual(batches[failedInitialBatch], batches[failedInitialBatch+1])
 	mu.Unlock()
 	if !same {
 		t.Fatal("failed prefix rebuilt with new contexts/clocks")
 	}
 	request := func(kind SelectedAccountKind, raw []byte) {
 		t.Helper()
-		if kind == SAKind06 && scene == "abyss" {
-			// Translate only the independently captured player sensor key.
-			// All native state, sequence and admission ordering stay intact.
+		if kind == SAActivityClientRequestRefresh {
+			refresh, err := ParseActivityClientRefresh(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if refresh.MapBubbleIndex >= 0 {
+				// The native fixture was captured in Blast map2. Other policy
+				// scenes use their own real slice>>3, preserving revision/unload.
+				writeMSBUintBits(raw, 32, 32, uint64(uint32(slot)^0x80000000))
+			}
+		}
+		if kind == SAKind06 {
+			// Rebind only this policy's own player sensor and resource-map.
+			// All native fields, sequence, epoch and admission ordering remain.
 			sensed, err := DecodeStorySense(raw)
 			if err != nil || len(sensed.Records) != 1 || sensed.Records[0].Sensor != (StorySensorKey{0x4786c0e0, 12, 5}) {
 				t.Fatal("unexpected player fixture", err)
 			}
-			var w SchemaBitWriter
-			w.WriteUint(uint64(sensed.Prefix), 10)
-			w.WriteBit(true)
-			w.WriteUint(uint64(layout.Registry), 32)
-			w.WriteUint(13, 7)
-			w.WriteUint(uint64(layout.FirstPlayer+32768), 16)
-			for bit := 66; bit < len(raw)*8; bit++ {
-				w.WriteBit(bitAt(raw, bit) != 0)
-			}
-			raw = w.Bytes()
+			writeMSBUintBits(raw, 11, 32, uint64(layout.Registry))
+			writeMSBUintBits(raw, 50, 16, uint64(layout.FirstPlayer+32768))
+			writeMSBUintBits(raw, 67, 32, uint64(uint32(slot)^0x80000000))
 		}
 		envelope := append(make([]byte, 4), raw...)
 		var trailer [4]byte
@@ -298,20 +318,24 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 			testedReacquiredRelease = true
 		}
 		if r.Frame == 9826 {
-			// Even a ready core observed before the reacquired scene reset
-			// must not satisfy the new lifetime's first-player requirement.
+			// A previous-load core cannot satisfy the new lifetime. A genuine
+			// same-epoch one-shot before Goal0 is covered by the paired fixture.
 			preReset, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
+			// Preserve every sensed field; change only the native load epoch1
+			// prefix to old epoch0, retaining its independent leading Boolean.
+			preReset[0] &= 0x80
+			preReset[1] &= 0x7f
 			content, _ := hex.DecodeString("0000003780000002")
 			request(SAActivityClientRequestRefresh, content)
 			request(SAKind06, preReset)
 			live, err := c.live(a, s)
-			if err != nil || !c.player.ready() || !live.WaitForPlayer {
-				t.Fatal("pre-reset ready core bypassed new scene lifetime", err)
+			if err != nil || c.player.ready() || !live.WaitForPlayer {
+				t.Fatal("old load-epoch core bypassed new scene lifetime", err)
 			}
 		}
 		if r.Frame == 9837 && c.state.step == 4 {
-			if c.player.core != nil {
-				t.Fatal("reacquired reset retained earlier core")
+			if c.player.core != nil || c.playerReady() || g.Snapshot().State["retries"] != float64(0) {
+				t.Fatal("reacquired scene accepted old load-epoch readiness")
 			}
 			request(SAActivityClientRequestRefresh, unload)
 		}
@@ -518,7 +542,7 @@ func testCheckpointSessionFlow(t *testing.T, kind, scene, phase string, ownedC20
 				} else if active, ok := parsed[StorySensorKey{layout.Registry, 12, layout.FirstPlayer}]; ok {
 					resumeOrder = append(resumeOrder, "player")
 					hasResume = true
-					if active.Bits != 244 || readMSBUintBits(active.Data, 2, 32) != 0x80000002 || readMSBUintBits(active.Data, 176, 8) != 1 {
+					if active.Bits != 244 || readMSBUintBits(active.Data, 2, 32) != uint64(uint32(slot)^0x80000000) || readMSBUintBits(active.Data, 176, 8) != 1 {
 						t.Fatal("bad generated resume")
 					}
 					for index := layout.FirstPlayer + 1; index < layout.FirstPlayer+layout.PlayerSlots; index++ {

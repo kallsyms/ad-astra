@@ -1,0 +1,90 @@
+{
+  "format_version": 1,
+  "status": "Reviewed candidate3 private continuation; selected in stopped native harness; account release pending",
+  "parent": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate3/checktree",
+  "parent_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+  "isolated_tree": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-cayde-private-candidate3",
+  "historical_review": "captures/ps3/analysis/20261011-cayde-stash-earned-climb-continuation/setup/exact-clone-preparation.json",
+  "private_overlay": "candidate3-overlay.patch",
+  "private_source_sha256": {
+    "v2/internal/bap/activity.go": "f2647ae229978f5b29195f3c9252d0f3b5f33418dd52a8fbbdefdb5039e186b7",
+    "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+    "v2/internal/bap/earned_cayde_stash_restore_test.go": "8acf1bc70226cd969954341d5bb66dedab1af9ea61909f98bf75a7cb0516f4bf",
+    "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+    "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+    "v2/internal/bap/selected_account_core.go": "f53de10e6137d96c7be2e5ef09970f0fbc8d2bc3ec74a52a77b3fc443b514b1f"
+  },
+  "fixture": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate2-policy.sqlite",
+  "fixture_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "independent_database_audit": "candidate2-database-audit.json; exact unchanged standalone candidate2-policy.sqlite reused",
+  "earned_state_migration": {
+    "revision": 461,
+    "changed_tables": [
+      "rpcn_identities",
+      "game_instances"
+    ],
+    "changed_fields": [
+      "one exact issuer/account user_id",
+      "root snapshot script_hash"
+    ],
+    "definition_hash_changed": false,
+    "other_tables_schema_row_counts_earned_state_seen_pending_events_receipts_quest_items_awards": "unchanged"
+  },
+  "tests": {
+    "command": "GOMAXPROCS=4 D1_EARNED_CAYDE_STASH_FIXTURE=/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate2-policy.sqlite go test ./v2/internal/bap -run \"Test(EarnedCaydeStashRestoration|CaydeStashBossCheckpoint|CaydeStashCheckpointObjective|RespawnRestrictionCapturedQueenStartedBeforeCurrent|RespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent)\" -count=1 -v",
+    "result": "PASS;4.760s",
+    "negative_subtests": [
+      "owner",
+      "character",
+      "alias",
+      "snapshot",
+      "created_receipt",
+      "receipt_history",
+      "prior_award",
+      "capability",
+      "environment",
+      "strict_auth"
+    ],
+    "positive_boundaries": [
+      "Saved state and all tables unchanged by exact authenticated selection",
+      "Fresh leased C03, no inherited authority, actual Current before Ready/Started",
+      "Saved earned lift/power, statistics and original ordered history preserved",
+      "Disabled private mechanism follows normal intro",
+      "Partial baseline write fails without advancing earned state; exact frozen retry",
+      "Actual restored cold and fresh climb F34 states remain unrestricted; production Cayde checkpoint regressions pass",
+      "Captured Queen and scripted-load Started-before-Current regressions pass with private selected_core overlay"
+    ],
+    "log": "candidate3-focused-tests.log"
+  },
+  "production_source_changed": false,
+  "server_binary_built": true,
+  "profile_configured": true,
+  "login_or_boot": false,
+  "remaining": [
+    "Sequential account release after Queen and paired wave; fresh active account/process audit",
+    "Actual authenticated selection preflight and bounded native boundary, only after explicit root release"
+  ],
+  "artifacts": {
+    "candidate3-overlay.patch": "bbb942050701cf718438177fa8a5ce2a609cf1ec6614e5b61f6079d2fd29a301",
+    "candidate3-build.json": "bcb97fbec08c9bfe441f6b2c5c1984784b8830119232c2be2881046cf741aafc",
+    "candidate3-overlay.json": "330ff36972c2bc981e46cd8f474e0be754e940be855bc4a36b35b2bf609dfa8f",
+    "candidate3-focused-tests.log": "8688d974c48be7f9deb3bcf9e726e272e94f459091c4c75ddfa8dd4fbbd661f5"
+  },
+  "parent_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "independent_review": {
+    "owner": "population_shared_audit",
+    "result": "PASS; all3010 parent files verified, same4existing+2new private delta, unchanged helper/test and standalone fixture",
+    "ordering_proof": "Reviewer removed exact private fields/admission call from actual selected_core and gofmt reconstructed byte-identical candidate3; new arrival field and hook order preserved",
+    "binary": "Private62e69754...0ffb3 independently read back",
+    "scope": "Offline source/database/build review only; login/native release remains coordinator-owned",
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/cayde-candidate3.json",
+    "receipt_sha256": "023db00d60f6b5b9d758e4834d9fb9d53e9e5ee197586926d7f7e86f09d61205"
+  },
+  "normal_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "private_binary_sha256": "62e697548593d80945971aa718e045030317fd4f5e397b3549ebc3659250ffb3",
+  "build_receipt": "candidate3-build.json",
+  "native_harness": "../cayde-native-preparation-candidate3.json",
+  "preopen_database_proof": "Both staged files remain4951e6b2...bcd02; historical revision461 rawsnapshotf206d944...e8c0. No native db.Open has run.",
+  "ordinary_startup_migrations": "The49-table equality proof is pre-open only. Normal historical15->current22 schema migration and existing-item container backfill will be separately recorded before gameplay; no new custom database change."
+}

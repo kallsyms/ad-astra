@@ -1,0 +1,61 @@
+{
+  "time": 1792288826.2571468,
+  "scope": "Offline preparation only; no native accountlogin/boot/input, no API/private formation or DB changes",
+  "finding": "No supported fireteam formation API found; native Join remains required. SharedTower setup establishesarrival only.",
+  "source_contracts": [
+    {
+      "path": "v2/internal/debugapi/requests.go",
+      "anchor": "IsSandboxOperation"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "anchor": "Session.dispatchDebugEvent"
+    },
+    {
+      "path": "v2/internal/bap/fireteam.go",
+      "anchor": "observeFireteamTarget/decodeFireteamTarget; live native C02be only"
+    },
+    {
+      "path": "notes/friends-and-fireteams.md",
+      "anchor": "Joining from the Game roster"
+    },
+    {
+      "path": "tools/rpcs3_shared_tower_setup.py",
+      "anchor": "arrival only; mutual_visibility_verified false"
+    }
+  ],
+  "native_reference": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-candidate24-earned-continuation/receipt.json",
+  "native_qualification_limit": "Components were observed in native24; parser validation is not a new end-to-end batch pass. Mandatory endgate screenshot before furtherCross.",
+  "parser_checks": [
+    {
+      "path": "tools/input_examples/paired_orbit_reveals_open_director_headless.d1script",
+      "sha256": "b721535f4653ed09db3b0d4ce1e2c3fa4e9034af3fc254161472dc353026ee8d",
+      "parser_exit": 0,
+      "log": "paired_orbit_reveals_open_director_headless.d1script.dry-run.txt",
+      "log_sha256": "6db17e5de638bc99d817ba0b037225540561f4a0de10de8f68628426798796ea"
+    },
+    {
+      "path": "tools/input_examples/paired_tower_game_peer_join_hover_headless.d1script",
+      "sha256": "d60762e12651407ac39aede75d5245ee161bca46d92b305e18d6bb27c7ec51df",
+      "parser_exit": 0,
+      "log": "paired_tower_game_peer_join_hover_headless.d1script.dry-run.txt",
+      "log_sha256": "9c129cf0c7c3548c28711cd9b25dcf2d2faddee4056b270eda3a4540ae63dbf2"
+    },
+    {
+      "path": "tools/input_examples/paired_solar_dark_within_hover_headless.d1script",
+      "sha256": "6377e5dedc30bfbf630301fecd67892e3e57aaa2f2265eb87c82b039e7541b5e",
+      "parser_exit": 0,
+      "log": "paired_solar_dark_within_hover_headless.d1script.dry-run.txt",
+      "log_sha256": "9ace4a999e5bdb476f29f55a34fd353d3e53ca6e5dd2751bea81aa8ceeb17ed1"
+    }
+  ],
+  "owned_files": {
+    "tools/README.md": "4793f52661dd03bc8ddca2ec0ceecb84f81ecc80e022c4cf8a1b249547ad079e",
+    "tools/input_examples/routes/dark_within_darkness_party.md": "c0704497361a1b91170968c54787b53fbfa00d0bbab131230d6b0fabdf505162",
+    "tools/input_examples/paired_orbit_reveals_open_director_headless.d1script": "b721535f4653ed09db3b0d4ce1e2c3fa4e9034af3fc254161472dc353026ee8d",
+    "tools/input_examples/paired_tower_game_peer_join_hover_headless.d1script": "d60762e12651407ac39aede75d5245ee161bca46d92b305e18d6bb27c7ec51df",
+    "tools/input_examples/paired_solar_dark_within_hover_headless.d1script": "6377e5dedc30bfbf630301fecd67892e3e57aaa2f2265eb87c82b039e7541b5e"
+  },
+  "native_actions": 0,
+  "server_or_rpcn_state_changes": 0
+}

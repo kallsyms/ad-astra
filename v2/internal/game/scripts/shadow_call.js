@@ -109,10 +109,11 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state,event,MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx,event,MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true) ctx.state.interrupted = true;
+        if (common.isCheckpointWipe(event)) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("strike.checkpoint.retry",function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.checkpointRequired = false;
         ctx.state.phase = "waiting";
@@ -121,8 +122,12 @@
         // The scheduler starts the new clock only after owned play resumes.
     });
     ctx.on("player.respawned",function(event) {
-        if (ctx.state.checkpointRequired || !ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        if (ctx.state.checkpointRequired || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         resetWizardEvidence();
         // Projection restarts the final population. A consumed old quota

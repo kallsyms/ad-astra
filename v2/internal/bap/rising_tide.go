@@ -48,7 +48,8 @@ func risingTideDefinition() activityDefinition {
 		InitialPhaseHash: authoredNameHash(risingTidePhases[0]), PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(risingTidePhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "rising-tide", Catalog: "rising-tide", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 17,
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: risingTideRespawnRestriction},
+		Kind:               "rising-tide", Catalog: "rising-tide", Destination: "mars", WorldCatalog: "mars_world", MissionLevel: 17,
 		Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
@@ -61,9 +62,9 @@ func risingTideDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsRisingTideActivity, map[string]checkpointEncounter{
 		"lobby": {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
-			Phases: []string{"lobby", "south", "north", "reach-subway"}},
+			Phases: []string{"lobby", "reach-south", "south", "north", "reach-subway"}},
 		"subway": {Scene: checkpointScenePolicy{Index: 176, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
-			Phases: []string{"subway", "clear-vex", "claim"}},
+			Phases: []string{"reach-subway", "subway", "clear-vex", "claim"}},
 	}, 4*time.Second, risingTideLifetime)
 	return definition
 }
@@ -316,7 +317,23 @@ func risingTideObjectiveCommands(id string) ([]storySensorCommand, error) {
 func risingTideEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
 	switch command.Type {
 	case "objective.activate":
-		return risingTideObjectiveCommands(command.Objective)
+		commands, err := risingTideObjectiveCommands(command.Objective)
+		if err != nil {
+			return nil, err
+		}
+		if snapshot["scene"] == "lobby" && snapshot["phase"] == "reach-subway" && command.Objective == "subway" {
+			// The retail exit tunnel remains restricted while the next
+			// objective points into Tharsis Junction. Preserve that F32
+			// destination and every lifetime field except its current map.
+			for index := range commands {
+				life, ok := commands[index].State.(ActivityLifetimeState)
+				if commands[index].Family == 16 && ok && life.Phase == ActivityLifetimePlaying {
+					life.MapBubble = 12
+					commands[index].State = life
+				}
+			}
+		}
+		return commands, nil
 	case "encounter.activate":
 		return risingTidePopulation(command.Objective, snapshot)
 	default:

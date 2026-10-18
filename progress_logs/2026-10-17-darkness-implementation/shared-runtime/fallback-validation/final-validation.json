@@ -1,0 +1,92 @@
+{
+  "schema": "d1-split-checkpoint-fallback-validation-v2",
+  "date": "2026-10-17",
+  "owner": "/root/population_shared_audit",
+  "result": "PASS for frozen two-leaf fallback component",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/source-manifest-v2.json",
+    "sha256": "749fa68b94bebc1e63ee13c84ed731b5f466fecdeb36397e280ff1b9a84ce088"
+  },
+  "context": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/refreshed-context-v3.json",
+    "sha256": "282ec3862b8d0de58cff80a01a652654cdc07ef65b18e22b99a2bbf4b947a2bb",
+    "count": 98,
+    "parent": "immutable candidate10 plus exact context overlay; not current mutable integration head"
+  },
+  "after_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/final-after.json",
+    "sha256": "7f846e0cc1ef89b0490815e660d36f834183c42934bca77bf6cd3798902dea03",
+    "all98_match": true
+  },
+  "tests": [
+    {
+      "kind": "focus",
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=90s -v",
+      "result": "PASS",
+      "package_seconds": 3.04,
+      "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fallback-final-focus.log",
+      "sha256": "1b8110d3fe20d750179052190022a14799be203a5e8c1fe5360b0e4f27e8829b",
+      "all_seven_fallback_tests_joined": true,
+      "top_level_tests": 7
+    },
+    {
+      "kind": "broad",
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"SplitCheckpointFallback|ParticipantRestriction|MissionPlayerLifecycle|CheckpointStoryHandlerRetainsRespawn|SceneObservation|RespawnRestriction\" -count=1 -timeout=180s -v",
+      "result": "PASS",
+      "package_seconds": 5.396,
+      "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-broad-v3.log",
+      "sha256": "481933ed9f7052034594731291b99b545e193e489f5e97381774277d82bce025",
+      "all_seven_fallback_tests_joined": true,
+      "top_level_tests": 28
+    },
+    {
+      "kind": "race",
+      "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=180s -v",
+      "result": "PASS",
+      "package_seconds": 34.751,
+      "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fallback-final-race.log",
+      "sha256": "c7c0e315540946e05b5e6ce5304af136e00e28488933bc288e7c7c4d5e323227",
+      "all_seven_fallback_tests_joined": true,
+      "top_level_tests": 7
+    }
+  ],
+  "fallback_tests": [
+    "TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable",
+    "TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries",
+    "TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic",
+    "TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs",
+    "TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation",
+    "TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope",
+    "TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion"
+  ],
+  "preserved_diagnostics": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-occurrence-negative.log",
+      "sha256": "4457aa03bcfb77bf7602e78add3019e7208f5545336ed9b42cdc73a108f49c34",
+      "qualification": "Expected old915 helper/native-life failure for actual unready Current excursion and return; superseded by occurrence guards."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-pending-occurrence-negative.log",
+      "sha256": "346921dc6454fe44c420bf4ce1654e25c79b562fa47a33ab6c19142769dc8318",
+      "qualification": "Expected prior control-scope failure: frozen OFF remained deliverable after actual Shrine104\u219296\u2192104; fixed in restriction scope occurrence."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-broad-v2.log",
+      "sha256": "8e8dab6900f53b21e8265cf0f2531d191d04ac63a9e5c43c96f68441bb5ec328",
+      "qualification": "Failed only new local-target exact native transition fixture reference mismatch; no fallback failure."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-focus-v3.log",
+      "sha256": "a39d006676aebe26b6094b0f7826ed586d4703fe09225a881d92a43a62a26fb7",
+      "qualification": "Failed local-target reset at1243 because ordinary grouped crossing consumed C20/C19 before checkpoint control; Earth owns separate armed-only routing fix. No fallback failure."
+    }
+  ],
+  "limits": [
+    "Offline actual protocol-handler/receipt/store-failure tests, not native gameplay acceptance.",
+    "Supported two-restricted-scene test uses Shrine104/72 earned offline Baron proof and source constructor/lifetime commands; failed unsupported Shield fixture remains documented in initial validation.",
+    "Control suppression cannot resurrect a player: release still requires accepted actual respawn plus newer matching live F12 and receipt-complete OFF.",
+    "Independent target/reset and Resume/cold integration tests remain Earth/root responsibility; their current known release-routing failure is explicitly outside this passing component result.",
+    "VM-owned auxiliary changes after context capture are not covered; root must validate final integration head.",
+    "No production/test source changes by this owner during final focus/broad/race."
+  ]
+}

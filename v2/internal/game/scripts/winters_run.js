@@ -53,9 +53,12 @@
     ctx.on("strike.scene.ready", function(event) {
         if (!ctx.state.ready || ctx.state.completed || event.id === ctx.state.scene) return;
         common.enterScene(ctx.state, event.id);
-        if (event.id === "winters_lair" && !ctx.state.lairVisited) {
-            ctx.state.lairVisited = true;
-            encounter("winters_lair");
+        if (event.id === "winters_lair") {
+            if (ctx.state.phase === "approach") objective("approach", "approach");
+            if (!ctx.state.lairVisited) {
+                ctx.state.lairVisited = true;
+                encounter("winters_lair");
+            }
         } else if (event.id === "dock") {
             if (ctx.state.dockComplete) restoreCompletedDock();
             else startDock();
@@ -71,6 +74,8 @@
             ctx.state.phase === "arena_clear" ? arenaClear :
             ctx.state.phase === "arena_reinforcements" ? arenaReinforcements : [];
         if (required.indexOf(event.name) < 0) {
+            if ((event.name === "arena:sq_ledge_sniper01" || event.name === "arena:sq_ledge_sniper02") &&
+                ctx.state.reinforcements < 2) return;
             // Only optional cohorts can retire outside the active gate. A stale
             // or future wave must not earn progression before it is admitted.
             if (ctx.state.scene === "winters_lair" || ctx.state.scene === "ash_coves" || ctx.state.phase === "aksor")
@@ -131,24 +136,43 @@
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
-            event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+            event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (ctx.state.scene === "dock") {
             if (ctx.state.dockComplete) restoreCompletedDock();
             else startDock();
         }
+        else if (ctx.state.scene === "winters_lair" && ctx.state.phase === "approach") {
+            objective("approach", "approach");
+            encounter("winters_lair");
+        }
+        else if (ctx.state.scene === "ash_coves" && ctx.state.dockComplete) {
+            objective("travel", "travel");
+            encounter("ash_coves");
+        }
         else if (ctx.state.scene === "arena" && ctx.state.dockComplete) startArena();
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
-        if (event.kind === "death" && event.solo === true &&
-            (ctx.state.scene === "dock" || ctx.state.scene === "arena")) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (MissionCommon.checkpointScene(ctx.state, event) === "dock" || MissionCommon.checkpointScene(ctx.state, event) === "arena" || event.checkpointWipe === true &&
+                (MissionCommon.checkpointScene(ctx.state, event) === "winters_lair" && ctx.state.phase === "approach" ||
+                    MissionCommon.checkpointScene(ctx.state, event) === "ash_coves" && ctx.state.dockComplete && ctx.state.phase === "travel"))) MissionCommon.interruptCheckpoint(ctx.state, event);
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

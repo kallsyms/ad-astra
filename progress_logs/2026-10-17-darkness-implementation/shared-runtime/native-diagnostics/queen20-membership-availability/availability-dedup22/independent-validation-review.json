@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: final frozen availability idempotence correction and affected validation",
+  "source_review": {
+    "path": "independent-source-review.json",
+    "sha256": "685198df2f28b2cfd51c21e968bbc5f88e62a404ae4f4c9664d352d8ca038812"
+  },
+  "implementation_manifest_sha256": "bd56a11f85da714bb057a3e262dc68018e88d2f9720605b75991d8b99a0fcad5",
+  "owner_validation": {
+    "path": "validation.json",
+    "sha256": "e3183adb0adaba4d41ea8e920837a0be94ca423f1388cb0b6d367e1c82310823"
+  },
+  "final_source_hashes": {
+    "v2/internal/bap/checkpoint.go": "16f7879045ad7324317d9e1d3b2de620c160ccf1d0107ad623d1dbd7d06a67f8",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "af3a266b9cf67bf1484d71549c0c8252fb99b021c7c5e1dac1bdbd3144d58fd9"
+  },
+  "independently_recomputed_log_hashes": {
+    "old-negative.log": "9ca4e738f1a4f5d3b790afa8a6582ea8512da19f3a05626f7aa7fcb4e4d0e39f",
+    "expanded-old-negative-corrected.log": "261182b2cdeb634a459f682035e2b3ebbd494ef210474c19e115c29139a50e2b",
+    "fixed-focused.log": "c73ce4b282e89562ca5626400def9673f790c574e01264a8cdf064f0dacd632f",
+    "fixed-idempotence.log": "e058c8b6a712c49a6276207f8e65823150b825c5d775db3565d21c366075507f",
+    "fixed-race.log": "65aea2589cf8e46fbb713123eeaed42320e9d923ef85f5cc63192008454a4fff"
+  },
+  "validation_review": [
+    "Independently parsed every RUN/PASS/FAIL set in all five logs; exact equality with owner validation arrays and no omitted results.",
+    "Original exact candidate22 negative compiles and fails the two unchanged duplicate-output invariants in2.064s, including204 of420 axis orders. Its216 passing nested rows remain preserved.",
+    "Final corrected test with old production guard compiles and fails both intended duplicate assertions in1.941s: duplicate coalesced State2 output and output after the whole availability receipt.",
+    "Fixed normal adapter controls pass3 methods/11 total rows in2.227s; fixed normal idempotence controls pass11 methods/820 total rows in3.142s.",
+    "Race passes the exact union of those normal selections:14 methods/831 total RUN-PASS rows in43.286s, including all420 original axis interleavings. No races, skips, failures or omissions appear in positive logs.",
+    "Independently compared both original invariant test files against the candidate22 archive; they are byte-identical. No assertion weakening or timeout change was used.",
+    "Recomputed final shared two-file hashes and source-state-after-tests.json; exact final source matches the frozen manifest. Owner posttest proof reports3060 runtime leaves with only those two changes, no unexpected or missing files, and metadata effect files still absent. Reviewer had independently verified every candidate22 base archive member and the exact patch in the source review."
+  ],
+  "source_proof": {
+    "path": "source-state-after-tests.json",
+    "sha256": "756a3a69711ca4891e84648ae8f2ea20f535f6bfd50ed3168e5171db066c97a3",
+    "review_limit": "Posttest remote full-tree proof inspected and hash joined, not independently rewalked by this reviewer."
+  },
+  "resolved_finding": "A phase-bearing status now publishes only when its ordinary availability bit differs from the unique committed target. Equal availability retransmissions are silent; coalesced true/false changes remain supported; preexisting sparse no-phase replies remain unchanged.",
+  "whole_write_contract": "Failed availability delivery retains exact pending object and messages without committing core membership/load/planner. Successful receipt commits the availability change, after which the same coalesced report is silent. Prepared wire state is not mistaken for committed membership.",
+  "historical_scope": "The earlier frozen4 availability review passed its selected checks but did not establish full integration idempotence. Candidate22 full-suite failure is preserved separately; this addendum closes that concrete finding rather than rewriting the earlier results. Metadata removal source and validation remain separately closed at their exact frozen hashes.",
+  "remaining_scoped_findings": [],
+  "remaining_gates": [
+    "Root candidate23 combined full BAP/static/build/format result and native release are separate.",
+    "No fresh native auxiliary, reset completion or gameplay recovery acceptance is claimed."
+  ],
+  "reviewer_actions": "Read-only source/log/hash review and new durable receipts only. No production edit, duplicate test run, native control or account use."
+}

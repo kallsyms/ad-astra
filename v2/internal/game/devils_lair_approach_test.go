@@ -60,7 +60,7 @@ func TestDevilsBlastApproachPublishesBeforeArrivalDurably(t *testing.T) {
 	if countStrike(h.i, "objective.activate", "devils_lair_walker") != 1 || countStrike(h.i, "encounter.activate", "devils_lair_walker") != 1 {
 		t.Fatal("arrival duplicated routing or missed encounter")
 	}
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "blast", "epoch": 3})
 	if countStrike(h.i, "objective.activate", "devils_lair_walker") != 2 || countStrike(h.i, "encounter.activate", "devils_lair_walker") != 2 {
 		t.Fatal("checkpoint reused old approach latch")

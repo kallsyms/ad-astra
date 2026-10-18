@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-10-17",
+  "status": "Bounded native replacement-gate audit; public-peer source discriminator coordinated to independent reviewer",
+  "production_or_native_action": false,
+  "postleave_producer_receipt": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/receipt.json",
+  "postleave_producer_receipt_sha256": "8e5118254412a4917e6c2fdee5da70e2a4ad3ecc02295d7898cbfcd5a6b35da2",
+  "package_comparison": [
+    {
+      "catalog": "queens-ransom",
+      "catalog_path": "v2/internal/bap/content/queens-ransom_sensor_catalog.json",
+      "catalog_sha256": "1f5314cbc8754a84e025b083911d6cd6e8a3329adde747b91946cf42893a9b12",
+      "scenario": "80fe006c",
+      "state_hash": "4195fe5e",
+      "state_index": 0,
+      "public": true,
+      "entry_tag": "80fe0083",
+      "map_bubble": 4
+    },
+    {
+      "catalog": "will-of-crota",
+      "catalog_path": "v2/internal/bap/content/will-of-crota_sensor_catalog.json",
+      "catalog_sha256": "d68fbd74e7998d131b38169337facd52d9dcae180f3c94c0455ee312fe3ba586",
+      "scenario": "80cb8120",
+      "state_hash": "442d9178",
+      "state_index": 0,
+      "public": false,
+      "entry_tag": "80cc06d9",
+      "map_bubble": 9
+    }
+  ],
+  "package_interpretation": "Exact field is Queen map4 Public=true and Will map9 Public=false(private). Both factories enable PrimaryHostsPrivateAreas, which does not make a package public scene private. An earlier message accidentally said Will private=false; that wording is withdrawn.",
+  "existing_native_replacement_gates": {
+    "receipt": "captures/ps3/analysis/20261009-checkpoint-release/peer-leave-slot-recreation.json",
+    "receipt_sha256": "002c8990e1f0f55541b1f7d9847a19737520c3850ce114abbc9de4686d18eaa7",
+    "conditions": [
+      "003542cc can request role1/bank1 only while outer readiness permits, outer+81 is clear and that role/bank maps to inactive; external modes8/10 suppress this path.",
+      "00334d70 role1 additionally requires first mapped primary slot managerstate6, then initializes descriptor/timers and queues setup0092c3f4.",
+      "00339d94 still needs a valid registered-session reference and connection/startup predicates before0048e0f4; freed handles can be allocated normally.",
+      "These are conditional native capability paths. The exact Queen18 expired source2/source3 native role/bank and each runtime gate value are not captured, so no automatic replacement call or missing server response is inferred solely from oldsocketclose."
+    ],
+    "additional_query": "Existing003542cc outer getter003402d0 is global01abc8c4; readiness0071aba4 reads its shared flags. No original Queen18 runtime sample of those values exists in the frozen protocol prefix.",
+    "no_new_ghidra_claim": "Only the bounded first-pass function/getter inspection was added; no broad writer scan or new live probe."
+  },
+  "accepted_will_comparison": {
+    "proof": "captures/rpcs3/analysis/20261009-earth-native-recovery/proof.json",
+    "proof_sha256": "d06c65bcbb1bc74677d1f9320466777ed25ae0812548052be77ba87ee6fec3c0",
+    "observed": "Accepted Will primaryCurrent72/State5 frame1057 and Extra0_1083 precede newRequested88_1095/role1_1101, State3_1143 and freshC03_1169.",
+    "limit": "That new auxiliary is neighboring public88 preload after primary reset completion. It does not prove a replacement current-world32 manager must appear before Queen reset completes."
+  },
+  "earliest_concrete_queen_handoff_boundary": {
+    "independent_reviewer": "checkpoint_native_review",
+    "observed_input": "PrimaryRequested32 peerRole1 frame1448, Goal0_1449 and State4_1456 occur after delivered primaryacquisition; S0b replies remain Load2/Goal3. No fresh selected-account C03 is observed after expiry.",
+    "source_discriminator_under_review": "The checkpoint handler may return before the ordinary publishAuthorityPeer path updates main.publicPeers to the current target. Independent reviewer owns the exact read-only/offline reproduction and packet-output comparison; this audit does not claim that hypothesis proved.",
+    "why_earlier_than_newmanager": "The primary already emits a concrete public-target peer request. Verify its owned peer-selection/publication continuation before requiring an unobserved new manager or retaining a closed old lease.",
+    "native_limit": "C15 world State3/4 is not activity-slot manager+4e0 state3/4; do not substitute protocol state for the00334d70 managerstate6 gate."
+  },
+  "specific_remaining_evidence": [
+    "Exact peer-selection/publication state and emitted public-target response after primaryRequested32Role1, using the immutable actual prefix; independent reviewer owns this next falsifiable test.",
+    "If that production path is correct yet native still cannot create a fresh world manager, passive runtime values for the exact expired manager role/bank, outer+81, externalmode, first mappedprimarymanagerstate and registered-session reference are needed. No such probe is claimed or run here."
+  ],
+  "scope_limits": [
+    "No fresh manager/C03 synthesized.",
+    "No expired transport/authentication retained.",
+    "No public-peer production fix or test framework authored by this worker.",
+    "Native recovery/rearm/control remains unaccepted by this source-only report."
+  ],
+  "ghidra_lease": "Released; no analyzeHeadless/GhidraRun process remained after final producer export.",
+  "later_exact_fixture_correction": {
+    "date": "2026-10-17",
+    "from": "checkpoint_native_review exact20-bodyfixture",
+    "supersedes": "Only earlier1448Requested/1449Goal shorthand in earliest_concrete_queen_handoff_boundary.",
+    "primary_requested32_role1_frame": 1449,
+    "requested_reply_frame": 1450,
+    "primary_goal0_frame": 1451,
+    "primary_state4_frame": 1456,
+    "state4_reply_frame": 1457,
+    "reply_limit": "Typed finalS0b staysLoadPhase2/GoalPhase3 target32; exactCurrent/State5 absent.",
+    "reported_offline_discriminator": "Independent reviewer reports actual same-family C03 siblings with distinctleases, source2 production-error cleanup and source3 EOF beforeacquire: ordinary control selects publicPeers.Requested32, armed sameRequested1449 leaves224 becausestory_generation86 returns beforepublishAuthorityPeer. Source fix/review ownership remains separate; no test run bythisworker."
+  }
+}

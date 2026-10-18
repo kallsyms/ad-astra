@@ -1,0 +1,41 @@
+{
+  "schema": "d1-independent-checkpoint-js-dread-addendum-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_strikes_earth_moon",
+  "status": "PASS source review; no additional production/native change",
+  "appends": [
+    "strikes/managed-checkpoint-js-review.json",
+    "strikes/managed-checkpoint-js-review-validation.json"
+  ],
+  "scope": "The one additional final-manifest JS leaf: Dread Patrol registered checkpoint capability. It remains explicitly unrestricted; this does not add an effective Darkness interval.",
+  "source": {
+    "path": "v2/internal/game/scripts/dread_patrol.js",
+    "sha256": "00a3e4073362a2aae1d1662e35a4f65c4c2a70e9a0bf4263de50530f4a199458",
+    "baseline": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate10/checktree/v2/internal/game/scripts/dread_patrol.js",
+    "baseline_sha256": "e1859718bd003d28084c4ffc985cbe6b7cd579ee0d66d20b9eba3c8666aa923d",
+    "owner_final_manifest": "earth-moon-story/participant-local-recovery-source-manifest-final.json",
+    "owner_final_manifest_sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac"
+  },
+  "diff_review": [
+    "Only five mechanical substitutions/additions in death, retry and cancellation paths; original14 ctx.on registrations and order identical.",
+    "Death guard remains common.isCheckpointWipe; interruptCheckpoint sets interrupted exactly as before for metadata-absent history. Historical-only restart() branch unchanged.",
+    "Retry completion/interruption/sceneEpoch guards remain; checkpointScene equals state.scene without metadata and beginCheckpointRetry is no-op true. Existing common.retry/restart/restore call order unchanged.",
+    "Respawn completion/interruption/current epoch guards remain; checkpointScene equals old state.scene without metadata and finishCheckpointCancellation is no-op. Existing marked-cancel early return and historical ordinary observation restart unchanged.",
+    "Explicit managed OFF in dread_patrol.go prevents production checkpointWipe:true and therefore new durable target. Shared common observation cleanup has no effect when target absent."
+  ],
+  "existing_behavior_test_source": {
+    "path": "v2/internal/bap/ttk_special_respawn_test.go",
+    "test": "TestPrometheanAndDreadPatrolCancellationDoesNotRestartAttempt",
+    "review": "Explicitly asserts Dread hull unrestricted, then cancellation preserves timers/earned beacons; source read, no new run claimed by this addendum."
+  },
+  "local_checks": [
+    "node --check PASS",
+    "Original/current event registration sequence equality PASS",
+    "Exact final-manifest hash join PASS"
+  ],
+  "denominator_clarification": "All56 JS leaves in final owner manifest are now independently reviewed: prior55 target-handler/common leaves plus Dread Patrol. Prior59 managed policy entries/55 managed kinds/107aliases remain unchanged; Dread adds one explicitly OFF registered-capability row, not an active managed checkpoint/retail interval.",
+  "limits": [
+    "Read-only source review; no new native claim or policy change.",
+    "Historical source review and validation reports are preserved without rewrite."
+  ]
+}

@@ -1,0 +1,10 @@
+from pathlib import Path
+import json,hashlib
+roots=[Path('/home/nickgregory/d1-darkness-integration-20261017/candidate14b/checktree'),Path('/home/nickgregory/d1-darkness-earth-moon-20261017/party-ownership-c14b-followup-checktree')]
+def inventory(root):
+    return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+parent,tested=map(inventory,roots)
+added=sorted(tested.keys()-parent.keys());removed=sorted(parent.keys()-tested.keys())
+changed={name:{'parent_sha256':parent[name],'tested_sha256':tested[name]} for name in sorted(parent.keys()&tested.keys()) if parent[name]!=tested[name]}
+result={'roots':[str(x) for x in roots],'parent_files':len(parent),'tested_files':len(tested),'added':added,'removed':removed,'changed':changed,'all_other_file_hashes_identical':True,'algorithm':'Path.rglob regular files; SHA256 bytes; independent full walk'}
+print(json.dumps(result))

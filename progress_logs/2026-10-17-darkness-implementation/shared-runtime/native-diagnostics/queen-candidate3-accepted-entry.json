@@ -1,0 +1,203 @@
+{
+  "scope": "Independent accepted Queen candidate3 entry boundary only; reset/rearm evidence is separate and pending",
+  "result": "PASS for received early native Started followed by actual Current, receipt-bound constructor and corrected Playing/current-map restriction-on",
+  "source_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "instance": "queens-ransom-cb89bf0d66b69188213a345c59d4f48d",
+  "trace": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-darkness-queen3-20261017/citadel-on-prefix.jsonl",
+    "sha256": "46d956fa5f7ebc0e5b782355f1179ca4fe866458805781655cc8beeeaaf6675d",
+    "primary_connection": 3
+  },
+  "independent_player_decoder": {
+    "command": "GOMAXPROCS=4 go -C <exact immutable candidate3 checktree> run ./v2/cmd/d1-sensor-inspect -input - -conn 3 -variant 12 -history",
+    "subset_sha256": "d32eda9fa7f81d5d476a4264d031b297806866758ddca02672a38956bca4c67d",
+    "output_sha256": "30d9d40c208efdbfed9df916183a6408182c3c37df8039e9dab9dde5638a3535",
+    "batches": 3,
+    "failures": 0
+  },
+  "actual_native_player_changes": [
+    {
+      "frame": 666,
+      "time": 1792233136.1778522,
+      "prefix": 512,
+      "load_epoch": 0,
+      "sequence": 1,
+      "content_ordinal": 28,
+      "ready": true,
+      "started": false,
+      "dead": false
+    },
+    {
+      "frame": 711,
+      "time": 1792233150.924545,
+      "prefix": 0,
+      "load_epoch": 0,
+      "sequence": 2,
+      "content_ordinal": 28,
+      "ready": true,
+      "started": true,
+      "dead": false
+    },
+    {
+      "frame": 1236,
+      "time": 1792233279.3279305,
+      "prefix": 0,
+      "load_epoch": 0,
+      "sequence": 3,
+      "content_ordinal": 4,
+      "ready": true,
+      "started": true,
+      "dead": false
+    }
+  ],
+  "ordered_control_evidence": [
+    {
+      "frame": 1235,
+      "time": 1792233279.3276372,
+      "sha256": "d080ef19dc1e1861e5b319f12e2fb165b9943bdbce1dc738414dd9d7cd7f192d",
+      "kind": "F16",
+      "epoch": 0,
+      "sequence": 1658,
+      "reset": true,
+      "phase": 3,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map": 12
+    },
+    {
+      "frame": 1235,
+      "time": 1792233279.3276372,
+      "sha256": "d080ef19dc1e1861e5b319f12e2fb165b9943bdbce1dc738414dd9d7cd7f192d",
+      "kind": "F34",
+      "epoch": 0,
+      "sequence": 1658,
+      "reset": false,
+      "restricted": false,
+      "B1": false,
+      "enum": 0,
+      "running": false
+    },
+    {
+      "frame": 1247,
+      "time": 1792233279.3357155,
+      "sha256": "f7219cc9d8c3d991b78bfec80a27c5e0f7b4cedfc25aa44385d810fe648c7d5e",
+      "kind": "F16",
+      "epoch": 0,
+      "sequence": 1660,
+      "reset": true,
+      "phase": 3,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map": 12
+    },
+    {
+      "frame": 1247,
+      "time": 1792233279.3357155,
+      "sha256": "f7219cc9d8c3d991b78bfec80a27c5e0f7b4cedfc25aa44385d810fe648c7d5e",
+      "kind": "F34",
+      "epoch": 0,
+      "sequence": 1660,
+      "reset": false,
+      "restricted": false,
+      "B1": false,
+      "enum": 0,
+      "running": false
+    },
+    {
+      "frame": 1250,
+      "time": 1792233279.3458846,
+      "sha256": "5bf12b91a67da62c78f59b7c67d326af3ef8c8debed39e9028a99904047b65bf",
+      "kind": "Current",
+      "current": {
+        "ordinal": 32,
+        "index": 32,
+        "hash": 4003078032,
+        "kind": 1
+      }
+    },
+    {
+      "frame": 1255,
+      "time": 1792233279.350253,
+      "sha256": "3f2cb80f37fbd8b714ebdfb59592aa54452ae65c21178e1c36223ec6c3cb841a",
+      "kind": "F16",
+      "epoch": 0,
+      "sequence": 1661,
+      "reset": true,
+      "phase": 3,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map": 12
+    },
+    {
+      "frame": 1255,
+      "time": 1792233279.350253,
+      "sha256": "3f2cb80f37fbd8b714ebdfb59592aa54452ae65c21178e1c36223ec6c3cb841a",
+      "kind": "F34",
+      "epoch": 0,
+      "sequence": 1661,
+      "reset": true,
+      "restricted": false,
+      "B1": false,
+      "enum": 0,
+      "running": false
+    },
+    {
+      "frame": 1261,
+      "time": 1792233279.3553555,
+      "sha256": "4aa0bb9b92f6259c0e1a67ee7040b3bb5daf20a0bc9bb74ec102bc386c1f2009",
+      "kind": "F16",
+      "epoch": 0,
+      "sequence": 1663,
+      "reset": true,
+      "phase": 3,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map": 4
+    },
+    {
+      "frame": 1262,
+      "time": 1792233279.3565574,
+      "sha256": "e9c2a213daedc7b68e5fec8bf9c0ef4c440c122994ab446f5bd8fd204c01e5c7",
+      "kind": "F16",
+      "epoch": 0,
+      "sequence": 1664,
+      "reset": false,
+      "phase": 3,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map": 4
+    },
+    {
+      "frame": 1262,
+      "time": 1792233279.3565574,
+      "sha256": "e9c2a213daedc7b68e5fec8bf9c0ef4c440c122994ab446f5bd8fd204c01e5c7",
+      "kind": "F34",
+      "epoch": 0,
+      "sequence": 1664,
+      "reset": false,
+      "restricted": true,
+      "B1": false,
+      "enum": 0,
+      "running": false
+    }
+  ],
+  "started_precedes_Current_milliseconds": 17.954111,
+  "native_owner_observation": {
+    "owner": "/root/population_story_venus_mars",
+    "pid": 7392,
+    "guarded_probe_restricted_true_window": [
+      1792233308.603,
+      1792233311.6
+    ],
+    "scope": "Reported by the single controller owner; this reviewer independently decoded packets and did not read or control native memory."
+  },
+  "findings": [
+    "The source actual map28 life supplies native Started sequence2; target map4 Ready+Started is sequence3 in the same load epoch0.",
+    "Target readiness arrives before actual Current32, and no later F12 is required to rearm.",
+    "Actual Current is followed by constructor-off; F16 map changes from authored target12 to actual4, then the same native S05 stage publishes Playing/map4 plus restriction true.",
+    "The failed initial-flight instance58dead is separate; no earned state from that attempt is used by the accepted fresh instance."
+  ],
+  "limits": "Outbound records alone do not establish native application. The native owner separately observed the matching guarded restriction-on. This receipt does not claim death, reset/rearm, retry-count or paired-fireteam acceptance."
+}

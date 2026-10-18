@@ -1,0 +1,14 @@
+=== RUN   TestQueen18IndependentArmedPublicPeerSelection
+=== RUN   TestQueen18IndependentArmedPublicPeerSelection/armed_false
+    queen18_independent_peer_selection_test.go:29: native context error and production cleanup reproduced 1422 departed world withdrawal is not terminal feedback
+    queen18_independent_peer_selection_test.go:66: armed=false actualRequestedFrame=1449 prior224 currentPreferred=32 directoryPresent=true
+=== RUN   TestQueen18IndependentArmedPublicPeerSelection/armed_true
+    queen18_independent_peer_selection_test.go:29: native context error and production cleanup reproduced 1422 departed world withdrawal is not terminal feedback
+    queen18_independent_peer_selection_test.go:66: armed=true actualRequestedFrame=1449 prior224 currentPreferred=224 directoryPresent=true
+    queen18_independent_peer_selection_test.go:68: validated actual public target32 did not reach ordinary peer selection
+--- FAIL: TestQueen18IndependentArmedPublicPeerSelection (1.68s)
+    --- PASS: TestQueen18IndependentArmedPublicPeerSelection/armed_false (1.54s)
+    --- FAIL: TestQueen18IndependentArmedPublicPeerSelection/armed_true (0.14s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.062s
+FAIL

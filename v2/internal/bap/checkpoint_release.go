@@ -43,8 +43,20 @@ func (p checkpointRelease) add(kind SelectedAccountKind, body []byte, sensorSlot
 	p.Seen20 = p.Seen20 || kind == 0x20
 	return p, nil
 }
+
+// Only the pre-reset simulator owes authored-source abdication (C20).
+// Other views can independently abandon held actors (C19), or have no eligible
+// abandonment to send. This does not infer how many native actors they hold.
+func (p checkpointRelease) ready(authoredAbdication bool) bool {
+	return !authoredAbdication || p.Seen20
+}
+
 func (p checkpointRelease) response(epoch byte) ([]byte, error) {
-	if !p.Seen20 {
+	return p.responseForRole(epoch, true)
+}
+
+func (p checkpointRelease) responseForRole(epoch byte, authoredAbdication bool) ([]byte, error) {
+	if !p.ready(authoredAbdication) {
 		return nil, fmt.Errorf("checkpoint release incomplete")
 	}
 	var w SchemaBitWriter

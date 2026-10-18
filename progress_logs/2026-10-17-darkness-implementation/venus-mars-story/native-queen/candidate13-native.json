@@ -1,0 +1,100 @@
+{
+  "schema": "d1-native-boundary-receipt-v1",
+  "candidate": 13,
+  "result": "entry/death/OFF/first_oldclaim_S18_pass; full_recovery_not_passed",
+  "activity": "QueensRansom215",
+  "host": "a7950x",
+  "server_sha256": "56e8814de084086a48c432936b8dfd6bb637b326c23489c7b486243ab814e0c3",
+  "source_manifest_sha256": "98b5163d2d18bfe683e7993a5b2b4259c6e24925f62c8cf35b22e9b202ff687a",
+  "rpcn_public_identity": "RPCS3_vzMFq3fIFZ/423109",
+  "account_binding": {
+    "cold_source_sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+    "preboot_sha256": "42698bf6bbfe5e7f68d3cee0c0b66186720b3e92635840e494a2bc8e3ebcfcc6",
+    "delta": "only rpcn_identities.user_id397255\u2192423109; all other49-table row values unchanged",
+    "profile_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51"
+  },
+  "starting_route": "normal Director215\u2192actualCurrent224; qualified three-hop Waking route with ordinary32 boundary; qualified Citadel floor; ordinary movement into enemy fire",
+  "assists": {
+    "guarded_known_floor_hops": true,
+    "vitality_or_super_writes": false,
+    "enemy_or_counter_or_sensor_writes": false,
+    "actual_death": "ordinary enemy damage; deaths1/kills0"
+  },
+  "native_status": {
+    "source_sha256": "91c50e391389b95a003bb4b6c3eba8294a638ef2e574449b9bacc13881ac7bdc",
+    "sample_count": 1171,
+    "transitions": [
+      {
+        "wall_timestamp": 1792260097.3669763,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792260181.4902217,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792260338.3715355,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 3.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792260342.476887,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      }
+    ],
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen13-entry-death-reset1.jsonl.gz",
+    "artifact_sha256": "004b858c970d2c8b610538dc7bb2fc802d799213926b2b8b0f909dfc9066b0e4",
+    "memory_writes": 0,
+    "inputs_sent": 0
+  },
+  "final_hud": {
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen13-final-reset2.png",
+    "sha256": "557a45e6717aa3c6696fb8c9311fa7a78503912fa02cb62188d2722d6d48255a",
+    "observation": "Darkness consumed/restarting, deaths1/kills0; no regained control"
+  },
+  "frozen_private_evidence": {
+    "prefix_sha256": "2c6826ccafcd56fd628946efde689f0ec37cbed035c29d723e7eb255d18af2cb",
+    "prefix_bytes": 997832,
+    "consistent_db_sha256": "397ac739b3d38244175fa391990335134c11e4a30e7d9e5042ad005f244b4efd",
+    "complete_stopped_trace_sha256": "9035a417a5b5acbbc458df1483c9188edd2d1ab949b47abb6b1ca155b7874afc",
+    "complete_stopped_db_sha256": "79fbd5118f42b7a047f38525b557140d53d3119ff2ce4a5504253854890c05c7",
+    "location": "a7950x:~/d1-darkness-queen13-20261017; raw private wire remains ignored"
+  },
+  "durable_protocol_evidence": [
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen13-second-claim-boundary.json"
+  ],
+  "failed_boundary": {
+    "accepted": "source3 firstS17_1439 mask29\u2192C1a1451\u2192wholeS18_1452 epoch2",
+    "next_rejection": "source3 secondS17_1441 disjointmask28\u2192C1a1453 rejected by first-only scope; no preload after Requested1447",
+    "sanitized_server_error": [
+      {
+        "time": "2026-10-17T18:05:42",
+        "message": "checkpoint purge includes entities outside its delivered claim"
+      }
+    ],
+    "primary_tail": "1455Reset2/Goal2/Requested32;1459Current32/Goal3;1460Current\u22121/Reset3;1470Reset4;1473State3\u2192wholeacquire1476;1481Requested32;1483Goal0;1488State4; no fresh epoch1C06",
+    "persistent_state": "revision12; approach/citadel; interruptedtrue; target32 epoch2; deaths1; no retry/respawn"
+  },
+  "teardown": {
+    "owned_client_and_server": "Exited/Runningfalse/PID0",
+    "rpcs3": "PID47 stopped via standardctl; processes[]/trackedPIDnull/PINE notrunning",
+    "assists_probes_controllers": "none active; guard monitor completed",
+    "account": "explicit vzMF423109 release sent to root/final reviewer; pair namespace untouched"
+  },
+  "acceptance_limit": "First retained oldclaim acknowledgement works natively. Additional whole-written S17 contribution completion remains broken; no full reset/rearm/control claim. No unchanged rerun."
+}

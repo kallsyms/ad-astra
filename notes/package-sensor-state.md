@@ -301,6 +301,18 @@ remain separate checks. Independent native evidence is
 `v2/internal/bap/testdata/guardian-breach-initial-sense.bin`; provenance is in its
 adjacent JSON and the generated Guardian acceptance log.
 
+The middle eight bits of the ten-bit C06 prefix carry the membership-load
+epoch. Native `001deca8` stores the byte at sensed-manager`+0x608`;
+`001d8514..001d8524` obtains it from membership-wrapper`+0x5010`, which is
+decoded membership-object`+0x5008`, the first u8 in schema`80800c93`.
+Builder`001decb0` serializes that byte at prefix bit1. Original July28 Ishtar
+independently changes S05/C06 epochs0→1→2 across two true resets. The high
+Boolean remains unnamed and the final prefix bit is literal zero. This epoch
+can reject a delayed pre-reset Started report; it does not distinguish ordinary
+same-epoch reconnects or replace per-record sequence/ownership checks. Exact
+instructions, schema fields and original complete C06 bodies are in
+[the reset-epoch contract](../progress_logs/2026-10-17-darkness-implementation/shared-re/c06-load-epoch-contract.json).
+
 ## Live Tower initialization
 
 The package roster plus typed, annotated defaults initializes Plaza, Hangar and

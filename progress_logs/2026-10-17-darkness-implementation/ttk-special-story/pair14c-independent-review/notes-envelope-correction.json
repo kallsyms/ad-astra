@@ -1,0 +1,76 @@
+{
+  "scope": "Parent-authorized correction of two current notes only; historical progress logs and immutable production source unchanged.",
+  "current_layout": {
+    "C08_header_bytes": 21,
+    "unknown_header_offset": 17,
+    "schema_body_offset": 21,
+    "C09_header_bytes": 17,
+    "trailing_envelope_word": false
+  },
+  "native_caveat": "Selected-client+6ba4 mutator and final send-argument chain recovered; exact transport callback writer to C08+17 and narrower bit meanings not recovered.",
+  "notes": {
+    "notes/selected-account-activity-messages.md": {
+      "sha256": "da1ee3da96d3cb4bc559ab21f39fb3f40fc9f65f19fad58d6634d86e1fa877b6",
+      "bytes": 37810
+    },
+    "notes/packet-structs/0x08-0x09-selected-account.md": {
+      "sha256": "cb982220a9f88a3b2fed73d3fcf0453e573086f78a3851780143e60625fcca29",
+      "bytes": 41601
+    }
+  },
+  "capture_rechecks": [
+    {
+      "path": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+      "sha256": "c46d2e2aa526471ed259c535bafef757ac1b529a396ee397ce797ff7c590cc33",
+      "current_body_0_234_equals_response_0_234": true,
+      "zero_result_word_at_234_238": true,
+      "pairs": [
+        {
+          "request_frame": 269,
+          "response_frame": 270
+        }
+      ]
+    },
+    {
+      "path": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+      "current_body_0_234_equals_response_0_234": true,
+      "zero_result_word_at_234_238": true,
+      "pairs": [
+        {
+          "request_frame": 829,
+          "response_frame": 830
+        },
+        {
+          "request_frame": 13812,
+          "response_frame": 13813
+        },
+        {
+          "request_frame": 13939,
+          "response_frame": 13941
+        },
+        {
+          "request_frame": 14192,
+          "response_frame": 14193
+        },
+        {
+          "request_frame": 18873,
+          "response_frame": 18874
+        },
+        {
+          "request_frame": 20660,
+          "response_frame": 20661
+        }
+      ]
+    }
+  ],
+  "removed_stale_scaffold": "Removed duplicated obsolete request/body builder scaffolds and current-v2 replay claims that used body17/trailer or selector-first offsets; maintained codec/source links replace those instructions. Kind/dispatch and bounded capture evidence retained.",
+  "review": "review.json",
+  "review_sha256": "271e648542fe1d4ef23285fd74e9dc116fb2798ea682d6438bec0446b964cc6d",
+  "checks": [
+    "New Markdown links resolve.",
+    "Seven hardware join/result prefixes checked using C08 body21, not legacy body17.",
+    "git diff --check passed for both note paths."
+  ],
+  "production_test_claim": "No build or Go tests: documentation-only correction."
+}

@@ -19,12 +19,14 @@ type missionMembershipCaptureConn struct {
 	key, nonce       []byte
 	entered, release chan struct{}
 	fail             bool
+	failObjectEpoch  *byte // Optional typed constructor halfwrite; read/set only under mu.
 	memberships      []towerMembership
 	responses        []SelectedAccountResponse
 }
 
 func (c *missionMembershipCaptureConn) Write(data []byte) (int, error) {
 	c.mu.Lock()
+	failObject := false
 	reader := bytes.NewReader(data)
 	for reader.Len() != 0 {
 		frame, err := ReadFrame(reader, defaultMaxBody)
@@ -48,6 +50,18 @@ func (c *missionMembershipCaptureConn) Write(data []byte) (int, error) {
 			return 0, err
 		}
 		c.responses = append(c.responses, response)
+		if c.failObjectEpoch != nil && response.RowKind == SASensorAuthUpdate && len(response.Body) >= 2 && response.Body[1]&0x80 == 0 {
+			parsed, err := parseSensorInitializationRecords(response.Body)
+			if err != nil {
+				c.mu.Unlock()
+				return 0, err
+			}
+			if parsed.Header.Epoch == *c.failObjectEpoch {
+				for _, record := range parsed.Records {
+					failObject = failObject || record.Key.Variant == 4
+				}
+			}
+		}
 		if response.RowKind != SAReplicateMembership {
 			continue
 		}
@@ -60,7 +74,7 @@ func (c *missionMembershipCaptureConn) Write(data []byte) (int, error) {
 	}
 	entered, release := c.entered, c.release
 	c.entered, c.release = nil, nil
-	fail := c.fail
+	fail := c.fail || failObject
 	c.mu.Unlock()
 	if entered != nil {
 		close(entered)

@@ -1,0 +1,67 @@
+--- FAIL: TestCheckpointCountdownFailureRetriesTypedOwnedPublication (10.01s)
+    devils_lair_checkpoint_clock_test.go:166: mission publication did not arrive
+2026/10/17 11:34:50 WARN v2 bap typed resource sequence persistence failed session_id=guardian-death parent_type=4 parent_key=0x4098e6734cb726d3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 11:34:50 WARN v2 bap typed resource sequence persistence failed session_id=guardian-death parent_type=0 parent_key=0x4098e6734cb726d3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 11:34:50 WARN v2 bap app sequence persistence failed session_id=guardian-death err="sql: no rows in result set"
+2026/10/17 11:34:51 WARN v2 bap typed resource sequence persistence failed session_id=guardian-death parent_type=4 parent_key=0x420813fe030c60dd err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 11:34:51 WARN v2 bap typed resource sequence persistence failed session_id=guardian-death parent_type=0 parent_key=0x420813fe030c60dd err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 11:34:51 WARN v2 bap app sequence persistence failed session_id=guardian-death err="sql: no rows in result set"
+2026/10/17 11:34:52 INFO mission instance created instance_id=dark-within-f86fa776b544da6e45bb9a130e47f7d9 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:34:53 INFO mission instance created instance_id=dark-within-337445f4d470628c66cfe4e82ffab9bb owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:34:53 INFO mission fireteam peers reserved instance_id=dark-within-f86fa776b544da6e45bb9a130e47f7d9 session=darkness-host participants=1
+2026/10/17 11:34:54 INFO mission instance created instance_id=dark-within-93024f9486c8c8befe56009f775eba03 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:34:54 INFO mission instance created instance_id=dark-within-4093f809e08eb56f2e014f7df92e2cf1 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:34:54 INFO mission fireteam peers reserved instance_id=dark-within-93024f9486c8c8befe56009f775eba03 session=darkness-host participants=1
+2026/10/17 11:34:55 INFO mission instance created instance_id=dark-within-3cf38520b538d5e754d29cc75299a145 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:34:55 INFO mission instance created instance_id=dark-within-15aebecf53286fbbcc0a51addac41f65 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:34:56 INFO mission fireteam peers reserved instance_id=dark-within-3cf38520b538d5e754d29cc75299a145 session=darkness-host participants=1
+2026/10/17 11:34:57 INFO mission instance created instance_id=dark-within-d21f2304e2865431d9648b1352c07c58 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:34:57 INFO mission instance created instance_id=dark-within-ef6a1d6001896bb0ba93591cc31c2010 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:34:57 INFO mission fireteam peers reserved instance_id=dark-within-d21f2304e2865431d9648b1352c07c58 session=darkness-host participants=1
+2026/10/17 11:34:58 INFO mission instance created instance_id=dark-within-505e7b3ad7a33327b6260f0af1b59070 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:34:58 INFO mission instance created instance_id=dark-within-cf05cffc76c5250017bef6d1f1890960 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:34:59 INFO mission fireteam peers reserved instance_id=dark-within-505e7b3ad7a33327b6260f0af1b59070 session=darkness-host participants=1
+2026/10/17 11:34:59 INFO mission instance created instance_id=dark-within-ddac242f266eb4f9e6b2136db069264c owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:35:00 INFO mission instance created instance_id=dark-within-7823e893916be6e81407e4ea508f83b7 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:35:00 INFO mission fireteam peers reserved instance_id=dark-within-ddac242f266eb4f9e6b2136db069264c session=darkness-host participants=1
+2026/10/17 11:35:01 INFO mission instance created instance_id=dark-within-cd915ac64709544826157f050d63b02b owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:35:01 INFO mission instance created instance_id=dark-within-d68d482a349156167fd4eea5346cb43f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:35:02 INFO mission fireteam peers reserved instance_id=dark-within-cd915ac64709544826157f050d63b02b session=darkness-host participants=1
+2026/10/17 11:35:02 INFO mission instance created instance_id=queens-ransom-780043d6cfa66a931826f14835dbf731 owner=rpcn-fd78f0f4bead714394f5be7c201d7c4e/character-200000000ef38648
+2026/10/17 11:35:05 INFO mission instance created instance_id=queens-ransom-2e39fcc844449623d3b01c7456f5a4e9 owner=rpcn-5a8da24eba6cdfb4cb0ad39590da3316/character-200000000ef38648
+2026/10/17 11:35:06 INFO mission instance created instance_id=queens-ransom-7d3fd4f52c0f809fe207c9f63cba15c4 owner=rpcn-533419c092881e87296fb550c3382595/character-200000000ef38648
+2026/10/17 11:35:07 INFO mission instance created instance_id=queens-ransom-a1d430983a4f126ff395198c75e00de4 owner=rpcn-0fdc9a61713bb9be10b78b7ef718d2d5/character-200000000ef38648
+2026/10/17 11:35:08 INFO mission instance created instance_id=queens-ransom-5a4390afec5956c16b0c4651d780aacc owner=rpcn-ce24ae99fd3839a892863a1eb4b32f53/character-200000000ef38648
+2026/10/17 11:35:10 INFO mission instance created instance_id=queens-ransom-3e5005e0c9be73e360d45f571fad033b owner=rpcn-6a95cfa2a73eaf1baca92c175a046bde/character-200000000ef38648
+2026/10/17 11:35:11 INFO mission instance created instance_id=queens-ransom-683c9764b9d3392c1dc267a5c4331be0 owner=rpcn-3f3d96862d1cf86672c9a0dd647eeb50/character-200000000ef38648
+2026/10/17 11:35:12 INFO mission instance created instance_id=queens-ransom-6b1a66041098dc0a17aeb9a21fc0c017 owner=rpcn-6cb521d30031b46e157571ba9bba4648/character-200000000ef38648
+2026/10/17 11:35:13 INFO mission instance created instance_id=queens-ransom-396f9813e12fb2525826d2ceca9074cd owner=rpcn-45354c4ad9facb2cf1bd5db422b34f33/character-200000000ef38648
+2026/10/17 11:35:14 INFO mission instance created instance_id=queens-ransom-252b267329d1caaee3b4a2b742f23d22 owner=rpcn-ea9d13a43d647951274244502a346c8f/character-200000000ef38648
+2026/10/17 11:35:16 INFO mission instance created instance_id=queens-ransom-62bb33b2ab17f10d648865856182c3d2 owner=rpcn-3ca593139ed50f340d41a372e995dee7/character-200000000ef38648
+2026/10/17 11:35:17 INFO mission instance created instance_id=queens-ransom-d433a5efaf945dc05f9a194806c1f1bc owner=rpcn-ca2adbe4af5e17d957bce4c2f4328626/character-200000000ef38648
+2026/10/17 11:35:18 INFO mission instance created instance_id=queens-ransom-bd7d465d641b00979a5970534899af24 owner=rpcn-f31aec0037a156e297bdfb54bc76fd45/character-200000000ef38648
+2026/10/17 11:35:20 INFO mission instance created instance_id=queens-ransom-1cac94658eded0362988c25727a663ae owner=rpcn-b0c8c29f2a58979137c2d8b9c2688b03/character-200000000ef38648
+2026/10/17 11:35:21 INFO mission instance created instance_id=queens-ransom-178a4716adcb03c256d756d5c1650d8b owner=rpcn-486b32bedf4e17a9f89c58ae6283cba2/character-200000000ef38648
+2026/10/17 11:35:22 INFO mission instance created instance_id=queens-ransom-2525d3eabfac85ef6adf9f0c2a2cbb16 owner=rpcn-45226a945cf4e7b702db01bf78a117a0/character-200000000ef38648
+2026/10/17 11:35:23 INFO mission instance created instance_id=queens-ransom-110c8bad1a781efb311b70d8a074b911 owner=rpcn-8e5d2e4fbfc1378242d87dade5590fc2/character-200000000ef38648
+2026/10/17 11:35:24 INFO mission instance created instance_id=queens-ransom-74aa937206ac2b7bd0b6dc70ab3ddf29 owner=rpcn-b202f9eeb8e11852b21dde7aabe0fe0e/character-200000000ef38648
+2026/10/17 11:35:25 INFO mission instance created instance_id=queens-ransom-49c3146561ab1d7e7447e183a4f5aa95 owner=rpcn-7bdd826560e0d9c3c6d804c78f3ec188/character-200000000ef38648
+2026/10/17 11:35:27 INFO mission instance created instance_id=queens-ransom-787e485d83ee270e63ac285cd1b3f6c2 owner=rpcn-1f5c3cf922f6fe180b7d3914746fc96d/character-200000000ef38648
+2026/10/17 11:35:28 INFO mission instance created instance_id=queens-ransom-19b3b6d2924ded87f326ac2d610355cb owner=rpcn-d97db11f39156a5d531c6107c60210df/character-200000000ef38648
+2026/10/17 11:35:29 INFO mission instance created instance_id=queens-ransom-6e4207822284403e7e73673ed4054558 owner=rpcn-dfd91fdb08fba12ef609720a10ae1c17/character-200000000ef38648
+2026/10/17 11:35:30 INFO mission instance created instance_id=queens-ransom-44e561a5e76c311be13b600dbc83b39e owner=rpcn-ddc28b748555bd1208f3ef32c9250477/character-200000000ef38648
+2026/10/17 11:35:31 INFO mission instance created instance_id=queens-ransom-24fb32970a28738bf42ab252f328e46d owner=rpcn-d31514997e8bc95f2adb64ca7bf34d42/character-200000000ef38648
+2026/10/17 11:35:32 INFO mission instance created instance_id=queens-ransom-b55e342134bebd9e79c3cd68462b98be owner=rpcn-fa44ea3c98c3069460f8f0a4fb656f9b/character-200000000ef38648
+2026/10/17 11:35:34 INFO mission instance created instance_id=queens-ransom-0bde210c6e1abdfa822249756b7cf9f4 owner=rpcn-e1ec33f7977122c2cb8bfdfee485a7cb/character-200000000ef38648
+2026/10/17 11:35:35 INFO mission instance created instance_id=queens-ransom-10cd44f5e9207c14f6f2e3c1c33349c7 owner=rpcn-4f55d8729837bdb76c41e8b149c39b91/character-200000000ef38648
+2026/10/17 11:35:36 INFO mission instance created instance_id=queens-ransom-31a5aa9c7a3eb6b653e67f5d54f7614a owner=rpcn-ea781e5dab35a9248f3ce0c8be699d09/character-200000000ef38648
+2026/10/17 11:35:37 INFO mission instance created instance_id=dark-within-23b177ffd25d6717a68f15ee21680e01 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 11:35:38 INFO mission instance created instance_id=dark-within-9445381a7703fc34341437eb6c55a186 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 11:35:38 INFO mission fireteam peers reserved instance_id=dark-within-23b177ffd25d6717a68f15ee21680e01 session=darkness-host participants=1
+2026/10/17 11:35:39 INFO mission instance created instance_id=queens-ransom-01dd53b180f640d2ac65e6b4ddcfe35a owner=rpcn-aadf1cb38f500dad77507bcc4fd01d93/character-200000000ef38648
+2026/10/17 11:35:40 INFO mission instance created instance_id=queens-ransom-a208576147cb36d8cec5e1709ea4d6de owner=rpcn-de6a7ae2894fb25836fd2faf09215cd5/character-200000000ef38648
+2026/10/17 11:35:41 INFO mission instance created instance_id=queens-ransom-1603cb39f6fa50fd957a1d396f9ae3ec owner=rpcn-681d1c2f7dbfbe32fa3503cea1555a35/character-200000000ef38648
+2026/10/17 11:35:42 INFO mission instance created instance_id=queens-ransom-b5d597b64e681b89c47cab640c69e15d owner=rpcn-4f45a2a57745e75cddd3bad459591e11/character-200000000ef38648
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	81.903s
+FAIL

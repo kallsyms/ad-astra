@@ -1,0 +1,1779 @@
+{
+  "objective": "Recover and implement Darkness Zone entry/exit/reset/rearm controls and checkpoint recovery across registered story/strike kinds and existing variants; preserve explicit unrestricted cinemas/tutorials and unmanaged activities",
+  "phase": "Implementation and bounded native acceptance complete. Final25 promoted recovery independentlyPASS; all owned processes/accounts stopped/released. Exactretail-plane and rarefallback limitations documented; no commit/push requested.",
+  "owners": {
+    "shared-re": "population_final_review",
+    "shared-runtime": "population_shared_audit",
+    "earth-moon-story": "population_story_earth_moon",
+    "venus-mars-story": "population_story_venus_mars",
+    "ttk-special-story": "population_story_ttk_special",
+    "strikes": "population_strikes_earth_moon",
+    "queen-public-peer-implementation": "checkpoint_native_review",
+    "queen-public-peer-review": "population_shared_audit"
+  },
+  "baseline": {
+    "revision": "170db094dd7991916001e4551be0dbb07d74e16f",
+    "immutable_checktree": "epyc2:~/d1-population-rollout-integration-20261017/candidate3/checktree",
+    "source_archive_sha256": "5be67db5f98e7b721542da295d1ac715e7befc707f8eb8ca6338c2c18655d039",
+    "server_sha256": "f305a916b8bc88b168d7af9761781cc39a8322fb00160a79d03dbf1b6891c1e8",
+    "prior_work": "all uncommitted population/audit changes preserved"
+  },
+  "native_reservations": {
+    "pair21": {
+      "owner": "population_final_review",
+      "host": "a7950x",
+      "accounts": [
+        "7KC397255",
+        "vzMF423109"
+      ],
+      "status": "Stopped/released: both RPCS3 processes absent/PINE off, all3 owned containers false/PID0 at1792280515.530; no helpers",
+      "binary_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4",
+      "plan": "shared-party/candidate21-stopped-plan.json"
+    },
+    "queen23": {
+      "owner": "population_story_venus_mars",
+      "host": "a7950x",
+      "network": 130,
+      "account": "vzMF423109",
+      "status": "Stopped/released: processes[]/PINEoff, both owned containers false/PID0 at1792281452.853; no helpers",
+      "binary_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748",
+      "plan": "venus-mars-story/native-queen/candidate23-plan.json",
+      "plan_sha256": "bbb4c23de3b54c0fd6c7317d2f8b560e24770f1e84c44f0d37ab08b7f5e7d04b"
+    },
+    "queen24": {
+      "owner": "population_story_venus_mars",
+      "host": "a7950x",
+      "account": "vzMF423109",
+      "status": "Stopped/released after accepted solo reset"
+    },
+    "pair24": {
+      "owner": "population_final_review",
+      "host": "a7950x",
+      "accounts": [
+        "7KC397255",
+        "vzMF423109"
+      ],
+      "status": "Stopped/released at1792288047.957; both PINEoff, all3ownedcontainersfalse/PID0, scale100restored"
+    },
+    "solo_door_private24": {
+      "owner": "population_final_review",
+      "host": "a7950x",
+      "account": "vzMF423109",
+      "status": "Stopped/released at1792290474.890; PID111 absent, processes[]/PINEoff, all3 owned containers false/PID0; no assists/deaths/interactions."
+    },
+    "pair24_fresh": {
+      "owner": "population_final_review",
+      "host": "a7950x",
+      "accounts": [
+        "7KC397255",
+        "vzMF423109"
+      ],
+      "status": "Stopped/released at1792296652.605: both processes[]/trackednull/PINEoff, all3 owned containers false/PID0; no guest manualrespawn after failure."
+    },
+    "pair25_promotion": {
+      "owner": "population_final_review",
+      "host": "a7950x",
+      "accounts": [
+        "7KC397255",
+        "vzMF423109"
+      ],
+      "status": "Stopped/released1792301013.482; bothPID100absent/processes[]/trackednull/PINEoff; all3containersfalse/PID0; noassists/controllers.",
+      "server_sha256": "d14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4"
+    }
+  },
+  "approved_hosts": [
+    "a3950x",
+    "a7950x",
+    "epyc2"
+  ],
+  "build_policy": "isolated remote checktrees; GOMAXPROCS4perlane; preserve immutable baseline; exact source hashes",
+  "recovery_authorization": "prior user approval for exact earned snapshots and guarded qualified-floor teleports/assists persists",
+  "gates": [
+    "Recovered native control contract before guessed wire semantics",
+    "Offline complete state/lifecycle tests before native validation",
+    "Clear restriction before checkpoint unload; rearm only afterfresh readiness",
+    "Current admitted fireteam/current-life evidence; surviving or revived member prevents partywipe",
+    "Final combined validation and independent review before completion"
+  ],
+  "commit_push": "not requested",
+  "recovered_controls": {
+    "contract": "progress_logs/2026-10-17-darkness-implementation/shared-re/control-contract.json",
+    "B0": "native restricted-respawn predicate requires enabled B0 and actual native map == F16 MapBubble",
+    "reset": "Initial lifetime phase does not clear predicate; explicit B0false before unload then fresh-readiness rearm",
+    "timer_getter_correction": "00c07c54 reads embedded Timer.Running, not standalone enum or timer phase",
+    "other_inputs": "Separate resurrection delay and join-in-progress activity variables; B1/HUD/enum consumers still traced",
+    "capture_grace": "July28 retail Ishtar capture supports4s wipe grace for ordinary story, distinct from30s respawn minimum",
+    "readiness_epoch": "C06 prefix middle 8 bits echo committed MembershipLoadState.Epoch, proved native and July28 hardware reset sequences; use with fresh Started admission fence."
+  },
+  "shared_interfaces": {
+    "restriction_policy": "optional managed policy; nil preserves unmanaged kinds; intended vs effective native state separate",
+    "qualified_death": "production checkpointWipe boolean before script dispatch; factual solo/teamWipe preserved; legacy fallback only when field absent",
+    "JS_helper": "MissionCommon.isCheckpointWipe(event), AuthoredStrikeCommon forwarding",
+    "party_reset": "current admitted roster/current-life evidence; once-only shared retry, per-slot player membership, fresh-readiness cohort barrier with departure recovery"
+  },
+  "open_integration_questions": [
+    "Narrow Queen Citadel and Undying lower-travel F16 MapBubble fixes are grounded in consumer analysis; other ambiguous intervals remain classified separately.",
+    "Unknown activity boundaries require guide/video/native producer evidence, not active-combat heuristic",
+    "Two-player actual reset/readiness verification required after offline integration",
+    "Split-bubble all-dead fallback must demonstrate B0 off followed by real ordinary respawn; native counter may retain prior Darkness delay."
+  ],
+  "compile_snapshot": {
+    "label": "early1",
+    "source_sha256": "e53a6409e239d3a82d6124d0515d51dd1d3b661a7b37f83f2c2701cfb36664f4",
+    "files": 3002,
+    "verified": true,
+    "checktree": "epyc2:~/d1-darkness-integration-20261017/early1/checktree",
+    "result": "game compile passed; BAP compile blocked by strike test undefined cerberusDefinition; excludes unfinished party/death wiring"
+  },
+  "activity_milestones": {
+    "earth-moon-story": "699 scoped rows, 25 clock/adapter cases and 7 explorer/mutation cases pass; review closed; DarkWithin fixture stopped pending exact release.",
+    "venus-mars-story": "842 scoped cases pass; actual Wolves readiness-epoch fixture corrected without weakening stale-terminal assertion; Queen fixture stopped pending exact release.",
+    "ttk-special-story": "11 gameplay policies and 6 cinematic off policies frozen; focused BAP/game tests pass; actual forced Shadow countdown preserves B0false and survives next reconciliation.",
+    "strikes": "Final52-leaf freeze; full strike-named game6.884s/BAP8.875s sweep PASS; final Sunless/Echo/Dust tranche included.",
+    "shared-runtime": "Final focused race41.715s PASS; reviewer closed deferred owner/admitted Current continuation, slot1, timer and decoder findings. Shared30-leaf manifest frozen.",
+    "shared-review": "Native B0/map predicate and C06 epoch contract recovered; independent registered-kind/recovery review completed with concrete lifecycle fixes under final review."
+  },
+  "shared_compile_snapshot": {
+    "label": "shared1",
+    "source_sha256": "4edbb305165fea2abbc6b8c8eb165e53526046c817d309473e9beeb948881457",
+    "files": 3007,
+    "checktree": "epyc2:~/d1-darkness-shared-20261017/checktree",
+    "result": "BAP and game compile passed; behavior/race tests and independent review pending"
+  },
+  "integration_candidate1": {
+    "source_sha256": "2834a0e2ec3138b9ff12fd7773b5747603fae808e2a66e7cb67f41d2fb83678b",
+    "files": 3008,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate1/checktree",
+    "python": "576 tests passed,14 skipped",
+    "staticcheck": "two obsolete strike wrappers removed after failure; next coherent run pending",
+    "go": "all failures assigned and focused fixes pass; candidate2 must rerun full suite after shared lifecycle closure",
+    "native_release": false
+  },
+  "native_identity_constraints": {
+    "active_unowned": [
+      "RPCS3_3c8hMRy3CA",
+      "RPCS3_vuslX8mYcR",
+      "RPCS3_zW1vui6EYA"
+    ],
+    "inactive_reserved": [
+      "RPCS3_7KCJ0UIUcU",
+      "RPCS3_vzMFq3fIFZ"
+    ],
+    "policy": "Preserve live unowned clients; reuse two inactive accounts sequentially."
+  },
+  "integration_candidate2": {
+    "source_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+    "files": 3008,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate2/checktree",
+    "source_set_and_hashes_verified": true,
+    "go": "PASS allpackages;BAP131.039s/game29.132s",
+    "staticcheck": "PASS v0.8.1",
+    "python": "PASS576tests/14skipped",
+    "native_release": true,
+    "format": "PASS1693implementationGofiles",
+    "diff_check": "PASS",
+    "server_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e"
+  },
+  "native_results": {
+    "dark-within": {
+      "server_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+      "starting_current": 56,
+      "restricted_current": 64,
+      "before_ghost_restricted": true,
+      "actual_death": "Hive damage",
+      "checkpoint_retries": 1,
+      "reset_native_off_seconds_approx": 5.1,
+      "fresh_rearm": true,
+      "movement_and_fresh_ghost_interaction": true,
+      "assists": "none",
+      "owned_teardown": true,
+      "receipt": "earth-moon-story/native-dark-within-candidate2.json"
+    },
+    "queen-candidate2": {
+      "result": "blocked by real shared readiness ordering defect",
+      "current": 32,
+      "native_restricted": false,
+      "cause": "Valid new-map F12 Started seq6/ContentOrdinal4/loadEpoch0 arrived2.829ms before Current32; constructor floor discarded it and sparseclient never repeated.",
+      "source_fix_owner": "population_shared_audit",
+      "review_owner": "population_final_review",
+      "policy_changes": "none required from this evidence"
+    },
+    "queen-candidate3": {
+      "result": "entry passed; actual enemy-damage death exposed current-world checkpoint routing gap",
+      "ordinary_node": 215,
+      "starting_current": 224,
+      "restricted_current": 32,
+      "server_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+      "ordering_fix_native_positive": true,
+      "independent_wire_review": "in progress",
+      "loading_stall": "first attempt stalled before Current; preserved evidence; unchanged client-only restart reached playable state",
+      "actual_death": "Axis Goblin/Torch Hammer, no attacks or assists",
+      "checkpoint_retries": 0,
+      "cause": "primary F12 Dead map4/epoch0/seq4 committed, death incident only current-world connection; existing ambient route records statistics without checkpoint qualification",
+      "entry_wire_receipt": "shared-runtime/native-diagnostics/queen-candidate3-accepted-entry.json"
+    },
+    "paired-candidate6": {
+      "result": "launch/travel/entry passed, recovery blocked before death",
+      "ordinary_node": 165,
+      "host": "RPCS3_vzMFq3fIFZ",
+      "guest": "RPCS3_7KCJ0UIUcU",
+      "logical_slots": {
+        "host": 0,
+        "guest": 1
+      },
+      "both_current": 64,
+      "both_native_restricted": true,
+      "recovery_passes": 0,
+      "blockers": [
+        "2805 reporting host Subject differs from guest initiator; old equality gate rejects legitimate interaction",
+        "shared scene toggled25 times for each player traversing56\u219248\u219264 once; unchanged Current replay"
+      ],
+      "receipt": "shared-party/candidate6-predoor-native.json",
+      "idle_exit": "shared-party/candidate6-idle-exit.json",
+      "limits": "Guest hop beyond physically closed door explicitly not accepted as progression; no synthetic redispatch."
+    },
+    "queen-candidate6": {
+      "result": "actual enemy death reaches checkpoint and clears native restriction, but reset completion/rearm blocked",
+      "server_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+      "ordinary_node": 215,
+      "restricted_current": 32,
+      "actual_death": "enemy fire; no attacks or assists",
+      "countdown_seconds": 4,
+      "native_off_after_countdown": true,
+      "retry_and_rearm": false,
+      "diagnosis_owner": "population_final_review",
+      "limits": "Not a recovery pass; frozen original trace and consistent DB preserved by VM owner"
+    },
+    "undying-candidate6": {
+      "result": "scoped native PASS",
+      "receipt": "strikes/native-undying-run2/receipt.json",
+      "lower104_restriction": true,
+      "ordinary_crossing_to200": true,
+      "actual_death": "enemy damage, no attacks",
+      "native_off_retry_fresh_on": true,
+      "ordinary_control": true,
+      "earned_lower_clear_preserved": true,
+      "assists": "qualified travel hops; prior earned lower prefix used disclosed historical boss-health preconditioning",
+      "limits": "Lower-scene death and Oculator off/final entry on not dynamically checked; no new strike rewards claimed",
+      "teardown": true
+    },
+    "queen-candidate9": {
+      "result": "Partial: actual restricted death and clear, acquisition fix verified; post-acquisition swap stalled",
+      "acquisition": "C15State3 frame2006 followed by S0b2010Load2/Goal3 target32;2019 repeats",
+      "remaining_boundary": "C15Goal0 but Requested32 remains; no Current32/emptyRequested/State5 or fresh player",
+      "recovery_pass": false,
+      "teardown": true,
+      "next": "Offline native swap prerequisite and exact fixture analysis",
+      "receipt": "venus-mars-story/native-queen/candidate9-native.json"
+    },
+    "cayde-candidate9": {
+      "result": "Scoped native entry/reset/rearm PASS; ordinary post-reset movement untested",
+      "binary_sha256": "ce9f8e850f592a5ecc4b464e7ef8d7f4dd576725deb5d12dd65a32f286f963b8",
+      "ordinary_node": 238,
+      "earned_climb_unrestricted": true,
+      "echo_restricted": true,
+      "first_cycle": [
+        "native enemy death1028",
+        "countdown1030",
+        "explicit off1039",
+        "actual Current8/Requested-1/State5 at1062",
+        "fresh epoch1 ReadyStarted alive1066",
+        "Playing while off1074",
+        "idle1101",
+        "rearm1104"
+      ],
+      "independent_review": "ttk-special-story/native-cayde-candidate9/independent-lifecycle-review.json",
+      "limits": "15 genuine new-life deaths during unintended long no-input interval, not stale replay; movement, safe-spawn and mission completion not claimed",
+      "teardown": true,
+      "receipt": "ttk-special-story/native-cayde-candidate9/receipt.json"
+    },
+    "paired-candidate9": {
+      "result": "Partial native acceptance; real split-party policy defect found",
+      "both_current64_and_restricted": true,
+      "guest_ghost_and_physical_passage": true,
+      "one_dead_one_alive_initial_wipe_prevented": true,
+      "guest_ordinary_respawn_after_host_idle_exit": true,
+      "guest_respawn_control": true,
+      "blockers": [
+        "Stationary host64 restriction toggled when peer56\u219248\u219264 changed shared scene",
+        "Checkpoint support and script retry also depend on shared scene",
+        "Host idle Orbit exit followed by Settings UI stall; no explicit CharacterSelect success"
+      ],
+      "not_accepted": [
+        "same-room revive",
+        "both-dead shared retry/readiness",
+        "split-party corrected restriction/recovery",
+        "explicit clean host departure case",
+        "promoted slot1 next-life recovery; guest idled to Orbit before test"
+      ],
+      "harness_followup": "Private bounded control/observation script: actual safe-floor movement for both living clients, pause for intentional death/transition, stop or alert on reset milestones. No production timeout changes.",
+      "receipt": "shared-party/native-candidate9/receipt.json",
+      "teardown": true
+    },
+    "queen-candidate10": {
+      "result": "Partial: ordinary215/224\u219232, native restriction ON, real Vex-damage death1/kills0, explicit OFF; final swap/fresh player/rearm absent after bounded observation",
+      "server_sha256": "6ac7ac28050d5308abd7cf3686c121cac13377694eeb02d26007836446470f25",
+      "recovery_pass": false,
+      "failure": "Two departed-world-withdrawal errors; exact same-source proof mismatch must be isolated from real source admission topology",
+      "native_prefix": "a7950x:~/d1-darkness-queen10-20261017/reset-prefix.jsonl",
+      "prefix_sha256_partial": "a962394e\u2026c4e",
+      "consistent_db_sha256_partial": "dc872038\u202660b7",
+      "next": "Preserve and stop first-cycle trial; offline actual owner/guard/ordering regression, no broad authority relaxation"
+    },
+    "paired-candidate19": {
+      "result": "PASS first actual same-room shared wipe, native reset completion and fresh rearm/movement; independently joined exact wire, journal and probes",
+      "binary_sha256": "34aacaf7bc14030c75e3b8ebaacc3cf478998fe32aa43b3e1f19eb587097c30d",
+      "instance": "dark-within-bade763f6d7710e95b901a8002eda055",
+      "deaths": 2,
+      "native_sequence": "Both ON, countdown, OFF, fresh current64/epoch1 player, ON and measured ordinary movement",
+      "assists": "Qualified travel hops; no health assistance or enemy writes",
+      "still_pending": [
+        "same-room surviving-peer revival",
+        "split-bubble fallback and regroup",
+        "leader-departure promoted-slot next-life recovery"
+      ],
+      "checkpoint_retries": 1,
+      "receipt": "earth-moon-story/pair19-first-shared-wipe/receipt.json",
+      "receipt_sha256": "a47e4fd37f7572403a29b577775c77508a22719b446ca5c055c351c8dc3a7d91",
+      "release_roles": "Actual canonical simulator C20+C19; view-only peer C19 without C20; both actual native Extra0 at epoch1",
+      "actual_retry_event": "strike.checkpoint.retry, journal26",
+      "owned_teardown": true,
+      "post_retry_objective_gap": {
+        "status": "Centered new-simulator Ghost interaction unavailable after actual shared retry; no prompt or response to held Square",
+        "evidence": "shared-party/native-candidate19/receipt.json",
+        "evidence_sha256": "95315238e553651541a122034c3933cc5d2b1d3652aba329016556594e5b3c27",
+        "facts": "Both tokens and F4/F33 constructor bytes match cold, entrance signal arrived, both native sensor queues consumed, actual held Square at centered1.258m yields no interaction report",
+        "owners": [
+          "population_story_earth_moon",
+          "population_story_ttk_special"
+        ],
+        "limits": "First shared reset/rearm/control remains accepted; objective usability and later party cases blocked; no bypass or further angle loops",
+        "generation_finding": "Actual cold/postreset F4 authority both generation1; prewipe sense generation1. Generic reset clears authority/senses then allocator initializes1 again. Native creation strict sensed<authority; retained state hypothesis requires targeted native confirmation."
+      },
+      "teardown_receipt": "shared-party/native-candidate19/later-idle-and-teardown.json",
+      "teardown_receipt_sha256": "569756f4f6747cf8dee1845ca117bb23db302ba60ecd0228d1ef7a37314fe00c"
+    },
+    "queen-candidate20": {
+      "result": "Actual restricted death and clear; remains Restarting; recovery not accepted",
+      "receipt": "venus-mars-story/native-queen/candidate20-native.json",
+      "receipt_sha256": "3c1f332b0938839c6f9da038839eb82153f61615c1d5b1888ba11cd286ae2af6",
+      "order": "venus-mars-story/native-queen/candidate20-order.json",
+      "order_sha256": "7f07d2a914d022f5ce5438d11113619b137d68bce3ac2c11b16d3480596d2329",
+      "owned_teardown": true,
+      "actual_deaths": 1,
+      "checkpoint_retries": 0,
+      "late_connection": "Frame1950 reuses exact primary service and Join.Identity; strike.observation.restarted is not checkpoint.retry",
+      "concrete_difference": "Initial acquired member Ready=true permits native fallback; reset acquired member remains Ready=false despite correct Requested Role1 echo",
+      "native_review": "ttk-special-story/queen20-normal-slot/receipt.json",
+      "native_review_sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593"
+    }
+  },
+  "integration_candidate3": {
+    "source_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+    "source_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+    "files": 3010,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate3/checktree",
+    "source_set_and_hashes_verified": true,
+    "go": "PASS allpackages;BAP134.617s/game26.815s",
+    "staticcheck": "PASS v0.8.1",
+    "python": "PASS576tests/14skipped",
+    "format": "PASS1694implementationGofiles",
+    "diff_check": "PASS",
+    "focused_race": "PASS72.023s/25topleveltests",
+    "server_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+    "native_release": true,
+    "source_scope": [
+      "go.mod",
+      "go.sum",
+      "internal/",
+      "v2/",
+      "tools/"
+    ],
+    "go_log_sha256": "76bd10d461889703a831b21104569d4a47dfe8fc2e27c655d5b3bdbb6fd798b7"
+  },
+  "private_continuation_reviews": {
+    "undying": "shared-runtime/private-continuation-review/undying-candidate6.json",
+    "cayde": "shared-runtime/private-continuation-review/cayde-candidate6.json",
+    "candidate7_test_only": "shared-runtime/private-continuation-review/candidate7-test-only-parent-addendum.json",
+    "cayde_candidate9": "shared-runtime/native-diagnostics/cayde-candidate9-private-review.json"
+  },
+  "integration_candidate5": {
+    "candidate": "candidate5",
+    "files": 3013,
+    "archive_sha256": "8d069ed083488e2c88c6ffd54a2c24e338bd13db09a676681ba698cc8d8b6ad0",
+    "manifest_sha256": "0c8b408102a5f2984d01e0ffd8f85974f51aff8d558b9398aa5af6dbc5037ba2",
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate5/checktree",
+    "source_verified": true,
+    "server_sha256": "b25995dd798f0ebf23544fa1088eb890c678e77c2558809d13cf9787a1ea1701",
+    "staticcheck": "PASS v0.8.1",
+    "gofmt": "PASS1696 implementation Go files",
+    "diff_check": "PASS",
+    "go": "FAIL one BAP behavior test; all other packages passed",
+    "failure": {
+      "test": "TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry",
+      "location": "v2/internal/bap/devils_lair_checkpoint_clock_test.go:367",
+      "message": "mission publication did not arrive",
+      "bap_seconds": 150.462
+    },
+    "go_log_sha256": "b0e392ebfd77e58b07868a08b3e1699e62dfb7d02b1b27bb722c617dd73c4b63",
+    "focused": "PASS40 tests/10.017s",
+    "race": "PASS21 tests/76.517s",
+    "python": "unchanged from candidate3; prior576 tests/14skips retained, not rerun",
+    "native_release": false
+  },
+  "integration_candidate6": {
+    "candidate": "candidate6",
+    "files": 3013,
+    "archive_sha256": "721cbb885a83b6e0d070fb63fac68c2a77305ce0d0877774450ca04b13f173fb",
+    "manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate6/checktree",
+    "source_verified": true,
+    "server_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+    "staticcheck": "PASS v0.8.1",
+    "gofmt": "PASS1696 implementation Go files",
+    "diff_check": "PASS",
+    "go": "PASS all packages; BAP136.251s/game28.365s",
+    "go_log_sha256": "5a851cf141d9b7e6ace3a3fbc7e7a6c3041ec18274f94eff4c2b7a7e802712d5",
+    "focused": "PASS47 tests/10.466s",
+    "race": "PASS28 tests/81.671s after reviewed test-only catalog preload; original10s operation assertions unchanged",
+    "python": "unchanged from candidate3; prior576 tests/14skips retained, not rerun",
+    "native_mission_release": true,
+    "native_setup_release": true,
+    "race_receipt": "shared-runtime/lifecycle/clock-setup-race-validation.json",
+    "test_only_successor": "candidate7: sole changed file devils_lair_checkpoint_clock_test.go; every production input identical"
+  },
+  "integration_candidate7": {
+    "candidate": "candidate7",
+    "files": 3013,
+    "archive_sha256": "ee02195ca079997e6d61b79183f0bac61d39cd07f8d38154f81611da7fd9ef92",
+    "manifest_sha256": "e890a826d9137a5d12b954949388ae50063bb55993b4b40c0d223ef40acee387",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate7/checktree",
+    "only_delta_from_candidate6": "v2/internal/bap/devils_lair_checkpoint_clock_test.go",
+    "production_inputs_identical_to_candidate6": true,
+    "server_reused_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+    "full_runtime_go_suite": "candidate6 PASS all packages; unchanged production inputs",
+    "affected_package_go_suite": "candidate7 PASS BAP139.262s",
+    "staticcheck": "PASS v0.8.1 across ./...",
+    "gofmt": "PASS changed Go file; all other1695 Go files unchanged from passing candidate6",
+    "diff_check": "PASS",
+    "race": "PASS28 tests/81.671s; unchanged operation deadlines and assertions",
+    "python": "unchanged from candidate3 PASS576/14skips, not rerun",
+    "bap_log_sha256": "8ccd78ffbe7d249a483d7505c34ee8dc399cc034bc7ca1479af03ccb59c72237",
+    "native_release": true,
+    "limits": "Runtime/adapter validation plus targeted native checks; not a native playthrough of every mission or guaranteed complete recovery of original server producers."
+  },
+  "pending_followups": {
+    "scene_observation": {
+      "owner": "population_shared_audit",
+      "status": "Final7-leaf source independently reviewed; full BAP, focused and race pass; integrated candidate9 all Go/staticcheck pass; native pair retest pending",
+      "manifest": "shared-runtime/scene-observation/regression-source-manifest-final.json",
+      "review": "shared-re/scene-observation-validation-review.json",
+      "independent_reviewer": "population_story_earth_moon"
+    },
+    "ghost_interaction": {
+      "owner": "population_story_earth_moon",
+      "status": "Candidate9 native guest Ghost interaction accepted, physical door opens and ordinary passage works; offline focused/race acceptance retained.",
+      "shared_hook_owner": "population_shared_audit",
+      "reviewer": "population_final_review",
+      "manifest": "earth-moon-story/source-manifest-ghost-final.json",
+      "validation": "earth-moon-story/ghost-candidate8-validation.json",
+      "final_review": "shared-re/ghost-interaction-final-validation-review.json"
+    },
+    "interaction_caller_audit": {
+      "status": "bounded read-only consult complete; private Warmind terminal eligible for same primitive; public/world endpoints need separate authority binding; no blanket ownedBy relaxation",
+      "scope_limit": "potential exposure outside proven DarkWithin native blocker is not a demonstrated failure"
+    },
+    "queen_reset": {
+      "owner": "population_story_venus_mars",
+      "status": "Full actual Queen10 C20\u2192C19\u2192C0e\u2192Requested regression passes1.937s on new retained-release-proof cut, old10 fails. Source first review clear; partial/reordered/supersession negatives and final freeze pending.",
+      "receipt": "venus-mars-story/native-queen/candidate6-native.json",
+      "observed": "primaryepoch1Load2Goal2 target32; Extra4; clientState3/4 but no explicitState2 acquisition, Goal0 orfreshF12; auxiliary sameCurrent request rejected afterleasewithdrawal",
+      "constraint": "Ground native state semantics/lease ownership before any phase relaxation or routing change",
+      "implementation_owner": "population_story_venus_mars",
+      "review_owner": "population_final_review",
+      "native_proof": "shared-re/queen-checkpoint-acquisition.json",
+      "diagnosis": "shared-re/queen9-post-acquisition-review.json",
+      "review_owners": [
+        "population_shared_audit",
+        "population_final_review"
+      ]
+    },
+    "authored_auxiliary_early_request": {
+      "owner": "population_story_venus_mars",
+      "status": "Seven-leaf implementation frozen; focused, broad and all19 affected race methods pass; independent review closed. Not yet included in a root combined snapshot.",
+      "tests_owner": "population_strikes_earth_moon",
+      "review_owner": "population_shared_audit",
+      "validation": "venus-mars-story/bound-auxiliary-validation.json",
+      "review": "shared-runtime/native-diagnostics/bound-auxiliary-validation-review.json"
+    },
+    "participant_local_checkpoint": {
+      "owner": "population_story_earth_moon",
+      "review_owner": "population_shared_audit",
+      "status": "Explicit local context tests pass; actual survivor old-code negative reproduced. Go local target chain drafted; managed script adaptation/review underway. Shadow Call forced-failure supersession and Shadow Thief board omitted death eligibility regression included.",
+      "constraint": "Keep earned shared progression, actual admitted local Current, lifecycle and publication guards distinct; no fake scene events or partial guard bypass.",
+      "resume_findings": "Modern durable target cleanup on explicit observation restart; forced checkpointRequired retained. Lair bespoke adapter needs narrow Resume hook and cleanup event. Existing PhaseScenes occurrence pins scope across real A\u2192B\u2192A.",
+      "routing_finding": "Actual retained C20/C19 fixture exposed generated-story group crossing intercept before checkpoint control when group participants retains retired peer. Exact checkpoint-owned release precedence authorized; ordinary crossing fallback/guards retained.",
+      "provisional_review": "shared-runtime/native-diagnostics/local-checkpoint-source-review.json"
+    },
+    "split_party_fallback": {
+      "owner": "population_shared_audit",
+      "review_owner": "population_story_ttk_special",
+      "files": "NEW mission_checkpoint_fallback.go and matching tests; Earth owns coordinated existing call sites",
+      "status": "Final component and exact98-leaf dependency context independently closed: focus7cases3.040s, related broad28cases5.396s, race7cases34.751s PASS. Later target routing/VM changes and final integration/native acceptance excluded.",
+      "manifest": "shared-runtime/fallback-validation/source-manifest-v2.json",
+      "manifest_sha256": "749fa68b94bebc1e63ee13c84ed731b5f466fecdeb36397e280ff1b9a84ce088",
+      "validation": "shared-runtime/fallback-validation/final-validation.json",
+      "validation_sha256": "a1dd327aa1837b42591bb6b675d0ed282a34ee58a88d1696ccf45725e5171d36",
+      "review": "ttk-special-story/split-party-fallback-final-review.json",
+      "review_sha256": "3f6f9131aca541f7d57ccac1df4032847b4dd75e367a4296e937cd551602bfa9"
+    },
+    "managed_js_review": {
+      "owner": "population_strikes_earth_moon",
+      "status": "Source review PASS, final target Resume/cold/Lair witness owner receipts and coherent integration pending",
+      "receipt": "strikes/managed-checkpoint-js-review.json",
+      "sha256": "1cff62886dcc5e6bdfdbc52888e13c1186285e329992cc6c008db846f0d70666"
+    },
+    "candidate12_validation": {
+      "earth94_review": "shared-runtime/native-diagnostics/local-checkpoint-final-review-follow-up.json",
+      "missionexplore_anchor": "strikes/missionexplore-anchor/receipt.json",
+      "lifecycle_leaf_sha256": "0e1f8e233cd64d0e60bfee43866b80bc17b0249489f4b079a2d93d934e71488e",
+      "normal": "all16PASS4.326s finalpreload",
+      "race": "all16PASS54.089s no races",
+      "native_order": [
+        "Queen with vzMF after release",
+        "paired recovery after Queen teardown"
+      ],
+      "lifecycle_receipt": "ttk-special-story/lifecycle-candidate11-test-repair/receipt.json",
+      "lifecycle_review": "shared-runtime/native-diagnostics/lifecycle-test-repair-review.json",
+      "production_unchanged_from_candidate12": true
+    },
+    "queen12": {
+      "owner": "population_story_venus_mars",
+      "reviewer": "population_shared_audit",
+      "accepted": [
+        "ordinary Director215 launch",
+        "actualCurrent32/native restrictionON",
+        "actualenemydeath1/kills0",
+        "native restrictionOFF/restartingHUD"
+      ],
+      "unaccepted": [
+        "finalCurrent",
+        "freshF12",
+        "rearm",
+        "ordinarypostresetcontrol"
+      ],
+      "new_boundary": "source3 progressed C0e\u2192Requested\u2192C1a then bothauxsilence whileprimaryfresh",
+      "next": "offline fullprefix regression+negativecontrols/race+independentreview, then newcoherentbuild and targetednative recovery",
+      "review_receipt": "shared-runtime/native-diagnostics/queen12-entity-purge-boundary.json",
+      "confirmed_fix_scope": [
+        "preserve exact whole-written old pendingclaim epoch/kind/mask and emit S18 on matchingC1a",
+        "preserve Requested-only intent from exact proven coalescedCurrent+Requested while sourcewithdrawn",
+        "publish preload only after actual wholeprimaryacquisition; no syntheticCurrent orready"
+      ],
+      "actual_primary_acquisition": "State3frame1408\u2192S01/S02/S05frame1411; S18frame1395waswithdrawal",
+      "native_status": "allownedstopped; vzMFreleasedtopair",
+      "additional_ordering": "Independent primaryacquisition before sourcecoalescedCurrent/Requested+oldclaimack requires exactoutstandingclaim wholeack barrier aswell as acquisition. GenuineCurrent afterbothmustremain accepted."
+    },
+    "pair12_failure": {
+      "owner": "population_story_earth_moon",
+      "reviewer": "population_story_ttk_special",
+      "native_owner": "population_final_review",
+      "accepted": [
+        "nativeformation/sharedOrbit/ordinary165",
+        "host64ON guest48OFF independentlyjoined",
+        "guestactualunrestricteddeath/Square respawn/control",
+        "both64ON",
+        "realGhostinteraction/actualdoorpassage",
+        "actualbothenemydeaths/4scountdown"
+      ],
+      "failure": "guestAnteater Lostconnectionto gameworld;hostGuardianDown+guestleft; rev25interruptedtrue checkpointTarget64 epoch3 phaseenter_hive; noretry",
+      "next": "Nine-leaf source frozen and independently reviewed; full candidate14b checks then actual paired reset. NonSIM guest release producer remains native acceptance boundary.",
+      "remaining": [
+        "successfulbothdeadsharedretry/freshreadiness/control",
+        "same-roomrevive",
+        "splitall-deadordinaryrecovery",
+        "promotedslot1nextlife"
+      ],
+      "cause": "guest c.arm errors checkpoint current sensor owner unavailable because localwire.sensorOwners[8]disabled; realhost alone privatelysimulates scene, artificialboth-enabledfixturehidit",
+      "all_owned_stopped": true,
+      "accounts_released": [
+        "7KC",
+        "vzMF"
+      ],
+      "complete_stopped_trace_sha256": "9f4cffb56bdb97896de8c0076f2cdc13ce7db0ee95d6f51eba091a6d9beddbc2",
+      "complete_stopped_trace_bytes": 8307666,
+      "approved_fix_contract": [
+        "recipientauthenticatednativeidentity separatefromcanonicalsimulatorowner",
+        "validatecanonicalenabledroomowner againstactualadmitted sourcecore/participant",
+        "nonSIMguest reset/readiness without enablingorborrowingprivatesensorowner",
+        "preflightwholecohortbeforecountdown; transientnotreadyretainednotfatal",
+        "wholewritereceipts/barrier; retaincanonicalone-simulatorledger"
+      ],
+      "owned_files": [
+        "v2/internal/bap/checkpoint_session.go",
+        "v2/internal/bap/mission_checkpoint_party.go",
+        "v2/internal/bap/mission_checkpoint_party_ownership.go",
+        "v2/internal/bap/mission_darkness_runtime_test.go",
+        "new actualouterownershiptests"
+      ],
+      "native_receipt": "shared-party/native-candidate12/receipt.json",
+      "native_receipt_sha256": "9e238339017b3062323ea4360e34164be945ecab7c5e118a46926aeb4167096d",
+      "independent_trace_correction": "OnlyhostRunning40ticks frame8937; guestlastS05frame8936 thenarmerror/close, hostmask1frame8939; no guestresetmessages and noacceptedOFF edge."
+    },
+    "queen13_multiple_claims": {
+      "owner": "population_story_venus_mars",
+      "reviewer": "population_shared_audit",
+      "evidence": "shared-runtime/native-diagnostics/queen13-second-claim-boundary.json",
+      "evidence_sha256": "d7df7f605c176da6266a85ca3348b4c7d40b1570f989eea69c59f76d393fe901",
+      "plan": "Retain every whole-written contribution as an exact old-source obligation; preserve separate first-readiness barrier. Actual thirteen prefix and ordinary two-claim positive, failure/retry/cancel controls required."
+    },
+    "pair14c_reset_tail": {
+      "owner": "population_story_earth_moon",
+      "reviewer": "population_story_ttk_special",
+      "auxiliary_consult": "population_story_venus_mars",
+      "native_owner": "population_final_review",
+      "source": "candidate14c,production69b4c87ccc7304b3d3d5340e491bf198e8c4358f7f3bd66bfb33a25b318c5e5f",
+      "remote_evidence": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate14c-pair-reset",
+      "prefix_sha256": "82fadfdfff304803181ece25f9d539a89a5c784f88c00bc0a6108b188a7e329c",
+      "prefix_bytes": 8928848,
+      "db_sha256": "3aa5f2ccf0ac3d4413104ed231008b3fc64e2e6403060c4a29de5c22a41d82ce",
+      "accepted": [
+        "both actual NPC deaths",
+        "both Current64 -> -1 ->64",
+        "both own fresh F12 epoch1 Ready+Started"
+      ],
+      "not_accepted": [
+        "shared checkpoint retry completion",
+        "native exit from Restarting",
+        "Darkness rearm",
+        "ordinary control after reset",
+        "remaining revive/split/promotion cases"
+      ],
+      "correction": "No checkpoint.retry event exists. Rev28/interruptedfalse/sceneEpoch4 came from two legacy.observation.restarted events and later scene.ready; no shared retry accepted.",
+      "release_evidence": {
+        "guest": "C19 frame6578; no C20 in reset window",
+        "host": "C20 frame6582 and C19 frame6590",
+        "acks": "guest C1a6603 acknowledged6604/6605; host C1a6612/6615 each acknowledged"
+      },
+      "all_owned_stopped": true,
+      "complete_stopped_trace_sha256": "8bef9a29b691d5686aa4b6e10ddba64e5e0795bb4eb9c205abdb1df28c4566a5",
+      "complete_stopped_db_sha256": "719c8655e1136e142023de4baeaeb5a4120a4f3e6a960e7af66b9c0d1ba8d106",
+      "source_findings": [
+        "Actual C19/C20 outer UnknownHeader is guest1 and host2; checkpoint routing requires0 and bypasses real releases into ordinary group crossing. Native header meaning under RE; do not broaden acceptance by guess.",
+        "Guest initially view-only emits C19 and no C20; ordinary ledger temporarily grants it SIM later, then revokes. Do not claim continuously nonSIM throughout.",
+        "Two legacy.observation.restarted events are later new primary reconnects after initial stall, not the trigger."
+      ],
+      "fixture_gap": "Prior captured bodies were rewrapped in synthetic C08 UnknownHeader0, hiding actual envelope routing."
+    },
+    "queen15_tail": {
+      "owner": "population_story_venus_mars",
+      "status": "Frozen firstfailure; exactsourcepreload/wholeprimaryacquisition join pending",
+      "observed": "Actual restricted Goblin death, nativecountdownON/running thenOFF at1792264532.841; remainsRestarting. Rev14/interruptedtrue/deaths2 includes earlierunrestricteddeath; no checkpointretry.",
+      "routing": "All actualresetC19/C20/C1a UnknownHeader0, not covered by pairednonzero-mask fix.",
+      "input_tail": "primaryState3_1890,Requested32_1898,State4_1905 afteroldCurrentwithdrawal1878; source3Requested32_1863;context2Requested1871",
+      "accounts_released": true,
+      "offline": "Exact actual 77 selected requests pass sequentially unchanged15 with real ownership. Deterministic mutex contention loses automatic wake; explicit existing resumer succeeds. Native causation remains unresolved.",
+      "lost_wake_receipt": "shared-runtime/native-diagnostics/queen15-contention/receipt.json"
+    },
+    "candidate17_map_readiness": {
+      "owner": "population_story_earth_moon",
+      "reviewer": "population_story_ttk_special",
+      "parent": "candidate16",
+      "negative": "Matching C11/F12 map9 with native Current/Goal64 dispatches retry on unchanged16. Target must bind to current.Index >> 3.",
+      "test_repairs": "Three fixture files retain door authority, stale report, and replacement retirement invariants."
+    },
+    "retail_boundary_review": {
+      "owner": "population_story_ttk_special",
+      "status": "Bounded review closed; no additional policy change justified",
+      "receipt": "ttk-special-story/echo-carry-boundary-followup.json",
+      "sha256": "3ef2c651f7e8c51aecfd132b8d060a8dbeb29773b6196fead703304ae7cd5952",
+      "correction": "Earlier Echo carry OFF claim withdrawn: 360s is earned southern travel; 460s is contrast-inconclusive between positive skull frames. Exact original controls/planes and Shadow off boundaries remain qualified."
+    },
+    "paired17_setup_stall": {
+      "review": "shared-runtime/native-diagnostics/pair17-setup-stall/review.json",
+      "sha256": "326a506318d15d0c42f40231f7425e1754dacfa7e65ecd98e50098cc3f3350d7",
+      "finding": "All22 PPU waiting; SPU/RSX busy; final12 host requests replied <=1.876ms; no fatal/OOM/device-loss. Native job/loading stall favored, root cause unproven.",
+      "recovery": "One clean restart per client; stop/freeze if host recurrence. Keep account roles derived from actual surviving leadership.",
+      "input_correction": "Established fireteam return to Orbit requires8-second Triangle hold. Reusable route updated."
+    },
+    "pair17_idle_departure": {
+      "owner": "population_final_review",
+      "reviewer": "population_shared_audit",
+      "observed": "Both routes passed and earned Ghost revision13; client2 explicitly returned to Orbit for inactivity before any requested deaths. Survivor stayed live under bounded measured input.",
+      "canonical_instance": "dark-within-6a010ad50448029d24b3288dbe2d208d",
+      "not_accepted": [
+        "checkpoint reset",
+        "shared retry",
+        "rearm",
+        "revive",
+        "split fallback",
+        "promotion nextlife"
+      ],
+      "all_owned_stopped": true,
+      "complete_trace_sha256": "6a054b4c9f303895e0284f39590722238f66dd384ec9753c2f0266108500d7d6",
+      "complete_db_sha256": "20c2d829c214a4ec52806d117f74c370baf99ede79a206107ca2e0b04aca1a5a",
+      "next": "No new earned binder or friendship detour. Reuse known60s route with single-controller input ownership and <=30s digital+stick freshness before exposure; wait for Queen accountrelease.",
+      "receipt": "shared-party/native-candidate17/receipt.json",
+      "receipt_sha256": "8fa01b9ecb6e15222c44e33b0b41d1893f90712376eba701b92d9400255dea9e",
+      "input_guard_receipt": "shared-party/native-candidate17/input-freshness-validation.json",
+      "input_guard_sha256": "14999ea858912798e15f1dc560fd4b814f1f6951b4dd5f0c6f4dedf6fbb25502"
+    },
+    "terminal_cleanup_shape": {
+      "owner": "population_story_earth_moon",
+      "reviewer": "population_shared_audit",
+      "parent": "candidate18",
+      "evidence": "shared-runtime/native-diagnostics/pair17-pre-exposure-departure/terminal-cleanup.json",
+      "status": "Narrow existing-departure no-op shape fix and actual-envelope regression in progress; not cause of idle departure."
+    },
+    "queen18_reset": {
+      "owner": "population_story_venus_mars",
+      "reviewer": "checkpoint_native_review",
+      "status": "Actual restricted death/1death0kills; remainsRestarting/B0OFF after60s. Exactfirstmissingoutput pending offlinejoin.",
+      "all_owned_stopped": true,
+      "cause_limit": "Lost-wake bug proved/fixed independently but insufficient for this native reset. No unchanged rerun.",
+      "native_receipt": "venus-mars-story/native-queen/candidate18-native.json",
+      "native_receipt_sha256": "cf7d916ccd59b3212f405e70ce870df520fe9d7aa3648a34c560cb237efd965a",
+      "lifecycle_review": "shared-runtime/native-diagnostics/queen18-transport-lifecycle/receipt.json",
+      "corrected_boundary": "Context2 Requested32 rejected/closed21:10:06.739, source3 closes06.781, primary acquisition12.851739. Missing preload after source3close is correct cancellation. Close initiator unproven.",
+      "next": "Distinguish authenticated source2 post-leave descriptive tail from true reentry based on role/native producer; reproduce complete transport lifecycle."
+    }
+  },
+  "integration_candidate8": {
+    "candidate": "candidate8",
+    "files": 3021,
+    "archive_sha256": "6ef2d424e1b8711b4c526447aaf4e28e74e6a603fb5f7b554870b0630c69f369",
+    "manifest_sha256": "c2422302f7372279237605454fb6202e7f3dd7ef1d414da2d5bf040c65dd1b51",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate8/checktree",
+    "server_sha256": "548bf07b3c1d056f11d0281d37669d77f912123a71c29119995292b599ffaf68",
+    "staticcheck": "PASS v0.8.1",
+    "gofmt": "PASS1701 implementation Go files",
+    "diff_check": "PASS",
+    "go": "FAIL14 BAP top-level cold/admission/reentry tests; all other packages passed",
+    "bap_seconds": 143.939,
+    "go_log_sha256": "9444022b56706e0b161b8a1b6a92fd504895445cbf44a000696c200fac3f7dec",
+    "native_release": false,
+    "fix_owner": "population_shared_audit",
+    "review_owner": "population_final_review"
+  },
+  "integration_candidate9": {
+    "candidate": "candidate9",
+    "files": 3024,
+    "archive_sha256": "785fdb55f325e5eeeee99f0980daad816d436e70f63761932c1177089150bd29",
+    "manifest_sha256": "4394bd6a39cdd7a5dc417c1d1e9ace09addfedf0289fbd1959edafa5c9547af6",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate9/checktree",
+    "server_sha256": "15f1bd4f01b79eb9c162a747c90cc7f9da17b6aa460f814e338f798d7cc3fae6",
+    "go": "PASS all packages; BAP140.307s/game30.569s/DB30.628s",
+    "go_log_sha256": "7f49ed5129d7bb811c1fc14562205ac22f17f693d04cfc8cc581204a7ca8a7ba",
+    "staticcheck": "PASS v0.8.1",
+    "gofmt": "PASS1702 implementation Go files",
+    "diff_check": "PASS",
+    "focused_race": [
+      "Ghost49rows/91.611s",
+      "Scene24top-level/48.133s",
+      "Checkpoint acquisition8.278s"
+    ],
+    "race_reviews": [
+      "shared-re/ghost-interaction-final-validation-review.json",
+      "integration/candidate9-scene-race-review.json",
+      "shared-re/queen-checkpoint-acquisition-validation-review.json"
+    ],
+    "python": "Unchanged Python code since candidate3 PASS576/14skips; not rerun",
+    "native_release": true,
+    "limits": "Targeted native Queen and paired retests remain; not53 native playthroughs."
+  },
+  "integration_candidate10": {
+    "candidate": "candidate10",
+    "files": 3027,
+    "archive_sha256": "3a5c68a5d7f9d8664d82fda7fd991302f30513cf633edb7626904cced4cc8277",
+    "manifest_sha256": "994f63dc9f613fcb745a0b2229264172cdb08ea972d1c65abafa8c2e9748eda2",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate10/checktree",
+    "server_sha256": "6ac7ac28050d5308abd7cf3686c121cac13377694eeb02d26007836446470f25",
+    "go": "PASS all packages; BAP147.293s/game26.864s/DB30.049s",
+    "go_log_sha256": "63d2ac26171560d26611739dbe427078dfa08e2e7b9a8325e6f905d71060cf3a",
+    "staticcheck": "PASS v0.8.1",
+    "staticcheck_log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+    "gofmt": "PASS1704 implementation Go files",
+    "diff_check": "PASS",
+    "focused": "PASS5.682s; broad checkpoint/world/departure20.845s",
+    "race": "PASS71.285s after independently reviewed test-only catalog preload; original failed10s cold setup logs retained, no timeout/assertion/production change",
+    "source_review": "shared-runtime/native-diagnostics/queen9-auxiliary-source-review.json",
+    "privacy_review": "shared-runtime/native-diagnostics/queen9-auxiliary-fixture-privacy-review.json",
+    "python": "Unchanged Python code since candidate3 PASS576/14skips; not rerun",
+    "native_release": true,
+    "limits": "Fixes exact same-source unbound checkpoint peer. Authored auxiliary early-request loss under separate followup; conn2 target admission not proven required; native Queen recovery pending.",
+    "affected_normal": "PASS5.700s on preload-only test successor",
+    "validation": "venus-mars-story/queen-auxiliary-validation.json",
+    "preload_review": "shared-runtime/native-diagnostics/queen9-auxiliary-test-preload-review.json",
+    "native_release_scope": "Targeted Queen same-source checkpoint recovery; no account yet. Bound authored-request followup being implemented separately.",
+    "independent_validation_review": "shared-runtime/native-diagnostics/queen9-auxiliary-validation-review.json"
+  },
+  "current_scope_accounting": {
+    "source": "shared-runtime/native-diagnostics/local-checkpoint-policy-inventory.json",
+    "managed_checkpoint_policy_entries": 59,
+    "managed_checkpoint_kinds_including_taken_variants": 55,
+    "managed_checkpoint_aliases": 107,
+    "handler_files": 53,
+    "qualification": "Counts include four distinct Taken kinds excluded from earlier ordinary/base denominator; Dread explicit OFF, Guardian no checkpoint and unmanaged Crota are separate. These are source coverage counts, not native passes."
+  },
+  "integration_candidate11": {
+    "candidate": "candidate11",
+    "files": 3039,
+    "archive_sha256": "14cf6a7c63f25721490568e72337747b4635768952ffeaa46dfbc92d0d68b0e1",
+    "manifest_sha256": "bb81f4f0a911430e528de19a968803c8b821d0d2b20d28ab70ddf15fb636b37e",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate11/checktree",
+    "server_sha256": "abbbf50d2eb9587dd6a2238dc6b22e15a254e5db3e077fba863ad102db5dacb3",
+    "go": "FAIL3 BAP top-level lifecycle tests and LastArray recovery mutation test; other packages pass",
+    "bap_seconds": 152.302,
+    "go_log_sha256": "c5cc22ceca269e7db1ce71e0e961f2b6124d25ece0afb7adf8ae1042dd57b91e",
+    "staticcheck": "PASS v0.8.1",
+    "staticcheck_log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+    "gofmt": "PASS1714 implementation Go files",
+    "diff_check": "PASS",
+    "native_release": false,
+    "followups": [
+      "Earth exact-owned release prefilter +newforeign source test",
+      "TTK lifecycle existing expected transient metadata and exact Current occurrence fixture diagnosis",
+      "Strike LastArray mutation anchor adaptation preserving detected recovery failure"
+    ]
+  },
+  "integration_candidate12": {
+    "candidate": "candidate12",
+    "files": 3040,
+    "archive_sha256": "3d857a8746f671e2e0d82053ac7e401b074f815c8e95cc97dd30734f6b340b04",
+    "manifest_sha256": "e84a3f5e9ffe163ee673de80b0b5f4dddac820ea0f26ee9877eb8d597fd69f39",
+    "source_verified": true,
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate12/checktree",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 178.946,
+        "log_sha256": "0964601f86d59ae0dbee32eac3c69be671ceffcffbcc0bac23c2be8e9ce50c94"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 50.034,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 12.424,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "515504164642fd5649f135313742df7365d3bb88f600a0bb8cf961385b9ef905"
+      }
+    },
+    "gofmt": "PASS1715 implementation Go files",
+    "diff_check": "PASS",
+    "worker_source_joins": [
+      {
+        "manifest": "earth-moon-story/participant-local-recovery-source-manifest-final.json",
+        "sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+        "matched_files": 94
+      },
+      {
+        "manifest": "venus-mars-story/source-release-source-manifest.json",
+        "sha256": "1348528271fb3dcee5a554e8f370e3bdb399d6ea544afb3d5c9a0b7d40b44ea5",
+        "matched_files": 6
+      },
+      {
+        "manifest": "shared-runtime/fallback-validation/source-manifest-v2.json",
+        "sha256": "749fa68b94bebc1e63ee13c84ed731b5f466fecdeb36397e280ff1b9a84ce088",
+        "matched_files": 2
+      }
+    ],
+    "native_release": true,
+    "native_release_scope": "Queen reset first on vzMF, then remaining paired recovery cases",
+    "subsequent_test_only_delta": "Five-line immutable catalog prewarm only; final16normal/racePASS, independentreviewPASS; integration/candidate12-test-overlay.json proves production unchanged."
+  },
+  "integration_candidate13": {
+    "files": 3043,
+    "parent": "candidate12",
+    "owned_overlay": "venus-mars-story/old-claim-source-manifest.json",
+    "owned_overlay_sha256": "2173af7fe5f81c68a0e3ee4a2cf6a4be35c6d2387cefb1898c10a6bb836e94ca",
+    "additional_test_only": "final lifecycle catalogprewarm0e1f8e23...",
+    "archive_sha256": "cf28d7f2c9c67964ca46f0042ed5425a8571450ea4d5f31d55a282a20b876899",
+    "manifest_sha256": "98b5163d2d18bfe683e7993a5b2b4259c6e24925f62c8cf35b22e9b202ff687a",
+    "remote": "epyc2:~/d1-darkness-integration-20261017/candidate13",
+    "gofmt": "PASS1717",
+    "status": "PASS fullGo/staticcheck/build/1717format; final33race/88subtests and8hash join independently clear",
+    "native_release": true,
+    "excludes": "Earth unfinished pairedownerchanges; knownpair12failure remains in thissoloQueen candidate",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 180.552,
+        "log_sha256": "7ccbdde08d1a54fca552c048ee83566aab7b6e9b785976a1f3777304e612e6bd"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 50.861,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 11.974,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "56e8814de084086a48c432936b8dfd6bb637b326c23489c7b486243ab814e0c3"
+      }
+    },
+    "native_release_scope": "Queen13 only, vzMF; explicitrelease after independentjoin, receiptfilepending"
+  },
+  "integration_candidate14b": {
+    "parent": "candidate14 (candidate13 + Earth eight-leaf freeze)",
+    "additional_test_fixture": "devils_lair_checkpoint_clock_test.go own identity 123 only",
+    "files": 3046,
+    "manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6",
+    "archive_sha256": "429858afbbb9a28edf811393bc45f6606bdf76eec0ed24064e47d3177466100a",
+    "status": "Full Go failed six BAP top-level cases; staticcheck/build/format passed. No native release.",
+    "native_release": false,
+    "excludes": "VM in-progress multi-claim changes",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 1,
+        "seconds": 189.129,
+        "log_sha256": "85823c9e9c1092a3e2280304ee0db1b21e07764b98bddabba92288c438fa5e49"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 49.39,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 13.244,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "69b4c87ccc7304b3d3d5340e491bf198e8c4358f7f3bd66bfb33a25b318c5e5f"
+      }
+    },
+    "format": {
+      "check": "gofmt",
+      "files": 1719,
+      "unformatted": []
+    },
+    "followup_owner": "population_story_earth_moon",
+    "reviewer": "population_story_ttk_special"
+  },
+  "integration_candidate14c": {
+    "candidate": "candidate14c",
+    "parent": "candidate14b",
+    "files": 3046,
+    "archive_sha256": "512dcb96e90bb067ccea0fb0b801391963008d832d2f5b1272579bb7b4d7dc05",
+    "manifest_sha256": "dd4fdc8439cce25567bbc476214401f339e8f67bd3672083c4494dbf276f85d4",
+    "production_binary_sha256": "69b4c87ccc7304b3d3d5340e491bf198e8c4358f7f3bd66bfb33a25b318c5e5f",
+    "production_unchanged_from": "candidate14b",
+    "test_repair_manifest": "earth-moon-story/party-simulator-ownership-14b-test-repair-manifest.json",
+    "full_bap_validation": "earth-moon-story/party-simulator-ownership-14b-repair-validation.json",
+    "full_bap_validation_sha256": "64fe751973d5037e0b5b1671696113dfcf8e4dfa97442a4d21354792ee9ead2d",
+    "full_bap": "PASS1807 top-level/6799 rows,153.528s,zero skips/failures",
+    "affected_race": "PASS11 top-level/23 rows,37.270s",
+    "staticcheck": {
+      "check": "staticcheck v0.8.1 BAP test-only successor",
+      "exit_code": 0,
+      "seconds": 46.375,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+      "tree": "/home/nickgregory/d1-darkness-earth-moon-20261017/party-ownership-c14b-followup-checktree"
+    },
+    "other_packages": "All passed candidate14b; exact complete source comparison proves only three BAP test files changed. No unchanged-code rerun.",
+    "whole_tree_proof": "earth-moon-story/party-ownership-validation/14b-tested-tree-diff-after.json",
+    "native_release": true,
+    "native_scope": "two-player shared checkpoint reset, revive/split fallback/promotion; no Queen multi-claim fix included",
+    "independent_final_review": {
+      "path": "ttk-special-story/pair12-independent-review/final-review.json",
+      "sha256": "885b303c16ffa83f03af33b0bb2ccc946e409e07bd0539a3a0a4bb3ba45ec5f9"
+    }
+  },
+  "integration_candidate15": {
+    "candidate": "candidate15",
+    "parent": "candidate14c",
+    "files": 3048,
+    "source_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+    "archive_sha256": "fc4c7e68ecd2002330e3a6c33bede329bece51ee67acfe35be4e8e6109021731",
+    "overlay": "venus-mars-story/multiple-claim-source-manifest.json",
+    "overlay_sha256": "1545f47817ebff30b673d5269216057ac12c808bf95108b3673e88a87044eae3",
+    "source_review": "shared-runtime/native-diagnostics/queen13-multiple-claim-source-review.json",
+    "source_review_sha256": "584c15dbded046541970fc25ab7d86e24ace4274c9e4d52c98cf9a81e545a079",
+    "format": "PASS1720 Go files",
+    "staticcheck": "PASS v0.8.1,56.101s",
+    "server_sha256": "9d9dd5aac517ac174d5da320845e7b1a99ba8dae398400ec6d22a01db5f21276",
+    "full_go": "PASS all packages,193.298s",
+    "native_release": true,
+    "native_scope": "Queen actual recovery after paired accounts released; no changes to ongoing14c trial",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 193.298,
+        "log_sha256": "ca760f3632c9ede26f4914c6f55186e760beb43a4097d3327c895c6e5e3e5251"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 56.101,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 13.099,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "9d9dd5aac517ac174d5da320845e7b1a99ba8dae398400ec6d22a01db5f21276"
+      },
+      "format": {
+        "check": "format",
+        "files": 1720,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "affected_race": "PASS44 top-level methods/100 subtests,183.203s",
+    "owner_validation": {
+      "path": "venus-mars-story/multiple-claim-validation.json",
+      "sha256": "8fbd60bda4544bf032b03531888159d3b174f0007fcf2590652edbe6ac7a59b6"
+    },
+    "status": "Offline checks passed; Queen native waits paired account release.",
+    "independent_final_review": {
+      "path": "shared-runtime/native-diagnostics/queen13-multiple-claim-final-review.json",
+      "sha256": "f3a6240970c9eccab1131734c718b7942fcda5839fedb08dc686369fac788c90"
+    },
+    "native_release_scope": "Queen15 only, vzMF423109, after explicitpairteardown"
+  },
+  "integration_candidate16": {
+    "candidate": "candidate16",
+    "parent": "candidate15",
+    "files": 3050,
+    "archive_sha256": "8e94b7bb5da34f09911c2394dfb56e9362fc07488001b52612771feb050ef8d3",
+    "manifest_sha256": "c197c01fb06286c27c696b32f38c0f53423e5a1d27d947702de51e8f51de1758",
+    "overlay": "earth-moon-story/pair-native-envelope-source-manifest.json",
+    "overlay_sha256": "024cf2e607e146d0a5a7a85c1adc08f51c31ff9b6c83e20bf057d5981d573af2",
+    "source_review": "ttk-special-story/pair14c-independent-review/candidate16-source-review.json",
+    "source_review_sha256": "3eb14cf549405b6ad2e57f2d3ef8c632bdbbf03951f489c2a9ab9b40298df3f3",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 1,
+        "seconds": 197.255,
+        "log_sha256": "9dab2aae2c7291128a228c066d6f8ad662821e7595ec012a7e0c6abf89c7a15d"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 53.744,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 13.157,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "b43ae13a91356ad877cc650405c562fcae5d9b341806b04e8572d71b5b649570"
+      },
+      "format": {
+        "check": "format",
+        "files": 1721,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "native_release": false,
+    "status": "FullGo failed five BAP top-level cases; otherpackages/staticcheck/build/format passed. Earth+TTK diagnose."
+  },
+  "integration_candidate17": {
+    "parent": "candidate16",
+    "files": 3050,
+    "archive_sha256": "eead9eb55061f9f2af059f943e28b5bfc943b46521c3a9e8c851ba76f836d560",
+    "manifest_sha256": "db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+    "overlay": "earth-moon-story/checkpoint-player-target-source-manifest.json",
+    "overlay_sha256": "c11240edee8c0c4126fdba3d28c9b06896d8f867f848097da650a1c6774da26f",
+    "native_release": true,
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 189.221,
+        "log_sha256": "097707c42ed6104de91a5d747a6affb06e120a1e727fa283fa10200737b56a4f"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 49.203,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 12.234,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "c6a603f5d120ddf85c3c99b6f99582a6de0e72d0871e2f01ad415da8603e125c"
+      },
+      "format": {
+        "check": "format",
+        "files": 1721,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "source_review": "ttk-special-story/pair14c-independent-review/candidate17-source-review.json",
+    "source_review_sha256": "067dd139dbe110a512a8546f0a1ef927950f8465e46582fd4bd2ab452d45aa45",
+    "affected_race": {
+      "top_level": 19,
+      "result_rows": 45,
+      "seconds": 94.296,
+      "status": "PASS",
+      "receipt": "earth-moon-story/checkpoint-player-target-validation.json",
+      "sha256": "31fa751717ae8ca602da80357aa14f944d4ffc154ee17f2262926390017b2dda"
+    },
+    "status": "Released to paired native trial; no new native acceptance yet."
+  },
+  "integration_candidate18": {
+    "parent": "candidate17",
+    "files": 3052,
+    "archive_sha256": "f5f04c73c9def051d9bae5804aa0be4410c1216985e40896420c9524bd460d04",
+    "manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+    "overlay": "venus-mars-story/continuation-source-manifest.json",
+    "overlay_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+    "native_release": true,
+    "status": "Full offline checks passed; native Queen18 actual death/reset failed, stopped and preserved. See corrected transport-lifecycle finding.",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 210.057,
+        "log_sha256": "4d966071cb14966ac87debe95b420376317dfe8cdb7cbdb932acec1db090bf4d"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 51.199,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 12.846,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb"
+      },
+      "format": {
+        "check": "format",
+        "files": 1723,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "source_review": "shared-runtime/native-diagnostics/queen15-continuation-source-review.json",
+    "source_review_sha256": "ec6e3a20a735b8fd5abbfabef6d39c30c3bb97a205b9b44ac1841ecc656f0fb9",
+    "independent_validation": "shared-runtime/native-diagnostics/queen15-continuation-validation-join.json",
+    "independent_validation_sha256": "222a997207f7c2e3f9dc98ca3a75645c5db861bc2c8af3c3ff268d33d16320cd",
+    "affected_validation": "venus-mars-story/continuation-validation.json",
+    "affected_validation_sha256": "04ea6341015d3b55e6dbd94f9ab985bbd0872700935fb7e018cbe9f92cc1f9f4"
+  },
+  "integration_candidate19": {
+    "parent": "candidate18",
+    "files": 3054,
+    "archive_sha256": "d475877649682daece1913842123484d3c33972be51e8caf4cc67f93841093d0",
+    "manifest_sha256": "a9c77d4ac56138fa6402450e95c5be29b111c070ab98fb4f05eae3e3786007c0",
+    "overlay": "earth-moon-story/terminal-cleanup-source-manifest.json",
+    "overlay_sha256": "bc0963c1f73ae56ea7c2c3533c49fa3cea5de227f9d19c12ebe02e1aea8b6818",
+    "status": "All offline checks pass; released paired19 after Queen account teardown.",
+    "native_release": true,
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 209.825,
+        "log_sha256": "ffe997a4662497e286e0322667d4c08e5eaff8c032c30119d1cc64e9cd6fc25f"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 53.84,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 13.464,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "34aacaf7bc14030c75e3b8ebaacc3cf478998fe32aa43b3e1f19eb587097c30d"
+      },
+      "format": {
+        "check": "format",
+        "files": 1724,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "affected_validation": "earth-moon-story/terminal-cleanup-validation.json",
+    "affected_validation_sha256": "a7a7225417eb262a718dd794b9fa6bb3defef706086baf3408d292d433e9a627",
+    "independent_review": "shared-runtime/native-diagnostics/pair17-pre-exposure-departure/terminal-fix-independent-review.json",
+    "independent_review_sha256": "b412b3ef26d8731a2bb6859a17f8456e7c204947688f6f14bcbdbae231dfb2e7"
+  },
+  "queen_public_peer_followup": {
+    "parent": "candidate19",
+    "reproduction": "Actual primary Requested32 after source closures updates public peer224 to32 when checkpoint is unarmed, but remains224 when armed; story_generation checkpoint early return bypasses ordinary publisher",
+    "implementer": "checkpoint_native_review",
+    "reviewer": "population_shared_audit",
+    "approach": "Delivery-bound target-only metadata effect, existing publication worker durable wake, exact operation/core ownership and cancellation",
+    "separate_departure_fix": "venus-mars-story/departed-snapshot-source-manifest.json",
+    "native_recovery_claim": false,
+    "departed_snapshot_validation": {
+      "path": "venus-mars-story/departed-snapshot/validation.json",
+      "sha256": "ff6135806d4501cd52488f716536baf9a4f8cf03ba19b9ba094f72f59d0e3bbd",
+      "affected_race": "PASS26 methods/153 subtests,176.267s",
+      "independent_review": "shared-runtime/native-diagnostics/queen18-transport-lifecycle/departed-snapshot-independent-review.json",
+      "review_sha256": "eed18b1b30f87870ccae08853819ded6153d0a5b367f2696c3a4f76f8bf3087e"
+    }
+  },
+  "integration_candidate20b": {
+    "parent": "candidate20",
+    "manifest_sha256": "0809c765aaa1acf09437cb48f9de04f808f0d327a48d1a56cafcf5e4a17c6740",
+    "archive_sha256": "c08bcc9c9cae441fa29c0887728985044c79d71f2866da23211525a762cb485e",
+    "files": 3058,
+    "production_identical_to": "candidate20",
+    "only_delta_from20": "v2/internal/bap/checkpoint_public_peer_test.go",
+    "binary_sha256": "090a503864896dbaf6d09f6849f99f6d5c9f6512ac7d1b644bf5e123a1555290",
+    "binary_path": "epyc2:~/d1-darkness-integration-20261017/candidate20/d1-v2-server",
+    "status": "FullGo failed only obsolete descriptive-tail error expectation; otherpackages passed. One test-only20c repair closes with fullBAP/static/race/independentreview.",
+    "native_release": false
+  },
+  "integration_candidate20c": {
+    "candidate": "candidate20c",
+    "parent": "candidate20b",
+    "files": 3058,
+    "manifest_sha256": "a3d71d2f5285177de48ea8d8e7d203b608ea8744cec9697f25a1ec50a0743f4b",
+    "archive_sha256": "e938989a6a30016290724e5b1b6b6a4f2f931e55e103707f4ae9816cd0b21dae",
+    "production_identical_to": "candidate20",
+    "binary": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.054,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "090a503864896dbaf6d09f6849f99f6d5c9f6512ac7d1b644bf5e123a1555290"
+    },
+    "checks": {
+      "bap-tests": {
+        "check": "bap-tests",
+        "exit_code": 0,
+        "seconds": 204.358,
+        "log_sha256": "c21fd969587da34f2655a3fbdb1a337f20f3e4238a58cf27a656a065ea40dfac"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 46.801,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "format": {
+        "check": "format",
+        "files": 1727,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "other_packages": "Passed full candidate20b suite; complete manifest comparison proves only one BAP test leaf changed in20c",
+    "earlier20_to20b_delta": "Only checkpoint_public_peer_test.go; production unchanged",
+    "source_review": "shared-runtime/native-diagnostics/queen18-public-peer-routing/independent-review-final.json",
+    "test_repair_review": "shared-runtime/native-diagnostics/queen20b-unbound-context-repair/independent-review.json",
+    "departure_review": "shared-runtime/native-diagnostics/queen18-transport-lifecycle/departed-snapshot-independent-review.json",
+    "native_release": true,
+    "scope": "Queen public-target recovery trial only; fixed-object generation repair not included"
+  },
+  "integration_candidate21b": {
+    "parent": "candidate21",
+    "files": 3061,
+    "manifest_sha256": "e32c1076305b40f1337604ee21ea8ae26be50fbbda2addd0ca5b25972727fedb",
+    "archive_sha256": "6f1a9cd912516a706432b5ee99c9d8d7b0b19f1e31ed380f03394b48ba32de06",
+    "production_identical_to": "candidate21",
+    "binary_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4",
+    "status": "Offline checks passed; paired native trial released and active",
+    "native_release": true,
+    "source_manifest": "earth-moon-story/object-lifetime-generation/source-manifest.json",
+    "test_repair_manifest": "earth-moon-story/object-lifetime-generation/structural-test-repair-manifest.json",
+    "validation": "earth-moon-story/object-lifetime-generation/validation.json",
+    "validation_sha256": "0d456a03376d373f33f71aa9267ff3d69463515983f048aca970deecb561cb46",
+    "checks": {
+      "bap-tests": {
+        "check": "bap-tests",
+        "exit_code": 0,
+        "seconds": 213.651,
+        "log_sha256": "b0c5fe9345c0e344078ba0ebc04bc04dc9322d74e8030538c09edb3711b9f726"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 56.82,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "format": {
+        "check": "format",
+        "files": 1729,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.206,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4"
+    },
+    "other_packages": "Passed candidate21; complete manifests prove candidate21b only changes story_structural_input_test.go.",
+    "independent_final_review": "earth-moon-story/object-lifetime-generation/independent-validation-review.json"
+  },
+  "integration_candidate22": {
+    "parent": "candidate21b via candidate22a",
+    "files": 3060,
+    "manifest_sha256": "640cf82a7a4e4f819b710c37314613d89b2e08e46778039c5eb7ded9eb2596ee",
+    "archive_sha256": "0c820f3d349d4671fbb52066a70904b19d1a7de5fd8b08eb90ef2c5dc3d59975",
+    "availability_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/implementation-manifest.json",
+    "removal_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/metadata-removal/implementation-manifest.json",
+    "status": "Full Go failed two meaningful duplicate-output tests; availability correction underway. Staticcheck/build/format pass.",
+    "native_release": false,
+    "go_tests": {
+      "exit_code": 1,
+      "seconds": 216.729,
+      "log_sha256": "90475159f5ddf2b6ede8c0ee682d5263a0946c03e82259b90ea09a33c2836dc7",
+      "failures": [
+        "TestCheckpointAxisInterleavingsWaitForOwnedReleaseAndAcquire",
+        "TestDevilsCheckpointLCoalescedWithdrawRejoin"
+      ]
+    }
+  },
+  "integration_candidate23": {
+    "parent": "candidate22",
+    "files": 3060,
+    "manifest_sha256": "11cbb06504380897c456d0f843af49b9df899d3ae6383f181d18e1678876f7de",
+    "archive_sha256": "2bb30af734d29494fa88622c2fde85f866d6c7e2e1d8dc5ab467c58076c879ab",
+    "binary_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748",
+    "status": "All offline gates pass; Queen native approved but stopped for paired account reservation",
+    "native_release": true,
+    "source_overlay": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/implementation-manifest.json",
+    "source_overlay_sha256": "bd56a11f85da714bb057a3e262dc68018e88d2f9720605b75991d8b99a0fcad5",
+    "other_packages": "Passed candidate22; only checkpoint.go and its BAP test changed in candidate23.",
+    "checks": {
+      "bap-tests": {
+        "check": "bap-tests",
+        "exit_code": 0,
+        "seconds": 203.402,
+        "log_sha256": "1ecc9b087e5843735eaa6861a253c30abe966cc35228e9525e7f0be18d65d334"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 47.314,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 12.327,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "db93580b7fd497b18299fef31957fee1c04e7d4d19166b85ae7cae934a585748"
+      },
+      "format": {
+        "check": "format",
+        "files": 1728,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "native_build_approved": true,
+    "affected_validation": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/validation.json",
+    "independent_review": "shared-runtime/native-diagnostics/queen20-membership-availability/availability-dedup22/independent-validation-review.json"
+  },
+  "pair21_latest_acceptance": {
+    "scope": [
+      "Two actual deaths produce one shared checkpoint retry",
+      "Both own fresh epoch1/map8 and actual Extra0",
+      "Both native restriction clears and rearms",
+      "Both ordinary post-reset movement",
+      "Both bound fixed objects with generation1\u21922",
+      "Restored Ghost prompt and held interaction accepted; shutter raised",
+      "Ordinary physical passage after restored Ghost independently reviewed"
+    ],
+    "not_yet_claimed": [
+      "Successful held survivor revive",
+      "Split-map recovery",
+      "Leader departure and promoted next-life reset"
+    ],
+    "restored_ghost_prefix": "b3fa088d393e2efc8389e09a1a84e35a475395a45816cb3e3a3ab1ef33b850b2",
+    "independent_receipt": "earth-moon-story/pair21-first-reset-object-review/receipt.json",
+    "independent_receipt_sha256": "06239f01b649918daa4b38e6806cad4ccc710e2598b32359b523aaed54933d1c",
+    "survivor_attempt": "One real death with alive teammate did not start retry; actual Revive prompt, but refresh-only assist did not prevent survivor death before hold completed. No revive pass."
+  },
+  "queen23_result": {
+    "status": "FAIL beyond previous Ready boundary",
+    "progress": "Actual qualifying member availability now advances to new distinct-service C03 attempts",
+    "remaining": "Repeated world connection attempts/black loading; no final Current32, fresh postreset player, Extra0, rearm or control",
+    "owner": "checkpoint_native_review with population_story_venus_mars evidence",
+    "native_repeat_authorized": false,
+    "native_receipt": "venus-mars-story/native-queen/candidate23-native.json",
+    "native_receipt_sha256": "5f3065ab8227febb2514683b481742db2641a7c73a607f4ee69fd814235900fb",
+    "wire_order": "venus-mars-story/native-queen/candidate23-order.json",
+    "wire_order_sha256": "e2773d7ee4b408d57a0a02b943b709bbbb415f575561dcb2e68766a23248af76",
+    "confirmed_errors": [
+      "New issued-world C03 admission matches multiple retained reserved managers; no output/core installed",
+      "Primary C15 request generation6\u21927 rejected during same-target retry"
+    ]
+  },
+  "integration_candidate24a": {
+    "parent": "candidate23",
+    "files": 3062,
+    "manifest_sha256": "7ded769deed14eb63831e443732f1ed7dfb60f95160b47be3c7d518018cd7266",
+    "archive_sha256": "4814e6b28ff6306bc69998bbc8152acdbd5ee39ab29050e3ce082026bddeb6c3",
+    "overlay": "earth-moon-story/legacy-latejoin-restore/source-manifest.json",
+    "overlay_sha256": "df124067524d5eb10f7dd3bd7a9ece6f3b0085ea0dc91df1267a58f8c869d1fb",
+    "status": "Frozen local intermediate; Earth source, affected validation and independent final review pass. Await Queen overlay before combined checks.",
+    "native_release": false,
+    "affected_validation": "earth-moon-story/legacy-latejoin-restore/validation.json",
+    "affected_validation_sha256": "220c8f7d81b0eaddbe0051ad97abba7f0cdbf49ee7f931a3cf723c62af3a2d95",
+    "independent_review": "earth-moon-story/legacy-latejoin-restore/independent-validation-review.json",
+    "independent_review_sha256": "b5cc7d83b0f0e80ed2a9effa7b39c31127abe67fe52a958f8a540d251ed71477"
+  },
+  "integration_candidate24": {
+    "parent": "candidate24a",
+    "files": 3065,
+    "manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+    "archive_sha256": "6bfc2dabc62e5fe4a7340de257027898aa89fb2621575f815f14a1f8b7f5c6cc",
+    "overlays": [
+      {
+        "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen23-admission/implementation-manifest.json",
+        "sha256": "7549096f4ff9edc92c92f9f16937a3eee521ee3d88644e7d91544bc00233ea25",
+        "files": 5,
+        "deleted_files": 0
+      }
+    ],
+    "status": "Full BAP failed two old immutable-request-generation expectations; production fixes and other tests pass. Narrow test-only correction under independent review.",
+    "native_release": false,
+    "checks": {
+      "bap-tests": {
+        "check": "bap-tests",
+        "exit_code": 1,
+        "seconds": 207.252,
+        "log_sha256": "2fc4a7190b1e282a68e289d1776b8cf232e164bef9d52aa62e9fd8a0944f0cad"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 47.961,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 12.453,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b"
+      },
+      "format": {
+        "check": "format",
+        "files": 1732,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    }
+  },
+  "integration_candidate24b": {
+    "parent": "candidate24",
+    "files": 3065,
+    "manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+    "archive_sha256": "9549f1becfc8c76f48a17d9b9c6319da0d8fdbec656cfc0cd4857ec81acacfb6",
+    "exact_delta": [
+      "v2/internal/bap/checkpoint_sparse_initial_state_test.go",
+      "v2/internal/bap/devils_lair_checkpoint_sparse_test.go"
+    ],
+    "production_identical_to": "candidate24",
+    "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+    "checks": {
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 48.19,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "format": {
+        "check": "format",
+        "files": 1732,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "validation": "Full candidate24 BAP result retained as failed only two obsolete expectations. All other BAP methods passed; exact two repaired methods plus related controls pass affected normal/race. Other packages passed candidate22 with all later code deltas confined to BAP. No new full-suite invocation is claimed.",
+    "affected_validation": "shared-runtime/native-diagnostics/queen23-admission/validation.json",
+    "compatibility_validation": "shared-runtime/native-diagnostics/queen23-admission/generation-test-compat24/validation.json",
+    "status": "Composed offline gate passed; Queen24 native released",
+    "native_release": true,
+    "independent_review": "shared-runtime/native-diagnostics/queen23-admission/generation-test-compat24/independent-validation-review.json",
+    "independent_review_sha256": "47a69580bbaf0a18283bc0d5deab00994c68bce4ac45cd6b33a6fa4885078e04"
+  },
+  "queen24_release": {
+    "owner": "population_story_venus_mars",
+    "account": "vzMF423109",
+    "host": "a7950x",
+    "network": 130,
+    "status": "Stopped; account returned. Native recovery/control positive, final evidence review pending.",
+    "plan": "venus-mars-story/native-queen/candidate24-plan.json",
+    "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+    "other_account": "7KC free; paired native held until Queen returns vzMF",
+    "acceptance": "One actual death, OFF, fresh world admission/baseline, final owned Current/F12/Extra0, ON and ordinary control",
+    "stop": "First complete acceptance or first useful new failure; preserve then teardown"
+  },
+  "queen24_result": {
+    "status": "Independent native solo recovery/control PASS; stopped",
+    "owned_teardown": "PID35 gone; processes empty/tracked null/PINE off; both owned containers stopped PID0; no helpers/controllers",
+    "observed": "Fresh world conn4 C03 frame1380 accepted; primary1408/world1414 Current32State5; native ON and ordinary movement0.9436m with fresh traffic",
+    "persisted": "one death, exactly one retry, interrupted false/needsRestore false; Citadel epoch3",
+    "attempt1": "Pre-helper native stall only; attempt2 is positive checkpoint run",
+    "receipt": "venus-mars-story/native-queen/candidate24-native.json",
+    "receipt_sha256": "b77fa025ee4a3a43231bfc29defc7713dbe3cd3000cdbd7926161385c86f7664",
+    "limits": "Same-target request generation change did not recur: Flags6 stable through completion. This run validates new admission and reset recovery; exact prior retry input remains offline/native-analysis covered.",
+    "independent_review": "shared-runtime/native-diagnostics/queen24-native-review/receipt.json",
+    "independent_review_sha256": "4f14924a1f64ada4c0077247e184fec076b6e71b94d85928d8df21c58ff173cf"
+  },
+  "pair24_release": {
+    "owner": "population_final_review",
+    "host": "a7950x",
+    "network": 129,
+    "accounts": [
+      "7KC397255",
+      "vzMF423109"
+    ],
+    "status": "Stopped; both accounts returned. Fresh-earned door remains closed despite delivered/acknowledged open target; remaining cases not attempted.",
+    "private_binary_sha256": "9650da274c82803d53e20c90fe07caf341569d5b171f45227ca3463108b20866",
+    "earned_state": "Exact accepted pair21 restored-Ghost rev31; unchanged59tables",
+    "independent_review": "earth-moon-story/earned-continuation-review/candidate24-rebase-review.json",
+    "independent_review_sha256": "cf4321323b135206018415ff69efc4f3b71ac5227f17431ea2172e5b2e9bfc5a",
+    "remaining": [
+      "actual survivor revive",
+      "split-map ordinary recovery/regroup",
+      "leader departure/promoted nonzero-slot next-life reset"
+    ]
+  },
+  "pair24_result": {
+    "receipt": "shared-party/native-candidate24-earned-continuation/receipt.json",
+    "receipt_sha256": "2dfe76c6725916159780079ef27e8cc6f7b114f7933e9a92f7584f1ee5e0c75e",
+    "status": "Blocked before remaining revive/split/promotion cases; no new death/retry",
+    "evidence": "Both actual64/ON and bound door/console; host acknowledges gen1/channel2 revision1 target1; ordinary passage blocked by closed shutter. Restore sent after constructor, no overwrite. Same target fields opened door in prior21 after live interaction.",
+    "state_review": "shared-runtime/native-diagnostics/pair24-earned-shutter/state-ordering-review.json",
+    "state_review_sha256": "aef181406e624dadf3470ce3d05d81b277990976e60a686a66bef93ca3238cfe",
+    "work": "Earth owns restore diagnosis; TTK bounded native setter/creation research; shared audit reviews; no source correction yet",
+    "teardown": "Both owned emulators/controllers/helpers and server stopped; healthscale restored exact original pools; both accounts free"
+  },
+  "door_device_research": {
+    "owner": "population_story_ttk_special",
+    "receipt": "ttk-special-story/private24-door-consumer/receipt.json",
+    "receipt_sha256": "c24e830f23b6622df7da07d1393ac49573f723c987dfde4b1e377480ccd7adf3",
+    "facts": "Exact80cb8925\u219280ccb1dc\u219280aad787 group dg_cosmo_dome_a_door01/runtime808028ef. Constructor current/target0; non-immediate target should interpolate over3s; source has separate authority/group/binding gates. Actual applied component state not measured in stoppedpair24.",
+    "next": "Earth minimal guarded read-only device reader; TTK review. Single vzMF same private24 earned31, direct165/noTower/formation, <=90s after64, read and ordinary passage only. Native held until probe/release.",
+    "bounded_closure": {
+      "path": "ttk-special-story/solo24-physical-door-group/receipt.json",
+      "sha256": "a222ebf1443dc5b48ff64714dc52926ee660a79a1e0060b1bbf8d8be7a9d9bd2",
+      "finding": "Physical shutter separate from measured controller; forwarded group setter requires physical entity authority. No supported-path failure demonstrated; no code change."
+    }
+  },
+  "solo_door_private24_plan": {
+    "path": ".d1/darkness-implementation-20261017/solo-door-private24/plan.json",
+    "sha256": "c654234b934ff5616b178da50870975c6242c81399ece798f36ec05d71718710",
+    "status": "Executed/frozen negative; source/binding/route/probes/passage/teardown documented in result receipt.",
+    "owner": "population_final_review",
+    "account": "vzMF423109",
+    "other_account": "7KC free and stopped",
+    "tool": "tools/rpcs3_dark_within_door_probe.py",
+    "tool_sha256": "85eddac66e91dbb182b2fddfdf81fa53766d8b4f6740628ea367eb5cd1aa274a",
+    "reader_review": "ttk-special-story/private24-door-consumer/reader-review.json",
+    "reader_review_sha256": "932d72c8fa0f3e77691776d92b25e663c3fa7984a396aa8383763085879a9ba2"
+  },
+  "integration_candidate24tools": {
+    "parent": "candidate24b",
+    "files": 3070,
+    "manifest_sha256": "8eff9394a08023df2503d4b31dbe5c7194d59ab8d52b9facd81f836c4860ae95",
+    "archive_sha256": "1d0c6b41736d2c256fc3aafa8d51038b5f358b56feeb277217e9ad23d0693ae3",
+    "delta": [
+      "tools/README.md",
+      "tools/input_examples/paired_orbit_reveals_open_director_headless.d1script",
+      "tools/input_examples/paired_solar_dark_within_hover_headless.d1script",
+      "tools/input_examples/paired_tower_game_peer_join_hover_headless.d1script",
+      "tools/input_examples/routes/dark_within_darkness_party.md",
+      "tools/rpcs3_dark_within_door_probe.py",
+      "tools/tests/test_dark_within_door_probe.py"
+    ],
+    "production_identical_to": "candidate24",
+    "checks": "Existing parser dryruns3 scripts; reader4 methods/16negativeguards +help/AST/diff+independentreview PASS. No unchanged Go suite rerun.",
+    "manifest": "integration/candidate24-tools-manifest.json"
+  },
+  "solo_door_private24_result": {
+    "owner": "population_final_review",
+    "status": "Closed shutter reproduced solo; native stopped and account released",
+    "pre_hop_movement_m": 0.7023,
+    "route_seconds": 55.663,
+    "device_current_target": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "channel2_revision": 1,
+    "channel2_immediate": 0,
+    "group_present": true,
+    "wrapper_ready": false,
+    "interpretation": "Target application/interpolation no longer missing witness; raw wrapper false not yet established abnormal. Native group/animation/collision semantics under investigation.",
+    "receipt": "shared-party/native-solo-candidate24-earned-door/receipt.json",
+    "receipt_sha256": "8645ae9ed69009ba3dd386395bec04ca004c574710d0a186572f263c0aa296b0",
+    "first_capture_after_current64_seconds": 30.411,
+    "between_captures_seconds": 22.396,
+    "freeze_after_current64_seconds": 75.973,
+    "timing_limit": "Second capture later than planned four seconds; both current values already equal target. No interpolation-progress claim.",
+    "production_scope_limit": "Private cold saved-ID recreation is not a supported normal production launch. Its failure alone does not justify broad persistent world/group reconstruction; actual fresh participant joining live canonical runtime must be checked separately."
+  },
+  "pair24_fresh_plan": {
+    "status": "Completed useful checks; first real promotion failure frozen. No new native activation until diagnosis/fix.",
+    "owner": "population_final_review",
+    "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+    "launch": "Ordinary fresh production165; no private binder; actual Ghost interaction",
+    "remaining": [
+      "survivor revive",
+      "split-map ordinary recovery/regroup",
+      "leader departure/promoted nonzero-slot next-life reset"
+    ],
+    "already_accepted": "Shared wipe, both new-life rearm/movement, reset Ghost and passage in pair21; do not repeat solely for itself.",
+    "path": ".d1/darkness-implementation-20261017/pair-production24-remaining/plan.json",
+    "sha256": "96d9da5a38ed306849a0741757643882e29775fc428326ee2e6180d7e58cefea"
+  },
+  "integration_candidate24b_full_go": {
+    "path": "integration/candidate24b-full-go-tests.json",
+    "exit_code": 0,
+    "seconds": 214.828,
+    "log_sha256": "4dd951a7699b1331aa2717590bfd3bca10a657598c6a6cb04fc4b5e54f3db97b"
+  },
+  "pair24_fresh_outcomes": {
+    "normal_launch": "Fresh dark-within-dfcc7cef922312b71a8c536b39838815; both actual56\u219264; actualGhost/earnedfacts and visiblyraisedshutter",
+    "first_revive": "Actual guestThrall death; host100scale alive; no sharedretry. Reviveprompt+heldinput but knocked outofrange; no reviveclaim. Later guest C0e11588 inactivity@1792293756.966 invalidatedorb before revisedattempt.",
+    "rejoin": "OrbitGame selfonly/Friends empty; previoussummary noJoinrow. No syntheticadmission used.",
+    "next": "Restore sameowner65/85, ordinaryhostOrbit, sequentialTowerregroup withsamehealthy clients/server, fresh165. Prepare knownpositions+chargedactualsuper beforedeath; immediatecombatclear+revive, meaningfulinputboth, noanalysis intervalwhiledead.",
+    "pending": [
+      "fix promoted-member death/recovery and targeted native retry"
+    ],
+    "revive_success": "Both native revived notification; target ownF12deadseq5\u2192aliveseq6;1.0055m ordinarymovement/freshtraffic; survivorcontinuousalive, no sharedretry; assiststopped/65/85restored. Remote prefix0bc8ded1\u2026c71b/DB96eb6703\u202648d4.",
+    "split_success": "Actual host64/map8 restrictedtrue vs guest48/map6 false; realhostThrall death withguestalive\u2192actualmanualRespawn/playablelife+1.1896m ordinarymovement. Guestforwardregroup64 and earneddooropen. All-dead incompatible fallback not reached/nativeOFFedge notcaptured; stays offline-only.",
+    "promotion_failure": "Actual hostChangeCharacter/Titanselect; guestsole native roster+departed notice, then actualnewThrall/Meleedeath. No countdown/reset; nativeON/timeridle; DBrev27 solo=false/teamWipe=false/checkpointWipe=false.",
+    "frozen_promotion": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/production24-remaining/promotion-first-death",
+    "offline_only": "All-dead split-map fallback; no more contrived live overlap attempts.",
+    "receipt": {
+      "path": "shared-party/native-production24-remaining/receipt.json",
+      "sha256": "ba2aee5044859599c9f444f5cf88552ff9efad4c36d89697141d15a0a03d7c4a",
+      "manifest_sha256": "5c8e7cd60f5af18769b7d2fee97f1c9b5b67c2209f5506c766c0fd02d8c0352c"
+    }
+  },
+  "promotion_diagnosis": {
+    "owner": "checkpoint_native_review",
+    "independent": "population_story_earth_moon",
+    "actual_join": "S0b27863 guest slot1 connected2/recipient2/reserved3 gen2/rev89; actual guestC0d27873 matchinggen2/rev89 targetsdepartedhost19; later S0brev92/94/97 retainreserved3. Foreignreservationveto preventsadmittedCheckpointSolo. Broader cause under review.",
+    "status": "Corrected source applied. Separate membershipSerialFloor preserves semantic revision receipts; C0d exact-core successfulwrite bound; exact retired account exemption only after released reservation+written own masks. Original firstdesign broad failure preserved."
+  },
+  "integration_candidate25": {
+    "parent": "candidate24tools",
+    "files": 3072,
+    "manifest_sha256": "946eff89d6f464f40b81f8bb1e1ed65ccca8ef3156bdd400032cba6466ac6953",
+    "archive_sha256": "402b9e5b318539bdf336cfde87d48428ce708678f6d6c7a25a96e6ce77c87cc0",
+    "overlay": "shared-runtime/native-diagnostics/promotion24/implementation-manifest2.json",
+    "overlay_sha256": "d9af88f7c7d13608258fec8503e7c78691024c3932d69741a37982b469023937",
+    "review": "earth-moon-story/production24-promotion-independent/source-review-v2.json",
+    "review_sha256": "c586a31a4ea569eb1669e75ddbd8b9e8133315a717bf37bf2d5a88f640598531",
+    "status": "Full Go220.263/staticcheck49.869/build13.130/format1733 PASS",
+    "server_sha256": "d14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4"
+  },
+  "integration_candidate25b": {
+    "candidate": "candidate25b",
+    "parent": "candidate25",
+    "manifest_sha256": "a933cae94860f3d40dab69b0366d39423e77bbfd63ad0b0dc23a2ee43e6f4838",
+    "archive_sha256": "f4eb6650557845b21a25f730b0e1ee68bfc6440d0c9379244e4ad16d7b2c6e7c",
+    "delta": "Only mission_group_test.go waits real membership wholewrite for release input; production identical to25. Full Go25 passed; repaired method normal/race joins separately.",
+    "checks": {
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 50.867,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "format": {
+        "check": "format",
+        "files": 1733,
+        "unformatted": [],
+        "exit_code": 0
+      }
+    },
+    "server_sha256": "d14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4",
+    "status": "Full25GoPASS +25btest-onlynormal/racePASS; static/formatPASS; productionunchanged. Native promotion-only released."
+  },
+  "promotion25_result": {
+    "status": "Independent native review CLOSED PASS",
+    "native": "RealhostChangeCharacter withmainstillrunning; guestC0dgen2/rev93\u2192S0b2/2/2rev94, retainedslot1; realThrall death\u2192countdown/OFF1792300895.542\u2192ON0899.588; ownfreshF12epoch1/map8ReadyStarted/live Current64;1.162766m nativeplayer/physics movement under ordinaryinput+continuedBAPkeepalives",
+    "database": "One realdeath solo=true/checkpointWipe=true; exactlyone strike.checkpoint.retry",
+    "assists": "None",
+    "frozen_remote": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/production25-promotion/first-recovery",
+    "prefix_sha256": "ac9222552bb4340e063aabfe4ac2c8dbcf7d43bf1b3cead9899d2af1deb33e16",
+    "database_sha256": "c5deb1c5776e758978461cc66da3820404b5176aee6b9ba902cefd174af01fb6",
+    "receipt": "shared-party/native-production25-promotion/receipt.json",
+    "receipt_sha256": "761cdc06c6ae0e9f0118f6d45ed13e836b3834c4f01ce2d299ed833e84399432",
+    "manifest_sha256": "f4f683d0bced20c0cc4423eb7e20395f66f5ca17e3a8a718032179561932a60d",
+    "typed_join": "848primary C06 packets/1919records/zeroerrors; own death5919@1792300891.0417; Current64State5_5963; freshownF12idx6epoch1map8ReadyStartedlive5973@0896.3663; actualExtra0_5987@0899.0840",
+    "causal_limit": "Main naturally sole5578@1792300849.1844,41.857s beforedeath. Native verifies corrected release/promoted reset; stale-roster-at-death exception remains independently captured-input/offline-backed, not isolated live. Host departure screenshot is transition, not settledmenu proof.",
+    "database_revision": 25,
+    "control_qualification": "Controlwindow traffic was C0f keepalive, not newC06/F12; actual nativeplayer+physics displacement under ordinaryinput proves controller response. Fresh own-player/readiness proof occurred earlier in completed reset; no extra gameplay-traffic claim.",
+    "independent_review": {
+      "path": "shared-runtime/native-diagnostics/promotion25-native-review/receipt.json",
+      "sha256": "a0d33d34da2141aec4f2e06ec8482aa1e54700b1f9a1b7591f546209e4db381e"
+    }
+  },
+  "final_source_audit": {
+    "files": 3072,
+    "mismatches": [],
+    "base": "candidate25b",
+    "git_diff_check": "PASS",
+    "changes_after_checks": "Current notes/progress only"
+  },
+  "completion": {
+    "source": "candidate25b,3072 matching source/tool files; production25 binaryd14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4",
+    "offline": "Full Go25PASS220.263;testonly25bnormal/racePASS;affected46methods99rowsnormal+composedracePASS;staticcheck25b50.867/format1733/buildPASS",
+    "native_accepted": [
+      "Solo DarkWithin reset/control/Ghost",
+      "UndyingMind reset/control with earnedlowerstate",
+      "CaydeStash boundedreset/rearm",
+      "Queen24 death/reset/rearm/control",
+      "DarkWithin21 sharedwipe/reset/rearm/Ghost/passage",
+      "Normal24 actualrevive/control",
+      "Normal24 participant-local64/48ON/OFF,realinsideordinaryrespawn/control,forwardregroup",
+      "Normal25 actualleaderdeparture/release/retainedslot1death/reset/rearm/control"
+    ],
+    "limits": [
+      "No universal allalias/fullmission replay claim; exactretailtriggerplanes unresolved in documented encounters.",
+      "All-dead incompatible-map fallback and precommitcountdowncancellation remain offline-tested, notnativeaccepted.",
+      "Stale-main-report-at-death exception supported by actual24order/regression;25mainnaturallysolebeforedeath.",
+      "Coldprivate saved-ID shutter reconstruction unsupportedproductionpath; actualfresh-manager physicalparity unproved; no guessedworkaround."
+    ],
+    "processes": "Allownednativeclients/server/helpersstopped,bothaccounts free",
+    "git": "Changes remain uncommitted; no push/deploy requested."
+  }
+}

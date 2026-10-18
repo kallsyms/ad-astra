@@ -1,0 +1,91 @@
+{
+  "status": "offline replay and compatibility proof PASS; native continuation not booted",
+  "original_source": {
+    "database": "a7950x:~/d1-strikes-20261008/server-queens-ransom3-earned-lift-story/posture-trap-earned-514-20261014/snapshot.sqlite",
+    "database_sha256": "88b7546f4be396fe6706a72a28c2e88fc100b3fa71803714ed4c1a25cea47c2b",
+    "snapshot": "captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/earned514-game-snapshot.json",
+    "snapshot_raw_sha256": "e1ef6f1e1e65bc6fe4beedc3362cb63d1d5c2dc688923be863c74bba20d841dc",
+    "instance_id": "queens-ransom-d2aa56841f7af8e171d21b2947e1c09e",
+    "revision": 514,
+    "source_read_only": true
+  },
+  "replay_source_versions": {
+    "events1_through473": "d5cc7e88a0db0e55e2a7d811ad218abbb955be9f16d54bfed3cd1e18dc9c4042",
+    "revision474": "Actual historical script.reloaded through ordinary Instance.Reload; no event ID invented.",
+    "events475_through514": "3cbafe8f42f978e95f9ea1ef1a999b6b5f00690ed695dbc03c972e258054dda2",
+    "source_build": "a3950x:~/d1-queens-ransom215-earned-lift-continuation-20261014-venus-final1/source",
+    "source_manifest_sha256": "cf39240706123c0f2413c6dd05a481e0f64ba30302fcca054c4ecc110fe0b715",
+    "recovery": "Post-Hydra components/wrappers each match the original manifest. The pre-Hydra single squad-name substitution reproduces the independently pinned original combined script hash exactly."
+  },
+  "checks": {
+    "all514_original_revisions_events_and_delivery_ids": true,
+    "whole_snapshot_semantic_equality_at514": true,
+    "equal_includes": "owner/activity/selection, source/definition hashes, revision, every state field, complete retained seen map and empty outbox",
+    "current_compatible_reload_revision515_changes_only": [
+      "script_hash",
+      "revision"
+    ],
+    "one_ordinary_observation_restart_revision516": true,
+    "fresh_scene_ready_revision517_plus2_actual_projected_deliveries_final519": true,
+    "original_gameplay_statistics": {
+      "deaths": 0,
+      "kills": 4,
+      "precision": 1,
+      "primary": 3
+    },
+    "earned_five_lower_groups": {
+      "sq_fallen_btm01": true,
+      "sq_fallen_entrance": true,
+      "sq_major_vandal_blade": true,
+      "sq_vex_btm01": true,
+      "sq_vex_btm03": true
+    },
+    "earned_lift_activated": true,
+    "ascended_chasm_upper_boss_servitors_capture_completed_all_false": true,
+    "current_Juncture_ascent_restriction_off": true,
+    "death_reward_completion_or_earned_trigger_fabricated": false
+  },
+  "initial_control_failure": {
+    "scope": "All514 historical events under only current policy instead of their original source versions",
+    "result": "FAIL as expected for whole historical snapshot equality: obsolete unfinished sq_cloud observation is omitted; all actual gates/clears/lift/stats match.",
+    "resolution": "Replay exact pinned historical versions and ordinary reload at474; current compatible reload preserves the obsolete row unchanged. Do not delete history or reinterpret the Cloud as an earned Hydra death."
+  },
+  "execution": {
+    "base": "epyc2:~/d1-darkness-story-venus-20261017/integrated1-checktree",
+    "compiled_scope": "Frozen shared candidate1 + exact handed-off lane leaves + test-only Wolves epoch correction + this ignored evidence harness. Not a serving binary.",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run ^TestPrepareQueensRansomEarned514DarknessPrefix$ -count=1 -v",
+    "result": "PASS BAP0.785s; complete Snapshot equality enforced; no skip",
+    "raw_log": "epyc2:~/d1-darkness-story-venus-20261017/queen-earned514-replay.log"
+  },
+  "durable_reproduction": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/earned514-replay-inputs.json.gz",
+      "sha256": "67e0a1a545a5ba723f94016ab8d36a332fbc423aa775392a96aac779543a5542",
+      "bytes": 16879
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/earned514-replay-harness.go.txt",
+      "sha256": "7007dd628ca5604b970a3a7625ef9fab9152e4257d1debb16ce672444c6f9d35",
+      "bytes": 8262
+    }
+  ],
+  "bundle_scope": "Only exact game snapshot/events and two historical project-authored combined JS sources; no account/auth/session database tables, game binaries, client native state or credentials.",
+  "outputs": [
+    {
+      "path": ".d1/darkness-implementation-20261017/queen-earned-source/earned514-replayed-historical.json",
+      "sha256": "4ed88c8d247ef217b56a0be06d3680c613986902a28b9d93d46cf138072d8bc6",
+      "bytes": 15901
+    },
+    {
+      "path": ".d1/darkness-implementation-20261017/queen-earned-source/earned514-current-binder.json",
+      "sha256": "659fc0722d7ed934d1567dcf956da6efa1a43bac31dcf4b272088074aebf9653",
+      "bytes": 15901
+    },
+    {
+      "path": ".d1/darkness-implementation-20261017/queen-earned-source/earned514-offline-restarted-ready.json",
+      "sha256": "e57aa7d496bf3f1e970c4f764eb556238ff6821e037fba7634689c7bacb74818",
+      "bytes": 16007
+    }
+  ],
+  "native_limit": "Original earned gameplay facts qualify the optional bounded lift continuation. A separate new disposable instance/admission on released candidate2 still requires its own constructor/serving tests and reviewed derived harness. Do not reuse this offline original instance identity to claim a native restart or new progress. Cold Citadel normal candidate2 trial has priority."
+}

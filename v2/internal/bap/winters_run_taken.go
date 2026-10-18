@@ -23,14 +23,17 @@ func wintersRunTakenDefinition(node int16, level uint8) activityDefinition {
 	spec := wintersRunTakenSpec()
 	return activityDefinition{
 		Kind: "winters-run-taken", Catalog: "winters-run-taken", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		RespawnRestriction: wintersRunRespawnRestrictionPolicy(true),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "venus_portal_2_redux", BubbleCount: 29,
 			DisabledBubbles: []int{14, 19}, InitialInsertion: 20 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0x9086f7ae, WorldChecksum: 0xe24950ec, InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"dock":  {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense"}},
-			"arena": {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_taken", "arena_reinforcements", "summon", "nixis"}},
+			"winters_lair": {Scene: checkpointScenePolicy{Index: 184, Registry: wintersTakenLair, EntryPhaseIndex: 0}, Phases: []string{"approach"}},
+			"ash_coves":    {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"travel"}},
+			"dock":         {Scene: checkpointScenePolicy{Index: 6 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"dock_clear", "terminal", "defense", "travel"}},
+			"arena":        {Scene: checkpointScenePolicy{Index: 22 * 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"arena_clear", "arena_taken", "arena_reinforcements", "summon", "nixis"}},
 		}, 4*time.Second, wintersRunTakenLifetime),
 	}
 }
@@ -149,7 +152,7 @@ func wintersRunTakenTerminal(enabled bool) storySensorCommand {
 func wintersRunTakenEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	switch command.Type {
 	case "objective.activate":
-		return wintersRunTakenObjective(command.Objective)
+		return wintersRunTakenObjectiveState(command.Objective, state)
 	case "encounter.activate":
 		return wintersRunTakenPopulation(command.Objective, state)
 	default:
@@ -158,6 +161,10 @@ func wintersRunTakenEffects(command game.Command, state map[string]any) ([]story
 }
 
 func wintersRunTakenObjective(id string) ([]storySensorCommand, error) {
+	return wintersRunTakenObjectiveState(id, nil)
+}
+
+func wintersRunTakenObjectiveState(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	type presentation struct {
 		id, name string
 		phase    int32
@@ -186,7 +193,11 @@ func wintersRunTakenObjective(id string) ([]storySensorCommand, error) {
 		if objective.id == id {
 			found = true
 			state.Phase, state.Waypoints = 3, objectiveWaypoints(objective.waypoint)
-			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, wintersRunTakenLifetime(objective.phase)))
+			life := wintersRunTakenLifetime(objective.phase)
+			if id == "approach" && snapshot["scene"] == "winters_lair" {
+				life.MapBubble = 23
+			}
+			commands = append(commands, primarySensorCommand(storyCommonRegistry, "lifetime", 16, life))
 		}
 		commands = append(commands, primarySensorCommand(wintersTakenMission, objective.name, 32, state))
 	}

@@ -1,0 +1,29 @@
+{
+  "candidate": "candidate14c",
+  "parent": "candidate14b",
+  "files": 3046,
+  "archive_sha256": "512dcb96e90bb067ccea0fb0b801391963008d832d2f5b1272579bb7b4d7dc05",
+  "manifest_sha256": "dd4fdc8439cce25567bbc476214401f339e8f67bd3672083c4494dbf276f85d4",
+  "production_binary_sha256": "69b4c87ccc7304b3d3d5340e491bf198e8c4358f7f3bd66bfb33a25b318c5e5f",
+  "production_unchanged_from": "candidate14b",
+  "test_repair_manifest": "earth-moon-story/party-simulator-ownership-14b-test-repair-manifest.json",
+  "full_bap_validation": "earth-moon-story/party-simulator-ownership-14b-repair-validation.json",
+  "full_bap_validation_sha256": "64fe751973d5037e0b5b1671696113dfcf8e4dfa97442a4d21354792ee9ead2d",
+  "full_bap": "PASS1807 top-level/6799 rows,153.528s,zero skips/failures",
+  "affected_race": "PASS11 top-level/23 rows,37.270s",
+  "staticcheck": {
+    "check": "staticcheck v0.8.1 BAP test-only successor",
+    "exit_code": 0,
+    "seconds": 46.375,
+    "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9",
+    "tree": "/home/nickgregory/d1-darkness-earth-moon-20261017/party-ownership-c14b-followup-checktree"
+  },
+  "other_packages": "All passed candidate14b; exact complete source comparison proves only three BAP test files changed. No unchanged-code rerun.",
+  "whole_tree_proof": "earth-moon-story/party-ownership-validation/14b-tested-tree-diff-after.json",
+  "native_release": true,
+  "native_scope": "two-player shared checkpoint reset, revive/split fallback/promotion; no Queen multi-claim fix included",
+  "independent_final_review": {
+    "path": "ttk-special-story/pair12-independent-review/final-review.json",
+    "sha256": "885b303c16ffa83f03af33b0bb2ccc946e409e07bd0539a3a0a4bb3ba45ec5f9"
+  }
+}

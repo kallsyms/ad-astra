@@ -1,0 +1,102 @@
+{
+  "proper_standalone": "/home/nickgregory/d1-darkness-ttk-special-20261017/native-candidate6/after-eligibility-standalone.sqlite",
+  "sha256": "c54e311ac415333982c7e8b1fc7661f41c1c7371f67b570f9691af93a5869261",
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_keys": [],
+  "tables": 59,
+  "revision": 461,
+  "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "state": {
+    "actors": {},
+    "bossDead": false,
+    "bridgePowered": true,
+    "carryRecoveryRequests": {},
+    "carryRevisions": {},
+    "completed": false,
+    "elevatorCleared": true,
+    "interrupted": false,
+    "liftArrived": true,
+    "liftMode": "arrived",
+    "liftRevision": 2,
+    "liftSequences": {
+      "a:bottom": 1,
+      "a:top": 1,
+      "b:bottom": 1,
+      "b:top": 1,
+      "c:bottom": 1,
+      "c:top": 1
+    },
+    "objects": {},
+    "observationEpoch": 6,
+    "phase": "climb",
+    "scanRevision": 2,
+    "scanSequence": 122,
+    "scene": "spire",
+    "sceneEpoch": 8,
+    "selectedLift": "b",
+    "squads": {
+      "optional:taken_mid_squad01": {
+        "authorityGeneration": 1,
+        "cleared": false,
+        "generation": 1,
+        "sequence": 169
+      }
+    },
+    "stats": {
+      "deaths": 5,
+      "kills": 7,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "progression_json_sha256": "16f73bfa05d3735552d516cfc84726871f2a32b3545a3296d9bdaba8f9ac1429",
+  "raw_native_history_sha256": "23149b28751791224a8e25a5f4310ccd2e0b9f333deed579be35e611db036ce8",
+  "explicit_override": {
+    "876": 7,
+    "877": 7
+  },
+  "preserved_triplet": {
+    "server.sqlite-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "server.sqlite-shm": {
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+    },
+    "server.sqlite": {
+      "bytes": 48336896,
+      "sha256": "08f35a39b3734ce6725ab9f65cf701e18db56058f600d17114132eb6f6935194"
+    }
+  },
+  "preimage_limit": "pre-eligibility.sqlite is main-file-only before SQLite opened its retained WAL, not observed complete59-table preimage; do not use for all59 equality",
+  "executed_sql": "update characters set progression_json=? where id=?",
+  "parameters_description": "new=json.dumps(current profile with only unlock_flags[876]=7 and unlock_flags[877]=7, separators=(comma,colon)); id=generated-destination:titan-light8; updated_at/native_history/otherJSONkeys unchanged; onecommit",
+  "source_node": {
+    "tag": "80a60d9f",
+    "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+    "verified_parser": "tools/generate_director_unlock_slot_catalog.py parse_node_requirements; pinned338-node hash and bounds",
+    "requirements": [
+      [
+        "12e7bbcc",
+        "0ecc",
+        876,
+        "b5704606"
+      ],
+      [
+        "8b3c8d8a",
+        "0ecd",
+        877,
+        "b5704607"
+      ]
+    ]
+  },
+  "source_mapping_sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+  "encoding": "progression_json.unlock_flags compatibility7 projects native3 (true) by raw>>1; raw native_history array/base64 unchanged",
+  "independent_review": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/cayde-candidate6-eligibility-review.json",
+  "limit": "Eligibility is a disposable prerequisite fixture, not earned story proof or recovered map-visibility producer. Full prechange59-table image absent; exact SQL/invariant checks and unchanged known earned proofs accepted with explicit gap. Earlier main-only copy is not a valid all-table preimage."
+}

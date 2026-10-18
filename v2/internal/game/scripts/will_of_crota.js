@@ -41,6 +41,7 @@
         ctx.state.phase = "loading";
         ctx.state.bossReinforcements = 0;
         ctx.state.terrestrialComplete = false;
+        ctx.state.hillsideThrallsStarted = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase === "loading") objective("reach_terrestrial", "track");
@@ -91,6 +92,16 @@
             ctx.state.hillsideStarted = true;
             ctx.emit("encounter.activate", {id:"pursuit_hillside"});
         }
+        // The authored final-hillside volume is beyond the Ogre/Knights and
+        // before the final chamber. Six fixed Cursed Thralls are optional and
+        // once per attempt, matching the other pursuit cohorts. Reconnect and
+        // true scene re-entry do not issue another allocation. Self-explosion
+        // is native behavior, not a server-inferred personal kill or clear.
+        if (ctx.state.scene === "jovian" && event.name === "final_hillside" &&
+            ctx.state.hillsideStarted && !ctx.state.hillsideThrallsStarted) {
+            ctx.state.hillsideThrallsStarted = true;
+            ctx.emit("encounter.activate", {id:"pursuit_thralls"});
+        }
         // Pursuit can be traversed without exterminating every add. The final
         // chamber's own trigger, after the Ghost door, starts the final actor.
         if (event.name === "final_chamber") {
@@ -122,13 +133,24 @@
     ctx.on("combat.report", function(event) {
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo && !ctx.state.completed) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch) ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
+            ctx.state.interrupted = false;
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         AuthoredStrikeCommon.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (event.scene === "terrestrial") {
@@ -139,7 +161,9 @@
             }
         } else if (event.scene === "jovian") {
             ctx.state.hillsideStarted = false;
+            ctx.state.hillsideThrallsStarted = false;
             ctx.state.bossReinforcements = 0;
+            ctx.emit("objective.complete", {id:"pursuit_thralls"});
             objective("jovian_door", "jovian");
         }
     });

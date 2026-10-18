@@ -62,6 +62,10 @@ func dreadPatrolDefinition() activityDefinition {
 				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
 			}),
 		},
+		// The normal tutorial has ordinary race and hunt deaths in original
+		// B2OVGD81NqI at522s and~799s; its final Champion retains a plain HUD.
+		// Race/scout reconstruction remains a separate failure capability.
+		RespawnRestriction: unrestrictedRespawnPolicy(),
 		Checkpoints: spec.checkpointPolicy(dreadPatrolSelection, map[string]checkpointEncounter{
 			"hull": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
 				Phases: []string{"plant0", "scout"}},
@@ -125,6 +129,14 @@ func dreadPatrolSpec() authoredStrikeSpec {
 		scene := authoredStrikeScene{ID: id, Index: bubble * 8, Bindings: []authoredStrikeBinding{
 			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
+		if bubble == 1 {
+			for _, encounter := range dreadPatrolScoutEncounters {
+				for _, group := range encounter.Groups {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{
+						ID: "scout:" + group.Name, Registry: encounter.Registry, Name: group.Name, Family: 1})
+				}
+			}
+		}
 		for _, beacon := range dreadPatrolBeacons {
 			if beacon.MapBubble == bubble {
 				// Source8127cce0 uses mode0 and no external filter/token.

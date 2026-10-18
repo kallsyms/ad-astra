@@ -31,15 +31,17 @@ func shadowThiefDefinitionFor(node int16, level uint8) activityDefinition {
 	spec := shadowThiefSpec()
 	return activityDefinition{
 		Kind: "shadow-thief", Catalog: "shadow-thief", Destination: "moon", WorldCatalog: "moon_world",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: shadowThiefRespawnRestrictionPolicy(),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{BubbleCount: 15, DisabledBubbles: []int{0, 4},
 			InitialInsertion: 24, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0xf24238fa, WorldChecksum: 0x4776b394,
 			InitialVariables: missionObjectiveVariables()},
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
-			"warrens": {Scene: checkpointScenePolicy{Index: 64, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"warrens", "warrens-taniks", "board"}},
-			"ketch":   {Scene: checkpointScenePolicy{Index: 56, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"eye", "walker", "chase", "final"}},
+			"launch-tubes": {Scene: checkpointScenePolicy{Index: 24, Registry: strikeCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"approach"}},
+			"warrens":      {Scene: checkpointScenePolicy{Index: 64, Registry: strikeCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"warrens", "warrens-taniks", "board"}},
+			"ketch":        {Scene: checkpointScenePolicy{Index: 56, Registry: strikeCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"eye", "walker", "chase", "final"}},
 		}, 4*time.Second, shadowThiefLifetime),
 	}
 }
@@ -206,6 +208,14 @@ func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storyS
 		if err != nil {
 			return nil, err
 		}
+		for i := range commands {
+			if commands[i].Name != "sq_front_right_captain" || snapshot["walkerSupportCleared"] != true {
+				continue
+			}
+			state := commands[i].State.(SquadSensorState)
+			state.DesiredMemberCounts = resourcePointer(make([]int16, len(*state.DesiredMemberCounts)))
+			commands[i].State = state
+		}
 		for _, actor := range shadowFixedActors {
 			if actor.Encounter != name {
 				continue
@@ -252,6 +262,11 @@ func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storyS
 					return nil, err
 				}
 				commands = append(commands, shadowThiefContinuity(actor, false)...)
+				if name == "walker-cleared" {
+					// Cancel future support allocation after the actual Walker
+					// terminal. Retain any surviving Captain's current lifetime.
+					commands = append(commands, shadowThiefWalkerSupportRetirement())
+				}
 				if name == "chase-retreat" {
 					// The earned retreat opens the approach door. The distinct
 					// boss-room trigger still owns the final actor's summon.
@@ -262,11 +277,17 @@ func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storyS
 		}
 	}
 	if name == "finished" {
-		// Native guides describe surviving adds after Taniks dies. Retire only
-		// the terminal actor and its one-time continuity attachment.
+		// Retire the terminal actor/continuity and cancel outstanding Walker
+		// support demand. Surviving adds keep their current native lifetime.
 		actor := shadowFixedActors[len(shadowFixedActors)-1]
 		commands, err := shadowThiefFixed(actor, false, false)
-		return append(commands, shadowThiefContinuity(actor, false)...), err
+		commands = append(commands, shadowThiefContinuity(actor, false)...)
+		return append(commands, shadowThiefWalkerSupportRetirement()), err
 	}
 	return nil, fmt.Errorf("unsupported Shadow Thief encounter %q", name)
+}
+
+func shadowThiefWalkerSupportRetirement() storySensorCommand {
+	return primarySensorCommand(shadowKetch, "sq_front_right_captain", 1,
+		SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{0})})
 }

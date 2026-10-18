@@ -15,6 +15,7 @@
         hold:["_sq_front_room_floor_fodder", "_sq_final_room_terminal_core"],
         contain:["_sq_hive_portal_thrall_bot", "_sq_hive_portal_thrall_mid", "_sq_hive_portal_thrall_top"]
     };
+    var echoAdds = ["_sq_hive_boss_fodder_taken_thrall_1", "_sq_hive_boss_fodder_taken_thrall_2"];
     function clear(stage) {
         return quotas[stage].every(function(name) { return ctx.state.cleared[stage + ":" + name] === true; });
     }
@@ -35,7 +36,10 @@
                 objective(phase);
                 armScans();
                 if (phase === "contain") effect("contain");
-                if (phase === "echo" && !ctx.state.echoDead) effect("echo");
+                if (phase === "echo" && !ctx.state.echoDead) {
+                    effect("echo");
+                    effect("echo-adds");
+                }
             }
         }
     }
@@ -45,6 +49,7 @@
         ctx.state.echoDead = true;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        effect("echo-finished");
         ctx.emit("activity.complete", {id:"enemy-of-my-enemy"});
         ctx.emit("strike.quest.credit", {id:"enemy-of-my-enemy.complete"});
     }
@@ -52,6 +57,7 @@
         common.initialize(ctx.state);
         ctx.state.phase = "loading";
         ctx.state.cleared = {};
+        ctx.state.clearedOptional = {};
         ctx.state.hullCleared = false;
         ctx.state.holdCleared = false;
         ctx.state.terminalScanned = false;
@@ -74,6 +80,16 @@
         resume();
     });
     ctx.on("strike.squad", function(event) {
+        if (ctx.state.phase === "echo" && ctx.state.scene === "mausoleum" &&
+            ctx.state.containmentCleared && typeof event.name === "string" &&
+            echoAdds.indexOf(event.name.replace(/^optional:/, "")) >= 0 &&
+            event.name.indexOf("optional:") === 0) {
+            if (common.observeSquad(ctx, event)) {
+                var optional = ctx.state.clearedOptional || (ctx.state.clearedOptional = {});
+                optional[event.name] = true;
+            }
+            return;
+        }
         var stage = ctx.state.phase === "weaken" ? "hull" : ctx.state.phase;
         if (!quotas[stage] || ctx.state.scene !== (stage === "contain" ? "mausoleum" : stage) ||
             quotas[stage].indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
@@ -94,6 +110,7 @@
             ctx.state.phase = "echo";
             objective("echo");
             effect("echo");
+            effect("echo-adds");
         }
     });
     ctx.on("strike.trigger", function(event) {
@@ -163,7 +180,8 @@
         ctx.state.scanSequences = {};
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         resume();
     });
@@ -171,12 +189,21 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && ["weaken", "hold", "contain", "echo"].indexOf(ctx.state.phase) >= 0)
-            ctx.state.interrupted = true;
+        // Preserve unstamped historical journal behavior in the original
+        // four phases. Newly recovered travel/scanning intervals require the
+        // actual current restriction/checkpoint classifier's explicit proof.
+        var original = ["weaken", "hold", "contain", "echo"].indexOf(ctx.state.phase) >= 0;
+        var added = ["enter-hold", "terminal", "wall", "rupture", "first-statue", "other-statues", "approach"].indexOf(ctx.state.phase) >= 0;
+        if (common.isCheckpointWipe(event) && (original || (added && event.checkpointWipe === true)))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         resume();
     });

@@ -1,13 +1,26 @@
 # Selected-Account Activity Message Kinds
 
-The selected-account inner kind byte used in BAP `0x08/0x09` activity traffic
-matches an activity/session message-name table in the 1.24 client. Treat the
-byte at selected-account request payload offset `+9` as an enum index into this
-table unless later RE disproves it.
+The selected-account inner kind used in BAP `0x08/0x09` activity traffic
+matches an activity/session message-name table in the 1.24 client. It is a
+big-endian `u32` at request payload offset `+9`; the observed small values have
+three zero high bytes.
 
 This is distinct from outer BAP packet IDs. For example, selected-account kind
 `0x06` is not the outer activity BAP `0x06/0x07` service-select pair, and it is
 not Demonware/bdDTLS UDP type `0x06`.
+
+The current C08 codec puts an opaque `UnknownHeader` word at `+17` and the
+complete native schema body at `+21`. The declared body length excludes that
+word: total length is `21 + BodyLen`, with no trailing envelope word. C09 has a
+17-byte header and its body begins at `+17`. See
+[the envelope layout](packet-structs/0x08-0x09-selected-account.md) and
+`v2/internal/bap/selected_account_envelope.go`. Complete paired14c envelopes
+preserve host header2 and guest header1 across ordinary controls and C19/C20;
+their hashes and native evidence are in the
+[independent review](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair14c-independent-review/review.json).
+The old replay logger began request bodies four bytes early and labeled the
+last four schema bytes a trailer. Historical comparisons below must be read
+with that boundary correction; those tails are not `UnknownHeader`.
 
 ## Current 1.24 Table Location
 
@@ -19,8 +32,11 @@ Use `.d1/ps3-capture/EBOOT.1.24.elf` for current 1.24/Taken King RE.
   necessarily the semantic network handlers. The name table is the stronger
   evidence for the enum mapping.
 
-Current Ghidra caveat: the MCP-loaded program named `EBOOT.elf` is the stale
-pre-1.24 layout. If the current 1.24 ELF is loaded in Ghidra, jump to
+Ghidra program names alone do not identify the build. The current 1.24 ELF has
+SHA256 `c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8`
+([patch manifest](../progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json));
+an earlier MCP program with the same `EBOOT.elf` name used a stale layout.
+For the current ELF, jump to
 `0x01898168` and define the area as an array of 32-bit pointers to strings.
 
 For comparison, the stale loaded `EBOOT.elf` has the same table shape at:
@@ -208,15 +224,17 @@ not the same branch:
   deriving the June 1 branch. Treat no-`0x16` as the current low-delta solo
   branch shape until more confirmed empty-Tower captures are available.
 
-Recurring first-body-word differences look branch/phase-like:
+Recurring envelope-header differences correlate with the branch; their bit
+semantics remain unresolved:
 
-- June 1 solo selected-account requests mostly use body word 0 `00000000`.
+- June 1 solo selected-account requests mostly use `UnknownHeader=00000000`.
 - Peerful June 4 `192525` uses `00000002` through early membership traffic and later
   `00000006` on some `0x12`, `0x15`, `0x24`, `0x25`, `0x2c`, and `0x0e`
   requests.
-- `send_client_heartbeat` kind `0x25` keeps stable body word 1 `c04017a8`
-  and stable trailer `011c9dc5`, while word 0 and the small counter/state
-  words at body offsets `0x08`/`0x0c` vary by branch.
+- `send_client_heartbeat` kind `0x25` keeps the legacy logger's word1
+  `c04017a8` and schema tail `011c9dc5`, while its header and small fields at
+  legacy parser-relative offsets `0x08`/`0x0c` vary. These are not current
+  schema-body offsets.
 
 The changed selected-account envelope/session value is not random payload
 noise. The June 1 solo branch carries selected-account/activity token
@@ -241,7 +259,7 @@ treated as generated/coherent branch data, not as copyable static rows.
 
 Practical implication: do not splice a June4 `192525` main/activity handoff
 with the June1 no-`0x16` selected-account branch without rewriting the
-selected-account token, first-body-word selector, and branch-specific response
+selected-account token, opaque envelope header, and branch-specific response
 bursts. Do not use `192525` as a solo Tower corpus. If a no-`0x16` solo branch
 is desired for lower-delta experiments, June4 `192149` is a better same-day
 comparator than the derived June1 branch, but it should still be checked
@@ -265,7 +283,8 @@ level details:
   peerful `192525`-only `client_identity_update` (`0x16`) carries the changed
   identity nonce `68d06a9004d32c4c`, the account key
   `4000000007bad13f`, the character key `200000000ef35ec8`, and the run's
-  activity/random value `fa7892c92db4ec49` split across body/trailer. That
+  activity/random value `fa7892c92db4ec49` within the schema body, split by the
+  old logger's erroneous body/trailer boundary. That
   makes `0x16` a coherent branch packet tied to the join fields, not an
   isolated optional keepalive.
 - `global_activity_state` (`0x01`) is highly stable across same-day solo
@@ -276,12 +295,11 @@ level details:
   at `+0xca`; its upper bytes happened to match in that narrow same-day diff.
   Offsets `+0xa8`, `+0xb1`, `+0xb9`, and `+0xc1` remain unresolved
   setup/resource state.
-- Client request bodies carry a branch/phase selector in body word 0. June4
+- The opaque request envelope header varies by branch. June4
   `192149` stays at `00000000`. Peerful June4 `192525` starts at `00000002` after the
   early `0x16` branch, then later sends `00000006` on membership,
-  authoritative-data, incident, heartbeat, and peer-leave requests. Heartbeat
-  word 1 remains stable at `c04017a8`; the changing words at body offsets
-  `0x08`/`0x0c` are phase/counter-like.
+  authoritative-data, incident, heartbeat, and peer-leave requests. This does
+  not establish a schema selector or destination/authority permission.
 - Most body byte differences are in server `sensor_auth_update` (`0x05`) and
   `replicate_membership` (`0x0b`) rows. Same-day `192149` versus `192525`
   accounted for about `19.8k` changed bytes in `0x05` and about `3.7k` in
@@ -345,9 +363,9 @@ discrepancies from byte-mode diffing:
   nonce `68d06a9004d32c4c`, account key `4000000007bad13f`, character key
   `200000000ef35ec8`, and activity/random value `fa7892c92db4ec49`; the server
   still treats this as captured branch state rather than generated state.
-- [ ] Preserve or generate selected-account phase selectors coherently. Request
-  body word 0 can be `00000000`, `00000002`, or `00000006` depending on branch;
-  it should not be rewritten by request-span substitution.
+- [ ] Preserve the opaque selected-account envelope header coherently. It can
+  be `00000000`, `00000002`, or `00000006` in those branches; it is outside
+  the schema body and must not be rewritten by request-span substitution.
 - [ ] Decode/generate later large `sensor_auth_update` (`0x05`) and
   `replicate_membership` (`0x0b`) rows. The initial setup-row bit-packed fields
   are rewritten, but most later same-day byte diffs still live here, including
@@ -375,9 +393,10 @@ The selected-account sender for kind `0x13` (`allocate_entity_indices`) is
 
 - `0x00272d30..0x00272d50` requires the selected-account transport-ready
   vtable call to return true.
-- `0x00272d54` stores the caller-provided word argument on the stack. This is
-  the small `0x13` body value; in the current no-peer samples it is usually
-  `00000000`.
+- `0x00272d54` stores the caller-provided word argument on the stack for the
+  small `0x13` schema body. The current server decodes this four-byte body as
+  a sign-biased allocation count (`entity_slots.go`); the old logger's leading
+  zero was the envelope header.
 - `0x00272d90..0x00272dbc` builds the body through helper `0x0027673c`.
 - `0x00272de4` loads the selected-account transport from `state+0x0df0`.
 - `0x00272dec` loads `state+0x6ba4` into `r8`.
@@ -392,17 +411,20 @@ when the local `state+0x5e40`/`0x3000` bitmap helper reports pending content.
 When allocation continues, the helper either sends a bitmap update through
 kind `0x14` (`0x00272e60`) or sends the compact count form through kind `0x13`.
 
-The final four selected-account trailer bytes are not assembled by the `0x13`
-body builder. Every selected-account sender in the `0x00272100..0x00276300`
+The `0x13` body builder is separate from the sender's final metadata argument.
+Every selected-account sender in the `0x00272100..0x00276300`
 cluster passes `state+0x6ba4` as the final send argument (`r8`) before calling
 the transport vtable slot `+0x18`. The local mutator at `0x00276138` sets or
 clears individual bits in `state+0x6ba4`; if setting a previously clear bit, it
 also marks byte `state+0x0d = 1`. Its direct caller is `0x0033b1cc`, in the
 mode-driven helper at `0x0033aed0`. That helper uses the mode word at
-`object+0x8468`: modes `4..10` take the trailer-bit update path, while modes
-`0..3` skip it. Therefore a local `0x13` trailer such as `800000fa` versus the
-hardware no-peer `800000fb` means the client sent the same `0x13` body while a
-different `state+0x6ba4` bitmask was live; bit 0 had not been set locally.
+`object+0x8468`: modes `4..10` take the bit-update path, while modes `0..3`
+skip it. The update also uses per-index session/timestamp checks. The narrower
+bit meaning remains opaque. The exact transport callback implementation that
+serializes this argument into C08 was not recovered in the bounded review;
+keep that native join separate from the codec/capture proof of the `+17` word.
+In particular, old logged tails `800000fa` and `800000fb` are schema allocation
+counts, not evidence about bit0 of this sender mask.
 
 The selected-account sender for kind `0x16` (`client_identity_update`) is
 `0x002721d4`, with the actual send call at `0x002722b4..0x002722dc`:
@@ -413,7 +435,8 @@ The selected-account sender for kind `0x16` (`client_identity_update`) is
 - `0x00272220..0x0027222c` requires `state+0x0128 & 0x0100`.
 - `0x00272284..0x00272290` serializes the pending 0x28-byte identity block at
   `state+0x6b28` through helper `0x0027673c`.
-- `0x002722b8` again passes `state+0x6ba4` as the trailer/flag word.
+- `0x002722b8` again passes `state+0x6ba4` as the final metadata argument;
+  this is separate from the schema body and is not a trailing envelope word.
 - `0x002722c4` sets selected-account kind `0x16`.
 - On successful send, `0x00272344` clears `state+0x6b50`, and
   `0x0027235c` updates `state+0x66d8`.
@@ -476,6 +499,29 @@ response to `peer_leave_request`. The replay is already past the meaningful
 branch point by then. The next useful target is the activity/session state that
 prevents `object+0x04e0` from becoming `6` and lets the client continue into
 `membership_acknowledgement`, `sensor_sense_update`, and `incident` traffic.
+
+### Authority snapshots after a legitimate leave
+
+That earlier replay-failure advice is not a rule that every state6/C0e is an
+error. The general snapshot builder `0033bde0` has no state7 exclusion: while
+its mapped handle/session gates remain valid, it can update the selected-
+account cache through `00273e50`. Serializer `0027203c` compares sent baseline
+`+66e0`, new cache `+6900` and dirty mask `+6b20`; `002720e4` sends the resulting
+C15 delta on the existing transport. Sparse Requested/Flags without Current
+or State can therefore follow C0e. This is neither new service admission nor
+proof that the reporting service owns the described destination. It need not
+be a pre-leave queued packet or a fully cleared terminal record. The byte named
+Flags has since been qualified as the requested-slice transition generation;
+see the [captured transition contract](bubble-transitions.md#captured-sequence).
+
+The general state7 timer can independently expire that old transport. Its
+`00126bf4()+2c` timeout was observed as100ms; the recovered event0x1f cleanup
+chain reaches native socket close. Queen18's two auxiliary closures roughly
+100ms after their own leaves are consistent with that path, not proof that one
+server rejection caused both closures. Consuming an inert descriptive tail
+cannot promise indefinite transport retention. See the
+[producer/transport receipt](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/receipt.json)
+and [conditional replacement gates](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen18-native-postleave/replacement-boundary.json).
 
 ## Current 1.24 `object+0x04e0` State Machine RE
 

@@ -1,0 +1,26 @@
+{
+  "base": "candidate24tools",
+  "base_manifest_sha256": "8eff9394a08023df2503d4b31dbe5c7194d59ab8d52b9facd81f836c4860ae95",
+  "production_base": "candidate24b",
+  "production_base_manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+  "files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+    "v2/internal/bap/mission_group.go": "cfb28e0a25336c50a1895166d35cc8fc6fa7c5ae0018e9cea13b9c8156227f42",
+    "v2/internal/bap/mission_group_departure.go": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+    "v2/internal/bap/mission_group_membership_wire.go": "3c866c3a9d8178646c319e18e3411f12b395770e1d4f4b4b4b6d4309d9b95e50",
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go": "eeb8bb47e49a1c7f7428713868a1da81ade2848152e59b12672086677311f17a",
+    "v2/internal/bap/testdata/production24-promotion-input.json": "52acbbbcf0f2aeec7a67172d0d86295d5fe275ffb83dcb937a8199888d2be415"
+  },
+  "prior_files": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "13a92dc3bf13a8b0f4f910d4857fe43745a63bd438a75891efd4983d4b617190",
+    "v2/internal/bap/mission_group.go": "6cd0a235e773cd7332f432fec817b791c2ddb608a34816466fb8b5ba7cee3b4c",
+    "v2/internal/bap/mission_group_departure.go": "8ddd2b46c87e8763b208627db25f74fd24d1791804daa496198c4aac33ce6bee",
+    "v2/internal/bap/mission_group_membership_wire.go": "cfbb28ce6ea11c4d92b877ff3d42f64065cc4857a7005e9506a7544fcfd75a9f"
+  },
+  "new_files": [
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go",
+    "v2/internal/bap/testdata/production24-promotion-input.json"
+  ],
+  "deleted_files": {},
+  "scope": "Native promotion C0d revision clock and exact retired-account stale-report veto; four production leaves, one regression and one safe fixture"
+}

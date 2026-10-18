@@ -90,7 +90,7 @@ func generatedDevilsLairScene(state string) ([]byte, error) {
 }
 
 func idleHardWipeState(ready bool) HardWipeState {
-	return HardWipeState{Unknown00: true, Unknown01: ready, Timer: inactiveActivityTimer()}
+	return HardWipeState{RespawnRestricted: true, Unknown01: ready, Timer: inactiveActivityTimer()}
 }
 
 func devilsLairNeutralGlobalState(def SensorInitialDefinition) (missionSensorState, error) {

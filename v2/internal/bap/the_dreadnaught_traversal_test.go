@@ -139,6 +139,24 @@ func TestTheDreadnaughtTraversalColdAndServingScopeDoesNotMoveBridges(t *testing
 	}
 }
 
+func dreadnaughtManagedColdForTest(t *testing.T, core *selectedAccountCore) {
+	t.Helper()
+	records := make(map[StorySensorKey]initialSensorRecord)
+	for key, state := range core.MissionAuthority {
+		if key.Variant != 34 {
+			continue
+		}
+		record, err := state.record(true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records[key] = record
+	}
+	if err := core.initializeRespawnRestriction(records, true); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func dreadnaughtTraversalPublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activityInstance, *Session) {
 	t.Helper()
 	definition := theDreadnaughtDefinition()
@@ -158,6 +176,10 @@ func dreadnaughtTraversalPublicationTrial(t *testing.T) (*earnedCheckpointTrial,
 	if err := definition.Mission.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
 	}
+	// This fixture calls the scene adapter directly. Match the managed cold
+	// initialization normally applied by the selected-account generator before
+	// the first player getter, so traversal traffic does not inherit old B0-on.
+	dreadnaughtManagedColdForTest(t, core)
 	player := initialPlayerSensorState(0)
 	player.Core = PlayerCore{ContentOrdinal: 16, Unknown08: true, Unknown09: true}
 	key := core.primaryPlayerSensorKey()
@@ -255,6 +277,7 @@ func TestTheDreadnaughtTraversalWholeWriteAndFreshInputCannotCreditFutureCores(t
 		t.Fatal(err)
 	}
 	fresh.Senses = old.Senses
+	dreadnaughtManagedColdForTest(t, fresh)
 	session.selectedCore = fresh
 	session.resourceJoinGeneration++
 	input(highlight, 7, 1)

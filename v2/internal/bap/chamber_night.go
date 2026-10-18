@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -37,7 +38,8 @@ func chamberNightLifetime(index int32) ActivityLifetimeState {
 }
 
 func chamberNightDefinition() activityDefinition {
-	adapter := chamberNightSpec().adapter()
+	spec := chamberNightSpec()
+	adapter := spec.adapter()
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: chamberNightMission, ObjectiveName: "phase_2_hellmouth.obj_m5_multi_interact._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
@@ -53,6 +55,11 @@ func chamberNightDefinition() activityDefinition {
 		RetiredEvent: "chamber-night.gate-cinematic-retired", PhaseIndex: 3, PhaseHash: chamberNightPhases[3],
 	}}
 	return activityDefinition{
+		RespawnRestriction: earthMoonRespawnRestriction("chamber-night"),
+		Checkpoints: spec.checkpointPolicy(chamberNightSelection, map[string]checkpointEncounter{
+			"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"reach-grave"}},
+			"grave":  {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"find-ritual", "kill-witches", "destroy-hive", "investigate-shard"}},
+		}, 4*time.Second, chamberNightLifetime),
 		Kind: "chamber-night", Catalog: "chamber-night", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 9, Mission: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},

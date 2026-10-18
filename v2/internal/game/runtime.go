@@ -19,7 +19,7 @@ import (
 //go:embed scripts/restoration.js
 var restorationSource string
 
-var RestorationScript = missionCommonScript(restorationSource)
+var RestorationScript = AuthoredStrikeScript(restorationSource)
 
 //go:embed scripts/dark_within.js
 var darkWithinSource string

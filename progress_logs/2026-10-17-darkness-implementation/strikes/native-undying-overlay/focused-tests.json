@@ -1,0 +1,17 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "Test(EarnedUndying|DarknessUndying|PrepareUndying)",
+    "-count=1",
+    "-v"
+  ],
+  "return_code": 0,
+  "elapsed_seconds": 25.315,
+  "source": "/home/nickgregory/d1-darkness-undying-20261017/checktree",
+  "native_started": false,
+  "test_amendment": "Persist the normal main ActivitySession before C03 to exercise resource/app sequence persistence without warnings."
+}

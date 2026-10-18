@@ -1,0 +1,50 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// This baseline-only test depends exclusively on pre-fix APIs. Its expected
+// generation ordering comes from the native signed comparison and the actual
+// candidate19 acknowledged object, not from the proposed allocator.
+func TestCheckpointFixedObjectResetAdvancesAcknowledgedLifetime(t *testing.T) {
+	raw, err := os.ReadFile("testdata/checkpoint-object-lifetime-pair19.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Source string `json:"source_centered_prefix_sha256"`
+		Body   string `json:"body_hex"`
+		SHA    string `json:"body_sha256"`
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(fixture.Body)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != fixture.SHA || fixture.Source != "6668588eaa5a266b6ac6be26ae8f214feb7f266de300ba3807b9ae7eccf44507" {
+		t.Fatal("actual19 object provenance", err)
+	}
+	update, err := DecodeStorySense(body)
+	if err != nil || len(update.Records) != 1 {
+		t.Fatal("actual19 object decode", err)
+	}
+	acknowledged := update.Records[0]
+	if acknowledged.Sensor != (StorySensorKey{0x41d61614, 4, 46}) || acknowledged.State != 1 || !acknowledged.Enabled || !acknowledged.Values[0].Bool {
+		t.Fatal("actual19 used object changed", acknowledged)
+	}
+	trials := nativeEnvelopeCheckpointPair(t)
+	for _, trial := range trials {
+		trial.session.mu.Lock()
+		object, present := trial.session.selectedCore.MissionAuthority[acknowledged.Sensor].(ObjectInitialState)
+		slot := trial.session.selectedCore.MissionGroupSlot
+		trial.session.mu.Unlock()
+		if !present || object.Generation <= acknowledged.State {
+			t.Fatalf("new owned lifetime cannot reconstruct acknowledged object: slot%d desired=%d acknowledged=%d", slot, object.Generation, acknowledged.State)
+		}
+	}
+}

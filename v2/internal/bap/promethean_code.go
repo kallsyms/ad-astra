@@ -37,11 +37,31 @@ func prometheanCodeDefinition() activityDefinition {
 				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
 			}),
 		},
+		RespawnRestriction: prometheanCodeRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(prometheanCodeSelection, map[string]checkpointEncounter{
 			"bunker": {Scene: checkpointScenePolicy{Index: 40, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"bunker"}},
 			"mine":   {Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"entry", "hall", "depths", "codes"}},
 		}, 4*time.Second, prometheanCodeLifetime),
 	}
+}
+
+// Retail yxZb5YGSDJ8 has a fully visible plain shieldbar in Bunker RAS-2
+// at190/220/290/330s. The Mine encounter shows a restriction skull through
+// its final combat at400/530/640–665s, then a plain fading shieldbar during
+// the earned final terminal at670s. Geographic subtitles alone are not used.
+func prometheanCodeRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || view.SceneIndex != 128 || state["bunkerCleared"] != true {
+			return -1, false
+		}
+		switch state["phase"] {
+		case "entry", "hall", "depths":
+			return 128, true
+		default:
+			return -1, false
+		}
+	}}
 }
 
 func prometheanCodeSpec() authoredStrikeSpec {

@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-17",
+  "status": "Prepared stopped only; candidate20 binary and native release pending",
+  "host": "a7950x",
+  "root": "/home/nickgregory/d1-darkness-queen20-20261017",
+  "account_user_id": "423109",
+  "account_release": {
+    "owner": "population_final_review",
+    "host_rpcS3_pid": 28,
+    "processes": [],
+    "tracked_pid": null,
+    "pine": "notrunning",
+    "host_container_running": false,
+    "host_container_pid": 0,
+    "verified_at": 1792274751,
+    "preserved": "Pair server, guest7KC, profile and network129 remain owned by pair driver"
+  },
+  "profile": {
+    "source": "Owned stopped Queen18 warm profile",
+    "rpcn_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "credentials": "Copied unchanged within owned isolated profiles; not printed"
+  },
+  "fixture": {
+    "source": "/home/nickgregory/d1-strikes-20261008/server-queens-ransom1-normal-story/server.sqlite",
+    "source_sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+    "output": "/home/nickgregory/d1-darkness-queen20-20261017/server/server.sqlite",
+    "output_sha256": "42698bf6bbfe5e7f68d3cee0c0b66186720b3e92635840e494a2bc8e3ebcfcc6",
+    "changed_tables": [
+      "rpcn_identities"
+    ],
+    "delta": {
+      "old_user_id": "397255",
+      "new_user_id": "423109",
+      "issuer": "7970eb6b5f7fcc4d5cc0d32ab7cb1c83c17dbeb353454f276e1cf8e9f439883b",
+      "account": "generated-destination",
+      "changed_fields": [
+        "user_id"
+      ],
+      "rows": 1
+    }
+  },
+  "fixture_review_reuse": {
+    "all49table_before_after_hashes_identical_to_accepted18": true,
+    "same_output_byte_hash_as18": true,
+    "progression_or_inventory_edits": false
+  },
+  "topology": {
+    "client": {
+      "container": "d1-darkness-queen20-client-20261017",
+      "running": false,
+      "pid": 0,
+      "same_template_config_fields": [
+        "Env",
+        "Entrypoint",
+        "Cmd",
+        "User",
+        "WorkingDir"
+      ],
+      "same_mount_topology_except_owned_paths": true,
+      "same_hostconfig_fields": [
+        "Privileged",
+        "CapAdd",
+        "SecurityOpt",
+        "ShmSize",
+        "PortBindings",
+        "DeviceRequests"
+      ],
+      "network": "d1-darkness-queen3-20261017",
+      "host_port_bindings": null
+    },
+    "server": {
+      "container": "d1-darkness-queen20-server-20261017",
+      "running": false,
+      "pid": 0,
+      "same_template_config_fields": [
+        "Env",
+        "Entrypoint",
+        "Cmd",
+        "User",
+        "WorkingDir"
+      ],
+      "same_mount_topology_except_owned_paths": true,
+      "same_hostconfig_fields": [
+        "Privileged",
+        "CapAdd",
+        "SecurityOpt",
+        "ShmSize",
+        "PortBindings",
+        "DeviceRequests"
+      ],
+      "network": "d1-darkness-queen3-20261017",
+      "host_port_bindings": null
+    },
+    "profile_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "d1_binary_present": false
+  },
+  "prepared_tool_manifest_sha256": "3b7960cc8b05ec3afad0404678f788e7a84cfe89a0633f0ddd7f914e5c8e8c0c",
+  "private_preparation_sha256": "cf89b42f41f968f04b9082680a4b1f667518b724b9690a9a5adb08098716d594",
+  "binary_staged": false,
+  "booted": false,
+  "source_edits": false
+}

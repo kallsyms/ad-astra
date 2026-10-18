@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -39,13 +40,19 @@ func worldsGraveLifetime(index int32) ActivityLifetimeState {
 }
 
 func worldsGraveDefinition() activityDefinition {
-	adapter := worldsGraveSpec().adapter()
+	spec := worldsGraveSpec()
+	adapter := spec.adapter()
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: worldsGraveMission, ObjectiveName: "phase_wisdom.pf_objective_goto._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
 		InitialPhaseHash: 0x55d13ca4, PlayablePhaseIndex: 0, PlayablePhaseHash: 0x55d13ca4,
 	}
 	return activityDefinition{
+		RespawnRestriction: earthMoonRespawnRestriction("worlds-grave"),
+		Checkpoints: spec.checkpointPolicy(worldsGraveSelection, map[string]checkpointEncounter{
+			"circle": {Scene: checkpointScenePolicy{Index: 40, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"kranox", "reach-grave"}},
+			"grave":  {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"console", "defend"}},
+		}, 4*time.Second, worldsGraveLifetime),
 		Kind: "worlds-grave", Catalog: "worlds-grave", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 8, Mission: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},

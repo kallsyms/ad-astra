@@ -39,10 +39,25 @@ var gateLordCohorts = map[string]missionEncounter{
 		{"sq_btm_hill", 17, 12, []int16{1, 1}},
 		{"sq_top_hill_snipers", 25, 18, []int16{1, 0, 0, 0, 0}},
 	}},
+	// The guide describes enemies appearing ahead during the ascent. These
+	// source-owned optional cohorts are staged by the two local stair volumes.
+	// Available routes/categories are authored; assignment and finite counts
+	// are reconstruction. Each overlapping volume earns its own cohort.
+	"steps-mid": {13, gateLordSteps, "obj_north_tides_m07", []missionEncounterGroup{
+		{"sq_mid_hill_snipers", 21, 15, []int16{1}},
+	}},
+	"steps-top": {13, gateLordSteps, "obj_north_tides_m07", []missionEncounterGroup{
+		{"sq_top_hill01", 23, 16, []int16{1}},
+	}},
 	"boss": {13, gateLordSteps, "obj_north_tides_m07", []missionEncounterGroup{
 		{"sq_boss_goblins01", 6, 3, []int16{1}},
 		{"sq_boss_harpies01", 9, 5, []int16{1}},
 	}},
+}
+
+func gateLordApproachActive(state map[string]any) bool {
+	return state["scene"] == "steps" && state["campusCleared"] == true && state["summoned"] != true && state["completed"] != true &&
+		(state["phase"] == "ascend-steps" || state["phase"] == "summon")
 }
 
 func gateLordCohortCommands(id string, state map[string]any, finished bool) ([]storySensorCommand, error) {
@@ -138,11 +153,19 @@ func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, 
 		commands = append(commands, gateLordScanCommands(gateLordScanEnabled(state))...)
 	}
 	if mapBubble == 13 {
+		approach := gateLordApproachActive(state)
 		commands = append(commands,
 			storySensorCommand{Role: 1, Registry: gateLordMission, Name: "phase_northern_tides_ascend_steps.pt_top_stairs", Family: 29,
-				State: TriggerInitialState{Enabled: id == "steps" && state["campusCleared"] == true}},
+				// Optional entry effects share this projector. Their effect name
+				// cannot disarm the independently required summit trigger.
+				State: TriggerInitialState{Enabled: approach && state["topReached"] != true}},
 			storySensorCommand{Role: 1, Registry: gateLordMission, Name: "phase_northern_tides_boss.pf_boss_pillar.pm_volume", Family: 28,
 				State: PlayerMonitorState{Filter: nullSensorReference()}})
+		commands = append(commands,
+			storySensorCommand{Role: 1, Registry: gateLordSteps, Name: "pt_mid_stairs", Family: 29,
+				State: TriggerInitialState{Enabled: approach && state["stepsMidReached"] != true}},
+			storySensorCommand{Role: 1, Registry: gateLordSteps, Name: "pt_top_hill", Family: 29,
+				State: TriggerInitialState{Enabled: approach && state["stepsTopReached"] != true}})
 	}
 	cohortID := id
 	if id == "summon" {
@@ -152,11 +175,30 @@ func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, 
 		if cohort.MapBubble != mapBubble {
 			return nil, fmt.Errorf("gate lord %s is outside current scene", id)
 		}
-		batch, err := gateLordCohortCommands(cohortID, state, false)
+		retire := false
+		if cohortID == "steps-mid" || cohortID == "steps-top" {
+			flag := "stepsMidReached"
+			if cohortID == "steps-top" {
+				flag = "stepsTopReached"
+			}
+			retire = !gateLordApproachActive(state) || state[flag] != true
+		}
+		batch, err := gateLordCohortCommands(cohortID, state, retire)
 		if err != nil {
 			return nil, err
 		}
 		commands = append(commands, batch...)
+	}
+	if mapBubble == 13 && id == "boss" {
+		// Summit arrival only changes the objective. The optional ascent
+		// demand ends at the later actual pillar summon, not at top-stairs.
+		for _, cohortID := range []string{"steps-mid", "steps-top"} {
+			batch, err := gateLordCohortCommands(cohortID, state, true)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
 	}
 	for _, actor := range gateLordActors {
 		if actor.Map != mapBubble {
@@ -181,7 +223,7 @@ func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, 
 		}
 	}
 	switch id {
-	case "travel", "citadel", "campus", "steps", "summon", "boss", "finished":
+	case "travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished":
 		return commands, nil
 	default:
 		return nil, fmt.Errorf("unknown Gate Lord encounter %q", id)

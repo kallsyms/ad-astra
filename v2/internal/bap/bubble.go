@@ -328,6 +328,10 @@ const (
 	worldMemberReadyStage4 int8 = 4
 )
 
+func worldMemberReadyAtStage(state int8) bool {
+	return state == worldMemberReadyStage3 || state == worldMemberReadyStage4
+}
+
 func (b *towerBubbleState) reconcileMembers(state *int8) {
 	if b.localGroup < 0 || b.localGroup >= 20 {
 		return
@@ -370,7 +374,7 @@ func (b *towerBubbleState) reconcileMembers(state *int8) {
 	for _, index := range indices {
 		m := byIndex[int32(index)]
 		if used[m.Index] && m.Group == int8(b.localGroup) && state != nil {
-			m.Ready = *state == worldMemberReadyStage3 || *state == worldMemberReadyStage4
+			m.Ready = worldMemberReadyAtStage(*state)
 		}
 		if m.Group == int8(b.localGroup) && b.current != nil && m.Index == b.current.Index {
 			m.Ready = true

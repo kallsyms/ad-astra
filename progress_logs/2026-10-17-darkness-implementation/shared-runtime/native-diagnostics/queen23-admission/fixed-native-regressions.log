@@ -1,0 +1,71 @@
+=== RUN   TestCheckpointRequestGenerationCapturedRetry
+2026/10/18 00:21:50 INFO mission instance created instance_id=queens-ransom-9ed707b8fc0ef5ee3c2953e9f7e25427 owner=rpcn-bc6dc3efa80864f639928462a78167b7/character-200000000ef38648
+--- PASS: TestCheckpointRequestGenerationCapturedRetry (1.59s)
+=== RUN   TestCheckpointRequestGenerationSparseWrapAndCoalesced
+--- PASS: TestCheckpointRequestGenerationSparseWrapAndCoalesced (0.00s)
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/state5
+--- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope (0.01s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/state5 (0.00s)
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/retry
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/cancel
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/replacement
+--- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/retry (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/cancel (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/replacement (0.00s)
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings
+2026/10/18 00:21:50 INFO mission instance created instance_id=queens-ransom-0480c8a491603dcf52946e55dc57cd39 owner=rpcn-f3e7a9a5efaccb0ec8a838d667db3280/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed
+2026/10/18 00:21:51 INFO mission instance created instance_id=queens-ransom-2bd1e74c33360570b55254af81e510ed owner=rpcn-f7a0c21bdd5944c90dadf5198f6b9106/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host
+2026/10/18 00:21:52 INFO mission instance created instance_id=queens-ransom-ba0cdeb02e4e46627aefb4b9fe91114e owner=rpcn-699cbac2cf5e3764419dd4585fd5b8af/character-200000000ef38648
+=== RUN   TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset
+2026/10/18 00:21:52 INFO mission instance created instance_id=queens-ransom-b5f2a5750f2be8bc49c2ff28c7837dcf owner=rpcn-422c2605d6319638e5e49c7cf475d8a9/character-200000000ef38648
+--- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers (2.47s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/live-siblings (0.60s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/one-departed (0.62s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/closed-host (0.60s)
+    --- PASS: TestMissionGroupFreshWorldAdmissionIgnoresRetiredManagers/both-departed-reset (0.65s)
+=== RUN   TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations
+2026/10/18 00:21:53 INFO mission instance created instance_id=dark-within-244533ad2233d04503a6f293791fd937 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 00:21:53 INFO mission instance created instance_id=dark-within-cd62ca50ddc9de0a135ef83a5fe2b325 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 00:21:53 INFO mission fireteam peers reserved instance_id=dark-within-244533ad2233d04503a6f293791fd937 session=host-primary participants=1
+2026/10/18 00:21:53 INFO mission fireteam peers reserved instance_id=dark-within-244533ad2233d04503a6f293791fd937 session=live-source participants=1
+2026/10/18 00:21:53 INFO mission fireteam peers reserved instance_id=dark-within-244533ad2233d04503a6f293791fd937 session=live-target participants=1
+--- PASS: TestMissionGroupFreshWorldAdmissionStillRejectsAmbiguousLiveReservations (0.08s)
+=== RUN   TestQueen23NativePrimaryDeltaDiagnostic
+    queen23_admission_native_test.go:70: {"body_sha256":"466996682fe5bd7c3883e2fc2cb1b05489758b7d93743a0148a5253c8668bbba","current":null,"flags":6,"frame":1727,"goal_bytes":11,"other_flags":null,"requested":{"hash":"ee9a1f90","index":32,"kind":1,"mode":0,"ordinal":32,"peer_owner_nonzero":false,"peer_record_bytes":0,"peer_role":0},"reset_bytes":6,"state":null}
+    queen23_admission_native_test.go:70: {"body_sha256":"34f9a72baa01ef3aab223cc9a2f6b4c02aff6884338c0a234f7cc7b84a4b3df8","current":null,"flags":null,"frame":1743,"goal_bytes":0,"other_flags":null,"requested":null,"reset_bytes":0,"state":3}
+    queen23_admission_native_test.go:70: {"body_sha256":"8e4568243176d5840ed7449f89d0eafc06a5f7e187b39f3f3f361c0b39a1400c","current":null,"flags":null,"frame":1754,"goal_bytes":0,"other_flags":null,"requested":{"hash":"ee9a1f90","index":32,"kind":1,"mode":0,"ordinal":32,"peer_owner_nonzero":false,"peer_record_bytes":0,"peer_role":1},"reset_bytes":0,"state":null}
+    queen23_admission_native_test.go:70: {"body_sha256":"d3b6af480d80a6adccb27e30d4ebe24897cabbecc60a1cbecfbb70b71d2d5d41","current":null,"flags":null,"frame":1756,"goal_bytes":11,"other_flags":null,"requested":{"hash":"ee9a1f90","index":32,"kind":1,"mode":0,"ordinal":32,"peer_owner_nonzero":false,"peer_record_bytes":78,"peer_role":1},"reset_bytes":0,"state":null}
+    queen23_admission_native_test.go:70: {"body_sha256":"ae0ec5f8b7d826c5635be166f0169b12a4739f3b5ba2c8a524b83209dde11dd3","current":null,"flags":7,"frame":1764,"goal_bytes":0,"other_flags":null,"requested":{"hash":"ee9a1f90","index":32,"kind":1,"mode":0,"ordinal":32,"peer_owner_nonzero":false,"peer_record_bytes":0,"peer_role":0},"reset_bytes":0,"state":2}
+--- PASS: TestQueen23NativePrimaryDeltaDiagnostic (0.02s)
+=== RUN   TestQueen23NativeFreshWorldAdmissionDiagnostic
+=== RUN   TestQueen23NativeFreshWorldAdmissionDiagnostic/departed=false
+2026/10/18 00:21:53 INFO mission instance created instance_id=queens-ransom-06a2940d578312206d2ab3425f1685e7 owner=rpcn-91fb4ee1382d8e2fdcbae50c00fe69cc/character-200000000ef38648
+=== RUN   TestQueen23NativeFreshWorldAdmissionDiagnostic/departed=true
+2026/10/18 00:21:53 INFO mission instance created instance_id=queens-ransom-c252e2ae180345816038893ee9b4ab38 owner=rpcn-79ffc97bad9d20b1e8bfea7e4a3e6761/character-200000000ef38648
+--- PASS: TestQueen23NativeFreshWorldAdmissionDiagnostic (0.24s)
+    --- PASS: TestQueen23NativeFreshWorldAdmissionDiagnostic/departed=false (0.12s)
+    --- PASS: TestQueen23NativeFreshWorldAdmissionDiagnostic/departed=true (0.11s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	4.809s

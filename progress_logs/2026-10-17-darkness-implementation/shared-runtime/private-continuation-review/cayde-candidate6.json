@@ -1,0 +1,101 @@
+{
+  "scope": "Independent offline candidate6 private continuation rebase; no production mutation or native control",
+  "result": "PASS source/fixture/binary rebase only; root full checks/race/account gates control native release",
+  "parent": {
+    "source_archive_sha256": "721cbb885a83b6e0d070fb63fac68c2a77305ce0d0877774450ca04b13f173fb",
+    "source_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+    "source_files": 3013,
+    "normal_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad"
+  },
+  "independent_check": {
+    "parent_files_checked": 3013,
+    "modified_existing": [
+      "v2/internal/bap/activity.go",
+      "v2/internal/bap/generated_mission_binding.go",
+      "v2/internal/bap/mission_adapter.go",
+      "v2/internal/bap/selected_account_core.go"
+    ],
+    "new_go": [
+      "v2/internal/bap/earned_cayde_stash_restore.go",
+      "v2/internal/bap/earned_cayde_stash_restore_test.go"
+    ],
+    "private_source": {
+      "v2/internal/bap/activity.go": "a2d42f8ead4ab757979d9dc325cac1e29da1354549efdeb58818e0ed8cb68ff9",
+      "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+      "v2/internal/bap/earned_cayde_stash_restore_test.go": "8acf1bc70226cd969954341d5bb66dedab1af9ea61909f98bf75a7cb0516f4bf",
+      "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+      "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+      "v2/internal/bap/selected_account_core.go": "f53de10e6137d96c7be2e5ef09970f0fbc8d2bc3ec74a52a77b3fc443b514b1f"
+    },
+    "inverse_parent_hashes": {
+      "v2/internal/bap/activity.go": "8352a26bff1a3b962205534ec9728e149eef6b3a9dcf2a559c587d0e3f176981",
+      "v2/internal/bap/generated_mission_binding.go": "ff0b0f69c72a435ee599ab4a808b91ad379f7128a5ed93a4fef3390c9fabbc17",
+      "v2/internal/bap/mission_adapter.go": "d0b089c9c5814837db3647fd8b25660ece502cf4e702485cd75fb591307f44b4",
+      "v2/internal/bap/selected_account_core.go": "79abc84a286fb2e0b17806028fec56a6fd3c8443f869d34663320f592abce81f"
+    },
+    "all_other_parent_files_identical": true,
+    "db_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+    "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+    "revision": 461,
+    "phase": "climb",
+    "scene": "spire",
+    "counts": {
+      "game_events": 461,
+      "game_event_receipts": 422
+    },
+    "no_nonempty_wal": true,
+    "binaries": {
+      "/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-private-candidate6/d1-v2-server": "fba0a085fb0e94bd4e8ddd8fbc88b8d33525f821e14506fa1478235262781e2e"
+    }
+  },
+  "reused_prior_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/cayde-candidate3.json",
+    "sha256": "023db00d60f6b5b9d758e4834d9fb9d53e9e5ee197586926d7f7e86f09d61205"
+  },
+  "migration_scope": "The reused byte-identical standalone Cayde fixture is pre-open49-table proof; normal db.Open applies its previously disclosed15-to22 migration/slot backfill. No post-open49-table equality is claimed.",
+  "db_schema_migration_source_unchanged_from_reviewed_candidate3": true,
+  "latest_shared_source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/lifecycle/source-manifest-primary-owner.json",
+    "sha256": "965d8f7653651684cb0a7e4174cbec525f4c2f8f61c4e6405863763efece9b6e",
+    "all_shared_files_exact_in_private_tree_except_reviewed_activity_hook": true
+  },
+  "owner_tests": {
+    "observed_result": "PASS7.445s: unchanged original clock regression, all16 current lifecycle tests, exact earned admission/cold/fresh climb off, strict10 negatives, failed baseline retry, Cayde checkpoint, both early-Started cases",
+    "reviewer_reran_private_go_tests": false
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-overlay.json",
+      "sha256": "f948b47ca4a93ebb36339f50361b42105b43671e6d1e6da6942ebda5ba9898c0"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-overlay.patch",
+      "sha256": "f2fc69e099efc5171e188361b3a4b656f27c690887aceb0d8f599567d3142db6"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-inverse.json",
+      "sha256": "a3471d74528df90e680e217234d8bf9e6ec9bf807849a1ad3934a620148c2b79"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-focused-tests.log",
+      "sha256": "354771c3f6991f40ca6c8c9fb6bdc55c71c634d9febf5f44b8ef52c728c1837b"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-test-request.json",
+      "sha256": "8d06c38ef9923826ca1e7d572a468453d3b2c398f983fac043765865ec99d576"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-build.json",
+      "sha256": "5e232ec524ce7c2f8835067383af89629c689fb9add10aa5d4397e19fc1198a8"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate6-preparation.json",
+      "sha256": "c1bd5aa8abca4188300add84b70234bc95e6ab5f8b57766dc8b4515f094bcac7"
+    }
+  ],
+  "limits": [
+    "No login/boot/route input or synthetic progress, reward, death or sensor write was performed by this reviewer.",
+    "Fresh actual admission/readiness/current and earned journals remain normal production behavior; private helper scope is unchanged from the linked prior review.",
+    "Native acceptance remains separate from offline rebase approval."
+  ]
+}

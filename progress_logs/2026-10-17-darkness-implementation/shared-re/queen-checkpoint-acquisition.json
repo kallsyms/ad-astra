@@ -1,0 +1,214 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "concrete_native_checkpoint_acquisition_bug_identified_fix_owned_by_venus_mars_native_recovery_pending",
+  "source": {
+    "activity": 215,
+    "kind": "queens-ransom",
+    "candidate6_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+    "prefix_sha256": "3dec60e887d29923f5972809e0faca615136c7d9589358c1b07cf79912f13301",
+    "prefix_bytes": 1003302,
+    "consistent_database_sha256": "11616fa06238271fe02bd3896f1e9937f8ea8ec1512a809a2496f2b15083a758",
+    "primary_connection": 1,
+    "exact_safe_request_fixture": "v2/internal/bap/testdata/queen-checkpoint-acquisition.json",
+    "fixture_sha256": "3f7ffc337679064e441a2d1f8c84a018cb40f4a698d277c8de8f9ab8b264389c"
+  },
+  "native_provenance": {
+    "pinned_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "project": "destiny_v124 / EBOOT.elf",
+    "project_recorded_executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "access": "Local Ghidra12.0.4 analyzeHeadless -readOnly -noanalysis. Analysis-only listing/ABI normalization was discarded. MCP discovery found no running instance.",
+    "qualification": "Outer project executable hash differs from retained analysis ELF; every relevant full code range below was independently hashed from project memory before normalization and matches the pinned ELF exactly. No equivalence outside those ranges is claimed.",
+    "matching_code_ranges": [
+      {
+        "start": "00350018",
+        "bytes": 23552,
+        "pinned_elf_and_project_code_sha256": "2e30a286fb357a17e65b8ab0b3fa1a0c978af6919f75e5694678c9f50351c339"
+      },
+      {
+        "start": "0033bde0",
+        "bytes": 1440,
+        "pinned_elf_and_project_code_sha256": "169e087a358c73ab67235c3ae05c6f04b6733eb0d4f9db3b3467649f830be2f4"
+      },
+      {
+        "start": "003adf8c",
+        "bytes": 432,
+        "pinned_elf_and_project_code_sha256": "30d830d2d5bfc9927e9bdc1aaec87b96e6b0a929ab7efd52ac16d3ab743b3900"
+      },
+      {
+        "start": "00340230",
+        "bytes": 192,
+        "pinned_elf_and_project_code_sha256": "21265705d0e8bddae7a65e2f71b8e3fbf3ebcf1367dbecbe5a530c534d38401d"
+      }
+    ]
+  },
+  "recovered_state_contract": {
+    "world_state_field": "80800c56.World.State, native slice-set manager+0x1d2",
+    "builder_chain": [
+      "00340230 returns global01abc8ac slice-set manager",
+      "003509d8 returns manager+0x90",
+      "0033bde0..0033c338 copies snapshot+0x142 into C15 State"
+    ],
+    "writers": [
+      "00352138 begins transition and chooses2/3/4 from remaining time/readiness",
+      "003525f0 updates the timed2/3/4 status",
+      "003536f8 consumes Goal request at manager+0x3a4 and updates2/3/4 status",
+      "003557a8 swaps current/requested records and selects status5, subject to minimum-delay hold2"
+    ],
+    "timed_status_logic": "Default4; positive remaining time and readiness conditions select2 or3 depending on threshold0019e18c. A separate minimum-delay gate can retain2. Status2 is not a mandatory emitted packet. Numeric statuses remain unnamed beyond this proved behavior.",
+    "goal3_proof": "003adf8c copies target and start tick, submits0035097c after valid active slice predicates, then00350a8c/00158e1c compare the current slice index to the copied index before enteringGoal3. That native comparison is index-only; server hash/reference validation must remain."
+  },
+  "captured_primary_progress": [
+    {
+      "frame": 1602,
+      "extra": 1,
+      "goal": 1,
+      "reset_start_tick": 6976,
+      "goal_start_tick": 6976
+    },
+    {
+      "frame": 1605,
+      "kind": "C20",
+      "source_map_slot": 4,
+      "empty_mask": true
+    },
+    {
+      "frame": 1618,
+      "extra": 2,
+      "goal": 3,
+      "current": 32,
+      "requested": 32,
+      "reference_hash": "ee9a1f90",
+      "flags": 6,
+      "reset_start_tick": 6976,
+      "goal_start_tick": 6976
+    },
+    {
+      "frame": 1621,
+      "kind": "S18",
+      "epoch": 1,
+      "purge_kind": 2,
+      "empty_mask": true
+    },
+    {
+      "frame": 1624,
+      "current": -1,
+      "other_flags": 1,
+      "extra": 3
+    },
+    {
+      "frame": 1631,
+      "extra": 4
+    },
+    {
+      "frame": 1634,
+      "state": 3
+    },
+    {
+      "frame": 1644,
+      "state": 4
+    }
+  ],
+  "emitted_primary_loads": [
+    {
+      "frame": 1593,
+      "time": 1792241193.027545,
+      "load_epoch": 1,
+      "load_phase": 1,
+      "load_counter": 3716,
+      "goal_phase": 0,
+      "goal_reference": {
+        "byte": 0,
+        "index": -1,
+        "hash": "811c9dc5"
+      }
+    },
+    {
+      "frame": 1595,
+      "time": 1792241193.0276086,
+      "load_epoch": 1,
+      "load_phase": 2,
+      "load_counter": 3716,
+      "goal_phase": 2,
+      "goal_reference": {
+        "byte": 1,
+        "index": 32,
+        "hash": "ee9a1f90"
+      }
+    },
+    {
+      "frame": 1620,
+      "time": 1792241193.700145,
+      "load_epoch": 1,
+      "load_phase": 2,
+      "load_counter": 3716,
+      "goal_phase": 2,
+      "goal_reference": {
+        "byte": 0,
+        "index": -1,
+        "hash": "811c9dc5"
+      }
+    },
+    {
+      "frame": 1623,
+      "time": 1792241193.701586,
+      "load_epoch": 1,
+      "load_phase": 2,
+      "load_counter": 3716,
+      "goal_phase": 2,
+      "goal_reference": {
+        "byte": 1,
+        "index": 32,
+        "hash": "ee9a1f90"
+      }
+    },
+    {
+      "frame": 1635,
+      "time": 1792241199.6179774,
+      "load_epoch": 1,
+      "load_phase": 2,
+      "load_counter": 3716,
+      "goal_phase": 2,
+      "goal_reference": {
+        "byte": 1,
+        "index": 32,
+        "hash": "ee9a1f90"
+      }
+    },
+    {
+      "frame": 1645,
+      "time": 1792241204.6178153,
+      "load_epoch": 1,
+      "load_phase": 2,
+      "load_counter": 3716,
+      "goal_phase": 2,
+      "goal_reference": {
+        "byte": 1,
+        "index": 32,
+        "hash": "ee9a1f90"
+      }
+    }
+  ],
+  "exact_blocker": {
+    "source": "v2/internal/bap/checkpoint.go:313",
+    "guard": "Begun step2 acquisition requires Goal3, purged, exact Requested, Flags and empty Current, plus exact observed.State==2.",
+    "last_server_command": "Frame1645 still Load2/Goal2 epoch1 target32/ee9a1f90, repeating same publication counter3716.",
+    "last_client_ack": "Frame1644 State4 after same-operation Goal3 frame1618 and emptyCurrent frame1624.",
+    "next_missing_server_action": "Receipt-bound acquire and Load2/Goal3; native Goal3 cannot complete/ask for missing avatar until server Goal3. No new F12 or Goal0 appears in frozen window.",
+    "supported_fix": "Use explicit observed statuses2/3/4 at this acquisition guard while preserving all existing operation/reference/release/purge/receipt fences. Reject nil/0/1/5/6; leave initial sparse-admission predicates unchanged.",
+    "acceptance_limits": "This proves a blocking planner predicate. It does not prove later Goal0/fresh-player/retry convergence or a complete native reset."
+  },
+  "auxiliary_observation": {
+    "connections": [
+      2,
+      3
+    ],
+    "facts": [
+      "Current-world C0e frames1600/1614 precede primary Goal3.",
+      "Connection3 C15 frame1615 retains activeCurrent32/Requested32/Flags6 and is rejected as departed-world nonterminal feedback.",
+      "prepareCheckpointAuxiliaryReload currently requires attached authored socket2+; Queen specification has only primary/default scene bindings."
+    ],
+    "status": "Separate lifecycle mismatch retained for investigation; no proof yet that auxiliary retirement caused the primary exact-State2 deadlock. No unbound-world lease rewrite included."
+  }
+}

@@ -258,8 +258,16 @@ func TestCheckpointSparseStartStillRequiresCompleteAcquireTuple(t *testing.T) {
 		}
 		generation := byte(4)
 		changed = worldAuthority{Flags: &generation}
+		p, err = c.advance(live, checkpointReport{Authority: &changed}, checkpointTestScene)
+		if err != nil || len(p.Actions) != 1 || p.Actions[0].Kind != "membership" || p.Next.step != 3 || p.Next.playerReadyAck ||
+			p.Actions[0].Membership.Members[2].Ready || p.Actions[0].Membership.Members[2].GroupStates[live.Group] != generation {
+			t.Fatal("acquired request version failed isolated membership update", err)
+		}
+		// A native request restart advances a nonzero version; it does not
+		// authorize a new acquisition, scene or retry. Zero is never issued.
+		changed.Flags = resourcePointer(byte(0))
 		if p, err := c.advance(live, checkpointReport{Authority: &changed}, checkpointTestScene); err == nil || len(p.Actions) != 0 {
-			t.Fatal("changed generation accepted")
+			t.Fatal("zero request generation accepted")
 		}
 	}
 }

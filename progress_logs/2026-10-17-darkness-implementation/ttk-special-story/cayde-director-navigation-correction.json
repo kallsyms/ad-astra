@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "status": "Corrected route natively confirmed ordinary Caydes Stash level26 card and exact238 selector. Previous missing-card/availability inference withdrawn.",
+  "manifest": {
+    "path": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262"
+  },
+  "authored": {
+    "book": 2707330101,
+    "node_index": 17,
+    "node_hash": "5bf0aa06",
+    "position": [
+      732,
+      583
+    ],
+    "activity_bundle": "f3a68342",
+    "ordinary_node": 238,
+    "selector_hex": "08c2869a9d0f10f4b3a6a406"
+  },
+  "anchors": [
+    {
+      "reference": "Fist of Crota",
+      "source": [
+        644,
+        348
+      ],
+      "observed_before": [
+        488,
+        60
+      ],
+      "observed_after": [
+        488,
+        36
+      ]
+    },
+    {
+      "reference": "The Warmind",
+      "source": [
+        572,
+        381
+      ],
+      "observed_before": [
+        416,
+        93
+      ],
+      "observed_after": [
+        416,
+        69
+      ]
+    }
+  ],
+  "derived_cayde_icon": {
+    "before": [
+      576,
+      295
+    ],
+    "after": [
+      576,
+      271
+    ],
+    "appearance": "Purple quest-highlighted star already present in both retained screenshots; earlier cursor did not hover it."
+  },
+  "planned_controller_route": {
+    "earth_book_cursor": [
+      640,
+      544
+    ],
+    "left_stick": [
+      -0.24,
+      -1.0
+    ],
+    "duration_seconds": 0.5,
+    "expected_hover_near": [
+      593,
+      344
+    ],
+    "guard": "Require visible Caydes Stash card then actual ordinary238 selector. Never infer availability from blank wrong-map hover.",
+    "status": "First0.5s movement hoveredDevilsLair; one0.1s down correction reachedCayde. This bounded sequence now confirmed, original single-hop prediction superseded.",
+    "correction": {
+      "left_stick": [
+        -0.13,
+        1.0
+      ],
+      "duration_seconds": 0.1
+    }
+  },
+  "projection": {
+    "current_override_native_flags": {
+      "876": 3,
+      "877": 3
+    },
+    "old_successful_238_launch_native_flags": {
+      "876": 1,
+      "877": 1
+    },
+    "conclusion": "Projection did deliver overrides; successful old launch used original1 values, so changes were unnecessary and have been reverted. No projection bug established."
+  },
+  "fixture_limits": "Original two-override SQL lacks exact observed59-table preimage. Proper subsequent reversion and two-row identity swap each have exact59-table before/after audits. Root accepted the disclosed earlier gap.",
+  "native_evidence": {
+    "card": "native-cayde-candidate9/ordinary238-card.png",
+    "selection_hex": "08c2869a9d0f10f4b3a6a406",
+    "selection_utc": "2026-10-17T13:56:19.782983Z",
+    "availability_overrides": "Absent during successful ordinary238 launch"
+  }
+}

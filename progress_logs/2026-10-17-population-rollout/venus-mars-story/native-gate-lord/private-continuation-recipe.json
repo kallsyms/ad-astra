@@ -1,0 +1,33 @@
+{
+  "authorization": "Root approved exact-earned continuation and this preboot design; only remaining ascent/summit counts as this trial.",
+  "old_prefix_proof": [
+    "../gate-lord-earned-replay.json",
+    "../gate-lord-original-source-proof.json",
+    "../gate-lord-original-journal-source.json"
+  ],
+  "new_instance": "eye-of-a-gate-lord-population-earned-20261017",
+  "migration": {
+    "source_revision": 6740,
+    "retained": "Exact old-prefix state, seen cache and pending(empty); original completed instance and all other tables unchanged.",
+    "metadata": "Set current ordinary script/definition SHA from game.EyeGateLordDefinition; set new instanceID.",
+    "new_state_fields": {
+      "stepsMidReached": false,
+      "stepsTopReached": false
+    },
+    "journal": "Clone old game_events revision<=6740 and matching durable receipts under newID; no new award/quest/inventory/checkpoint rows."
+  },
+  "ignored_overlay": {
+    "base": "Root verified candidate2gatelord",
+    "activity.go": "For kind eye-of-a-gate-lord only, choose the new fixed launchID. After ordinary OpenDefinition, dispatch once normal strike.observation.restarted with eventID private/population/earned-readmission. Created and opening-ready retain exact old receipts and are deduped.",
+    "eye_gate_lord.go": {
+      "startup_index": 168,
+      "startup_spawn": "2ea8fb98",
+      "phase_index": 1,
+      "phase_name": "phase_southern_tides_goto",
+      "objective": "phase_northern_tides_ascend_steps.pf_ascend_steps._player_objective",
+      "private_Checkpoints": "nil to preserve unrelated earned reward/checkpoint records"
+    },
+    "unchanged": "Normal current game source, six-gate policy, all trigger/actor/population projectors including corrected mandatory summit arm."
+  },
+  "preflight": "auth-constructor-cold-preflight.log; actual IssueLogin/AuthenticateLogin resolution and actual cold primary publication/snapshot passed before boot."
+}

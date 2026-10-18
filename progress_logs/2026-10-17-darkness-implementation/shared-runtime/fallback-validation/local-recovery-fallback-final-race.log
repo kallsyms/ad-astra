@@ -1,0 +1,84 @@
+=== RUN   TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs
+=== RUN   TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs/false
+2026/10/17 16:10:48 INFO mission instance created instance_id=dark-within-979707de70064eaa7364f00e9050bcd4 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:10:48 INFO mission instance created instance_id=dark-within-a65c7a95ac0d1ca2555fa8e36d48e930 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:00 INFO mission fireteam peers reserved instance_id=dark-within-979707de70064eaa7364f00e9050bcd4 session=darkness-host participants=1
+=== RUN   TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs/true
+2026/10/17 16:11:01 INFO mission instance created instance_id=dark-within-a5709a5fe5716b8b66c4269320475f67 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:01 INFO mission instance created instance_id=dark-within-602a2910486d0234ccf1656eeb07238d owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:01 INFO mission fireteam peers reserved instance_id=dark-within-a5709a5fe5716b8b66c4269320475f67 session=darkness-host participants=1
+--- PASS: TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs (14.93s)
+    --- PASS: TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs/false (13.35s)
+    --- PASS: TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs/true (1.58s)
+=== RUN   TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic
+2026/10/17 16:11:02 INFO mission instance created instance_id=dark-within-700a780b5649389cbd270354a830d54e owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:03 INFO mission instance created instance_id=dark-within-6558742b768b748fc9dbecf3cecc0abe owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:03 INFO mission instance created instance_id=shrine-oryx-a13181518790c3cb56f7afb473907180 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:03 INFO mission instance created instance_id=shrine-oryx-59e017e0c0fe235df012c9eb82c6cde1 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:03 INFO mission fireteam peers reserved instance_id=shrine-oryx-a13181518790c3cb56f7afb473907180 session=fallback-shrine-host participants=1
+2026/10/17 16:11:04 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=2 parent_key=0x4989960657d61b1a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:04 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+2026/10/17 16:11:04 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=4 parent_key=0x4989960657d61b1a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:04 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+2026/10/17 16:11:04 WARN v2 bap typed resource sequence persistence failed session_id=leader parent_type=4 parent_key=0x4989960657d61b1a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:04 WARN v2 bap app sequence persistence failed session_id=leader err="sql: no rows in result set"
+--- PASS: TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic (2.30s)
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/departure
+2026/10/17 16:11:05 INFO mission instance created instance_id=dark-within-044c92ceee60dd129c9773b689fb238c owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:05 INFO mission instance created instance_id=dark-within-92707f69225283caa2c678ee3e16956a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:05 INFO mission instance created instance_id=shrine-oryx-c16d6266a12738bedd34c72e95618dfd owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:05 INFO mission instance created instance_id=shrine-oryx-81f7606542fbd5b96fce68d954d8815a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:05 INFO mission fireteam peers reserved instance_id=shrine-oryx-c16d6266a12738bedd34c72e95618dfd session=fallback-shrine-host participants=1
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/new-launch-generation
+2026/10/17 16:11:06 INFO mission instance created instance_id=dark-within-9ce5065634fb0a487d8a08cb61e3c915 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:07 INFO mission instance created instance_id=dark-within-b2b6cf3632d623b7fad8d5cb7fbb3e6a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:07 INFO mission instance created instance_id=shrine-oryx-dd98d236ff47cd958ca5890ae3be677f owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:07 INFO mission instance created instance_id=shrine-oryx-b03d38b7ad9a1314f5cd8fc9477825ef owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:07 INFO mission fireteam peers reserved instance_id=shrine-oryx-dd98d236ff47cd958ca5890ae3be677f session=fallback-shrine-host participants=1
+2026/10/17 16:11:08 INFO mission instance created instance_id=dark-within-c435c7973bfb5aa86e0fc4f1b7b921c2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/primary-replacement
+2026/10/17 16:11:08 INFO mission instance created instance_id=dark-within-0035962fffa54091ab47ba4b3a916084 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:09 INFO mission instance created instance_id=dark-within-99eb06abeb1ff06be4c4913e23d7d75e owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:09 INFO mission instance created instance_id=shrine-oryx-2dc19b4eb1d2785abf279e002bb090db owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:09 INFO mission instance created instance_id=shrine-oryx-30b45e6c81de9b2ae815ff7b81c31732 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:09 INFO mission fireteam peers reserved instance_id=shrine-oryx-2dc19b4eb1d2785abf279e002bb090db session=fallback-shrine-host participants=1
+=== RUN   TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/returned-current-occurrence
+2026/10/17 16:11:10 INFO mission instance created instance_id=dark-within-db845ed0de423a1f92078ed4e7d582fe owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:11 INFO mission instance created instance_id=dark-within-aff7381cc79387c74955de5eaf06b6f3 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:11 INFO mission instance created instance_id=shrine-oryx-fa95ca42678a68fb0b0f8114e2b17902 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:11 INFO mission instance created instance_id=shrine-oryx-548fca21a542fd469864b87f72e9a07f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:11 INFO mission fireteam peers reserved instance_id=shrine-oryx-fa95ca42678a68fb0b0f8114e2b17902 session=fallback-shrine-host participants=1
+--- PASS: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries (7.55s)
+    --- PASS: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/departure (1.75s)
+    --- PASS: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/new-launch-generation (1.95s)
+    --- PASS: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/primary-replacement (1.94s)
+    --- PASS: TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries/returned-current-occurrence (1.92s)
+=== RUN   TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable
+2026/10/17 16:11:12 INFO mission instance created instance_id=dark-within-52403258ddcf9d91388f4c03baa5e231 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:13 INFO mission instance created instance_id=dark-within-66cdc95499903bd9d1ebbe75e7d17632 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:13 INFO mission fireteam peers reserved instance_id=dark-within-52403258ddcf9d91388f4c03baa5e231 session=darkness-host participants=1
+2026/10/17 16:11:13 WARN v2 bap typed resource sequence persistence failed session_id=follower parent_type=2 parent_key=0x4dd85bec4eef5350 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:13 WARN v2 bap app sequence persistence failed session_id=follower err="sql: no rows in result set"
+2026/10/17 16:11:13 WARN v2 bap typed resource sequence persistence failed session_id=follower parent_type=4 parent_key=0x4dd85bec4eef5350 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:13 WARN v2 bap app sequence persistence failed session_id=follower err="sql: no rows in result set"
+2026/10/17 16:11:13 WARN v2 bap typed resource sequence persistence failed session_id=follower parent_type=4 parent_key=0x4dd85bec4eef5350 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 16:11:13 WARN v2 bap app sequence persistence failed session_id=follower err="sql: no rows in result set"
+--- PASS: TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable (1.69s)
+=== RUN   TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation
+2026/10/17 16:11:14 INFO mission instance created instance_id=dark-within-2e456fdfbcf028ebc7ad9b8c1ce53d3a owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:14 INFO mission instance created instance_id=dark-within-4e199cea7f28cbbcced8f24d634b8f10 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:15 INFO mission fireteam peers reserved instance_id=dark-within-2e456fdfbcf028ebc7ad9b8c1ce53d3a session=darkness-host participants=1
+--- PASS: TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation (1.58s)
+=== RUN   TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope
+2026/10/17 16:11:16 INFO mission instance created instance_id=dark-within-ca383071e91866ba07b827a8932de2c5 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:16 INFO mission instance created instance_id=dark-within-6b52868e2af9291057b51ea102404f18 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:16 INFO mission fireteam peers reserved instance_id=dark-within-ca383071e91866ba07b827a8932de2c5 session=darkness-host participants=1
+--- PASS: TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope (2.01s)
+=== RUN   TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion
+2026/10/17 16:11:18 INFO mission instance created instance_id=dark-within-4e150d61a5842e4e4692a036aa6f1c33 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:11:18 INFO mission instance created instance_id=dark-within-5dc03c656054417a2e9b4c8ef9a3048d owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:11:18 INFO mission fireteam peers reserved instance_id=dark-within-4e150d61a5842e4e4692a036aa6f1c33 session=darkness-host participants=1
+--- PASS: TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion (1.57s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	34.751s

@@ -12,7 +12,7 @@ func EyeGateLordDefinition() Definition {
 		Activity: "eye-of-a-gate-lord", Source: AuthoredStrikeScript(eyeGateLordSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"scan-node", "find-steps", "ascend-steps", "summon", "kill-gate-lord"}},
-			{Type: "encounter.activate", Names: []string{"travel", "citadel", "campus", "steps", "summon", "boss", "finished"}},
+			{Type: "encounter.activate", Names: []string{"travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"eye-of-a-gate-lord"}},
 			{Type: "strike.quest.credit", Names: []string{"eye-of-a-gate-lord.complete"}},

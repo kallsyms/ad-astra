@@ -48,7 +48,8 @@ func theWakeningDefinition() activityDefinition {
 		InitialPhaseHash: 0xac6b7a55, PlayablePhaseIndex: 0, PlayablePhaseHash: 0xac6b7a55,
 	}
 	definition := activityDefinition{
-		Kind: "the-wakening", Catalog: "the-wakening", WorldCatalog: "moon_world", Destination: "moon",
+		RespawnRestriction: earthMoonRespawnRestriction("the-wakening"),
+		Kind:               "the-wakening", Catalog: "the-wakening", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 14, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{

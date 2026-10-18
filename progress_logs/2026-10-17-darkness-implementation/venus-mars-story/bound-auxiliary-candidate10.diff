@@ -1,0 +1,1127 @@
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_reload.go
++++ candidate11/v2/internal/bap/checkpoint_auxiliary_reload.go
+@@ -16,28 +16,29 @@
+ // C15 never authenticates.
+ // Evidence: will-auxiliary-reload-control.json in the checkpoint-release captures.
+ type checkpointAuxiliaryReload struct {
+-	activity        *activityInstance
+-	main            *Session
+-	primary         *Session
+-	primaryCore     *selectedAccountCore
+-	primaryJoin     SelectedAccountJoinIdentity
+-	primaryToken    uint64
+-	core            *selectedAccountCore
+-	serial          uint64
+-	generation      uint64
+-	selection       DirectorSelection
+-	socket          int
+-	join            SelectedAccountJoinIdentity
+-	token           uint64
+-	current         bubbleReference
+-	publicScene     *bubbleReference // Separate admission scope when Current is primary-private context.
+-	scene           string
+-	sceneEpoch      uint64
+-	checkpointEpoch byte
+-	sourceEpoch     byte // This auxiliary's independent admitted sensor lifetime.
+-	withdrawal      *selectedAccountPreparedPublication
+-	expiry          *checkpointAuxiliaryExpiry // Fresh replacement, never an inherited manager.
+-	requested       *checkpointAuxiliaryRequested
++	activity          *activityInstance
++	main              *Session
++	primary           *Session
++	primaryCore       *selectedAccountCore
++	primaryJoin       SelectedAccountJoinIdentity
++	primaryToken      uint64
++	core              *selectedAccountCore
++	serial            uint64
++	generation        uint64
++	selection         DirectorSelection
++	socket            int
++	join              SelectedAccountJoinIdentity
++	token             uint64
++	current           bubbleReference
++	publicScene       *bubbleReference // Separate admission scope when Current is primary-private context.
++	scene             string
++	sceneEpoch        uint64
++	checkpointEpoch   byte
++	sourceEpoch       byte // This auxiliary's independent admitted sensor lifetime.
++	withdrawal        *selectedAccountPreparedPublication
++	expiry            *checkpointAuxiliaryExpiry // Fresh replacement, never an inherited manager.
++	requested         *checkpointAuxiliaryRequested
++	retainedRequested bool // Keeps the exact source-reference fence after intent is superseded by Current.
+ }
+ 
+ func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *selectedAccountCore) *checkpointAuxiliaryReload {
+@@ -87,9 +88,7 @@
+ 		generation: s.resourceJoinGeneration, selection: core.Selection, socket: socket, join: core.Join.Identity, token: core.Join.ServiceToken,
+ 		current: current, publicScene: publicScene, scene: c.state.scene, sceneEpoch: c.state.sceneEpoch, checkpointEpoch: c.state.oldEpoch,
+ 		primaryCore: primaryCore, primaryJoin: primaryJoin, primaryToken: primaryToken}
+-	if unbound {
+-		proof.sourceEpoch = s.restorationWire().sensorEpoch
+-	}
++	proof.sourceEpoch = s.restorationWire().sensorEpoch
+ 	s.mu.Unlock()
+ 	if !proof.live(ctx, c, s) {
+ 		return nil
+@@ -319,17 +318,20 @@
+ 				owner = proof.primaryToken
+ 			}
+ 			allowed := ref.Index == proof.current.Index
+-			if proof.socket == 0 || proof.expiry != nil || proof.publicScene != nil {
++			if proof.socket == 0 || proof.retainedRequested || proof.expiry != nil || proof.publicScene != nil {
+ 				allowed = ref.bubbleReference == proof.peerScene() || context
+ 			}
+ 			if !allowed || ref.Peer != nil && ref.Peer.Owner != 0 && ref.Peer.Owner != owner {
+ 				return true, fmt.Errorf("checkpoint auxiliary reload references another source or peer")
+ 			}
+ 		}
+-		// Retain only the exact original intent before any fallible withdrawal
+-		// retry. Queen emits this once while primary acquisition is still due.
+-		if proof.socket == 0 && authority.Current == nil && authority.Requested != nil && authority.Requested.bubbleReference == proof.current {
+-			if authority.State != nil || authority.OtherFlags != nil || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
++		// Retain exact preload intent before any fallible withdrawal retry.
++		// Independent transports need not wait for primary whole acquisition.
++		if authority.Current == nil && authority.Requested != nil && authority.Requested.bubbleReference == proof.peerScene() {
++			// Queen omits State; bound Will frame 1358 carries descriptive State2.
++			// Neither request establishes Current or load completion.
++			stateAllowed := authority.State == nil || proof.socket > 0 && *authority.State == 2
++			if !stateAllowed || authority.OtherFlags != nil || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
+ 				return true, fmt.Errorf("checkpoint auxiliary retained intent contains lifecycle controls")
+ 			}
+ 			if pending != nil && !bytes.Equal(pending.request.Body, req.Body) {
+@@ -349,7 +351,7 @@
+ 		if !proof.primaryAcquired(c) {
+ 			return true, errStoryStreamPending
+ 		}
+-		if pending != nil && authority.Current != nil {
++		if pending != nil && authority.Current != nil && authority.Current.bubbleReference == proof.peerScene() {
+ 			// A genuinely received Current supersedes old descriptive intent.
+ 			// Its normal handler must never be followed by replay of that intent.
+ 			pending.retired.Store(true)
+@@ -405,7 +407,7 @@
+ 		!wire.sensorOwners[slot].enabled || core.Publication.prepared != nil {
+ 		return true, nil
+ 	}
+-	if (proof.socket == 0 || proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
++	if (proof.socket == 0 || proof.retainedRequested || proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
+ 		return true, fmt.Errorf("checkpoint replacement committed another world reference")
+ 	}
+ 	core.PeerWithdrawn = false
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_expiry.go
++++ candidate11/v2/internal/bap/checkpoint_auxiliary_expiry.go
+@@ -165,6 +165,7 @@
+ 	}
+ 	s.mu.Lock()
+ 	core.PeerWithdrawn = true
++	sourceEpoch := s.restorationWire().sensorEpoch
+ 	if publicScene != nil {
+ 		core.AuxiliaryTarget = resourcePointer(*publicScene)
+ 		core.AuxiliaryScene = cloneWorldReference(&reference)
+@@ -179,6 +180,7 @@
+ 		serial: expiry.serial, generation: expiry.generation, selection: expiry.selection, socket: role,
+ 		join: core.Join.Identity, token: core.Join.ServiceToken, current: expiry.current, publicScene: publicScene,
+ 		scene: expiry.scene, sceneEpoch: expiry.sceneEpoch, checkpointEpoch: expiry.checkpointEpoch, expiry: expiry,
++		sourceEpoch: sourceEpoch,
+ 	}
+ 	return true, nil
+ }
+--- candidate10/v2/internal/bap/checkpoint_session.go
++++ candidate11/v2/internal/bap/checkpoint_session.go
+@@ -63,7 +63,7 @@
+ // cancel retires a completed respawn, launch or closed admission under a.mu.
+ // A completed checkpoint can subsequently arm a new death.
+ func (c *checkpointSession) cancel() {
+-	c.retireUnboundAuxiliaryRequested()
++	c.retireCheckpointAuxiliaryRequested()
+ 	if c.timer != nil {
+ 		c.timer.Stop()
+ 	}
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_unbound.go
++++ candidate11/v2/internal/bap/checkpoint_auxiliary_unbound.go
+@@ -1,18 +1,9 @@
+ package bap
+ 
+-import (
+-	"bytes"
+-	"context"
+-	"encoding/binary"
+-	"fmt"
+-	"sync"
+-	"sync/atomic"
+-)
+-
+-// The two Queen9 current-world managers are authenticated ambient services,
+-// not authored mission sockets. Their exact C0e -> Requested32 controls are in
+-// testdata/queen-checkpoint-auxiliary-reentry.json. Looking up this operation
+-// never attaches the service to the activity or grants it mission authority.
++// Bound sockets use their attached activity. An independently admitted
++// current-world manager may instead locate its owning main's activity to prove
++// a same-source reset. This lookup never attaches a socket or grants mission
++// authority; the Queen9 fixture separately tests owned and contextual sources.
+ func (s *Session) checkpointAuxiliaryActivity() *activityInstance {
+ 	if a := s.missionInstance(); a != nil {
+ 		return a
+@@ -51,225 +42,3 @@
+ func (p checkpointAuxiliaryReload) primaryCoreWorldCatalog() string {
+ 	return activityDefinitions[p.selection].WorldCatalog
+ }
+-
+-// The immutable native request is a continuation of one existing lease and
+-// checkpoint operation. No Current, incident or player readiness is buffered.
+-// mu serializes follow-up publication with an actual newer Current; retired
+-// can be set under the activity lock without waiting for a transport write.
+-type checkpointAuxiliaryRequested struct {
+-	mu       sync.Mutex
+-	retired  atomic.Bool
+-	request  SelectedAccountRequest
+-	prepared *selectedAccountPreparedPublication
+-	applied  bool
+-}
+-
+-func (p *checkpointAuxiliaryReload) retainRequested(request SelectedAccountRequest) {
+-	if p.requested != nil {
+-		return // A duplicate does not apply the same semantic delta twice.
+-	}
+-	request.Body = bytes.Clone(request.Body)
+-	p.requested = &checkpointAuxiliaryRequested{request: request}
+-}
+-
+-// Acquire the continuation mutex before the activity lock. Ordinary C15 takes
+-// admission/publication locks, so its execution must happen after releasing
+-// a.mu. A source Current waits for any in-flight intent and then supersedes it.
+-func lockCheckpointAuxiliaryRequested(a *activityInstance, s *Session) *checkpointAuxiliaryRequested {
+-	for {
+-		a.mu.Lock()
+-		pending := a.checkpoint.auxiliaryReloads[s].requested
+-		a.mu.Unlock()
+-		if pending != nil {
+-			pending.mu.Lock()
+-		}
+-		a.mu.Lock()
+-		current := a.checkpoint.auxiliaryReloads[s].requested
+-		if current == pending {
+-			// Return with a.mu held so a new intent cannot appear between this
+-			// snapshot and the caller's Current-supersession decision.
+-			return pending
+-		}
+-		a.mu.Unlock()
+-		if pending != nil {
+-			pending.mu.Unlock()
+-		}
+-	}
+-}
+-
+-// Called before the normal story-delivery TryLock region, including after an
+-// actual primary C15 completes its acquisition burst. Never recursively enter
+-// the request dispatcher while holding activity or investment locks.
+-func (s *Session) resumeCheckpointAuxiliaryRequested(ctx context.Context) error {
+-	a := s.checkpointAuxiliaryActivity()
+-	if a == nil {
+-		return nil
+-	}
+-	if !a.mu.TryLock() {
+-		return nil
+-	}
+-	var sources []*Session
+-	for source, proof := range a.checkpoint.auxiliaryReloads {
+-		if proof.requested != nil {
+-			sources = append(sources, source)
+-		}
+-	}
+-	a.mu.Unlock()
+-	var firstError error
+-	for _, source := range sources {
+-		if err := source.resumeOwnedCheckpointAuxiliaryRequested(ctx, a); err != nil {
+-			if firstError == nil {
+-				firstError = err
+-			}
+-		}
+-	}
+-	return firstError
+-}
+-
+-func (s *Session) resumeOwnedCheckpointAuxiliaryRequested(ctx context.Context, a *activityInstance) error {
+-	if !a.mu.TryLock() {
+-		return nil
+-	}
+-	pending := a.checkpoint.auxiliaryReloads[s].requested
+-	a.mu.Unlock()
+-	if pending == nil || !pending.mu.TryLock() {
+-		return nil
+-	}
+-	defer pending.mu.Unlock()
+-	if !a.mu.TryLock() {
+-		return nil
+-	}
+-	c := &a.checkpoint
+-	proof, found := c.auxiliaryReloads[s]
+-	live := found && proof.requested == pending && !pending.retired.Load() && proof.live(ctx, c, s)
+-	acquired := live && proof.primaryAcquired(c)
+-	if !live && found && proof.requested == pending {
+-		proof.retireRequested(s)
+-		delete(c.auxiliaryReloads, s)
+-	}
+-	a.mu.Unlock()
+-	if !live || !acquired {
+-		return nil
+-	}
+-	if proof.withdrawal != nil {
+-		if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
+-			return err
+-		}
+-	}
+-	if pending.prepared == nil {
+-		if pending.applied {
+-			return fmt.Errorf("checkpoint requested continuation lost its publication")
+-		}
+-		pending.applied = true
+-		s.mu.Lock()
+-		if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
+-			s.mu.Unlock()
+-			return errStoryStreamPending
+-		}
+-		proof.core.Publication.leaving = false
+-		s.mu.Unlock()
+-		_, err := s.handleSelectedAccountCoreWithAuthorityPublication(ctx, pending.request, func(rows []SelectedAccountResponse) error {
+-			if pending.retired.Load() {
+-				return errStoryStreamPending
+-			}
+-			s.mu.Lock()
+-			defer s.mu.Unlock()
+-			if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
+-				return errStoryStreamPending
+-			}
+-			prepared := &selectedAccountPreparedPublication{rows: clonePublicationRows(rows),
+-				checkpointRequested: &checkpointAuxiliaryRequestedScope{proof: proof, pending: pending}}
+-			proof.core.Publication.prepared = prepared
+-			pending.prepared = prepared
+-			return nil
+-		})
+-		if err != nil {
+-			return err
+-		}
+-	}
+-	if pending.prepared == nil {
+-		return fmt.Errorf("checkpoint requested continuation produced no preload publication")
+-	}
+-	if pending.retired.Load() {
+-		return nil
+-	}
+-	if err := s.awaitSelectedAccountPublication(ctx, proof.core, pending.prepared); err != nil {
+-		return err
+-	}
+-	// Keep the successful receipt until a real Current or retirement. A repeated
+-	// native Requested before Current must not apply another preload or revision.
+-	return nil
+-}
+-
+-// Caller holds a.mu. Cancel/replacement cannot schedule a failed old preload
+-// or commit its publication receipt later; authentication remains quarantined
+-// behind PeerWithdrawn until a real new admission owns another operation.
+-func (c *checkpointSession) retireUnboundAuxiliaryRequested() {
+-	for source, proof := range c.auxiliaryReloads {
+-		if proof.socket != 0 {
+-			continue
+-		}
+-		proof.retireRequested(source)
+-	}
+-}
+-
+-func (p checkpointAuxiliaryReload) retireRequested(source *Session) {
+-	if p.requested != nil {
+-		p.requested.retired.Store(true)
+-	}
+-	source.mu.Lock()
+-	if source.selectedCore == p.core && source.resourceJoinGeneration == p.generation {
+-		p.core.Publication.stop()
+-		p.core.Publication.leaving = true
+-	}
+-	source.mu.Unlock()
+-}
+-
+-// The writer cannot take the activity lock: another publisher may own it while
+-// waiting for this transport. Operation cancellation/supersession retires the
+-// atomic scope; admission identities and leases have their existing locks.
+-// These locks are taken separately, never while holding another session lock.
+-type checkpointAuxiliaryRequestedScope struct {
+-	proof   checkpointAuxiliaryReload
+-	pending *checkpointAuxiliaryRequested
+-}
+-
+-func (scope *checkpointAuxiliaryRequestedScope) validate(source *Session, receipt *selectedAccountPublicationReceipt) error {
+-	p := scope.proof
+-	if scope.pending.retired.Load() || source.closed.Load() || p.primary.closed.Load() || p.main.closed.Load() || source.associatedMain() != p.main {
+-		return fmt.Errorf("checkpoint preload publication outlived its operation")
+-	}
+-	p.main.mu.Lock()
+-	auxiliary, auxExists := p.main.activityServiceLeases[source.id]
+-	primary, primaryExists := p.main.activityServiceLeases[p.primary.id]
+-	bound := p.main.activity == p.activity && p.main.resourceActivity.Generation == p.generation && p.main.resourceActivity.Selection == p.selection &&
+-		auxExists && auxiliary.Session == source && auxiliary.Generation == p.generation && auxiliary.Role == SelectedAccountCurrentWorldStream && binary.BigEndian.Uint64(auxiliary.Token[:]) == p.token &&
+-		primaryExists && primary.Session == p.primary && primary.Generation == p.generation && primary.Role == SelectedAccountPrimaryStream && binary.BigEndian.Uint64(primary.Token[:]) == p.primaryToken
+-	p.main.mu.Unlock()
+-	p.primary.mu.Lock()
+-	bound = bound && p.primary.selectedCore == p.primaryCore && p.primary.resourceJoinGeneration == p.generation &&
+-		p.primaryCore.Join.Identity == p.primaryJoin && p.primaryCore.Join.ServiceToken == p.primaryToken
+-	p.primary.mu.Unlock()
+-	source.mu.Lock()
+-	defer source.mu.Unlock()
+-	bound = bound && !scope.pending.retired.Load() && !source.closed.Load() && !p.primary.closed.Load() && !p.main.closed.Load() &&
+-		source.selectedCore == p.core && receipt.core == p.core && receipt.generation == p.generation && source.resourceJoinGeneration == p.generation &&
+-		source.selectedCoreOwned && source.resourceServiceOwned && source.resourceJoinRole == SelectedAccountCurrentWorldStream && source.activity == nil && source.restorationSocket == 0 &&
+-		source.resourceJoin != nil && source.resourceJoin.Identity == p.join && source.resourceJoin.ServiceToken == p.token && binary.BigEndian.Uint64(source.serviceToken[:]) == p.token &&
+-		source.restorationWire().sensorEpoch == p.sourceEpoch && p.core.Publication.prepared == receipt.prepared && receipt.prepared.finished == receipt.finished
+-	if !bound {
+-		return fmt.Errorf("checkpoint preload publication lost its admitted owner")
+-	}
+-	return nil
+-}
+-
+-// Caller holds a.mu. Primary publication must have committed, not merely
+-// prepared source acquisition or observed descriptive auxiliary Requested.
+-func (p checkpointAuxiliaryReload) primaryAcquired(c *checkpointSession) bool {
+-	p.primary.mu.Lock()
+-	defer p.primary.mu.Unlock()
+-	wire := p.primary.restorationWire()
+-	slot := int(p.current.Index >> 3)
+-	return c.state != nil && c.state.step >= 3 && c.pending == nil && c.release.Seen20 &&
+-		wire.sensorEpoch == c.state.epoch && wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
+-}
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_requested.go
++++ candidate11/v2/internal/bap/checkpoint_auxiliary_requested.go
+@@ -0,0 +1,250 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/binary"
++	"errors"
++	"fmt"
++	"sync"
++	"sync/atomic"
++)
++
++// Bound authored sockets and independently admitted current-world managers
++// share this same-source checkpoint continuation. Admission proof remains
++// role-specific; retained Requested never authenticates a service or fabricates
++// a received Current, readiness report, or authored socket assignment.
++// The immutable native request is a continuation of one existing lease and
++// checkpoint operation. No Current, incident or player readiness is buffered.
++// mu serializes follow-up publication with an actual newer Current; retired
++// can be set under the activity lock without waiting for a transport write.
++type checkpointAuxiliaryRequested struct {
++	mu       sync.Mutex
++	retired  atomic.Bool
++	request  SelectedAccountRequest
++	prepared *selectedAccountPreparedPublication
++	applied  bool
++}
++
++// Only the locked pre-apply C15 guard produces this outcome. It does not
++// reinterpret a transport failure or an already applied snapshot deferral.
++var errCheckpointAuxiliaryPublicationBusy = fmt.Errorf("%w: checkpoint preload awaits its source publisher", errStoryStreamPending)
++
++func (p *checkpointAuxiliaryReload) retainRequested(request SelectedAccountRequest) {
++	if p.requested != nil {
++		return // A duplicate does not apply the same semantic delta twice.
++	}
++	request.Body = bytes.Clone(request.Body)
++	p.requested = &checkpointAuxiliaryRequested{request: request}
++	p.retainedRequested = true
++}
++
++// Acquire the continuation mutex before the activity lock. Ordinary C15 takes
++// admission/publication locks, so its execution must happen after releasing
++// a.mu. A source Current waits for any in-flight intent and then supersedes it.
++func lockCheckpointAuxiliaryRequested(a *activityInstance, s *Session) *checkpointAuxiliaryRequested {
++	for {
++		a.mu.Lock()
++		pending := a.checkpoint.auxiliaryReloads[s].requested
++		a.mu.Unlock()
++		if pending != nil {
++			pending.mu.Lock()
++		}
++		a.mu.Lock()
++		current := a.checkpoint.auxiliaryReloads[s].requested
++		if current == pending {
++			// Return with a.mu held so a new intent cannot appear between this
++			// snapshot and the caller's Current-supersession decision.
++			return pending
++		}
++		a.mu.Unlock()
++		if pending != nil {
++			pending.mu.Unlock()
++		}
++	}
++}
++
++// Called before the normal story-delivery TryLock region, including after an
++// actual primary C15 completes its acquisition burst. Never recursively enter
++// the request dispatcher while holding activity or investment locks.
++func (s *Session) resumeCheckpointAuxiliaryRequested(ctx context.Context) error {
++	a := s.checkpointAuxiliaryActivity()
++	if a == nil {
++		return nil
++	}
++	if !a.mu.TryLock() {
++		return nil
++	}
++	var sources []*Session
++	for source, proof := range a.checkpoint.auxiliaryReloads {
++		if proof.requested != nil {
++			sources = append(sources, source)
++		}
++	}
++	a.mu.Unlock()
++	var firstError error
++	for _, source := range sources {
++		if err := source.resumeOwnedCheckpointAuxiliaryRequested(ctx, a); err != nil {
++			if firstError == nil {
++				firstError = err
++			}
++		}
++	}
++	return firstError
++}
++
++func (s *Session) resumeOwnedCheckpointAuxiliaryRequested(ctx context.Context, a *activityInstance) error {
++	if !a.mu.TryLock() {
++		return nil
++	}
++	pending := a.checkpoint.auxiliaryReloads[s].requested
++	a.mu.Unlock()
++	if pending == nil || !pending.mu.TryLock() {
++		return nil
++	}
++	defer pending.mu.Unlock()
++	if !a.mu.TryLock() {
++		return nil
++	}
++	c := &a.checkpoint
++	proof, found := c.auxiliaryReloads[s]
++	live := found && proof.requested == pending && !pending.retired.Load() && proof.live(ctx, c, s)
++	acquired := live && proof.primaryAcquired(c)
++	if !live && found && proof.requested == pending {
++		proof.retireRequested(s)
++		delete(c.auxiliaryReloads, s)
++	}
++	a.mu.Unlock()
++	if !live || !acquired {
++		return nil
++	}
++	if proof.withdrawal != nil {
++		if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
++			return err
++		}
++	}
++	if pending.prepared == nil {
++		if pending.applied {
++			return fmt.Errorf("checkpoint requested continuation lost its publication")
++		}
++		pending.applied = true
++		s.mu.Lock()
++		if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
++			s.mu.Unlock()
++			return errStoryStreamPending
++		}
++		proof.core.Publication.leaving = false
++		s.mu.Unlock()
++		_, err := s.handleSelectedAccountCoreWithAuthorityPublication(ctx, pending.request, func(rows []SelectedAccountResponse) error {
++			if pending.retired.Load() {
++				return errStoryStreamPending
++			}
++			s.mu.Lock()
++			defer s.mu.Unlock()
++			if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
++				return errStoryStreamPending
++			}
++			prepared := &selectedAccountPreparedPublication{rows: clonePublicationRows(rows),
++				checkpointRequested: &checkpointAuxiliaryRequestedScope{proof: proof, pending: pending}}
++			proof.core.Publication.prepared = prepared
++			pending.prepared = prepared
++			return nil
++		})
++		if errors.Is(err, errCheckpointAuxiliaryPublicationBusy) {
++			pending.applied = false
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++	}
++	if pending.prepared == nil {
++		return fmt.Errorf("checkpoint requested continuation produced no preload publication")
++	}
++	if pending.retired.Load() {
++		return nil
++	}
++	if err := s.awaitSelectedAccountPublication(ctx, proof.core, pending.prepared); err != nil {
++		return err
++	}
++	// Keep the successful receipt until a real Current or retirement. A repeated
++	// native Requested before Current must not apply another preload or revision.
++	return nil
++}
++
++// Caller holds a.mu. Cancel/replacement cannot schedule a failed old preload
++// or commit its publication receipt later; authentication remains quarantined
++// behind PeerWithdrawn until a real new admission owns another operation.
++func (c *checkpointSession) retireCheckpointAuxiliaryRequested() {
++	for source, proof := range c.auxiliaryReloads {
++		if proof.socket != 0 && proof.requested == nil {
++			continue
++		}
++		proof.retireRequested(source)
++	}
++}
++
++func (p checkpointAuxiliaryReload) retireRequested(source *Session) {
++	if p.requested != nil {
++		p.requested.retired.Store(true)
++	}
++	source.mu.Lock()
++	if source.selectedCore == p.core && source.resourceJoinGeneration == p.generation {
++		p.core.Publication.stop()
++		p.core.Publication.leaving = true
++	}
++	source.mu.Unlock()
++}
++
++// The writer cannot take the activity lock: another publisher may own it while
++// waiting for this transport. Operation cancellation/supersession retires the
++// atomic scope; admission identities and leases have their existing locks.
++// These locks are taken separately, never while holding another session lock.
++type checkpointAuxiliaryRequestedScope struct {
++	proof   checkpointAuxiliaryReload
++	pending *checkpointAuxiliaryRequested
++}
++
++func (scope *checkpointAuxiliaryRequestedScope) validate(source *Session, receipt *selectedAccountPublicationReceipt) error {
++	p := scope.proof
++	if scope.pending.retired.Load() || source.closed.Load() || p.primary.closed.Load() || p.main.closed.Load() || source.associatedMain() != p.main {
++		return fmt.Errorf("checkpoint preload publication outlived its operation")
++	}
++	p.main.mu.Lock()
++	auxiliary, auxExists := p.main.activityServiceLeases[source.id]
++	primary, primaryExists := p.main.activityServiceLeases[p.primary.id]
++	bound := p.main.activity == p.activity && p.main.resourceActivity.Generation == p.generation && p.main.resourceActivity.Selection == p.selection &&
++		auxExists && auxiliary.Session == source && auxiliary.Generation == p.generation && auxiliary.Role == SelectedAccountCurrentWorldStream && binary.BigEndian.Uint64(auxiliary.Token[:]) == p.token &&
++		primaryExists && primary.Session == p.primary && primary.Generation == p.generation && primary.Role == SelectedAccountPrimaryStream && binary.BigEndian.Uint64(primary.Token[:]) == p.primaryToken
++	p.main.mu.Unlock()
++	p.primary.mu.Lock()
++	bound = bound && p.primary.selectedCore == p.primaryCore && p.primary.resourceJoinGeneration == p.generation &&
++		p.primaryCore.Join.Identity == p.primaryJoin && p.primaryCore.Join.ServiceToken == p.primaryToken
++	p.primary.mu.Unlock()
++	source.mu.Lock()
++	defer source.mu.Unlock()
++	roleBound := source.activity == nil && source.restorationSocket == 0
++	if p.socket != 0 {
++		roleBound = source.activity == p.activity && source.restorationSocket == p.socket
++	}
++	bound = bound && !scope.pending.retired.Load() && !source.closed.Load() && !p.primary.closed.Load() && !p.main.closed.Load() &&
++		source.selectedCore == p.core && receipt.core == p.core && receipt.generation == p.generation && source.resourceJoinGeneration == p.generation &&
++		source.selectedCoreOwned && source.resourceServiceOwned && source.resourceJoinRole == SelectedAccountCurrentWorldStream && roleBound &&
++		source.resourceJoin != nil && source.resourceJoin.Identity == p.join && source.resourceJoin.ServiceToken == p.token && binary.BigEndian.Uint64(source.serviceToken[:]) == p.token &&
++		source.restorationWire().sensorEpoch == p.sourceEpoch && p.core.Publication.prepared == receipt.prepared && receipt.prepared.finished == receipt.finished
++	if !bound {
++		return fmt.Errorf("checkpoint preload publication lost its admitted owner")
++	}
++	return nil
++}
++
++// Caller holds a.mu. Primary publication must have committed, not merely
++// prepared source acquisition or observed descriptive auxiliary Requested.
++func (p checkpointAuxiliaryReload) primaryAcquired(c *checkpointSession) bool {
++	p.primary.mu.Lock()
++	defer p.primary.mu.Unlock()
++	wire := p.primary.restorationWire()
++	slot := int(p.current.Index >> 3)
++	return c.state != nil && c.state.step >= 3 && c.pending == nil && c.release.Seen20 &&
++		wire.sensorEpoch == c.state.epoch && wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
++}
+--- candidate10/v2/internal/bap/selected_account_core.go
++++ candidate11/v2/internal/bap/selected_account_core.go
+@@ -575,6 +575,10 @@
+ 			preflightUnlock()
+ 			return true, fmt.Errorf("authority update has no unique admitted group")
+ 		}
++		if publishAuthority != nil && core.MissionPublishing {
++			preflightUnlock()
++			return true, errCheckpointAuxiliaryPublicationBusy
++		}
+ 		err = s.validatePublicWorldReferences(core, authority)
+ 		preflightUnlock()
+ 		if err != nil {
+@@ -607,6 +611,10 @@
+ 		if core == nil {
+ 			unlock()
+ 			return true, fmt.Errorf("activity admission retired before authority update")
++		}
++		if publishAuthority != nil && core.MissionPublishing {
++			unlock()
++			return true, errCheckpointAuxiliaryPublicationBusy
+ 		}
+ 		localGroup, ok := core.localMembershipGroup()
+ 		if !ok {
+--- candidate10/v2/internal/bap/checkpoint_auxiliary_bound_requested_test.go
++++ candidate11/v2/internal/bap/checkpoint_auxiliary_bound_requested_test.go
+@@ -0,0 +1,458 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"fmt"
++	"maps"
++	"reflect"
++	"testing"
++	"time"
++)
++
++type boundRequestedTrial struct {
++	activity                 *activityInstance
++	main, primary, auxiliary *Session
++	requested                SelectedAccountRequest
++	primaryPackets           []checkpointAxisPacket
++	manualAuxiliary          bool
++}
++
++// The existing Will fixture supplies an armed, interrupted operation. Only
++// acquisition is under test here: its independent native C15/C20 bodies pass
++// through the top-level handler and real whole-write receipts. No test helper
++// marks primary acquisition complete, and Requested is never resent to start it.
++func newBoundRequestedTrial(t *testing.T) boundRequestedTrial {
++	t.Helper()
++	trial := prepareBoundRequestedTrial(t, false)
++	trial.withdraw(t)
++	return trial
++}
++
++func prepareBoundRequestedTrial(t *testing.T, manualAuxiliary bool) boundRequestedTrial {
++	t.Helper()
++	if _, err := loadPackageScenes(); err != nil {
++		t.Fatal(err)
++	}
++	a, main, primary, auxiliary := checkpointAuxiliaryTrial(t)
++	packets := checkpointAxisSamples(t)[0]
++	state, live := checkpointAxisContext(t, packets)
++	definition, err := a.checkpointDefinition("terrestrial", "indoor")
++	if err != nil {
++		t.Fatal(err)
++	}
++	policy := a.checkpointPolicy()
++	if policy == nil {
++		t.Fatal("ordinary Will checkpoint policy is missing")
++	}
++	c := &a.checkpoint
++	c.state, c.definition, c.sourceOwner = &state, definition, 23
++	c.admissionCore, c.admissionGeneration = primary.selectedCore, primary.resourceJoinGeneration
++	c.generate = func(scene string, _ byte) ([]byte, error) { return policy.Generate(scene) }
++	wire := primary.restorationWire()
++	wire.current = resourcePointer(state.current.bubbleReference)
++	wire.members = append([]bubbleMember(nil), live.Membership.Members...)
++	wire.sensorEpoch = live.SensorEpoch
++	wire.sensorOwner = c.sourceOwner
++	wire.sensorOwners[9] = bubbleSensorOwner{enabled: true, owner: c.sourceOwner, generation: 1}
++	auxiliary.selectedCore.AuxiliaryScene = cloneWorldReference(&state.current)
++	auxiliary.restorationWire().current = resourcePointer(state.current.bubbleReference)
++	for _, session := range []*Session{main, primary, auxiliary} {
++		if session.outbound == nil {
++			session.outbound = make(chan outboundBatch, 8)
++		}
++		if session == auxiliary && manualAuxiliary {
++			session.lifetime = t.Context()
++			session.conn = &storyPartialWriteConn{}
++			session.cryptoReady, session.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++		} else {
++			startTriggerAdmissionWriter(t, session)
++		}
++	}
++	_, _, requested := checkpointAuxiliaryPackets(t)
++	if got := fmt.Sprintf("%x", sha256.Sum256(requested.Body)); got != "3c24d53c97cb756f19a26e21f9ca1e5b841b1de96701e6ce0e1fb67000c8a04f" {
++		t.Fatal("original same-transport Will Requested body changed", got)
++	}
++	authority, valid := decodeWorldAuthority(requested.Body)
++	if !valid || authority.Current != nil || authority.Requested == nil || authority.Requested.bubbleReference != state.current.bubbleReference ||
++		authority.State == nil || *authority.State != 2 || authority.Flags == nil || *authority.Flags != 3 ||
++		authority.OtherFlags != nil || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
++		t.Fatal("native Will Requested is not the exact descriptive State2 preload")
++	}
++	return boundRequestedTrial{a, main, primary, auxiliary, requested, packets, manualAuxiliary}
++}
++
++func (trial boundRequestedTrial) withdraw(t *testing.T) {
++	t.Helper()
++	leave, drain, _ := checkpointAuxiliaryPackets(t)
++	// C0e consumes only its recovered 20-byte structural extent here. The
++	// opaque native selector and tail words are unnecessary to this test.
++	leave.Body = make([]byte, 20)
++	trial.request(t, trial.auxiliary, leave)
++	trial.request(t, trial.auxiliary, drain)
++	c := &trial.activity.checkpoint
++	if !trial.auxiliary.selectedCore.PeerWithdrawn || c.auxiliaryReloads[trial.auxiliary].socket != 2 || c.state.step != 1 {
++		t.Fatal("ordinary bound source did not enter its same-transport reload")
++	}
++}
++
++func (trial boundRequestedTrial) request(t *testing.T, session *Session, request SelectedAccountRequest) {
++	t.Helper()
++	if err := trial.requestResult(t, session, request); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func (trial boundRequestedTrial) requestResult(t *testing.T, session *Session, request SelectedAccountRequest) error {
++	t.Helper()
++	done := make(chan error, 1)
++	go func() { done <- session.handleSelectedAccount(session.lifetime, Plaintext{Payload: request.Marshal()}) }()
++	var outbound <-chan outboundBatch
++	if trial.manualAuxiliary && session == trial.auxiliary {
++		outbound = session.outbound
++	}
++	deadline := time.NewTimer(10 * time.Second)
++	defer deadline.Stop()
++	for {
++		select {
++		case batch := <-outbound:
++			// No competing writer exists in the manual variant. Validation,
++			// whole-write and receipt use the ordinary transport path.
++			_ = finishStoryBatch(session, batch)
++		case err := <-done:
++			return err
++		case <-deadline.C:
++			t.Fatal("bound checkpoint top-level request did not finish")
++			return context.DeadlineExceeded
++		}
++	}
++}
++
++func (trial boundRequestedTrial) acquirePrimary(t *testing.T) error {
++	t.Helper()
++	var firstError error
++	for _, packet := range trial.primaryPackets {
++		body, err := hex.DecodeString(packet.Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		request := NewSelectedAccountRequest(trial.primary.serviceToken, packet.Kind, body, 0)
++		if err := trial.requestResult(t, trial.primary, request); err != nil && firstError == nil {
++			firstError = err
++		}
++	}
++	return firstError
++}
++
++func (trial boundRequestedTrial) retain(t *testing.T) *checkpointAuxiliaryRequested {
++	t.Helper()
++	trial.request(t, trial.auxiliary, trial.requested)
++	proof := trial.activity.checkpoint.auxiliaryReloads[trial.auxiliary]
++	if proof.requested == nil || proof.requested.applied || proof.requested.prepared != nil || !trial.auxiliary.selectedCore.PeerWithdrawn {
++		t.Fatal("one-shot bound Requested was discarded or published before primary acquisition")
++	}
++	return proof.requested
++}
++
++func TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition(t *testing.T) {
++	trial := newBoundRequestedTrial(t)
++	before := trial.activity.game.Snapshot()
++	lease := trial.main.activityServiceLeases[trial.auxiliary.id]
++	core := trial.auxiliary.selectedCore
++	pending := trial.retain(t)
++	trial.request(t, trial.auxiliary, trial.requested)
++	if trial.activity.checkpoint.auxiliaryReloads[trial.auxiliary].requested != pending {
++		t.Fatal("duplicate replaced the retained bound intent")
++	}
++	original := bytes.Clone(pending.request.Body)
++	trial.requested.Body[0] ^= 1
++	if !bytes.Equal(original, pending.request.Body) {
++		t.Fatal("retained bound request aliases its input bytes")
++	}
++	trial.requested.Body[0] ^= 1
++	if err := trial.acquirePrimary(t); err != nil {
++		t.Fatal(err)
++	}
++	c := &trial.activity.checkpoint
++	if c.state == nil || c.state.step != 3 || c.pending != nil || !pending.applied || pending.prepared == nil || !pending.prepared.written {
++		t.Fatal("actual primary whole acquisition required resending bound Requested")
++	}
++	if trial.auxiliary.selectedCore != core || trial.auxiliary.activity != trial.activity || trial.auxiliary.restorationSocket != 2 ||
++		trial.main.activityServiceLeases[trial.auxiliary.id] != lease || !core.PeerWithdrawn || core.ClientSceneInitialized ||
++		trial.auxiliary.restorationWire().sensorOwners[9].enabled || !reflect.DeepEqual(before, trial.activity.game.Snapshot()) {
++		t.Fatal("bound preload changed its admission or bypassed Current/fresh-player gates")
++	}
++	revision := core.Membership.Revision
++	trial.request(t, trial.primary, NewSelectedAccountRequest(trial.primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++	trial.request(t, trial.auxiliary, trial.requested)
++	if core.Membership.Revision != revision || trial.activity.checkpoint.auxiliaryReloads[trial.auxiliary].requested != pending {
++		t.Fatal("ordinary traffic or duplicate reapplied the completed bound preload")
++	}
++	trial.request(t, trial.auxiliary, checkpointReplacementCurrent(t, trial.auxiliary))
++	if core.PeerWithdrawn || !core.ClientSceneInitialized || !trial.auxiliary.restorationWire().sensorOwners[9].enabled ||
++		len(c.auxiliaryReloads) != 0 || trial.auxiliary.selectedCore != core {
++		t.Fatal("actual source Current did not resume exactly the bound peer")
++	}
++}
++
++func boundRequestedFailedPreload(t *testing.T) (boundRequestedTrial, *checkpointAuxiliaryRequested, *checkpointAuxiliaryFaultConn) {
++	t.Helper()
++	trial := newBoundRequestedTrial(t)
++	pending := trial.retain(t)
++	connection := &checkpointAuxiliaryFaultConn{}
++	connection.fail.Store(true)
++	trial.auxiliary.mu.Lock()
++	trial.auxiliary.conn = connection
++	trial.auxiliary.mu.Unlock()
++	// The publication waiter reports its missing whole-write receipt. The
++	// injected transport's failure counter proves the underlying half-write;
++	// this handler need not preserve the writer's concrete error type.
++	if err := trial.acquirePrimary(t); err == nil || connection.failures.Load() == 0 {
++		t.Fatal("bound continuation did not reach its actual half-write failure", err)
++	}
++	if !pending.applied || pending.prepared == nil || pending.prepared.written || !trial.auxiliary.selectedCore.PeerWithdrawn ||
++		trial.auxiliary.selectedCore.ClientSceneInitialized || trial.activity.checkpoint.state.step != 3 {
++		t.Fatal("failed bound preload acquired a receipt or bypassed Current")
++	}
++	return trial, pending, connection
++}
++
++func TestCheckpointBoundRequestedPartialWriteRetainsOnePublication(t *testing.T) {
++	trial, pending, connection := boundRequestedFailedPreload(t)
++	core := trial.auxiliary.selectedCore
++	revision := core.Membership.Revision
++	rows := clonePublicationRows(pending.prepared.rows)
++	connection.fail.Store(false)
++	trial.request(t, trial.primary, NewSelectedAccountRequest(trial.primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++	if !pending.prepared.written || !reflect.DeepEqual(rows, pending.prepared.rows) || core.Membership.Revision != revision ||
++		!core.PeerWithdrawn || core.ClientSceneInitialized || trial.activity.checkpoint.state.step != 3 {
++		t.Fatal("ordinary retry rebuilt the bound preload or admitted gameplay")
++	}
++}
++
++func TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent(t *testing.T) {
++	for _, field := range []string{"State5", "OtherFlags", "reset", "goal"} {
++		t.Run(field, func(t *testing.T) {
++			trial := newBoundRequestedTrial(t)
++			authority, _ := decodeWorldAuthority(trial.requested.Body)
++			switch field {
++			case "State5":
++				authority.State = resourcePointer(int8(5))
++			case "OtherFlags":
++				authority.OtherFlags = resourcePointer(byte(1))
++			case "reset":
++				authority.ResetState = checkpointExtraFields(2, 1, 5)
++			case "goal":
++				authority.SliceTransitionState = checkpointGoalFields(3, *authority.Requested, 1, 5)
++			}
++			_ = trial.requestResult(t, trial.auxiliary, postResetPreloadRequest(trial.auxiliary, authority))
++			if trial.activity.checkpoint.auxiliaryReloads[trial.auxiliary].requested != nil || !trial.auxiliary.selectedCore.PeerWithdrawn ||
++				trial.auxiliary.selectedCore.ClientSceneInitialized || trial.activity.checkpoint.state.step != 1 {
++				t.Fatal("unsupported lifecycle fields became retained preload or gameplay")
++			}
++		})
++	}
++	t.Run("same index foreign reference", func(t *testing.T) {
++		trial := newBoundRequestedTrial(t)
++		pending := trial.retain(t)
++		if err := trial.acquirePrimary(t); err != nil {
++			t.Fatal(err)
++		}
++		current, _ := decodeWorldAuthority(checkpointReplacementCurrent(t, trial.auxiliary).Body)
++		current.Current.Hash++
++		if err := trial.requestResult(t, trial.auxiliary, postResetPreloadRequest(trial.auxiliary, current)); err == nil {
++			t.Fatal("different source hash was accepted as the retained peer Current")
++		}
++		if pending.retired.Load() || trial.activity.checkpoint.auxiliaryReloads[trial.auxiliary].requested != pending ||
++			!trial.auxiliary.selectedCore.PeerWithdrawn || trial.auxiliary.selectedCore.ClientSceneInitialized {
++			t.Fatal("foreign Current consumed valid bound intent or admitted gameplay")
++		}
++	})
++}
++
++func TestCheckpointBoundRequestedCancellationRetiresFailedReceipt(t *testing.T) {
++	trial, pending, connection := boundRequestedFailedPreload(t)
++	core, prepared := trial.auxiliary.selectedCore, pending.prepared
++	before := trial.activity.game.Snapshot()
++	trial.activity.mu.Lock()
++	trial.activity.checkpoint.cancel()
++	trial.activity.mu.Unlock()
++	connection.fail.Store(false)
++	writes := connection.writes.Load()
++	trial.request(t, trial.primary, NewSelectedAccountRequest(trial.primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++	trial.auxiliary.commitSelectedAccountPublication(&selectedAccountPublicationReceipt{ctx: t.Context(), core: core,
++		generation: trial.auxiliary.resourceJoinGeneration, prepared: prepared, finished: prepared.finished})
++	if !pending.retired.Load() || prepared.written || connection.writes.Load() != writes || !core.PeerWithdrawn || core.ClientSceneInitialized ||
++		!reflect.DeepEqual(before, trial.activity.game.Snapshot()) {
++		t.Fatal("cancellation replayed a failed bound preload or committed its old receipt")
++	}
++}
++
++func TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner(t *testing.T) {
++	for _, change := range []string{"valid_busy_activity", "cancel", "bound_role_changed", "closed_slot_replaced"} {
++		t.Run(change, func(t *testing.T) {
++			trial := prepareBoundRequestedTrial(t, true)
++			trial.withdraw(t)
++			pending := trial.retain(t)
++			primaryDone := make(chan error, 1)
++			go func() { primaryDone <- trial.acquirePrimary(t) }()
++			var held outboundBatch
++			select {
++			case held = <-trial.auxiliary.outbound:
++			case err := <-primaryDone:
++				t.Fatal("primary returned without the retained bound preload", err)
++			case <-time.After(10 * time.Second):
++				t.Fatal("bound preload was not queued")
++			}
++			if pending.prepared == nil || !pending.prepared.enqueued || pending.prepared.written ||
++				trial.auxiliary.restorationWire().sensorEpoch == 0 {
++				t.Fatal("test did not hold an actual receipt from the independent bound source epoch")
++			}
++			connection := &checkpointAuxiliaryFaultConn{}
++			trial.auxiliary.mu.Lock()
++			trial.auxiliary.conn = connection
++			trial.auxiliary.mu.Unlock()
++			switch change {
++			case "valid_busy_activity":
++				trial.activity.mu.Lock()
++			case "cancel":
++				trial.activity.mu.Lock()
++				trial.activity.checkpoint.cancel()
++				trial.activity.mu.Unlock()
++			case "bound_role_changed":
++				trial.auxiliary.mu.Lock()
++				trial.auxiliary.restorationSocket = 3
++				trial.auxiliary.mu.Unlock()
++			case "closed_slot_replaced":
++				fresh := admitFreshPreloadServiceNamed(t, trial.main, "bound-slot-replacement")
++				// The ordinary public Mothyards reference selects authored role2.
++				// It must not displace a live owner; closing that owner is the
++				// actual production prerequisite for replacement of this slot.
++				authority := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
++					Ordinal: 56, Index: 56, Hash: EmptyDefinitionHash, Kind: 1}}}
++				if err := fresh.bindStoryWorld(authority); err == nil {
++					t.Fatal("new admission replaced a different live authored owner")
++				}
++				trial.auxiliary.closed.Store(true)
++				if err := fresh.bindStoryWorld(authority); err != nil {
++					t.Fatal(err)
++				}
++				if fresh.activity != trial.activity || fresh.restorationSocket != 2 || trial.activity.sockets[1] != fresh {
++					t.Fatal("ordinary closed-owner replacement did not bind the actual authored slot")
++				}
++			}
++			// Exercise Session.writer, including the queued receipt's scope,
++			// rather than calling the ownership predicate directly.
++			writerContext, cancelWriter := context.WithCancel(t.Context())
++			writerDone := make(chan struct{})
++			trial.auxiliary.outbound <- held
++			go func() { defer close(writerDone); trial.auxiliary.writer(writerContext) }()
++			select {
++			case err := <-held.done:
++				if change == "valid_busy_activity" {
++					trial.activity.mu.Unlock()
++					if err != nil || connection.writes.Load() != 1 || !pending.prepared.written {
++						t.Fatal("valid bound writer needed the activity lock", err)
++					}
++				} else if err == nil || connection.writes.Load() != 0 || pending.prepared.written {
++					t.Fatal("retired bound writer sent bytes or committed its old receipt", err)
++				}
++			case <-time.After(10 * time.Second):
++				if change == "valid_busy_activity" {
++					trial.activity.mu.Unlock()
++				}
++				cancelWriter()
++				t.Fatal("actual bound writer did not resolve the held publication")
++			}
++			cancelWriter()
++			<-writerDone
++			select {
++			case err := <-primaryDone:
++				if change == "valid_busy_activity" && err != nil {
++					t.Fatal(err)
++				}
++			case <-time.After(10 * time.Second):
++				t.Fatal("original primary continuation did not finish")
++			}
++		})
++	}
++}
++
++func TestCheckpointBoundRequestedFollowsCompletedSourcePublication(t *testing.T) {
++	trial := prepareBoundRequestedTrial(t, false)
++	old := trial.auxiliary.selectedCore
++	key := old.lifetimeSensorKey()
++	command := storySensorCommand{Role: 2, Registry: key.Key, Name: "lifetime", Family: 16,
++		State: initialActivityLifetimeState(ActivityLifetimePlaying)}
++	trial.activity.mu.Lock()
++	err := trial.activity.projectStoryCommands(t.Context(), "bound-before-withdrawal", []storySensorCommand{command})
++	applied := trial.activity.storyApplied["bound-before-withdrawal"]
++	remaining := len(trial.activity.storyPending)
++	trial.activity.mu.Unlock()
++	if err != nil || !applied || remaining != 0 || old.MissionPublishing {
++		t.Fatal("real source publication did not finish its receipt before withdrawal", err)
++	}
++	trial.withdraw(t)
++	fresh := trial.auxiliary.selectedCore
++	if fresh == old || fresh.MissionPublishing || fresh.DeferredMissionSnapshot != nil {
++		t.Fatal("same-transport withdrawal inherited old source publication demand")
++	}
++	pending := trial.retain(t)
++	if err := trial.acquirePrimary(t); err != nil {
++		t.Fatal(err)
++	}
++	if !pending.applied || pending.prepared == nil || !pending.prepared.written || !fresh.PeerWithdrawn || fresh.ClientSceneInitialized {
++		t.Fatal("completed prior source publication prevented one-shot acquisition or bypassed Current")
++	}
++}
++
++// This is the callback API's defensive pre-apply contract on an active bound
++// core. It does not assert that a publisher can exist on the fresh withdrawn
++// checkpoint core; normal withdrawal constructs that core without one.
++func TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher(t *testing.T) {
++	trial := prepareBoundRequestedTrial(t, false)
++	core := trial.auxiliary.selectedCore
++	connection := &checkpointAuxiliaryFaultConn{}
++	connection.fail.Store(true)
++	trial.auxiliary.mu.Lock()
++	trial.auxiliary.conn = connection
++	trial.auxiliary.mu.Unlock()
++	key := core.lifetimeSensorKey()
++	command := storySensorCommand{Role: 2, Registry: key.Key, Name: "lifetime", Family: 16,
++		State: initialActivityLifetimeState(ActivityLifetimePlaying)}
++	const publicationID = "active-bound-callback-contract"
++	trial.activity.mu.Lock()
++	err := trial.activity.projectStoryCommands(t.Context(), publicationID, []storySensorCommand{command})
++	plan := trial.activity.storyPending[publicationID]
++	trial.activity.mu.Unlock()
++	if err == nil || connection.failures.Load() == 0 || plan == nil || !core.MissionPublishing || core.PeerWithdrawn {
++		t.Fatal("test did not establish an actual failed publisher on an active bound source", err)
++	}
++	membership := cloneMembershipDelta(core.Membership)
++	scene := cloneWorldReference(core.AuxiliaryScene)
++	visited := maps.Clone(core.VisitedScenes)
++	sensors := maps.Clone(core.VisitedSensors)
++	authority := maps.Clone(core.MissionAuthority)
++	deferred := core.DeferredMissionSnapshot
++	writes := connection.writes.Load()
++	callbackCalled := false
++	handled, err := trial.auxiliary.handleSelectedAccountCoreWithAuthorityPublication(t.Context(), trial.requested,
++		func([]SelectedAccountResponse) error { callbackCalled = true; return nil })
++	if !handled || err != errCheckpointAuxiliaryPublicationBusy || callbackCalled || connection.writes.Load() != writes ||
++		!reflect.DeepEqual(membership, core.Membership) || !reflect.DeepEqual(scene, core.AuxiliaryScene) ||
++		!reflect.DeepEqual(visited, core.VisitedScenes) || !reflect.DeepEqual(sensors, core.VisitedSensors) ||
++		!reflect.DeepEqual(authority, core.MissionAuthority) || deferred != core.DeferredMissionSnapshot {
++		t.Fatal("callback changed source semantics before its publisher completed", err)
++	}
++	connection.fail.Store(false)
++	trial.activity.mu.Lock()
++	err = trial.activity.projectStoryCommands(t.Context(), publicationID, []storySensorCommand{command})
++	applied := trial.activity.storyApplied[publicationID]
++	remaining := len(trial.activity.storyPending)
++	trial.activity.mu.Unlock()
++	if err != nil || !applied || remaining != 0 || core.MissionPublishing {
++		t.Fatal("defensive callback guard disturbed the original source publication retry", err)
++	}
++}

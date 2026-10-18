@@ -202,3 +202,49 @@ func TestCaydeStashClimbSpawnAdvancesOnlyOnceAfterRealCheckpoint(t *testing.T) {
 		t.Fatal("replacement lost earned climb recovery")
 	}
 }
+
+func TestCaydeStashBossRecoveryRequiresCheckpointWipeClassification(t *testing.T) {
+	for _, solo := range []bool{false, true} {
+		t.Run(fmt.Sprintf("solo=%v", solo), func(t *testing.T) {
+			trial := newCaydeStashTrial(t)
+			trial.scan()
+			trial.ghost(1, 1)
+			trial.send("strike.trigger", map[string]any{"name": "checkpoint"})
+			trial.send("strike.trigger", map[string]any{"name": "goto-boss"})
+			trial.phase("boss")
+			before := trial.runtime.Snapshot().State
+			oldEpoch, oldObservation := before["sceneEpoch"], before["observationEpoch"]
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "teamWipe": false, "checkpointWipe": false})
+			if trial.runtime.Snapshot().State["interrupted"] != false {
+				t.Fatal("ordinary solo death overrode explicit checkpointWipe=false")
+			}
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": solo, "teamWipe": !solo, "checkpointWipe": true})
+			if trial.runtime.Snapshot().State["interrupted"] != true {
+				t.Fatal("qualified wipe did not interrupt the Echo encounter")
+			}
+			trial.send("strike.checkpoint.retry", map[string]any{"epoch": oldEpoch})
+			if trial.runtime.Snapshot().State["interrupted"] != true {
+				t.Fatal("same-epoch retry bypassed reset")
+			}
+			trial.send("strike.checkpoint.retry", map[string]any{"epoch": oldEpoch.(float64) + 1})
+			state := trial.runtime.Snapshot().State
+			if state["interrupted"] != false || state["phase"] != "boss" || state["bridgePowered"] != true ||
+				state["climbCheckpoint"] != true || state["bossDead"] != false {
+				t.Fatal("retry lost earned ascent or invented an Echo death", state)
+			}
+			trial.send("strike.actor.killed", map[string]any{"name": "echo", "authorityGeneration": 7,
+				"killed": true, "requiresDeathWitness": true, "epoch": oldEpoch, "observationEpoch": oldObservation})
+			trial.send("strike.actor", map[string]any{"name": "echo", "authorityGeneration": 7, "generation": 7,
+				"bodyVitality": 0, "retired": false, "epoch": oldEpoch, "observationEpoch": oldObservation})
+			trial.send("strike.interaction", map[string]any{"name": "cache"})
+			trial.phase("boss")
+			trial.actor(9, false)
+			trial.send("strike.actor.killed", map[string]any{"name": "echo", "authorityGeneration": 7,
+				"killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
+			trial.actor(0, true)
+			trial.phase("cache")
+			trial.send("strike.interaction", map[string]any{"name": "cache"})
+			trial.phase("mission_complete")
+		})
+	}
+}

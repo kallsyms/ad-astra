@@ -1,0 +1,94 @@
+package bap
+
+import (
+	"bufio"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestQueen18IndependentJoinRelationships(t *testing.T) {
+	f, err := os.Open("testdata/queen18-private-prefix.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	joins := map[int]SelectedAccountJoin{}
+	authorities := map[int]worldAuthority{}
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 65536), 8<<20)
+	for scanner.Scan() {
+		var row struct {
+			Frame   int    `json:"frame_order"`
+			Conn    int    `json:"conn_index"`
+			Payload string `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		switch row.Frame {
+		case 140, 221, 651, 245, 658, 864, 876, 877, 1414, 1422:
+		default:
+			continue
+		}
+		raw, err := hex.DecodeString(row.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		envelope, err := ParseSelectedAccountEnvelope(raw)
+		if err != nil {
+			t.Fatal(row.Frame, err)
+		}
+		if envelope.Kind == SAJoinRequest {
+			_, join, err := ParseSelectedAccountJoinRequest(raw)
+			if err != nil {
+				t.Fatal(row.Frame, err)
+			}
+			joins[row.Conn] = join
+		} else {
+			authority, ok := decodeWorldAuthority(envelope.Body)
+			if !ok {
+				t.Fatal("authority", row.Frame)
+			}
+			authorities[row.Frame] = authority
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(joins) != 3 || len(authorities) != 7 {
+		t.Fatal("missing actual native rows")
+	}
+	primary := joins[1]
+	for n := 1; n <= 3; n++ {
+		join := joins[n]
+		if join.Identity.AccountKey != primary.Identity.AccountKey || join.Identity.CharacterKey != primary.Identity.CharacterKey || join.Identity.HardwareID != primary.Identity.HardwareID {
+			t.Fatal("manager identities do not share authenticated player/hardware")
+		}
+		for other := n + 1; other <= 3; other++ {
+			t.Logf("pair%d%d sameService=%t sameConnectionIdentity=%t sameCorrelation=%t fullJoinIdentityEqual=%t", n, other, join.ServiceToken == joins[other].ServiceToken, join.Identity.ConnectionIdentity == joins[other].Identity.ConnectionIdentity, join.CorrelationID == joins[other].CorrelationID, join.Identity == joins[other].Identity)
+			if join.ServiceToken == joins[other].ServiceToken {
+				t.Fatal("independent service tokens collide")
+			}
+		}
+		t.Logf("conn%d profileIdentityPresent=%t profileHardwarePresent=%t connectionIdentityNonzero=%t", n, join.Profile.ConnectionIdentity != nil, join.Profile.HardwareID != nil, join.Identity.ConnectionIdentity != 0)
+	}
+	for _, frame := range []int{864, 876, 877} {
+		a := authorities[frame]
+		if a.Current == nil || a.Current.Index != 32 || a.Current.Peer == nil || a.Current.Peer.Owner != joins[3].ServiceToken || a.Requested == nil || a.Requested.Index != 224 || a.Requested.Peer == nil || a.Requested.Peer.Owner != joins[2].ServiceToken {
+			t.Fatal("actual full control does not preserve distinct current/requested owners", frame)
+		}
+	}
+	if a := authorities[245]; a.Current == nil || a.Current.Index != 224 || a.Current.Peer == nil || a.Current.Peer.Owner != joins[2].ServiceToken {
+		t.Fatal("source2 lacks prior own224")
+	}
+	for _, frame := range []int{1414, 1422} {
+		a := authorities[frame]
+		if a.Current != nil || a.Requested == nil || a.Requested.Index != 32 || a.Requested.Peer == nil || a.Requested.Peer.Owner != 0 || a.Flags == nil || *a.Flags != 6 || a.State != nil || len(a.ResetState) != 0 || len(a.SliceTransitionState) != 0 {
+			t.Fatal("post-leave body gained current/owner/lifecycle proof", frame)
+		}
+	}
+	t.Log(fmt.Sprintf("joins=%d sharedAccountCharacterHardware=true distinctServices=true current32Owner=conn3 requested224Owner=conn2 postleaveRequested32Owner=absent", len(joins)))
+}

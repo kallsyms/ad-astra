@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"fmt"
 	"reflect"
 	"slices"
@@ -67,8 +68,27 @@ func armEchoCheckpoint(t *testing.T, trial *earnedCheckpointTrial, current int32
 	t.Helper()
 	// Start after already-served mission effects. Actual arming below publishes
 	// and acknowledges the countdown through the production delivery path.
-	if err := trial.runtime.Drain(t.Context(), func(game.Command) error { return nil }); err != nil {
+	var objective game.Command
+	if err := trial.runtime.Drain(t.Context(), func(command game.Command) error {
+		if command.Type == "objective.activate" {
+			objective = command
+		}
+		return nil
+	}); err != nil {
 		t.Fatal(err)
+	}
+	effects, err := echoChamberEffects(objective, trial.runtime.Snapshot().State)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var playing []storySensorCommand
+	for _, effect := range effects {
+		if effect.Family == 16 {
+			playing = append(playing, effect)
+		}
+	}
+	if len(playing) != 1 {
+		t.Fatal("earned Echo stage has no unique lifetime", objective)
 	}
 	selection := installedStrikeActivities[294].Selection
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "echo-checkpoint")
@@ -92,8 +112,32 @@ func armEchoCheckpoint(t *testing.T, trial *earnedCheckpointTrial, current int32
 	primary.towerBubble.sensorOwners[current>>3] = bubbleSensorOwner{enabled: true, owner: 17, generation: 1}
 	primary.outbound = make(chan outboundBatch, 8)
 	primary.lifetime = t.Context()
-	primary.conn = &storyPartialWriteConn{}
 	primary.cryptoReady, primary.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	conn := &missionMembershipCaptureConn{key: bytes.Clone(primary.crypto.key), nonce: bytes.Clone(primary.crypto.txNonce)}
+	primary.conn = conn
+	core, wire := primary.selectedCore, primary.restorationWire()
+	core.Publication.stop()
+	core.Load.GoalPhase, core.PendingMissionSceneLoad = 0, nil
+	wire.active, wire.handoff, wire.pendingScene = true, false, nil
+	if _, err := core.buildDestinationSensorSnapshot(current, true, true); err != nil {
+		t.Fatal(err)
+	}
+	core.Story.Ready, core.Story.Started = true, true
+	runPostResetCheckpointAction(t, primary, func() error {
+		return a.projectStoryCommands(t.Context(), "echo-earned-playing", playing)
+	})
+	feedback := startupPlayerSensorRequest(t, NewSelectedAccountRequest(primary.serviceToken, SAKind06, nil, 0),
+		core.primaryPlayerSensorKey(), current>>3, 100, true, true)
+	writeMSBUintBits(feedback.Body, 1, 8, uint64(wire.sensorEpoch))
+	if _, err := primary.destinationCoreSensorFeedback(feedback); err != nil {
+		t.Fatal(err)
+	}
+	reconcile := func() error {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return a.reconcileRespawnRestriction(t.Context(), trial.runtime.Snapshot().State, true)
+	}
+	runPostResetCheckpointAction(t, primary, reconcile)
 	if !a.checkpointSolo(primary) {
 		t.Fatal("admitted primary failed solo ownership")
 	}
@@ -106,10 +150,53 @@ func armEchoCheckpoint(t *testing.T, trial *earnedCheckpointTrial, current int32
 	primary.towerBubble.current.Index = 224
 	primary.towerBubble.current.Ordinal = 224
 	primary.towerBubble.sensorOwners[28] = bubbleSensorOwner{enabled: true, owner: 17, generation: 1}
-	if err := arm(); err == nil || a.checkpoint.state != nil || len(primary.outbound) != 0 {
-		t.Fatal("foreign Current armed or published a checkpoint", err)
+	runPostResetCheckpointAction(t, primary, reconcile)
+	if err := arm(); err != nil || a.checkpoint.state != nil || a.checkpoint.timer != nil {
+		t.Fatal("foreign Current armed a checkpoint", err)
+	}
+	// A managed off publication is required when a formerly restricted
+	// primary reports a foreign Current. Decode its actual delivered S05;
+	// absence of output is not the safety contract.
+	var lastWipe *HardWipeState
+	for _, row := range conn.responses {
+		if row.RowKind != SASensorAuthUpdate || len(row.Body) < 2 || row.Body[1]&0x80 != 0 {
+			continue
+		}
+		parsed, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range parsed.Records {
+			if record.Key.Variant != 34 {
+				continue
+			}
+			wipe, err := readHardWipeRecord(record.initialSensorRecord)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lastWipe = &wipe
+		}
+	}
+	if lastWipe != nil && lastWipe.RespawnRestricted {
+		t.Fatal("foreign Current retained native restriction")
 	}
 	primary.towerBubble.current.Index, primary.towerBubble.current.Ordinal = current, current
+	runPostResetCheckpointAction(t, primary, reconcile)
+	if !a.effectiveRespawnRestriction(primary) {
+		// Retail travel may explicitly clear restriction while recovery
+		// capability remains available. A next-map lifetime also cannot
+		// authorize a native wipe in the old scene.
+		life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		_, declaredOn := trial.activity.RespawnRestriction.Evaluate(missionRespawnRestrictionContext{State: trial.runtime.Snapshot().State, SceneIndex: current})
+		if declaredOn && life.MapBubble == current>>3 {
+			t.Fatal("matching earned scene did not publish restriction", life)
+		}
+		runPostResetCheckpointAction(t, primary, arm)
+		if a.checkpoint.state != nil {
+			t.Fatal("future-map travel armed a native checkpoint")
+		}
+		return
+	}
 	runPostResetCheckpointAction(t, primary, arm)
 	if a.checkpoint.state == nil || !a.checkpoint.countdownPublished || a.checkpoint.timer == nil {
 		t.Fatal("classified solo death did not publish and arm the checkpoint")

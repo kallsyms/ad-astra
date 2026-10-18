@@ -25,7 +25,9 @@ func (a *activityInstance) ambientMissionDeathInput(ctx context.Context, source 
 	}
 	kind, _, _ := classifyMissionCombat(incident)
 	if kind != "death" {
-		return nil
+		if _, respawn := classifyMissionRespawn(incident); !respawn || !a.managedPlayerLifecycle() {
+			return nil
+		}
 	}
 	return a.missionCombatInput(ctx, source, request)
 }
@@ -42,6 +44,13 @@ func (a *activityInstance) dispatchMissionDeathStatistics(ctx context.Context, i
 // different scene is insufficient. Keep this separate from authored sockets:
 // statistics observation does not make an ambient service a mission owner.
 func (a *activityInstance) missionDeathAdmission(source *Session, request SelectedAccountRequest, character uint64) (missionDeathAdmission, bool) {
+	return a.currentWorldPlayerAdmission(source, request, character, false)
+}
+
+// Lifecycle evidence may also come from an already authored current-world
+// auxiliary. Its existing socket ownership remains unchanged; both forms must
+// pass the same exact lease, character, current-map and primary-life join.
+func (a *activityInstance) currentWorldPlayerAdmission(source *Session, request SelectedAccountRequest, character uint64, authored bool) (missionDeathAdmission, bool) {
 	if a.retired || a.game == nil || source == nil || source.closed.Load() {
 		return missionDeathAdmission{}, false
 	}
@@ -79,7 +88,11 @@ func (a *activityInstance) missionDeathAdmission(source *Session, request Select
 		primaryLease.Role == SelectedAccountPrimaryStream && primaryLease.Token == primaryToken
 	source.mu.Lock()
 	core, wire := source.selectedCore, source.restorationWire()
-	live = live && source.activity == nil && source.restorationSocket == 0 && source.resourceServiceOwned && source.selectedCoreOwned &&
+	bound := source.activity == nil && source.restorationSocket == 0
+	if authored && source.activity == a && source.restorationSocket > 1 && source.restorationSocket <= len(a.sockets) {
+		bound = a.sockets[source.restorationSocket-1] == source
+	}
+	live = live && bound && source.resourceServiceOwned && source.selectedCoreOwned &&
 		source.resourceJoinRole == SelectedAccountCurrentWorldStream && source.resourceJoinGeneration == lease.Generation &&
 		lease.Role == SelectedAccountCurrentWorldStream && source.serviceToken == lease.Token &&
 		core != nil && core.Role == SelectedAccountCurrentWorldStream && core.Selection == a.selection && core.Join.Identity.AccountKey == identity.AccountKey &&

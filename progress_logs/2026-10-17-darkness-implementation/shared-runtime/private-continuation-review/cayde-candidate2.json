@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "scope": "Independent offline review of the private earned Cayde continuation; no production edits, native control, account login or native acceptance",
+  "result": "PASS for the exact candidate2 private preparation and binary below; trial release remains with the coordinator",
+  "parent_archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+  "parent_manifest_sha256": "1f3fdd87762e135f82865b1eb030fc0177e6ee1fb0d51f97f547750ee8a48bf2",
+  "parent_binary_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+  "private_binary_sha256": "6e1ae77f486ebe8118353a56f2cabbef811412eeb6876f90847efbaecd42295a",
+  "independent_checks": {
+    "immutable_parent_source_hashes_verified": 3008,
+    "existing_private_hook_leaves": [
+      "v2/internal/bap/activity.go",
+      "v2/internal/bap/generated_mission_binding.go",
+      "v2/internal/bap/mission_adapter.go",
+      "v2/internal/bap/selected_account_core.go"
+    ],
+    "new_private_leaves": [
+      "v2/internal/bap/earned_cayde_stash_restore.go",
+      "v2/internal/bap/earned_cayde_stash_restore_test.go"
+    ],
+    "actual_remote_diff_matches_durable_patch_sha256": "d5574c3dd546ed89cd85879726013424a6bf63b56a82a9764e730ff662537e25",
+    "all_other_parent_leaves_unchanged": true,
+    "database_tables_compared": 49,
+    "schema_and_row_counts_unchanged": true,
+    "integrity_and_foreign_keys": "PASS",
+    "exact_original_to_private_database_delta": [
+      "One exact issuer/account rpcn_identities row changes user_id only",
+      "The exact original revision461 instance changes state_json.script_hash only"
+    ],
+    "snapshot_state_seen_pending_and_definition_hash_unchanged": true,
+    "full_events_receipts_quests_items_history_awards_unchanged": true,
+    "private_binary_hash_independently_read_back": true
+  },
+  "database_sha256": {
+    "original461.sqlite": "efd9969eedafbbb9728697accb38a6f496ab1a8aa0a9ef91b6e4859da332cdf9",
+    "binding-only.sqlite": "fcfe8d4a196f321f47fe3dec9fc03ecb86213cf994d6e64f706900ff90a9657b",
+    "candidate2-policy.sqlite": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02"
+  },
+  "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "database_comparison_scope": "The 49-table equality checks cover the staged pre-open clone. Ordinary candidate2 db.Open migrations and later real admission/events are separate runtime changes; they must be identified separately in native before/after audits. This is not a claim that the deployed schema remains at 49 tables.",
+  "identity_binding_read_back": {
+    "account": "generated-destination",
+    "issuer": "7970eb6b5f7fcc4d5cc0d32ab7cb1c83c17dbeb353454f276e1cf8e9f439883b",
+    "original_user_id_sha256": "5292363acf230ab7f85c24df9a4a42e0eea942934162276aa16b3c1fbf713a09",
+    "assigned_user_id_sha256": "0cacbfc0d05e047884b07039f118211417789679356df2b2780e57142096fc88"
+  },
+  "reviewed_behavior": [
+    "Exact authenticated owner, selected character, ordinary activity, snapshot, script, capability and durable receipt guards precede private launch binding",
+    "Fresh leased C03 creates a new core; old authority, telemetry and readiness are not imported",
+    "The existing Resume event invalidates observations; actual Current8, whole constructor receipt and native Ready plus Started remain required",
+    "The disclosed insertion8 and earned gantry spawn restore the accepted physical lift and power-climb prefix; remaining checkpoint, Echo and cache progression stay normal",
+    "No checkpoint, boss death, completion, reward or sensor observation is manufactured",
+    "The candidate2 shared restriction and deferred publication lifecycle remains intact"
+  ],
+  "validation_reviewed": {
+    "owner_focused_tests": "PASS4.780s; Test(EarnedCaydeStashRestoration|CaydeStash|TTK)",
+    "coverage": "Exact selection preserves all tables; fresh admission/cold and climb restriction-off; Ready-only negative; real Started reconstruction; immutable failed baseline retry; disabled ordinary intro; ten strict fixture/identity/capability/refusal cases",
+    "test_log_sha256": "2fc0ae7b404f92c4be3e7223f305088d2bf2ad3320b3d72142497ef9034492e4",
+    "reviewer_reran_go_tests": false
+  },
+  "source_artifacts": [
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate2-overlay.json",
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate2-overlay.patch",
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate2-database-audit.json",
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate2-build.json",
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/cayde-private-preparation/candidate2-focused-tests.log"
+  ],
+  "remaining_native_evidence": "Fresh native admission, climb unrestricted, genuinely earned Echo restricted, real death, reset clear and fresh readiness rearm on this exact private binary"
+}

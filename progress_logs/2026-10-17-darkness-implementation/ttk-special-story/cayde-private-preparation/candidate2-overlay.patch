@@ -1,0 +1,1004 @@
+--- candidate2/v2/internal/bap/activity.go
++++ private/v2/internal/bap/activity.go
+@@ -87,6 +87,13 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		id, err := s.earnedCaydeStashLaunchID(ctx, selection, owner, id)
++		if err != nil {
++			return err
++		}
++		if id == earnedCaydeStashInstanceID {
++			definition.Mission = earnedCaydeStashAdapter(definition.Mission)
++		}
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash
+--- candidate2/v2/internal/bap/earned_cayde_stash_restore.go
++++ private/v2/internal/bap/earned_cayde_stash_restore.go
+@@ -0,0 +1,224 @@
++package bap
++
++// This leaf exists only in the authorized disposable continuation build.
++// The normal production source and command line have no restoration option.
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++	"sync"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++const earnedCaydeStashInstanceID = "cayde-stash-8131638d9dc4ec237c3981863afcc82f"
++const earnedCaydeStashOwner = "generated-destination/generated-destination:titan-light8"
++const earnedCaydeStashSnapshotSHA = "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0"
++const earnedCaydeStashScriptSHA = "1785d5361f355758fb9db624d3434758c6163033130f641ad717dc3cb813abf9"
++const earnedCaydeStashDefinitionSHA = "ff115bb85be3621e2a5738edd7cd8bf3ad136e51b22627b6f57d58e06282b664"
++
++var earnedCaydeStashClaim struct {
++	sync.Mutex
++	main *Session
++}
++
++func earnedCaydeStashEnabled() (bool, error) {
++	value := os.Getenv("D1_EARNED_CAYDE_STASH_RESTORE")
++	if value == "" {
++		return false, nil
++	}
++	if value != earnedCaydeStashInstanceID {
++		return false, fmt.Errorf("disposable Cayde's Stash continuation requires the exact authorized instance")
++	}
++	return true, nil
++}
++
++// Normal authenticated selection, OpenDefinition, persisted receipts and CAS
++// remain in force. Only this exact launch's otherwise random ID is replaced.
++func (s *Session) earnedCaydeStashLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (string, error) {
++	enabled, err := earnedCaydeStashEnabled()
++	if err != nil || !enabled {
++		return ordinaryID, err
++	}
++	definition, known := activityDefinitions[selection]
++	if !known || definition.Kind != "cayde-stash" {
++		return ordinaryID, nil
++	}
++	if selection != caydeStashSelection || owner != earnedCaydeStashOwner || s.server == nil ||
++		s.server.Store == nil || !s.server.RequireAuthentication || s.authenticatedAccountID != "generated-destination" {
++		return "", fmt.Errorf("disposable Cayde's Stash selection or authenticated owner mismatch")
++	}
++	account, character, err := s.accountProjectionState(ctx)
++	if err != nil {
++		return "", err
++	}
++	if account.ID != "generated-destination" || character.ID != "generated-destination:titan-light8" ||
++		character.RuntimeKeyHex != "2000000011f35ec8" {
++		return "", fmt.Errorf("disposable Cayde's Stash character mismatch")
++	}
++	data, err := s.server.Store.LoadGameState(ctx, earnedCaydeStashInstanceID)
++	if err != nil {
++		return "", err
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(data)) != earnedCaydeStashSnapshotSHA {
++		return "", fmt.Errorf("disposable Cayde's Stash snapshot changed or is absent")
++	}
++	var saved game.Snapshot
++	if err := json.Unmarshal(data, &saved); err != nil {
++		return "", err
++	}
++	stats, hasStats := saved.State["stats"].(map[string]any)
++	if saved.ID != earnedCaydeStashInstanceID || saved.Owner != owner || saved.Activity != "cayde-stash" ||
++		saved.ActivityHash != selection.ActivityHash || saved.Revision != 461 || saved.ScriptHash != earnedCaydeStashScriptSHA ||
++		saved.DefinitionHash != earnedCaydeStashDefinitionSHA || len(saved.Pending) != 0 ||
++		saved.State["phase"] != "climb" || saved.State["scene"] != "spire" ||
++		saved.State["sceneEpoch"] != float64(8) || saved.State["observationEpoch"] != float64(6) ||
++		saved.State["elevatorCleared"] != true || saved.State["liftArrived"] != true ||
++		saved.State["selectedLift"] != "b" || saved.State["liftMode"] != "arrived" ||
++		saved.State["liftRevision"] != float64(2) || saved.State["scanRevision"] != float64(2) ||
++		!hasStats || stats["kills"] != float64(7) || stats["deaths"] != float64(5) ||
++		stats["precision"] != float64(0) || stats["primary"] != float64(0) ||
++		saved.State["bridgePowered"] != true || saved.State["climbCheckpoint"] == true || saved.State["bossDead"] != false ||
++		saved.State["completed"] != false || saved.State["interrupted"] != false {
++		return "", fmt.Errorf("disposable Cayde's Stash is not the exact earned incomplete power-climb phase")
++	}
++	mission, ok := definition.gameDefinition()
++	if !ok || fmt.Sprintf("%x", sha256.Sum256([]byte(mission.Source))) != earnedCaydeStashScriptSHA {
++		return "", fmt.Errorf("disposable Cayde's Stash script mismatch")
++	}
++	mission.ActivityHash = selection.ActivityHash
++	probe, err := game.OpenDefinition(ctx, "disposable-cayde-stash-capabilities", owner, mission, nil)
++	if err != nil || probe.Snapshot().DefinitionHash != earnedCaydeStashDefinitionSHA {
++		return "", fmt.Errorf("disposable Cayde's Stash capabilities mismatch: %v", err)
++	}
++	for _, id := range []string{"created", "opening-ready"} {
++		seen, err := s.server.Store.GameEventSeen(ctx, earnedCaydeStashInstanceID, id, saved.Revision)
++		if err != nil || !seen {
++			return "", fmt.Errorf("disposable Cayde's Stash missing durable %s receipt: %v", id, err)
++		}
++	}
++	var events, receipts, awards int
++	for _, check := range []struct {
++		query string
++		count *int
++	}{
++		{"SELECT count(*) FROM game_events WHERE instance_id=?", &events},
++		{"SELECT count(*) FROM game_event_receipts WHERE instance_id=?", &receipts},
++		{"SELECT count(*) FROM activity_awards WHERE instance_id=?", &awards},
++	} {
++		if err := s.server.Store.DB().QueryRowContext(ctx, check.query, earnedCaydeStashInstanceID).Scan(check.count); err != nil {
++			return "", err
++		}
++	}
++	if events != 461 || receipts != 422 || awards != 0 {
++		return "", fmt.Errorf("disposable Cayde's Stash event or reward history mismatch")
++	}
++	earnedCaydeStashClaim.Lock()
++	defer earnedCaydeStashClaim.Unlock()
++	if earnedCaydeStashClaim.main != nil {
++		return "", fmt.Errorf("disposable Cayde's Stash launch already claimed")
++	}
++	earnedCaydeStashClaim.main = s
++	return earnedCaydeStashInstanceID, nil
++}
++
++// A fresh leased C03 creates a new manager and ordinary source avatar. No
++// retired native core, authority, allocation, clock or transport is copied.
++func (s *Session) earnedCaydeStashAdmission(selection DirectorSelection, definition *ActivityGlobalDefinition) (bool, missionStats, error) {
++	enabled, err := earnedCaydeStashEnabled()
++	if err != nil || !enabled || selection != caydeStashSelection || s.selectedAccountStreamRole() != SelectedAccountPrimaryStream {
++		return false, missionStats{}, err
++	}
++	main := s.associatedMain()
++	s.mu.Lock()
++	leased := s.resourceServiceOwned
++	s.mu.Unlock()
++	if main == nil || !leased {
++		return false, missionStats{}, fmt.Errorf("disposable Cayde's Stash admission has no authenticated main lease")
++	}
++	earnedCaydeStashClaim.Lock()
++	claimed := earnedCaydeStashClaim.main == main
++	earnedCaydeStashClaim.Unlock()
++	activity := main.missionInstance()
++	if !claimed || activity == nil {
++		return false, missionStats{}, fmt.Errorf("disposable Cayde's Stash admission does not own the saved launch")
++	}
++	activity.mu.Lock()
++	defer activity.mu.Unlock()
++	if activity.id != earnedCaydeStashInstanceID || activity.owner != earnedCaydeStashOwner ||
++		activity.selection != selection || activity.retired {
++		return false, missionStats{}, fmt.Errorf("disposable Cayde's Stash admission does not own the saved launch")
++	}
++	if activity.game == nil {
++		return false, missionStats{}, fmt.Errorf("disposable Cayde's Stash has no saved runtime")
++	}
++	var stats missionStats
++	rawStats, err := json.Marshal(activity.game.Snapshot().State["stats"])
++	if err != nil {
++		return false, missionStats{}, err
++	}
++	if err := json.Unmarshal(rawStats, &stats); err != nil {
++		return false, missionStats{}, err
++	}
++	definition.InitialLoad = InitialActivityLoadIdle
++	definition.InitialInsertion = 8
++	definition.InitialSpawnHash = 0x4fbe0667 // Earned physical lift arrival and ordinary gantry exit.
++	return true, stats, nil
++}
++
++func earnedCaydeStashAdapter(adapter *missionAdapter) *missionAdapter {
++	copy := *adapter
++	copy.Startup = nil // The earned Blast approach is not replayed; remaining objectives stay normal.
++	copy.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
++		if err := adapter.InitializeScene(core, scene); err != nil {
++			return err
++		}
++		if !core.earnedCaydeStashRestore || scene.MapBubble != 1 || core.earnedCaydeStashInitialized {
++			return nil
++		}
++		prepared := core.prepareMissionCommands()
++		// The exact saved seven-kill scoreboard is earned state. Preserve the
++		// fresh admitted roster, clock and all unrelated scoreboard fields;
++		// fresh admission must not reset any of the five actual deaths.
++		key := core.scoreboardSensorKey()
++		board := prepared.core.admissionScoreboard(key).(ActivityScoreboard)
++		if board.Players == nil || len(*board.Players) == 0 || (*board.Players)[0].CharacterKey == nil ||
++			*(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey {
++			return fmt.Errorf("disposable Cayde's Stash scoreboard lacks the fresh owned player")
++		}
++		values, err := missionStatisticValues(core.earnedCaydeStashStats, true)
++		if err != nil {
++			return err
++		}
++		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
++		players[0].Statistics = &values
++		board.Players = &players
++		prepared.retain(key, board)
++		life := caydeStashLifetime(2)
++		life.Phase = ActivityLifetimeInitial
++		checkpointScenePolicy{Index: 8, SpawnPointName: 0x4fbe0667}.applySpawnOverride(&life)
++		prepared.retain(core.lifetimeSensorKey(), life)
++		prepared.commit(core)
++		core.earnedCaydeStashInitialized = true
++		return nil
++	}
++	return &copy
++}
++
++// Caller holds activity.mu and the normal admission/publication lock. The
++// ordinary durable Resume event invalidates old observations before attachment.
++func (s *Session) restartEarnedCaydeStashObservations(activity *activityInstance, core *selectedAccountCore) error {
++	if !core.earnedCaydeStashRestore || activity.id != earnedCaydeStashInstanceID {
++		return nil
++	}
++	if s.lifetime == nil {
++		return fmt.Errorf("disposable Cayde's Stash requires a live transport context")
++	}
++	if err := s.lifetime.Err(); err != nil {
++		return err
++	}
++	return activity.missionAdapter().Resume(s.lifetime, activity, s.id)
++}
+--- candidate2/v2/internal/bap/earned_cayde_stash_restore_test.go
++++ private/v2/internal/bap/earned_cayde_stash_restore_test.go
+@@ -0,0 +1,566 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func restoredCaydeStashMain(t *testing.T) *Session {
++	t.Helper()
++	fixture := os.Getenv("D1_EARNED_CAYDE_STASH_FIXTURE")
++	if fixture == "" {
++		t.Fatal("private immutable DB fixture required for disposable restoration; checks must not skip")
++	}
++	data, err := os.ReadFile(fixture)
++	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02" {
++		t.Fatal("original earned database differs", err)
++	}
++	path := filepath.Join(t.TempDir(), "disposable.sqlite")
++	if err := os.WriteFile(path, data, 0600); err != nil {
++		t.Fatal(err)
++	}
++	root, err := db.Open(t.Context(), path, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = root.Close() })
++	store, err := root.WithAccount(t.Context(), "generated-destination")
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithCancel(t.Context())
++	main := &Session{id: "restored-main", role: "main", authenticatedAccountID: "generated-destination",
++		server: &Server{Store: store, Registry: NewRegistry(), RequireAuthentication: true}, lifetime: ctx,
++		outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: "generated-destination", CharacterID: "generated-destination:titan-light8", Kind: "main"}); err != nil {
++		t.Fatal(err)
++	}
++	writerDone := make(chan struct{})
++	go func() {
++		defer close(writerDone)
++		for {
++			select {
++			case <-ctx.Done():
++				return
++			case batch := <-main.outbound:
++				err := main.writeMessages(batch.messages)
++				if batch.done != nil {
++					batch.done <- err
++				}
++			}
++		}
++	}()
++	t.Cleanup(func() { cancel(); <-writerDone })
++	main.server.Registry.register(main)
++	t.Setenv("D1_EARNED_CAYDE_STASH_RESTORE", earnedCaydeStashInstanceID)
++	earnedCaydeStashClaim.Lock()
++	earnedCaydeStashClaim.main = nil
++	earnedCaydeStashClaim.Unlock()
++	t.Cleanup(func() {
++		earnedCaydeStashClaim.Lock()
++		earnedCaydeStashClaim.main = nil
++		earnedCaydeStashClaim.Unlock()
++	})
++	return main
++}
++
++func restoredCaydeStashTableDigests(t *testing.T, main *Session) map[string]string {
++	t.Helper()
++	rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var tables []string
++	for rows.Next() {
++		var name string
++		if err := rows.Scan(&name); err != nil {
++			t.Fatal(err)
++		}
++		tables = append(tables, name)
++	}
++	if err := rows.Close(); err != nil {
++		t.Fatal(err)
++	}
++	result := map[string]string{}
++	for _, name := range tables {
++		rows, err := main.server.Store.DB().QueryContext(t.Context(), `SELECT * FROM "`+strings.ReplaceAll(name, `"`, `""`)+`"`)
++		if err != nil {
++			t.Fatal(err)
++		}
++		columns, err := rows.Columns()
++		if err != nil {
++			t.Fatal(err)
++		}
++		var records []string
++		for rows.Next() {
++			values := make([]any, len(columns))
++			pointers := make([]any, len(columns))
++			for i := range values {
++				pointers[i] = &values[i]
++			}
++			if err := rows.Scan(pointers...); err != nil {
++				t.Fatal(err)
++			}
++			encoded, err := json.Marshal(values)
++			if err != nil {
++				t.Fatal(err)
++			}
++			records = append(records, string(encoded))
++		}
++		if err := rows.Err(); err != nil {
++			t.Fatal(err)
++		}
++		if err := rows.Close(); err != nil {
++			t.Fatal(err)
++		}
++		slices.Sort(records)
++		encoded, err := json.Marshal(struct{ Columns, Rows []string }{columns, records})
++		if err != nil {
++			t.Fatal(err)
++		}
++		result[name] = fmt.Sprintf("%x", sha256.Sum256(encoded))
++	}
++	return result
++}
++
++func restoredCaydeStashSnapshot(t *testing.T, main *Session) game.Snapshot {
++	t.Helper()
++	raw, err := main.server.Store.LoadGameState(t.Context(), earnedCaydeStashInstanceID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var result game.Snapshot
++	if err := json.Unmarshal(raw, &result); err != nil {
++		t.Fatal(err)
++	}
++	return result
++}
++
++func restoredCaydeStashOldHistory(t *testing.T, main *Session) map[string]string {
++	t.Helper()
++	result := map[string]string{}
++	for table, fields := range map[string]string{"game_events": "revision,event_json", "game_event_receipts": "event_id,revision"} {
++		rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT "+fields+" FROM "+table+" WHERE instance_id=? AND revision<=461 ORDER BY "+fields, earnedCaydeStashInstanceID)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var records []string
++		for rows.Next() {
++			var one, two any
++			if err := rows.Scan(&one, &two); err != nil {
++				t.Fatal(err)
++			}
++			data, err := json.Marshal([]any{one, two})
++			if err != nil {
++				t.Fatal(err)
++			}
++			records = append(records, string(data))
++		}
++		if err := rows.Err(); err != nil {
++			t.Fatal(err)
++		}
++		if err := rows.Close(); err != nil {
++			t.Fatal(err)
++		}
++		data, err := json.Marshal(records)
++		if err != nil {
++			t.Fatal(err)
++		}
++		result[table] = fmt.Sprintf("%x", sha256.Sum256(data))
++	}
++	return result
++}
++
++func freshRestoredCaydeStashPrimary(t *testing.T, main *Session) (*Session, SelectedAccountRequest) {
++	t.Helper()
++	account, character, err := main.accountProjectionState(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	accountKey, _ := parseHexUint64(account.ParentKeyHex)
++	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
++	ctx, cancel := context.WithCancel(main.lifetime)
++	primary := &Session{id: "fresh-restored-primary", role: "activity", server: main.server,
++		authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8)}
++	main.server.Registry.register(primary)
++	if err := primary.issueActivityServiceLease(nil); err != nil {
++		t.Fatal(err)
++	}
++	token := primary.currentServiceToken()
++	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
++		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{9, 8, 7, 6, 5, 4, 3, 2}, ConnectionIdentity: 981234,
++	}}
++	body, err := join.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
++	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
++		t.Fatal(err)
++	}
++	if primary.selectedCore != nil {
++		t.Fatal("fresh C03 was pre-admitted")
++	}
++	t.Cleanup(func() {
++		cancel()
++		primary.mu.Lock()
++		primary.stopSensorIdle()
++		if primary.selectedCore != nil {
++			primary.selectedCore.Publication.stop()
++		}
++		primary.mu.Unlock()
++	})
++	runCheckpointExpiryRequest(t, primary, request)
++	return primary, request
++}
++
++func expectedCaydeStashObservationState(t *testing.T, saved map[string]any) map[string]any {
++	t.Helper()
++	encoded, err := json.Marshal(saved)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var state map[string]any
++	if err := json.Unmarshal(encoded, &state); err != nil {
++		t.Fatal(err)
++	}
++	state["observationEpoch"] = state["observationEpoch"].(float64) + 1
++	state["scene"] = ""
++	state["objects"] = map[string]any{}
++	state["carryRecoveryRequests"] = map[string]any{}
++	for _, value := range state["squads"].(map[string]any) {
++		squad := value.(map[string]any)
++		squad["sequence"] = float64(0)
++		delete(squad, "generation")
++		delete(squad, "consumedByTemplate")
++	}
++	if len(state["carryRevisions"].(map[string]any)) != 0 {
++		t.Fatal("unexpected carry epoch in exact earned fixture")
++	}
++	for _, value := range state["actors"].(map[string]any) {
++		actor := value.(map[string]any)
++		actor["sequence"] = float64(0)
++		actor["boundWitness"] = false
++		for _, field := range []string{"generation", "bodyVitality", "shieldVitality", "killReported", "requiresDeathWitness", "allowsRetiredDeathWitness", "destructionReported", "destructionSequence"} {
++			delete(actor, field)
++		}
++	}
++	return state
++}
++
++func TestEarnedCaydeStashRestorationPreservesStateAndColdOrder(t *testing.T) {
++	main := restoredCaydeStashMain(t)
++	before := restoredCaydeStashSnapshot(t, main)
++	tables := restoredCaydeStashTableDigests(t, main)
++	history := restoredCaydeStashOldHistory(t, main)
++	selection := caydeStashSelection
++	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
++		t.Fatal(err)
++	}
++	if err := main.selectMissionInstance(t.Context(), true, 4321, selection); err != nil {
++		t.Fatal(err)
++	}
++	activity := main.missionInstance()
++	if activity.id != earnedCaydeStashInstanceID || !reflect.DeepEqual(before, activity.game.Snapshot()) || !reflect.DeepEqual(tables, restoredCaydeStashTableDigests(t, main)) {
++		t.Fatal("selection changed saved snapshot or a database table")
++	}
++	if err := main.selectMissionInstance(t.Context(), true, 4321, selection); err != nil || main.missionInstance() != activity {
++		t.Fatal("same-launch retry changed identity", err)
++	}
++	primary, join := freshRestoredCaydeStashPrimary(t, main)
++	core := primary.selectedCore
++	if core.Role != SelectedAccountPrimaryStream || !core.earnedCaydeStashRestore || core.ResumedMission || core.Startup != nil || core.Definition.InitialInsertion != 8 || core.Definition.InitialSpawnHash != 0x4fbe0667 || core.Definition.InitialLoad != InitialActivityLoadIdle || core.MissionSeed != binary.BigEndian.Uint64(join.ServiceToken[:]) || core.Globals.InsertionPoint != 8 || core.Story.Ready || core.Story.Started || core.ClientSceneInitialized || len(core.Senses) != 0 {
++		t.Fatal("fresh C03 inherited transport authority, replayed intro or skipped readiness")
++	}
++	expected := expectedCaydeStashObservationState(t, before.State)
++	if after := activity.game.Snapshot(); !reflect.DeepEqual(after.State, expected) || after.ID != before.ID || after.Owner != before.Owner || after.ActivityHash != before.ActivityHash || after.ScriptHash != before.ScriptHash || after.DefinitionHash != before.DefinitionHash || after.Revision != before.Revision+1 || len(after.Pending) != 0 {
++		t.Fatal("normal observation restart changed earned state", after)
++	}
++	stable := activity.game.Snapshot()
++	runCheckpointExpiryRequest(t, primary, join)
++	if !reflect.DeepEqual(stable, activity.game.Snapshot()) {
++		t.Fatal("C03 retransmission invalidated observations twice")
++	}
++	// Independent native C11 precedes the first heartbeat; it must not make
++	// constructor publication or actual player readiness disappear.
++	requests := capturedMoonStartup(t, join.ServiceToken, core.PlayerCharacterKey)
++	runCheckpointExpiryRequest(t, primary, requests[131])
++	if core.Published || core.ClientSceneInitialized || core.Story.Ready || core.Story.Started {
++		t.Fatal("early C11 invented actual admission")
++	}
++	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
++	current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 0, Index: 8, Hash: 0x4fbe0667, Kind: 1}}, State: resourcePointer(int8(5))}
++	runCheckpointExpiryRequest(t, primary, postResetPreloadRequest(primary, current))
++	if !core.ClientSceneInitialized || !core.earnedCaydeStashInitialized || core.Story.Started {
++		t.Fatal("source Current did not reconstruct cold Initial state")
++	}
++	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
++	if life.MapBubble != 1 || life.PhaseIndex != 2 || life.Phase != ActivityLifetimeInitial {
++		t.Fatal("cold initializer lost source/phase", life)
++	}
++	assertRestoredCaydeStashUnrestricted(t, core, activity.game.Snapshot().State)
++	// Compare the cold published counters with the actual immutable saved
++	// stats, rather than assuming the initializer's reconstructed constants.
++	var savedStats missionStats
++	statsJSON, err := json.Marshal(before.State["stats"])
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(statsJSON, &savedStats); err != nil {
++		t.Fatal(err)
++	}
++	wantedStats, err := missionStatisticValues(savedStats, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
++	if board.Players == nil || len(*board.Players) != 1 || !reflect.DeepEqual((*board.Players)[0].Statistics, &wantedStats) {
++		t.Fatal("cold admission omitted or invented earned counters")
++	}
++	if monitor, found := core.MissionAuthority[StorySensorKey{caydeStashBall, 28, 55}].(PlayerMonitorState); found && monitor.Unknown08 != 0 {
++		t.Fatal("lift armed before actual player readiness")
++	}
++	if !reflect.DeepEqual(expected, activity.game.Snapshot().State) {
++		t.Fatal("Current alone advanced the policy")
++	}
++	readyOnly := startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 1, 1, true, false)
++	runCheckpointExpiryRequest(t, primary, readyOnly)
++	if !core.Story.Ready || core.Story.Started || !reflect.DeepEqual(expected, activity.game.Snapshot().State) {
++		t.Fatal("Ready without Started reconstructed the earned policy prematurely")
++	}
++	ready := startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 1, 2, true, true)
++	runCheckpointExpiryRequest(t, primary, ready)
++	if !core.Story.Ready || !core.Story.Started || len(activity.game.Snapshot().Pending) != 0 {
++		t.Fatal("actual Ready/Started did not reconstruct earned power-climb")
++	}
++	expected["scene"] = "spire"
++	expected["sceneEpoch"] = before.State["sceneEpoch"].(float64) + 1
++	expected["actors"] = map[string]any{}
++	expected["squads"] = map[string]any{}
++	expected["elevatorCleared"] = true
++	expected["selectedLift"] = "b"
++	expected["liftMode"] = "arrived"
++	expected["liftRevision"] = float64(3)
++	expected["liftSequences"] = map[string]any{}
++	expected["scanRevision"] = float64(2)
++	expected["scanSequence"] = float64(122)
++	if !reflect.DeepEqual(expected, activity.game.Snapshot().State) {
++		t.Fatal("fresh reconciliation changed more than earned-clear recovery and observation/scene epochs", activity.game.Snapshot().State)
++	}
++	life = core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
++	if life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 2 || life.MapBubble != 1 ||
++		life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0x4fbe0667 {
++		t.Fatal("fresh Ready omitted the earned objective/gantry recovery", life)
++	}
++	checkpoint, found := core.MissionAuthority[StorySensorKey{caydeStashMission, 32, 21}].(PlayerObjectiveState)
++	if !found || checkpoint.Phase != 3 || activity.game.Snapshot().State["climbCheckpoint"] == true {
++		t.Fatal("fresh earned power-climb omitted its cue or manufactured checkpoint credit")
++	}
++	assertRestoredCaydeStashUnrestricted(t, core, activity.game.Snapshot().State)
++	for index := 55; index <= 60; index++ {
++		monitor, found := core.MissionAuthority[StorySensorKey{caydeStashBall, 28, index}].(PlayerMonitorState)
++		if !found || monitor.Unknown08 != 3 || monitor.Filter != nullSensorReference() {
++			t.Fatal("fresh lift challenge was not reconstructed", index, monitor)
++		}
++	}
++	for _, lift := range caydeStashLifts {
++		key, err := (storySensorCommand{Registry: caydeStashBall, Name: caydeStashLiftName(lift, "d_elevator"), Family: 22}).sensorKey("cayde-stash")
++		if err != nil {
++			t.Fatal(err)
++		}
++		car, found := core.MissionAuthority[key].(DeviceControllerState)
++		wanted := float32(0)
++		if lift == "b" {
++			wanted = 1
++		}
++		if !found || car.Channels[0].Target != wanted {
++			t.Fatal("fresh recovery changed the earned arrival car", lift, car)
++		}
++	}
++	if !reflect.DeepEqual(history, restoredCaydeStashOldHistory(t, main)) {
++		t.Fatal("old ordered events/receipts changed")
++	}
++	startupTables := restoredCaydeStashTableDigests(t, main)
++	for table, digest := range tables {
++		if slices.Contains([]string{"game_instances", "game_events", "game_event_receipts", "activity_sessions", "resource_sequences", "sqlite_sequence"}, table) {
++			continue
++		}
++		if startupTables[table] != digest {
++			t.Fatal("fresh startup changed a nonruntime table", table)
++		}
++	}
++	if _, found, err := main.server.Store.ActivityAwardReceipt(t.Context(), earnedCaydeStashInstanceID, "mission-complete", "generated-destination:titan-light8"); err != nil || found {
++		t.Fatal("continuation invented reward credit", found, err)
++	}
++	if err := main.selectMissionInstance(t.Context(), true, 4322, selection); err == nil {
++		t.Fatal("second launch reused earned snapshot")
++	}
++}
++
++func TestEarnedCaydeStashRestorationDisabledHasNormalIntro(t *testing.T) {
++	main := restoredCaydeStashMain(t)
++	t.Setenv("D1_EARNED_CAYDE_STASH_RESTORE", "")
++	before := restoredCaydeStashSnapshot(t, main)
++	_, _ = main.resourceActivity.selectActivity(caydeStashSelection)
++	if err := main.selectMissionInstance(t.Context(), true, 4321, caydeStashSelection); err != nil {
++		t.Fatal(err)
++	}
++	if main.missionInstance().id == earnedCaydeStashInstanceID || !reflect.DeepEqual(before, restoredCaydeStashSnapshot(t, main)) {
++		t.Fatal("disabled hook changed earned instance")
++	}
++	primary, _ := freshRestoredCaydeStashPrimary(t, main)
++	if primary.selectedCore.earnedCaydeStashRestore || primary.selectedCore.Definition.InitialInsertion != 16 || primary.selectedCore.Startup == nil {
++		t.Fatal("ordinary launch skipped Blast approach")
++	}
++}
++func TestEarnedCaydeStashRestorationFailedBaselineRetainsExactRetry(t *testing.T) {
++	main := restoredCaydeStashMain(t)
++	selection := caydeStashSelection
++	_, _ = main.resourceActivity.selectActivity(selection)
++	if err := main.selectMissionInstance(t.Context(), true, 4321, selection); err != nil {
++		t.Fatal(err)
++	}
++	primary, join := freshRestoredCaydeStashPrimary(t, main)
++	before := main.missionInstance().game.Snapshot()
++	tables := restoredCaydeStashTableDigests(t, main)
++	primary.conn = &storyPartialWriteConn{fail: true}
++	heartbeat := NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0)
++	done := make(chan error, 1)
++	go func() { done <- primary.handleGeneratedStory(primary.lifetime, heartbeat) }()
++	batch := nextStoryBatch(t, primary.lifetime, primary)
++	frozen := feedbackBatchRows(t, batch)
++	if err := finishStoryBatch(primary, batch); err == nil {
++		t.Fatal("failed whole writer unexpectedly succeeded")
++	}
++	if err := <-done; err == nil {
++		t.Fatal("failed baseline acknowledged")
++	}
++	core := primary.selectedCore
++	if core.ClientSceneInitialized || core.Story.Ready || core.Story.Started || core.Publication.loadBaseline == nil ||
++		!reflect.DeepEqual(before, main.missionInstance().game.Snapshot()) {
++		t.Fatalf("failed baseline: initialized=%v ready=%v started=%v prepared=%v snapshotEqual=%v", core.ClientSceneInitialized, core.Story.Ready, core.Story.Started, core.Publication.loadBaseline != nil, reflect.DeepEqual(before, main.missionInstance().game.Snapshot()))
++	}
++	afterTables := restoredCaydeStashTableDigests(t, main)
++	for table, digest := range tables {
++		if slices.Contains([]string{"activity_sessions", "resource_sequences"}, table) {
++			continue
++		}
++		if afterTables[table] != digest {
++			t.Fatal("failed baseline changed persisted state", table)
++		}
++	}
++	retried := runCheckpointExpiryRequest(t, primary, heartbeat)
++	if len(retried) < len(frozen) {
++		t.Fatal("frozen baseline omitted on retry")
++	}
++	for i, row := range frozen {
++		if retried[i].RowKind != row.RowKind || !bytes.Equal(retried[i].Body, row.Body) {
++			t.Fatal("failed baseline was rebuilt", i)
++		}
++	}
++	if !core.Published || !reflect.DeepEqual(before, main.missionInstance().game.Snapshot()) {
++		t.Fatal("retry did not publish without new credit")
++	}
++}
++
++func TestEarnedCaydeStashRestorationRejectsChangedFixtureOrOwner(t *testing.T) {
++	for _, name := range []string{"owner", "character", "alias", "snapshot", "created_receipt", "receipt_history", "prior_award", "capability", "environment", "strict_auth"} {
++		t.Run(name, func(t *testing.T) {
++			main := restoredCaydeStashMain(t)
++			selection := caydeStashSelection
++			owner := earnedCaydeStashOwner
++			switch name {
++			case "owner":
++				owner += "-foreign"
++			case "character":
++				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE accounts SET selected_character_id='generated-destination:hunter-light8' WHERE id='generated-destination'"); err != nil {
++					t.Fatal(err)
++				}
++			case "alias":
++				// CaydeStash has one installed alias. A bounded alternate key
++				// exercises the exact selection fence without changing the catalog.
++				original := activityDefinitions[selection]
++				selection.ActivityType ^= 0x80000000
++				if _, exists := activityDefinitions[selection]; exists {
++					t.Fatal("test alias unexpectedly installed")
++				}
++				activityDefinitions[selection] = original
++				t.Cleanup(func() { delete(activityDefinitions, selection) })
++			case "snapshot":
++				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_instances SET state_json=state_json || ' ' WHERE id=?", earnedCaydeStashInstanceID); err != nil {
++					t.Fatal(err)
++				}
++			case "created_receipt":
++				if _, err := main.server.Store.DB().ExecContext(t.Context(), "DELETE FROM game_event_receipts WHERE instance_id=? AND event_id='created'", earnedCaydeStashInstanceID); err != nil {
++					t.Fatal(err)
++				}
++			case "receipt_history":
++				if _, err := main.server.Store.DB().ExecContext(t.Context(), "DELETE FROM game_event_receipts WHERE instance_id=? AND event_id='opening-ready'", earnedCaydeStashInstanceID); err != nil {
++					t.Fatal(err)
++				}
++			case "prior_award":
++				if _, err := main.server.Store.DB().ExecContext(t.Context(), "INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,'foreign-award','generated-destination:titan-light8','{}')", earnedCaydeStashInstanceID); err != nil {
++					t.Fatal(err)
++				}
++			case "capability":
++				original := activityDefinitions[selection]
++				changed := original
++				adapter := *original.Mission
++				adapter.Definition = func() game.Definition {
++					d := game.CaydeStashDefinition()
++					d.Commands = append(d.Commands, game.CommandCapability{Type: "diagnostic.extra", Names: []string{"foreign"}})
++					return d
++				}
++				changed.Mission = &adapter
++				activityDefinitions[selection] = changed
++				t.Cleanup(func() { activityDefinitions[selection] = original })
++			case "strict_auth":
++				main.server.RequireAuthentication = false
++			case "environment":
++				t.Setenv("D1_EARNED_CAYDE_STASH_RESTORE", "other-instance")
++			}
++			tables := restoredCaydeStashTableDigests(t, main)
++			if _, err := main.earnedCaydeStashLaunchID(context.Background(), selection, owner, "ordinary-random"); err == nil {
++				t.Fatal("changed restoration accepted", name)
++			}
++			if !reflect.DeepEqual(tables, restoredCaydeStashTableDigests(t, main)) || main.missionInstance() != nil {
++				t.Fatal("refusal changed database or bound an activity")
++			}
++		})
++	}
++}
++
++func assertRestoredCaydeStashUnrestricted(t *testing.T, core *selectedAccountCore, state map[string]any) {
++	t.Helper()
++	found := false
++	for key, authority := range core.MissionAuthority {
++		if key.Variant != 34 {
++			continue
++		}
++		wipe, ok := authority.(HardWipeState)
++		if !ok || wipe.RespawnRestricted {
++			t.Fatal("restored climb acquired native restriction", key, authority)
++		}
++		found = true
++	}
++	if !found {
++		t.Fatal("actual restored constructor omitted restriction authority")
++	}
++	index, restricted := caydeStashDefinition().RespawnRestriction.Evaluate(state)
++	if index != -1 || restricted {
++		t.Fatal("restored climb policy became restricted", index, restricted)
++	}
++}
+--- candidate2/v2/internal/bap/generated_mission_binding.go
++++ private/v2/internal/bap/generated_mission_binding.go
+@@ -43,6 +43,9 @@
+ 	if a.sockets[0] != nil && a.sockets[0] != s {
+ 		return fmt.Errorf("mission primary was not transferred by validated admission")
+ 	}
++	if err := s.restartEarnedCaydeStashObservations(a, core); err != nil {
++		return err
++	}
+ 	a.sockets[0] = s
+ 	s.mu.Lock()
+ 	s.activity = a
+@@ -78,6 +81,9 @@
+ 	// it before resetting readmission readiness; a guest is never player zero.
+ 	core.MissionGroupSlot, core.MissionRoomKey = old.MissionGroupSlot, old.MissionRoomKey
+ 	core.MissionGroup, core.MissionProjection = old.MissionGroup, old.MissionProjection
++	core.earnedCaydeStashRestore = old.earnedCaydeStashRestore
++	core.earnedCaydeStashStats = old.earnedCaydeStashStats
++	core.earnedCaydeStashInitialized = old.earnedCaydeStashInitialized
+ 	core.Definition = old.Definition
+ 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
+ 	core.Membership.Load = core.Load.Marshal()
+--- candidate2/v2/internal/bap/mission_adapter.go
++++ private/v2/internal/bap/mission_adapter.go
+@@ -46,6 +46,9 @@
+ 
+ func (core *selectedAccountCore) missionAdapter() *missionAdapter {
+ 	if definition, ok := activityDefinitions[core.Selection]; ok && definition.Catalog == core.Catalog {
++		if core.earnedCaydeStashRestore && definition.Kind == "cayde-stash" && core.Role == SelectedAccountPrimaryStream {
++			return earnedCaydeStashAdapter(definition.Mission)
++		}
+ 		return definition.Mission
+ 	}
+ 	// Scene builders also operate before selection is attached. Use the
+--- candidate2/v2/internal/bap/selected_account_core.go
++++ private/v2/internal/bap/selected_account_core.go
+@@ -13,69 +13,72 @@
+ // selectedAccountCore owns one admitted activity stream. Request counters never
+ // advance this lifecycle: admission, world publication and live references do.
+ type selectedAccountCore struct {
+-	PeerWithdrawn              bool // Authentication survives an owned peer reset; gameplay does not.
+-	MissionPublishing          bool
+-	PendingMissionSceneLoad    *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
+-	DeferredMissionSnapshot    *missionSnapshotDemand
+-	Publication                selectedAccountPublication
+-	ActivityEvents             activityEventState
+-	PhaseScenes                activityPhaseSceneState
+-	PlayerEntry                *activityPlayerEntry
+-	entryBinding               activityEntryBinding
+-	Selection                  DirectorSelection
+-	StoryRecovery              *storyRecoveryBaseline
+-	AuxiliaryScene             *worldReference  // Copied validated admission-owned scene, independent of player membership.
+-	AuxiliaryTarget            *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
+-	PublicWorld                *publicWorldState
+-	Story                      *storyMissionState
+-	PlayerCharacterKey         uint64
+-	MissionGroupSlot           int // Authenticated fireteam membership dimension, independent of stream role.
+-	MissionRoomKey             string
+-	MissionGroup               *missionGroup
+-	MissionProjection          *activityInstance
+-	MissionAdmissionEpoch      byte // Room epoch sampled before this manager's first S04.
+-	ResumedScene               int32
+-	MissionSeed                uint64
+-	ResumedMission             bool
+-	City                       *cityArrivalState
+-	Guardian                   *guardianMissionState
+-	MissionAuthority           map[StorySensorKey]missionSensorState
+-	MissionClock               uint32
+-	Startup                    *destinationStartup
+-	Catalog                    string
+-	Role                       SelectedAccountStreamRole
+-	SensorAuthority            map[StorySensorKey]SensorInitialState
+-	VisitedScenes              map[int32]bool
+-	VisitedSensors             map[StorySensorKey]bool
+-	Load                       MembershipLoadState
+-	Join                       SelectedAccountJoin
+-	combatAdmissionIdentity    [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
+-	Membership                 towerMembership
+-	Definition                 ActivityGlobalDefinition
+-	Admission                  *ActivityAdmissionLayout
+-	Globals                    GlobalActivityState
+-	World                      WorldGlobalsState
+-	Published                  bool
+-	ClientSceneInitialized     bool
+-	respawnRestrictionFloor    uint32 // Readiness before this scene constructor cannot rearm its restriction.
+-	respawnRestrictionReady    *missionRespawnRestrictionReady
+-	Senses                     map[StorySensorKey]StorySenseRecord
+-	missionPlayerSequence      *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
+-	shrineCoreObservation      *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
+-	shrineCoreTerminal         *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
+-	aKellRisingWalkerTerminal  *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
+-	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
+-	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
+-	actorGenerationProofs      map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
+-	freshActorSenseGenerations map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
+-	freshObjectSenses          map[committedObjectSenseKey]time.Time               // Original receipt time of newly committed F4 records; never transferred to another core.
+-	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
+-	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
+-	InspirationRefresh         *int32
+-	MembershipAcknowledged     uint32
+-	MembershipWireRevision     uint32 // Successful writes on this exact manager, never a prepared high-water mark.
+-	HighWater                  *SelectedAccountHighWater
+-	Allocated                  [entityMaskBytes]byte
++	earnedCaydeStashRestore     bool         // Disposable continuation only; never a production option.
++	earnedCaydeStashStats       missionStats // Derived from the actual loaded saved runtime.
++	earnedCaydeStashInitialized bool
++	PeerWithdrawn               bool // Authentication survives an owned peer reset; gameplay does not.
++	MissionPublishing           bool
++	PendingMissionSceneLoad     *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
++	DeferredMissionSnapshot     *missionSnapshotDemand
++	Publication                 selectedAccountPublication
++	ActivityEvents              activityEventState
++	PhaseScenes                 activityPhaseSceneState
++	PlayerEntry                 *activityPlayerEntry
++	entryBinding                activityEntryBinding
++	Selection                   DirectorSelection
++	StoryRecovery               *storyRecoveryBaseline
++	AuxiliaryScene              *worldReference  // Copied validated admission-owned scene, independent of player membership.
++	AuxiliaryTarget             *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
++	PublicWorld                 *publicWorldState
++	Story                       *storyMissionState
++	PlayerCharacterKey          uint64
++	MissionGroupSlot            int // Authenticated fireteam membership dimension, independent of stream role.
++	MissionRoomKey              string
++	MissionGroup                *missionGroup
++	MissionProjection           *activityInstance
++	MissionAdmissionEpoch       byte // Room epoch sampled before this manager's first S04.
++	ResumedScene                int32
++	MissionSeed                 uint64
++	ResumedMission              bool
++	City                        *cityArrivalState
++	Guardian                    *guardianMissionState
++	MissionAuthority            map[StorySensorKey]missionSensorState
++	MissionClock                uint32
++	Startup                     *destinationStartup
++	Catalog                     string
++	Role                        SelectedAccountStreamRole
++	SensorAuthority             map[StorySensorKey]SensorInitialState
++	VisitedScenes               map[int32]bool
++	VisitedSensors              map[StorySensorKey]bool
++	Load                        MembershipLoadState
++	Join                        SelectedAccountJoin
++	combatAdmissionIdentity     [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
++	Membership                  towerMembership
++	Definition                  ActivityGlobalDefinition
++	Admission                   *ActivityAdmissionLayout
++	Globals                     GlobalActivityState
++	World                       WorldGlobalsState
++	Published                   bool
++	ClientSceneInitialized      bool
++	respawnRestrictionFloor     uint32 // Readiness before this scene constructor cannot rearm its restriction.
++	respawnRestrictionReady     *missionRespawnRestrictionReady
++	Senses                      map[StorySensorKey]StorySenseRecord
++	missionPlayerSequence       *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
++	shrineCoreObservation       *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
++	shrineCoreTerminal          *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
++	aKellRisingWalkerTerminal   *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
++	squadGenerationProofs       map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
++	freshSquadSenseGenerations  map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
++	actorGenerationProofs       map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
++	freshActorSenseGenerations  map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
++	freshObjectSenses           map[committedObjectSenseKey]time.Time               // Original receipt time of newly committed F4 records; never transferred to another core.
++	PlayerSenseOwners           map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
++	passengerSenseRetired       map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
++	InspirationRefresh          *int32
++	MembershipAcknowledged      uint32
++	MembershipWireRevision      uint32 // Successful writes on this exact manager, never a prepared high-water mark.
++	HighWater                   *SelectedAccountHighWater
++	Allocated                   [entityMaskBytes]byte
+ }
+ 
+ func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
+@@ -184,6 +187,10 @@
+ 			return nil, err
+ 		}
+ 	}
++	restoredCaydeStash, restoredStats, err := s.earnedCaydeStashAdmission(selection, &definition)
++	if err != nil {
++		return nil, err
++	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})
+ 	if err != nil {
+ 		return nil, err
+@@ -191,6 +198,8 @@
+ 
+ 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
+ 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
++	core.earnedCaydeStashRestore = restoredCaydeStash
++	core.earnedCaydeStashStats = restoredStats
+ 	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
+ 	core.Role = s.selectedAccountStreamRole()
+ 	core.PlayerCharacterKey = join.Identity.CharacterKey

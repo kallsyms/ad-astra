@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "offline_ready": true,
+  "native_performed": false,
+  "source_complete_activities": 7,
+  "source_private_squad_rows": 801,
+  "ordinary_builder_positive_parent_joined": 272,
+  "unknown_private_squad_admission": 526,
+  "separate_sword_quest_squads": 3,
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap ./v2/internal/game -run Sunless|Winter -count=1 -v",
+      "result": "passed",
+      "bap_seconds": 2.509,
+      "game_seconds": 0.955,
+      "location": "epyc2:/home/nickgregory/d1-population-outer-20261017/targeted-tests.log"
+    },
+    {
+      "command": "GOMAXPROCS=4 python3 tools/population_roster_audit.py probe --requests <outer-strikes/probe-requests.json> --output <runtime.json>",
+      "result": "passed",
+      "bap_seconds": 2.029,
+      "report": "runtime-probe.json"
+    },
+    {
+      "command": "GOMAXPROCS=4 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap ./v2/internal/game",
+      "result": "passed",
+      "location": "epyc2:/home/nickgregory/d1-population-outer-20261017/staticcheck.log"
+    },
+    {
+      "command": "All15 source-manifest.json hashes against validated remote tree",
+      "result": "passed"
+    },
+    {
+      "command": "Scoped gofmt, JSON parse/request SHA/accounting, git diff --check",
+      "result": "passed"
+    }
+  ],
+  "native_needed": [
+    "Sunless Current136 battery guards: exact earned pre-Rune prefix, real allocation/AI and bounded combat.",
+    "Winter Current176 ordinary late sniper pair: exact earned Aksor prefix, real allocation/AI and bounded combat."
+  ],
+  "limitations": [
+    "No live trial, no claim full retail population parity.",
+    "Prior full-strike acceptance preserved; source phase/trigger gaps remain explicit peractivity."
+  ]
+}

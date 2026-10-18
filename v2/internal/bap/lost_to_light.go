@@ -54,6 +54,7 @@ func lostToLightDefinition() activityDefinition {
 		Kind: "lost-to-light", Catalog: "lost-to-light", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 31, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
+		RespawnRestriction: lostToLightRespawnRestriction(),
 		Global: ActivityGlobalDefinition{
 			ActivityIndex: 235, ActivityIdentifier: "mission_deja", BubbleCount: 15, DisabledBubbles: []int{0, 4},
 			PrimaryChecksum: 0x350e092c, WorldChecksum: 0x4776b394,
@@ -66,11 +67,49 @@ func lostToLightDefinition() activityDefinition {
 		"chamber": {Scene: checkpointScenePolicy{Index: 80, Registry: storyCommonRegistry, EntryPhaseIndex: 1},
 			Phases: []string{"boss-approach", "weaken", "crystal", "escape-chamber"}},
 		"grave": {Scene: checkpointScenePolicy{Index: 88, Registry: storyCommonRegistry, EntryPhaseIndex: 5},
-			Phases: []string{"approach-1", "door-1", "approach-2", "door-2", "escape-grave"}},
+			Phases: []string{"travel", "approach-1", "door-1", "approach-2", "door-2", "escape-grave"}},
 		"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 8},
-			Phases: []string{"approach-3", "door-3", "exit"}},
+			Phases: []string{"return-grave", "approach-3", "door-3", "exit"}},
 	}, 4*time.Second, lostToLightLifetime)
 	return definition
+}
+
+// Normal retail _l0lPB5vtXk shows restriction entering World's Grave at60s,
+// a plain shieldbar after Baxx at430s, then an explicit new Darkness Zone
+// at467s after the crystal. Escape stays restricted through Temple860s.
+// The fake Mission Complete is presentation, not this activity's terminal flag.
+func lostToLightRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || state["ready"] != true {
+			return -1, false
+		}
+		phase, _ := state["phase"].(string)
+		switch view.SceneIndex {
+		case 80:
+			if phase == "boss-approach" || phase == "weaken" || phase == "escape-chamber" && state["crystalCollected"] == true {
+				return 80, true
+			}
+		case 88:
+			if phase == "travel" && state["crystalCollected"] != true {
+				return 88, true
+			}
+			if state["crystalCollected"] == true {
+				switch phase {
+				case "approach-1", "door-1", "approach-2", "door-2", "escape-grave":
+					return 88, true
+				}
+			}
+		case 24:
+			if state["crystalCollected"] == true {
+				switch phase {
+				case "return-grave", "approach-3", "door-3", "exit":
+					return 24, true
+				}
+			}
+		}
+		return -1, false
+	}}
 }
 
 type lostLightApproach struct {

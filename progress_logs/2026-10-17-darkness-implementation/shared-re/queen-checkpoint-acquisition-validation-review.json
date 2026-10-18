@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-17",
+  "status": "independent_source_fixture_and_validation_closure_complete_native_recovery_pending",
+  "prior_source_review": "queen-checkpoint-acquisition-review.json",
+  "prior_source_review_sha256": "ce81f2d79b6818eb9f7b32c21c30726e8d84337ddda07986981761ff457fae80",
+  "owner_validation": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-validation.json",
+  "owner_validation_sha256": "759a01709f2cc21428f48ecd17c294a1b63490953f6ee19503084ed02a2613ae",
+  "final_owner_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-source-manifest.json",
+  "final_owner_manifest_sha256": "e20e947fe055207faa4d5064f66c324ffa7799a5906430275a39b9bf4c85bc79",
+  "metadata_only_change": "Reconstructed prior manifest with its earlier status string reproduces earlier7d2390d3...2518a exactly. Only manifest status changed; all3 frozen source/fixture hashes and candidate9 join remain unchanged.",
+  "checks": [
+    {
+      "kind": "negative_control",
+      "result": "Exact unchanged raw capture variants firstState4=false and firstState4=true both fail old planner with zero acquisitions; expected failure, not a passed runtime check.",
+      "log": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-old-control.log",
+        "sha256": "bbf509541048346fca9015471fdb04094fb92bde041d75dea0bffaf174557c72",
+        "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenCapturedAcquisitionStates -count=1",
+        "result": "expected_FAIL_both_native_variants_no_acquisition",
+        "package_seconds": 0.384
+      }
+    },
+    {
+      "kind": "fixed_focused",
+      "result": "PASS0.858s; hash checked",
+      "log": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-focused.log",
+        "sha256": "05eeeac6beb947dd4a4e4efe142877346c68dc35b554d846ea0ef3e5ac282e61",
+        "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpoint(Queen|AcquisitionState) -count=1",
+        "result": "PASS",
+        "package_seconds": 0.858
+      }
+    },
+    {
+      "kind": "broader_checkpoint_world_state",
+      "result": "PASS10.964s; hash checked",
+      "log": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-broad.log",
+        "sha256": "ed6b9dada3503d3bdcfa3825b24246b71d018c7007b5a785df35a59e01f4d869",
+        "command_description": "GOMAXPROCS=4 go test ./v2/internal/bap -run Checkpoint|WorldState|WorldLoad -count=1",
+        "result": "PASS",
+        "package_seconds": 10.964
+      }
+    },
+    {
+      "kind": "focused_race",
+      "result": "PASS8.278s; hash checked, no WARNING: DATA RACE",
+      "log": {
+        "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-race.log",
+        "sha256": "97433cb27bd4e10d1ee698a34c1f626a1fe3725f0a4c784b2e37e7c227cf9a72",
+        "command_description": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run TestCheckpoint(Queen|AcquisitionState) -count=1",
+        "result": "PASS",
+        "package_seconds": 8.278
+      }
+    }
+  ],
+  "negative_control_scope": "Owner explicitly records the control preceded later committed-load/receipt assertions in a separate test. The two capture-control test bodies and native request fixture were unchanged; no claim all final tests ran on old production.",
+  "remaining_limits": [
+    "Combined candidate9 checks/build are separately owned by root.",
+    "Native Queen reset after the fix still needs acceptance through Goal0, fresh readiness, one retry and regained input.",
+    "No auxiliary-lease fix or complete activity acceptance claimed."
+  ]
+}

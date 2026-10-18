@@ -1,0 +1,24 @@
+{
+  "candidate": "candidate25b",
+  "parent": "candidate25",
+  "manifest_sha256": "a933cae94860f3d40dab69b0366d39423e77bbfd63ad0b0dc23a2ee43e6f4838",
+  "archive_sha256": "f4eb6650557845b21a25f730b0e1ee68bfc6440d0c9379244e4ad16d7b2c6e7c",
+  "delta": "Only mission_group_test.go waits real membership wholewrite for release input; production identical to25. Full Go25 passed; repaired method normal/race joins separately.",
+  "checks": {
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 50.867,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "format": {
+      "check": "format",
+      "files": 1733,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "server_sha256": "d14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4",
+  "status": "Offline gates PASS: full25 Go plus test-only repaired method normal1.799/race15.410; static/format25b PASS. Native targeted promotion retry released; outcome pending.",
+  "affected_race_scope": "Initial affected45methods98rows passed; sole obsolete-input method failed without data races then passed after actual-wholewritten test-only repair. Original failure retained; no claim of a fresh complete46method race invocation."
+}

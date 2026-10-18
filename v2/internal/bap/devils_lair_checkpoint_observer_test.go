@@ -71,6 +71,7 @@ func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
 	}
 	// Actual enabled K scene slot19; the fixture omits its unrelated scene payload.
 	b.sensorOwners[19] = bubbleSensorOwner{enabled: true, owner: 1929507272563556352, generation: 1}
+	b.sensorOwner = b.sensorOwners[19].owner // The isolated K replay omits C03.
 	b.sensorSequence = 100
 	go func() {
 		for {

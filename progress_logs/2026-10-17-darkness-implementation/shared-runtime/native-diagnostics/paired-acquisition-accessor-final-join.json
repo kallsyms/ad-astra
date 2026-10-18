@@ -1,0 +1,73 @@
+{
+  "kind": "independent-narrow-acquisition-adoption-final-source-and-focus-join",
+  "date": "2026-10-17",
+  "result": "PASS within the narrow accessor/caller scope. Full pair source review, broader/race validation and native acceptance remain separate.",
+  "prior_source_review": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/paired-acquisition-accessor-source-review.json",
+  "prior_source_review_sha256": "ab0283d18b6bba5d8a2df0ff631287e595331fead70ca6fc7c3a194d0a7e394d",
+  "final_owner_manifest": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-source-manifest.json",
+  "final_owner_manifest_sha256": "aa9cf5522f582d3c1c3bbd336f34ad0daf661d25c3fcc89984f63cec594eff5b",
+  "final_files_independently_joined": [
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "sha256": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party.go",
+      "sha256": "591894ea3aea6c56d9f40c1abeb997d5c87ded93cbcfcabfa4d79d3dd5c1585d"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party_ownership.go",
+      "sha256": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_requested.go",
+      "sha256": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_expiry.go",
+      "sha256": "6c06730ff87f3388a84331e9feb419c1a660fdb90ded5b45c3d6d252cb1195b9"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party_ownership_test.go",
+      "sha256": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e"
+    },
+    {
+      "path": "v2/internal/bap/mission_darkness_runtime_test.go",
+      "sha256": "3c61f51e1f800f8ad1ee8c4b8df73f394cbe379696830e6e11ab16fb90045840"
+    },
+    {
+      "path": "v2/internal/bap/testdata/dark-within-pair12-deaths.json",
+      "sha256": "a46230bda5ed42dc0a8f378726550e495d2f413b222069affee7dbaa873e2e50"
+    }
+  ],
+  "reviewed_interface": "primarySceneAcquired as a whole-written per-view acquire receipt, independent of local simulation enablement; exact canonical owner/generation projection and admitted source/cohort membership remain mandatory.",
+  "caller_delta": "Requested/expiry remain only the two accessor delegations vs candidate13, retaining their independent operation/lease/core/current authentication checks. Claim and coalesced Current logic are not changed by this pair overlay.",
+  "specific_tests_read": [
+    "TestPartyCheckpointViewAcquisitionRequiresExactWrittenReceipt: actual failed acquire write cannot qualify; immutable retry qualifies nonSIM; missing marker, wrong serial/core/generation/epoch, departed simulator and foreign canonical owner fail without consuming valid proof.",
+    "TestPartyCheckpointProjectedAcquireUsesRecipientIdentity: both view orders keep own recipient identity and emitted canonical owner/generation projection; no foreign SIM grant; reset completion ordering is explicitly an offline assumption.",
+    "TestPartyCheckpointLaterSoloViewAcquisitionKeepsOwnCanonicalSource: ordinary peer departure, real captured death and whole-written local acquire qualify only exact remaining self canonical source."
+  ],
+  "focus": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run 'TestPartyCheckpoint' -count=1 -timeout 60s",
+    "log": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/owner-final-focus.log",
+    "log_sha256": "6e88f11ff18aea3797ba0e2a7842b2235883f0ddd04d653b7bbe6ea3cafb149a",
+    "package_result": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t4.011s",
+    "source_selection": [
+      "TestPartyCheckpointArmsAsymmetricActualRecipients",
+      "TestPartyCheckpointPreflightRetainsOneShotDeathUntilViewReady",
+      "TestPartyCheckpointProjectedAcquireUsesRecipientIdentity",
+      "TestPartyCheckpointViewAcquisitionRequiresExactWrittenReceipt",
+      "TestPartyCheckpointStaleCountdownRepreparesPromotedSource",
+      "TestPartyCheckpointStaleCountdownReviveCancelsWithoutReconstruction",
+      "TestPartyCheckpointLaterSoloViewAcquisitionKeepsOwnCanonicalSource"
+    ],
+    "reviewer_reran_tests": false
+  },
+  "whole_patch_review": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/source-review-final.json",
+  "whole_patch_review_sha256": "f36036c23b0dc4c80fa29086cbaee8d56df796c3b7bf21160203ab9e438097fc",
+  "limits": [
+    "This is not a Queen13 runtime change or a claim that its native second-S17 obligation is fixed.",
+    "Native C20 production by a continuously nonSIM recipient is still unproved; no release/Current/F12 is synthesized.",
+    "Owner broad/race and root integration checks are not claimed by this narrow focus join."
+  ]
+}

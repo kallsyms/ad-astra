@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "earned_snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "revision": 461,
+  "stats": {
+    "deaths": 5,
+    "kills": 7,
+    "precision": 0,
+    "primary": 0
+  },
+  "pending_count": 0,
+  "raw_native_flags_876_877": [
+    1,
+    1
+  ],
+  "limit": "These are proper observed current59-table before/after backups. They do not replace the earlier missing historical pre-addition WAL image or prove eligibility causation.",
+  "flag_reversion": {
+    "before_main_sha256": "934d3e2ad6c9523e7de2c75b3e78908589b5cf163634672b7cdc950828b0ca58",
+    "after_main_sha256": "b1df36e439f73dc109dd04f7221de12ceb39e9623c7f55662443fd4176a50ace",
+    "table_count": 59,
+    "changed_tables": [
+      "characters"
+    ],
+    "all_schema_equal": true,
+    "other_58_tables_exact": true,
+    "integrity": "ok",
+    "foreign_key_failures": 0,
+    "standalone_no_nonempty_wal": true,
+    "removed_exact_overrides": {
+      "876": 7,
+      "877": 7
+    },
+    "other_character_columns_and_rows_exact": true,
+    "other_profile_json_and_raw_native_history_exact": true,
+    "raw_native_history_sha256": "67446bf067dcd9e14b94d826276fc1d196864a3ea70fa8c8864b9ebb0156ecf2",
+    "before_full59_inventory_sha256": "1802be89970ae42ed8b6ad78870acf0b01f851993a58eb536484b3a5bcc154df",
+    "after_full59_inventory_sha256": "3719fd8f0193376a206a52739091c9445ac9569e5db5b8e3490912481581b397"
+  },
+  "identity_swap": {
+    "before_main_sha256": "b1df36e439f73dc109dd04f7221de12ceb39e9623c7f55662443fd4176a50ace",
+    "after_main_sha256": "55e141f0d19101644c1fe1f6ba6c6d3832baa8386b50b38e135e2d4d85912498",
+    "table_count": 59,
+    "changed_tables": [
+      "rpcn_identities"
+    ],
+    "all_schema_equal": true,
+    "other_58_tables_exact": true,
+    "integrity": "ok",
+    "foreign_key_failures": 0,
+    "standalone_no_nonempty_wal": true,
+    "two_existing_user_id_cells_only": true,
+    "issuer_sha256": "477e1a1d11c218d23662ebd7dc2c8cc0ab0e9d57e3c618ecdc664c97e630d57d",
+    "swap": {
+      "generated-destination": {
+        "before": "397255",
+        "after": "423109"
+      },
+      "rpcn-337b428b2bb2bd83482470e0cbeba502": {
+        "before": "423109",
+        "after": "397255"
+      }
+    },
+    "sentinel_absent": true,
+    "no_accounts_characters_or_other_bindings_edited": true,
+    "before_full59_inventory_sha256": "3719fd8f0193376a206a52739091c9445ac9569e5db5b8e3490912481581b397",
+    "after_full59_inventory_sha256": "fc5c725333be1b3e35efc8f386babe6a08211130f242499517452502004de3e4"
+  }
+}

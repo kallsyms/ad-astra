@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "base": "candidate22",
+  "base_manifest_sha256": "640cf82a7a4e4f819b710c37314613d89b2e08e46778039c5eb7ded9eb2596ee",
+  "base_archive_sha256": "0c820f3d349d4671fbb52066a70904b19d1a7de5fd8b08eb90ef2c5dc3d59975",
+  "files": {
+    "v2/internal/bap/checkpoint.go": "16f7879045ad7324317d9e1d3b2de620c160ccf1d0107ad623d1dbd7d06a67f8",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "af3a266b9cf67bf1484d71549c0c8252fb99b021c7c5e1dac1bdbd3144d58fd9"
+  },
+  "prior_files": {
+    "v2/internal/bap/checkpoint.go": "5761f4e82e3851b1d8880937d58e8818760b1458e645ec4e8f06f387e690cc4b",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "ad52bb66fc5297c333634849f08b9a5e12291b9a6b5aa504c1d8f55c45dec1b9"
+  },
+  "deleted_files": {},
+  "overlay_directory": ".d1/darkness-implementation-20261017/availability-dedup22/overlay",
+  "implementation_patch_sha256": "55b1a82446ea99657432f1528770d5d735fbceae3ebce0664b2c11aad6cb3aa1",
+  "source_contract": "Only phase-bearing availability echo bypass requires a change from the validated unique live target member.Ready. Original sparse no-phase echo behavior and reset/acquisition/cohort guards unchanged.",
+  "regression_contract": "Unchanged original420-axis interleavings and coalesced Refinery idempotence tests; actual-envelope Ready transition/duplicate counts and failed whole availability receipt exact retry.",
+  "frozen": true
+}

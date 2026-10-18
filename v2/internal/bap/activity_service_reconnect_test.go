@@ -286,6 +286,9 @@ func TestMissionReconnectPublishesWithoutWorldHeartbeat(t *testing.T) {
 		// replaying entrance objectives, restarting the lifetime or waiting for
 		// the original insertion point (Hellmouth16).
 		feedback := startupPlayerSensorRequest(t, request, playerKey, 0, 1, true, true)
+		// The native manager copies the retained S05 load epoch into C06.
+		// An epoch0 report belongs to the retired pre-reset life.
+		writeMSBUintBits(feedback.Body, 1, 8, 3)
 		go func() {
 			_, err := replacement.handleSelectedAccountCore(ctx, feedback)
 			if err == nil {

@@ -51,7 +51,8 @@ func exclusionZoneDefinition() activityDefinition {
 		PlayablePhaseHash:  authoredNameHash(exclusionZonePhases[1]),
 	}
 	definition := activityDefinition{
-		Kind: "exclusion-zone", Catalog: "exclusion-zone", WorldCatalog: "mars_world", Destination: "mars",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: exclusionZoneRespawnRestriction},
+		Kind:               "exclusion-zone", Catalog: "exclusion-zone", WorldCatalog: "mars_world", Destination: "mars",
 		MissionLevel: 15, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -61,8 +62,8 @@ func exclusionZoneDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsExclusionZoneActivity, map[string]checkpointEncounter{
-		"bunker":     {Scene: checkpointScenePolicy{Index: 144, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"assault"}},
-		"checkpoint": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"bracus"}},
+		"bunker":     {Scene: checkpointScenePolicy{Index: 144, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"vent", "control", "assault", "reach-checkpoint"}},
+		"checkpoint": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"console", "bracus", "reach-valley"}},
 	}, 4*time.Second, exclusionZoneLifetime)
 	return definition
 }

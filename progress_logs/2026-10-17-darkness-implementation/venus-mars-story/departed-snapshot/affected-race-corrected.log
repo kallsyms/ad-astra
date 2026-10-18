@@ -1,0 +1,694 @@
+=== RUN   TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit
+2026/10/17 21:49:12 INFO mission instance created instance_id=worlds-grave-bdfa2d8169c5142de715db7c3a75be79 owner=rpcn-f381d2d173bbac6be7f5c23d71b94418/character-200000000ef38648
+2026/10/17 21:49:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit parent_type=2 parent_key=0x4a2a3af946e5c3c9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit err="sql: no rows in result set"
+2026/10/17 21:49:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit parent_type=4 parent_key=0x4a2a3af946e5c3c9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit err="sql: no rows in result set"
+2026/10/17 21:49:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit parent_type=4 parent_key=0x4a2a3af946e5c3c9 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit err="sql: no rows in result set"
+--- PASS: TestDepartedMembershipAcknowledgementCompletesCapturedResultsExit (13.58s)
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token
+2026/10/17 21:49:13 INFO mission instance created instance_id=worlds-grave-10bae63e9e19711701f9f88bfc2cb790 owner=rpcn-247180794153ca6939258840544e3c4f/character-200000000ef38648
+2026/10/17 21:49:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token parent_type=2 parent_key=0x4fa2bc46db43c500 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token err="sql: no rows in result set"
+2026/10/17 21:49:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token parent_type=4 parent_key=0x4fa2bc46db43c500 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token err="sql: no rows in result set"
+2026/10/17 21:49:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token parent_type=4 parent_key=0x4fa2bc46db43c500 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision
+2026/10/17 21:49:14 INFO mission instance created instance_id=worlds-grave-a2d395f7a0e303061280f8e7fe278b99 owner=rpcn-350eee56dea15d6a76902bfa3c4300f6/character-200000000ef38648
+2026/10/17 21:49:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision parent_type=2 parent_key=0x49615e49e2a9abda err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision err="sql: no rows in result set"
+2026/10/17 21:49:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision parent_type=4 parent_key=0x49615e49e2a9abda err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision err="sql: no rows in result set"
+2026/10/17 21:49:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision parent_type=4 parent_key=0x49615e49e2a9abda err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision
+2026/10/17 21:49:15 INFO mission instance created instance_id=worlds-grave-c0494fea8f4155e86f2ed7b83b49e964 owner=rpcn-a07bb0abd02bae1aff919772b0f63d0b/character-200000000ef38648
+2026/10/17 21:49:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision parent_type=2 parent_key=0x4135cee9c32f16a0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision err="sql: no rows in result set"
+2026/10/17 21:49:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision parent_type=4 parent_key=0x4135cee9c32f16a0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision err="sql: no rows in result set"
+2026/10/17 21:49:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision parent_type=4 parent_key=0x4135cee9c32f16a0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport
+2026/10/17 21:49:16 INFO mission instance created instance_id=worlds-grave-bc24ea29fe76c129e3e652e41070816b owner=rpcn-b6744f0647b7c687c261139442b3d4ab/character-200000000ef38648
+2026/10/17 21:49:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport parent_type=2 parent_key=0x4336f61118fb1ea1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport err="sql: no rows in result set"
+2026/10/17 21:49:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport parent_type=4 parent_key=0x4336f61118fb1ea1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport err="sql: no rows in result set"
+2026/10/17 21:49:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport parent_type=4 parent_key=0x4336f61118fb1ea1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner
+2026/10/17 21:49:17 INFO mission instance created instance_id=worlds-grave-0fcb67d4fe819bfba3ae2430f87f0017 owner=rpcn-50d62b337cd9cdf13fe273d8d56d2ae3/character-200000000ef38648
+2026/10/17 21:49:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner parent_type=2 parent_key=0x437a5233ceb0de73 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner err="sql: no rows in result set"
+2026/10/17 21:49:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner parent_type=4 parent_key=0x437a5233ceb0de73 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner err="sql: no rows in result set"
+2026/10/17 21:49:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner parent_type=4 parent_key=0x437a5233ceb0de73 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection
+2026/10/17 21:49:18 INFO mission instance created instance_id=worlds-grave-c559dc75eb5579a7d77a0fc6999b8596 owner=rpcn-2e79cd4b0f62d1ea9e7623dfa25e1d2f/character-200000000ef38648
+2026/10/17 21:49:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection parent_type=2 parent_key=0x4785750d4a33d79f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection err="sql: no rows in result set"
+2026/10/17 21:49:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection parent_type=4 parent_key=0x4785750d4a33d79f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection err="sql: no rows in result set"
+2026/10/17 21:49:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection parent_type=4 parent_key=0x4785750d4a33d79f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation
+2026/10/17 21:49:19 INFO mission instance created instance_id=worlds-grave-64512c6e7dc63ce37212babd93af91dc owner=rpcn-679cc1152fa02358814573a165966d5c/character-200000000ef38648
+2026/10/17 21:49:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation parent_type=2 parent_key=0x4b9bd287ed432531 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation err="sql: no rows in result set"
+2026/10/17 21:49:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation parent_type=4 parent_key=0x4b9bd287ed432531 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation err="sql: no rows in result set"
+2026/10/17 21:49:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation parent_type=4 parent_key=0x4b9bd287ed432531 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core
+2026/10/17 21:49:20 INFO mission instance created instance_id=worlds-grave-79a61b4e8ba5ffbf11f6b2d1736d7713 owner=rpcn-2574d070b40e33d558d3deff44f816a5/character-200000000ef38648
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core parent_type=2 parent_key=0x4c93daf9771f1aaa err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core err="sql: no rows in result set"
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core parent_type=4 parent_key=0x4c93daf9771f1aaa err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core err="sql: no rows in result set"
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core parent_type=4 parent_key=0x4c93daf9771f1aaa err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core err="sql: no rows in result set"
+--- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts (7.93s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/wrong_token (1.00s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/future_revision (1.04s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/malformed_revision (1.01s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_transport (0.98s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/closed_owner (0.99s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/retired_selection (0.97s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_generation (0.99s)
+    --- PASS: TestDepartedMembershipAcknowledgementRejectsForeignOrRetiredContexts/replacement_core (0.96s)
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave
+2026/10/17 21:49:21 INFO mission instance created instance_id=worlds-grave-df150f1acb34ce0ac18a797c0f62ef30 owner=rpcn-8394ac8b16f5c2ebd04a6e7562b6e8af/character-200000000ef38648
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave parent_type=2 parent_key=0x42e7bc9256080e56 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave err="sql: no rows in result set"
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave parent_type=4 parent_key=0x42e7bc9256080e56 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave err="sql: no rows in result set"
+2026/10/17 21:49:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave parent_type=4 parent_key=0x42e7bc9256080e56 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave
+2026/10/17 21:49:22 INFO mission instance created instance_id=worlds-grave-57e4b3ad8b5452c0a3581c92eb2c60fc owner=rpcn-1d6757376f58e6b7d7f962df7e6f053a/character-200000000ef38648
+2026/10/17 21:49:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave parent_type=2 parent_key=0x48e57203f18a0814 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave parent_type=4 parent_key=0x48e57203f18a0814 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave parent_type=4 parent_key=0x48e57203f18a0814 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave
+2026/10/17 21:49:24 INFO mission instance created instance_id=worlds-grave-7599923509ee2b2507403b26070401d3 owner=rpcn-d17f0540ae1a5586b8e4c9f8f559610c/character-200000000ef38648
+2026/10/17 21:49:24 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave parent_type=2 parent_key=0x45db9a5faebcce46 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:24 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:24 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave parent_type=4 parent_key=0x45db9a5faebcce46 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:24 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:24 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave parent_type=4 parent_key=0x45db9a5faebcce46 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:24 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave
+2026/10/17 21:49:25 INFO mission instance created instance_id=worlds-grave-4880e15bc15f74db371be875ae6384ec owner=rpcn-25d1999126ca07d1a7f05eca60577b56/character-200000000ef38648
+2026/10/17 21:49:25 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave parent_type=2 parent_key=0x4e6ac5e5c5474b8f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:25 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:25 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave parent_type=4 parent_key=0x4e6ac5e5c5474b8f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:25 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:25 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave parent_type=4 parent_key=0x4e6ac5e5c5474b8f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:25 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave err="sql: no rows in result set"
+=== RUN   TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave
+2026/10/17 21:49:25 INFO mission instance created instance_id=worlds-grave-c2af939e00ee3786c62fed9d35611ca9 owner=rpcn-0dcaffd9e97583e00974a1a5e73b1d7e/character-200000000ef38648
+2026/10/17 21:49:26 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave parent_type=2 parent_key=0x4cdd531187d89b01 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:26 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:26 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave parent_type=4 parent_key=0x4cdd531187d89b01 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:26 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave err="sql: no rows in result set"
+2026/10/17 21:49:26 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave parent_type=4 parent_key=0x4cdd531187d89b01 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:49:26 WARN v2 bap app sequence persistence failed session_id=TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave err="sql: no rows in result set"
+--- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave (5.05s)
+    --- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/no_leave (1.00s)
+    --- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/getter_after_leave (1.13s)
+    --- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/incident_after_leave (1.00s)
+    --- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/authority_after_leave (0.99s)
+    --- PASS: TestDepartedMembershipAcknowledgementDoesNotAdmitGameplayOrUncompletedLeave/heartbeat_after_leave (0.93s)
+=== RUN   TestDepartedMembershipAcknowledgementRequiresSuccessfulLeaveWrite
+--- PASS: TestDepartedMembershipAcknowledgementRequiresSuccessfulLeaveWrite (0.00s)
+=== RUN   TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent
+--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (1.51s)
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/wrong-token
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/missing-receipt
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/nil-owner
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/foreign-owner
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/closed-owner
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/closed-transport
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/unleased
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/join-still-present
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/source-generation
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/main-generation
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/selection
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/replacement-core
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/wrong-role
+--- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope (12.66s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/wrong-token (0.96s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/missing-receipt (1.03s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/nil-owner (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/foreign-owner (0.95s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/closed-owner (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/closed-transport (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/unleased (0.96s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/join-still-present (0.99s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/source-generation (0.94s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/main-generation (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/selection (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/replacement-core (0.96s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsForeignScope/wrong-role (0.99s)
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-live
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-live
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-hash
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-hash
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-index
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-ordinal
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-kind
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-mode
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-extra
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-peer
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-owner
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-record
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-role
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-flags
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-current
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-requested
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-state
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-flags
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/flags
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/state
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/other-flags
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/identity-binding
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/identity-array
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/reset
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/transition
+=== RUN   TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/truncated
+--- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority (25.79s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-live (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-live (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-hash (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-hash (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-index (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-ordinal (0.91s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-kind (1.02s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-mode (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-extra (1.01s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/current-peer (1.01s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-owner (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-record (1.00s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-role (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/requested-peer-flags (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-current (0.98s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-requested (0.99s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-state (1.06s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/missing-flags (1.16s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/flags (1.03s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/state (1.02s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/other-flags (0.92s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/identity-binding (0.97s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/identity-array (0.94s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/reset (0.95s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/transition (1.03s)
+    --- PASS: TestDepartedAuxiliaryClearedEnvelopeRejectsLiveAuthority/truncated (1.02s)
+=== RUN   TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement
+=== RUN   TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order
+2026/10/17 21:50:06 INFO mission instance created instance_id=worlds-grave-1329e9ae2cd279e971240435d8f84ce7 owner=rpcn-fef7cce60962aacf6ba17902a9fb1e4d/character-200000000ef38648
+2026/10/17 21:50:07 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order parent_type=2 parent_key=0x45b19fd8103b601a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:07 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order err="sql: no rows in result set"
+2026/10/17 21:50:07 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order parent_type=4 parent_key=0x45b19fd8103b601a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:07 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order err="sql: no rows in result set"
+2026/10/17 21:50:07 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order parent_type=4 parent_key=0x45b19fd8103b601a err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:07 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack
+2026/10/17 21:50:07 INFO mission instance created instance_id=worlds-grave-12d36b16e6805052b8a0a5070d8064bf owner=rpcn-f7f9fcde684d5c59455c596f9cec70be/character-200000000ef38648
+2026/10/17 21:50:07 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack parent_type=2 parent_key=0x451ab7699967028b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:08 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack err="sql: no rows in result set"
+2026/10/17 21:50:08 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack parent_type=4 parent_key=0x451ab7699967028b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:08 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack err="sql: no rows in result set"
+2026/10/17 21:50:08 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack parent_type=4 parent_key=0x451ab7699967028b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:08 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack err="sql: no rows in result set"
+--- PASS: TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement (2.03s)
+    --- PASS: TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/captured-order (1.05s)
+    --- PASS: TestDepartedEntityPurgeAcceptsCapturedResultsTailAndLateAcknowledgement/late-membership-ack (0.97s)
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token
+2026/10/17 21:50:08 INFO mission instance created instance_id=worlds-grave-7c259b6e12e115c58a43e1d65338cc0e owner=rpcn-26cea4554417c0e3f95f2bd3e64e679c/character-200000000ef38648
+2026/10/17 21:50:09 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token parent_type=2 parent_key=0x49e82e13a9646cfe err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:09 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token err="sql: no rows in result set"
+2026/10/17 21:50:09 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token parent_type=4 parent_key=0x49e82e13a9646cfe err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:09 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token err="sql: no rows in result set"
+2026/10/17 21:50:09 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token parent_type=4 parent_key=0x49e82e13a9646cfe err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:09 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind
+2026/10/17 21:50:09 INFO mission instance created instance_id=worlds-grave-1e69df940d9876652085d5a1b672eb5d owner=rpcn-37707cf9f3894cb05b165dcf99034565/character-200000000ef38648
+2026/10/17 21:50:10 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind parent_type=2 parent_key=0x43a7634562867cca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:10 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind err="sql: no rows in result set"
+2026/10/17 21:50:10 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind parent_type=4 parent_key=0x43a7634562867cca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:10 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind err="sql: no rows in result set"
+2026/10/17 21:50:10 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind parent_type=4 parent_key=0x43a7634562867cca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:10 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding
+2026/10/17 21:50:10 INFO mission instance created instance_id=worlds-grave-9ccd5c5141d18721c27cc85689dea786 owner=rpcn-187ed911c669fffb92b5f9c11081af2d/character-200000000ef38648
+2026/10/17 21:50:11 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding parent_type=2 parent_key=0x45ae8ba12db56a49 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:11 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding err="sql: no rows in result set"
+2026/10/17 21:50:11 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding parent_type=4 parent_key=0x45ae8ba12db56a49 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:11 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding err="sql: no rows in result set"
+2026/10/17 21:50:11 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding parent_type=4 parent_key=0x45ae8ba12db56a49 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:11 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated
+2026/10/17 21:50:11 INFO mission instance created instance_id=worlds-grave-283ec47079bb24b3ce0f990006ea65a0 owner=rpcn-d7b468a6a613f34e265f19289de71743/character-200000000ef38648
+2026/10/17 21:50:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated parent_type=2 parent_key=0x4ec441c999fe1269 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated err="sql: no rows in result set"
+2026/10/17 21:50:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated parent_type=4 parent_key=0x4ec441c999fe1269 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated err="sql: no rows in result set"
+2026/10/17 21:50:12 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated parent_type=4 parent_key=0x4ec441c999fe1269 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:12 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask
+2026/10/17 21:50:12 INFO mission instance created instance_id=worlds-grave-d097cb90a60e7feae1ed3e9ba8b0e53c owner=rpcn-f7ec7831edc288649ed8e9377cd7eeb5/character-200000000ef38648
+2026/10/17 21:50:13 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask parent_type=2 parent_key=0x4f59bdba6e51e5a1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:13 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask err="sql: no rows in result set"
+2026/10/17 21:50:13 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask parent_type=4 parent_key=0x4f59bdba6e51e5a1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:13 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask err="sql: no rows in result set"
+2026/10/17 21:50:13 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask parent_type=4 parent_key=0x4f59bdba6e51e5a1 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:13 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity
+2026/10/17 21:50:13 INFO mission instance created instance_id=worlds-grave-17f0bbf5f85346c481842eca4c313773 owner=rpcn-e44f921f0a6834ceb46764b76d1e930c/character-200000000ef38648
+2026/10/17 21:50:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity parent_type=2 parent_key=0x43a0505253c0c698 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity err="sql: no rows in result set"
+2026/10/17 21:50:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity parent_type=4 parent_key=0x43a0505253c0c698 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity err="sql: no rows in result set"
+2026/10/17 21:50:14 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity parent_type=4 parent_key=0x43a0505253c0c698 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:14 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results
+2026/10/17 21:50:14 INFO mission instance created instance_id=worlds-grave-651dd71c3aa399b6a467a2dcb70583f0 owner=rpcn-049e9d79b53eb224783d6187f83c1d7d/character-200000000ef38648
+2026/10/17 21:50:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results parent_type=2 parent_key=0x4a8ed053f44bff39 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results err="sql: no rows in result set"
+2026/10/17 21:50:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results parent_type=4 parent_key=0x4a8ed053f44bff39 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results err="sql: no rows in result set"
+2026/10/17 21:50:15 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results parent_type=4 parent_key=0x4a8ed053f44bff39 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:15 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published
+2026/10/17 21:50:16 INFO mission instance created instance_id=worlds-grave-750597a5383e84c4ccc9cf6a8ab6100f owner=rpcn-b7220b4e7d58c45aefe427486f90c321/character-200000000ef38648
+2026/10/17 21:50:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published parent_type=2 parent_key=0x4017af415264a829 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published err="sql: no rows in result set"
+2026/10/17 21:50:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published parent_type=4 parent_key=0x4017af415264a829 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published err="sql: no rows in result set"
+2026/10/17 21:50:16 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published parent_type=4 parent_key=0x4017af415264a829 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:16 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role
+2026/10/17 21:50:17 INFO mission instance created instance_id=worlds-grave-0dcec81d7a307e7f0c5f34c0f2e9b2b0 owner=rpcn-82eef26b2c2a8a1a6af3cdf51feac3a2/character-200000000ef38648
+2026/10/17 21:50:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role parent_type=2 parent_key=0x47ad12aebfb52388 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role err="sql: no rows in result set"
+2026/10/17 21:50:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role parent_type=4 parent_key=0x47ad12aebfb52388 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role err="sql: no rows in result set"
+2026/10/17 21:50:17 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role parent_type=4 parent_key=0x47ad12aebfb52388 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:17 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport
+2026/10/17 21:50:18 INFO mission instance created instance_id=worlds-grave-5edecf8c7b9828f8f63e0414950a2654 owner=rpcn-a7c919995a26cda9f66873b29a23df16/character-200000000ef38648
+2026/10/17 21:50:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport parent_type=2 parent_key=0x43d7857fca238061 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport err="sql: no rows in result set"
+2026/10/17 21:50:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport parent_type=4 parent_key=0x43d7857fca238061 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport err="sql: no rows in result set"
+2026/10/17 21:50:18 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport parent_type=4 parent_key=0x43d7857fca238061 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:18 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner
+2026/10/17 21:50:19 INFO mission instance created instance_id=worlds-grave-962cb132cea0ed732f4a33345b6eff72 owner=rpcn-c54ed1a5fa883044b737524f5c27fe51/character-200000000ef38648
+2026/10/17 21:50:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner parent_type=2 parent_key=0x4503c2fc35a0db11 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner err="sql: no rows in result set"
+2026/10/17 21:50:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner parent_type=4 parent_key=0x4503c2fc35a0db11 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner err="sql: no rows in result set"
+2026/10/17 21:50:19 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner parent_type=4 parent_key=0x4503c2fc35a0db11 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:19 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation
+2026/10/17 21:50:20 INFO mission instance created instance_id=worlds-grave-bca9e80640078024ce258ba79c47aaf4 owner=rpcn-2dcccfce5cd8a7393519501c6a8c6488/character-200000000ef38648
+2026/10/17 21:50:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation parent_type=2 parent_key=0x47f0eb63e8e99020 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation err="sql: no rows in result set"
+2026/10/17 21:50:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation parent_type=4 parent_key=0x47f0eb63e8e99020 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation err="sql: no rows in result set"
+2026/10/17 21:50:20 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation parent_type=4 parent_key=0x47f0eb63e8e99020 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:20 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core
+2026/10/17 21:50:21 INFO mission instance created instance_id=worlds-grave-d5ab174e94d4aa592e83f18c4363b5d4 owner=rpcn-658f9e5faa4d68d5c59c32ee829eaed5/character-200000000ef38648
+2026/10/17 21:50:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core parent_type=2 parent_key=0x46b19c0f632833ab err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core err="sql: no rows in result set"
+2026/10/17 21:50:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core parent_type=4 parent_key=0x46b19c0f632833ab err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core err="sql: no rows in result set"
+2026/10/17 21:50:21 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core parent_type=4 parent_key=0x46b19c0f632833ab err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:21 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core err="sql: no rows in result set"
+=== RUN   TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection
+2026/10/17 21:50:22 INFO mission instance created instance_id=worlds-grave-6820c076efdb7b2546aaa5618c2c2f8d owner=rpcn-5bea1f841b5a1de9868fd1cb24822480/character-200000000ef38648
+2026/10/17 21:50:22 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection parent_type=2 parent_key=0x4eab9a70100da39d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:22 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection err="sql: no rows in result set"
+2026/10/17 21:50:22 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection parent_type=4 parent_key=0x4eab9a70100da39d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:22 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection err="sql: no rows in result set"
+2026/10/17 21:50:22 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection parent_type=4 parent_key=0x4eab9a70100da39d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:22 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection err="sql: no rows in result set"
+--- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies (14.77s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-token (1.01s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/wrong-kind (1.04s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/nonzero-padding (0.99s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/truncated (1.02s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/empty-mask (1.04s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/ungranted-entity (1.02s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-results (1.03s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/not-published (1.05s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/auxiliary-role (1.05s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-transport (1.03s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/closed-owner (1.07s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-generation (1.24s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/replacement-core (1.07s)
+    --- PASS: TestDepartedEntityPurgeRejectsForeignIncompleteAndChangedBodies/new-selection (1.11s)
+=== RUN   TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave
+2026/10/17 21:50:23 INFO mission instance created instance_id=worlds-grave-bb5a5e48ed76118f68e7e8489b0d20f2 owner=rpcn-cb238bbecc806c7c830fb17571b79e0b/character-200000000ef38648
+2026/10/17 21:50:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave parent_type=2 parent_key=0x43524280b620b92f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave err="sql: no rows in result set"
+2026/10/17 21:50:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave parent_type=4 parent_key=0x43524280b620b92f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave err="sql: no rows in result set"
+2026/10/17 21:50:23 WARN v2 bap typed resource sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave parent_type=4 parent_key=0x43524280b620b92f err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 21:50:23 WARN v2 bap app sequence persistence failed session_id=TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave err="sql: no rows in result set"
+--- PASS: TestDepartedEntityPurgeRequiresResultsAndSuccessfulLeave (1.00s)
+=== RUN   TestDepartedFireteamConsumesNativeIdleCleanupWithoutAuthority
+2026/10/17 21:50:24 INFO mission instance created instance_id=dark-within-3359a5637a920807dea99735d187ae6e owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:25 INFO mission instance created instance_id=dark-within-ff86a637cdba600dae730b34baa52939 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:25 INFO mission fireteam peers reserved instance_id=dark-within-3359a5637a920807dea99735d187ae6e session=host-primary participants=1
+2026/10/17 21:50:25 INFO mission fireteam peers reserved instance_id=dark-within-3359a5637a920807dea99735d187ae6e session=release-host-world participants=1
+2026/10/17 21:50:25 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:25 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+--- PASS: TestDepartedFireteamConsumesNativeIdleCleanupWithoutAuthority (1.57s)
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/wrong-source
+2026/10/17 21:50:26 INFO mission instance created instance_id=dark-within-cb25cbffad378bb3ce3cc5e2db928a04 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:26 INFO mission instance created instance_id=dark-within-ac7ffc18ca18d6f6fa8577e1d088c361 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:26 INFO mission fireteam peers reserved instance_id=dark-within-cb25cbffad378bb3ce3cc5e2db928a04 session=host-primary participants=1
+2026/10/17 21:50:27 INFO mission fireteam peers reserved instance_id=dark-within-cb25cbffad378bb3ce3cc5e2db928a04 session=release-host-world participants=1
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/nonempty-mask
+2026/10/17 21:50:27 INFO mission instance created instance_id=dark-within-733c618121012a857ecc680a3898073d owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:28 INFO mission instance created instance_id=dark-within-671bf6733270917c910f4e46ad97ef25 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:28 INFO mission fireteam peers reserved instance_id=dark-within-733c618121012a857ecc680a3898073d session=host-primary participants=1
+2026/10/17 21:50:28 INFO mission fireteam peers reserved instance_id=dark-within-733c618121012a857ecc680a3898073d session=release-host-world participants=1
+2026/10/17 21:50:28 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/truncated
+2026/10/17 21:50:29 INFO mission instance created instance_id=dark-within-ff59422a3227acbd08f3faaf04ef302a owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:30 INFO mission instance created instance_id=dark-within-51f1745df2e23fd99a9c05f0ed7bfe29 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:30 INFO mission fireteam peers reserved instance_id=dark-within-ff59422a3227acbd08f3faaf04ef302a session=host-primary participants=1
+2026/10/17 21:50:30 INFO mission fireteam peers reserved instance_id=dark-within-ff59422a3227acbd08f3faaf04ef302a session=release-host-world participants=1
+2026/10/17 21:50:30 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/foreign-token
+2026/10/17 21:50:31 INFO mission instance created instance_id=dark-within-7f702d528195d5caf088d1d6084517fe owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:31 INFO mission instance created instance_id=dark-within-f535d2f694ad74d6d37a449c34d62036 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:31 INFO mission fireteam peers reserved instance_id=dark-within-7f702d528195d5caf088d1d6084517fe session=host-primary participants=1
+2026/10/17 21:50:32 INFO mission fireteam peers reserved instance_id=dark-within-7f702d528195d5caf088d1d6084517fe session=release-host-world participants=1
+2026/10/17 21:50:32 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/new-generation
+2026/10/17 21:50:33 INFO mission instance created instance_id=dark-within-cf9da0d829e1cb02a6b23c3ec754c7b8 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:33 INFO mission instance created instance_id=dark-within-b8ee607d252c0be139940c2168e20e07 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:33 INFO mission fireteam peers reserved instance_id=dark-within-cf9da0d829e1cb02a6b23c3ec754c7b8 session=host-primary participants=1
+2026/10/17 21:50:33 INFO mission fireteam peers reserved instance_id=dark-within-cf9da0d829e1cb02a6b23c3ec754c7b8 session=release-host-world participants=1
+2026/10/17 21:50:33 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/replacement-core
+2026/10/17 21:50:34 INFO mission instance created instance_id=dark-within-9b026b8fa2fc27a1a3fbb2b24a7a4fa7 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:35 INFO mission instance created instance_id=dark-within-38e2ab7382f41a57356eb5d073e253ec owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:35 INFO mission fireteam peers reserved instance_id=dark-within-9b026b8fa2fc27a1a3fbb2b24a7a4fa7 session=host-primary participants=1
+2026/10/17 21:50:35 INFO mission fireteam peers reserved instance_id=dark-within-9b026b8fa2fc27a1a3fbb2b24a7a4fa7 session=release-host-world participants=1
+2026/10/17 21:50:35 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/primary-role
+2026/10/17 21:50:36 INFO mission instance created instance_id=dark-within-4693be26286726f48e62c8d042dfbc20 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:36 INFO mission instance created instance_id=dark-within-231cd79d51284f5888c797e4e793e3e9 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:36 INFO mission fireteam peers reserved instance_id=dark-within-4693be26286726f48e62c8d042dfbc20 session=host-primary participants=1
+2026/10/17 21:50:36 INFO mission fireteam peers reserved instance_id=dark-within-4693be26286726f48e62c8d042dfbc20 session=release-host-world participants=1
+2026/10/17 21:50:37 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+=== RUN   TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/no-successful-leave
+2026/10/17 21:50:37 INFO mission instance created instance_id=dark-within-d8640c09d5a98968fcfe92c814537ee1 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:38 INFO mission instance created instance_id=dark-within-a5358240fc0e07d054e26d40f542e3ae owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:38 INFO mission fireteam peers reserved instance_id=dark-within-d8640c09d5a98968fcfe92c814537ee1 session=host-primary participants=1
+2026/10/17 21:50:38 INFO mission fireteam peers reserved instance_id=dark-within-d8640c09d5a98968fcfe92c814537ee1 session=release-host-world participants=1
+--- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput (13.18s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/wrong-source (1.61s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/nonempty-mask (1.69s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/truncated (1.71s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/foreign-token (1.68s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/new-generation (1.64s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/replacement-core (1.65s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/primary-role (1.56s)
+    --- PASS: TestDepartedFireteamAbdicationRejectsUnownedOrLiveInput/no-successful-leave (1.63s)
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/live-current
+2026/10/17 21:50:39 INFO mission instance created instance_id=dark-within-6a35f7a001cd4657b5fbf800c9e1ac35 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:40 INFO mission instance created instance_id=dark-within-ed088c704b9fe4c475f3e4abc1786e62 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:40 INFO mission fireteam peers reserved instance_id=dark-within-6a35f7a001cd4657b5fbf800c9e1ac35 session=host-primary participants=1
+2026/10/17 21:50:40 INFO mission fireteam peers reserved instance_id=dark-within-6a35f7a001cd4657b5fbf800c9e1ac35 session=release-host-world participants=1
+2026/10/17 21:50:40 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:40 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/live-requested
+2026/10/17 21:50:41 INFO mission instance created instance_id=dark-within-4311e219119f6d501b9cf3273f571f98 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:41 INFO mission instance created instance_id=dark-within-e0f70866d8c57e25e733967f5b15e961 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:41 INFO mission fireteam peers reserved instance_id=dark-within-4311e219119f6d501b9cf3273f571f98 session=host-primary participants=1
+2026/10/17 21:50:41 INFO mission fireteam peers reserved instance_id=dark-within-4311e219119f6d501b9cf3273f571f98 session=release-host-world participants=1
+2026/10/17 21:50:42 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:42 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/nonzero-flags
+2026/10/17 21:50:42 INFO mission instance created instance_id=dark-within-af3458c12c08c04773d59ea1c4925aa6 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:43 INFO mission instance created instance_id=dark-within-a8b6e0412d62306f98b7d1b0fee24e5f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:43 INFO mission fireteam peers reserved instance_id=dark-within-af3458c12c08c04773d59ea1c4925aa6 session=host-primary participants=1
+2026/10/17 21:50:43 INFO mission fireteam peers reserved instance_id=dark-within-af3458c12c08c04773d59ea1c4925aa6 session=release-host-world participants=1
+2026/10/17 21:50:43 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:43 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/nonzero-state
+2026/10/17 21:50:44 INFO mission instance created instance_id=dark-within-dc215af548e6cd8a44929ed48a69b9b8 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:44 INFO mission instance created instance_id=dark-within-e63042dcdfbd0e7912949020c9a4e66c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:45 INFO mission fireteam peers reserved instance_id=dark-within-dc215af548e6cd8a44929ed48a69b9b8 session=host-primary participants=1
+2026/10/17 21:50:45 INFO mission fireteam peers reserved instance_id=dark-within-dc215af548e6cd8a44929ed48a69b9b8 session=release-host-world participants=1
+2026/10/17 21:50:45 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:45 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/peer-owner
+2026/10/17 21:50:46 INFO mission instance created instance_id=dark-within-246a6a3807ac32c004c14fd84bce9600 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:46 INFO mission instance created instance_id=dark-within-11d10e8cff32ac978601fcd46356385f owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:46 INFO mission fireteam peers reserved instance_id=dark-within-246a6a3807ac32c004c14fd84bce9600 session=host-primary participants=1
+2026/10/17 21:50:46 INFO mission fireteam peers reserved instance_id=dark-within-246a6a3807ac32c004c14fd84bce9600 session=release-host-world participants=1
+2026/10/17 21:50:46 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:46 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/identity
+2026/10/17 21:50:47 INFO mission instance created instance_id=dark-within-3fdab7311d5276e32d635e93ca4bdf62 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:48 INFO mission instance created instance_id=dark-within-c6b6fd697cd802704164c38ab06df0f3 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:48 INFO mission fireteam peers reserved instance_id=dark-within-3fdab7311d5276e32d635e93ca4bdf62 session=host-primary participants=1
+2026/10/17 21:50:48 INFO mission fireteam peers reserved instance_id=dark-within-3fdab7311d5276e32d635e93ca4bdf62 session=release-host-world participants=1
+2026/10/17 21:50:48 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:48 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+=== RUN   TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/reset
+2026/10/17 21:50:49 INFO mission instance created instance_id=dark-within-30121b025cde82629011f4ebb1fdcde2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 21:50:49 INFO mission instance created instance_id=dark-within-fd105b7f54266538257d250b5fc185d0 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 21:50:49 INFO mission fireteam peers reserved instance_id=dark-within-30121b025cde82629011f4ebb1fdcde2 session=host-primary participants=1
+2026/10/17 21:50:50 INFO mission fireteam peers reserved instance_id=dark-within-30121b025cde82629011f4ebb1fdcde2 session=release-host-world participants=1
+2026/10/17 21:50:50 WARN mission peer membership write failed session=release-host-world error="use of closed network connection"
+2026/10/17 21:50:50 WARN mission peer membership write failed session=host-primary error="use of closed network connection"
+--- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl (11.48s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/live-current (1.78s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/live-requested (1.60s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/nonzero-flags (1.66s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/nonzero-state (1.62s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/peer-owner (1.54s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/identity (1.71s)
+    --- PASS: TestDepartedFireteamWithdrawalRejectsLiveReferencesAndControl/reset (1.57s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotFullOuterPrefix
+2026/10/17 21:50:50 INFO mission instance created instance_id=queens-ransom-8fb9af219a8c5391fc436eaece6c4628 owner=rpcn-d2d498e36fbb3c6552c12da9f8d46561/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotFullOuterPrefix (1.68s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotOrdinaryLeaveIsSilent
+2026/10/17 21:50:52 INFO mission instance created instance_id=queens-ransom-099eb2f62d73e2f44398a69a5b110728 owner=rpcn-33060d0a92b30e0f31f47f26f95c8731/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotOrdinaryLeaveIsSilent (1.23s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/token
+2026/10/17 21:50:53 INFO mission instance created instance_id=queens-ransom-739e444012847f58cceab2ffd0b6363a owner=rpcn-7262fc2553120f450410043f88eb6892/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/missing_lease
+2026/10/17 21:50:55 INFO mission instance created instance_id=queens-ransom-0decc3651c4ba1fd21ef707313a2a7c3 owner=rpcn-a733f535a59f0719f401d5e916402fd7/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/sibling_lease
+2026/10/17 21:50:56 INFO mission instance created instance_id=queens-ransom-7de132a51a65f06f21702fda19d1aa07 owner=rpcn-6083254a33f530a5fca3db4a123e606e/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_token
+2026/10/17 21:50:57 INFO mission instance created instance_id=queens-ransom-b619178c6da15bf120f220aec39a5b27 owner=rpcn-164ecd79c8b6ba0842cd1b8dd03e08f7/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_role
+2026/10/17 21:50:59 INFO mission instance created instance_id=queens-ransom-fa1f69f36cc0ebd1e3bf0df55922269d owner=rpcn-7551529a95955fd7a3b5310bf8926432/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_generation
+2026/10/17 21:51:00 INFO mission instance created instance_id=queens-ransom-53ab42c3224daafcb8276166357d7ed0 owner=rpcn-0c104492850e5f9af914c01ef7712600/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/source_generation
+2026/10/17 21:51:02 INFO mission instance created instance_id=queens-ransom-3c3e1833f0edef0cb47e9fe6adc766ce owner=rpcn-23d6dac4acdd4ccc3f892122069a00ec/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/main_generation
+2026/10/17 21:51:03 INFO mission instance created instance_id=queens-ransom-1ced5b2b53be0b6d9f48f3f283f42a47 owner=rpcn-5bf26b9a11e17dfa7637d66214b623fa/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/selection
+2026/10/17 21:51:04 INFO mission instance created instance_id=queens-ransom-e0b7ce2b07be433c1e92168dcf46cce0 owner=rpcn-7483e9d72b52a4dd543e0a157925ec11/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/unleased
+2026/10/17 21:51:05 INFO mission instance created instance_id=queens-ransom-2cd0c1719618f79dd29483f823afab4d owner=rpcn-d3e208991b9d4536d1b2c01fcb63a991/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/closed_source
+2026/10/17 21:51:07 INFO mission instance created instance_id=queens-ransom-641c924b38dc4f35aa00af1cced8f8d9 owner=rpcn-2d4c154b4e1f9417f59cceeb3963ca37/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/closed_main
+2026/10/17 21:51:08 INFO mission instance created instance_id=queens-ransom-79e5b43f3a01e343bee1cd0d6f551e54 owner=rpcn-fa25b534b281b3a0449b6cbad892bc86/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/replacement_core
+2026/10/17 21:51:10 INFO mission instance created instance_id=queens-ransom-13d09ee888ae1099813f329610bbf668 owner=rpcn-eebb4201b4856699b55cf6a2a3879586/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/join_present
+2026/10/17 21:51:11 INFO mission instance created instance_id=queens-ransom-63b86d687f83efab861d70d6709bc2ae owner=rpcn-973374a6dde37d2b46497e3c456817da/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/sibling_receipt
+2026/10/17 21:51:12 INFO mission instance created instance_id=queens-ransom-857203ffb6d743acdde2cf9267cd1c32 owner=rpcn-7aa4c0eddd547fbaeb9c42201dc4cbf0/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/core_token
+2026/10/17 21:51:13 INFO mission instance created instance_id=queens-ransom-f7d3bd9865dce8b8afbb119881d295db owner=rpcn-79c4eda7725c2ee693e2b6fbad61b8e8/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/core_selection
+2026/10/17 21:51:15 INFO mission instance created instance_id=queens-ransom-53205b1809e516dc2e01ce824094a9b0 owner=rpcn-667d68c5bc880c73fcc4ded4c4ad1e41/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime (22.76s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/token (1.33s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/missing_lease (1.24s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/sibling_lease (1.39s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_token (1.47s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_role (1.35s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/lease_generation (1.38s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/source_generation (1.34s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/main_generation (1.27s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/selection (1.31s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/unleased (1.33s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/closed_source (1.33s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/closed_main (1.45s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/replacement_core (1.27s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/join_present (1.31s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/sibling_receipt (1.32s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/core_token (1.37s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsForeignLifetime/core_selection (1.30s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape
+2026/10/17 21:51:16 INFO mission instance created instance_id=queens-ransom-71bd602f60e27cfbf1bd63a8366627ea owner=rpcn-1f5fba7b3c29d3e0cf536f901512ba68/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/current
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_requested
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/index
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/ordinal
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/hash
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/kind
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/mode
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/extra
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_owner
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_role
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_flags
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_record
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_peer
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_flags
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state0
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state2
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state5
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/other_flags
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/identity_binding
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/identity_array
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/reset
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/goal
+=== RUN   TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/truncated
+--- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape (1.32s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/current (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_requested (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/index (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/ordinal (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/hash (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/kind (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/mode (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/extra (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_owner (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_role (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_flags (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/peer_record (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_peer (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/missing_flags (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state0 (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state2 (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/state5 (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/other_flags (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/identity_binding (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/identity_array (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/reset (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/goal (0.00s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRejectsAuthorityShape/truncated (0.00s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/own_current
+2026/10/17 21:51:17 INFO mission instance created instance_id=queens-ransom-e075f3a64acc4f6f394cfbfe85ed68fb owner=rpcn-0407bedf91faf49b0ed21fcd0b76209b/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_foreign_owner
+2026/10/17 21:51:19 INFO mission instance created instance_id=queens-ransom-5efaa5ca7e59c908da42154b7375bc20 owner=rpcn-18077fb89a41b491f5ddf9ecff67d250/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/foreign_resident
+2026/10/17 21:51:20 INFO mission instance created instance_id=queens-ransom-343673df6851184ad2d50e37fffe0505 owner=rpcn-12ab3ce8fa6b2f63a17919915f83707a/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_resident
+2026/10/17 21:51:21 INFO mission instance created instance_id=queens-ransom-b300b074e50c1c43637756e391e74073 owner=rpcn-579d58bb9f1ec977de7d96dcfdd9b2fa/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_auxiliary_scene
+2026/10/17 21:51:23 INFO mission instance created instance_id=queens-ransom-fcfa4e37bbb3f7f7e5039479684c5642 owner=rpcn-78e769f8872f54eec06cf1bb350bc6cb/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/different_auxiliary_scene
+2026/10/17 21:51:24 INFO mission instance created instance_id=queens-ransom-6032787810b6b8c3e9759fc54dfeaa81 owner=rpcn-2cffbebae7029c51a6c37a97281942bf/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/same_index
+2026/10/17 21:51:26 INFO mission instance created instance_id=queens-ransom-473db8a0b508b7a6b39044a0aab9b98d owner=rpcn-e61197acefd53c915e5662294566f672/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/unpublished
+2026/10/17 21:51:27 INFO mission instance created instance_id=queens-ransom-8850e2b7b3fcb585336e816556d474fc owner=rpcn-b0fa1fc36bbf1daca99e6054b2b5210a/character-200000000ef38648
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/unvisited
+2026/10/17 21:51:28 INFO mission instance created instance_id=queens-ransom-20a0c7d58d1b84bf5bf6e08b348719d4 owner=rpcn-fd9cb51d4847d416985a867cbe0c44ac/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory (12.07s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/own_current (1.33s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_foreign_owner (1.33s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/foreign_resident (1.30s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_resident (1.37s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/no_auxiliary_scene (1.35s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/different_auxiliary_scene (1.38s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/same_index (1.44s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/unpublished (1.27s)
+    --- PASS: TestDepartedWorldDescriptiveSnapshotRequiresResidentHistory/unvisited (1.30s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotRequiresWholeLeave
+2026/10/17 21:51:30 INFO mission instance created instance_id=queens-ransom-d37a9fc7436118a48a986660f4af0847 owner=rpcn-e1186ca352375251a3f4a42d76879dea/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotRequiresWholeLeave (1.57s)
+=== RUN   TestDepartedWorldDescriptiveSnapshotDoesNotPreventNativeExpiry
+2026/10/17 21:51:31 INFO mission instance created instance_id=queens-ransom-b3b55962f9c3683fa87cc76510862adb owner=rpcn-3fb3a03335913b710cc1d5183902f7c1/character-200000000ef38648
+--- PASS: TestDepartedWorldDescriptiveSnapshotDoesNotPreventNativeExpiry (1.68s)
+=== RUN   TestDepartedPublicTerminalWithdrawalCompletesCapturedTail
+--- PASS: TestDepartedPublicTerminalWithdrawalCompletesCapturedTail (1.11s)
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/wrong_token
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/malformed
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/captured_nonterminal_requested
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/closed_transport
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/closed_owner
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/missing_successful_receipt
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/unleased_transport
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/replacement_generation
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/replacement_core
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/primary_departure
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/retired_selection
+--- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts (10.88s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/wrong_token (0.89s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/malformed (0.92s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/captured_nonterminal_requested (1.00s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/closed_transport (0.96s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/closed_owner (0.96s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/missing_successful_receipt (1.00s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/unleased_transport (1.05s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/replacement_generation (1.00s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/replacement_core (1.00s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/primary_departure (1.02s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsOtherContexts/retired_selection (1.06s)
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/current_scene
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/identity_binding
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/peer_owner
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/peer_record
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/nonterminal_state
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/sideband_flags
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/world_reset
+=== RUN   TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/slice_transition
+--- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges (8.12s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/current_scene (1.05s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/identity_binding (1.06s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/peer_owner (0.93s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/peer_record (1.00s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/nonterminal_state (0.99s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/sideband_flags (1.07s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/world_reset (1.03s)
+    --- PASS: TestDepartedPublicTerminalWithdrawalRejectsAuthorityChanges/slice_transition (1.01s)
+=== RUN   TestLeaveDrainsExistingReplicationBeforeRetirement
+=== RUN   TestLeaveDrainsExistingReplicationBeforeRetirement/failed_write_retry
+=== RUN   TestLeaveDrainsExistingReplicationBeforeRetirement/canceled_wait_late_write
+--- PASS: TestLeaveDrainsExistingReplicationBeforeRetirement (0.00s)
+    --- PASS: TestLeaveDrainsExistingReplicationBeforeRetirement/failed_write_retry (0.00s)
+    --- PASS: TestLeaveDrainsExistingReplicationBeforeRetirement/canceled_wait_late_write (0.00s)
+=== RUN   TestLeaveWaiterWakesWhenEnqueueFailsAfterReplacement
+--- PASS: TestLeaveWaiterWakesWhenEnqueueFailsAfterReplacement (0.00s)
+=== RUN   TestLeaveRechecksConcurrentCoordinatorCommit
+--- PASS: TestLeaveRechecksConcurrentCoordinatorCommit (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	176.267s

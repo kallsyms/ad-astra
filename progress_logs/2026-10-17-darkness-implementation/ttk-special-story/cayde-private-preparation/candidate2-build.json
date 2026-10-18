@@ -1,0 +1,27 @@
+{
+  "command": "GOMAXPROCS=4 go build -o ../cayde-private-candidate2/d1-v2-server ./v2/cmd/d1-v2-server",
+  "parent_manifest_sha256": "1f3fdd87762e135f82865b1eb030fc0177e6ee1fb0d51f97f547750ee8a48bf2",
+  "parent_archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+  "normal_binary_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+  "private_binary_sha256": "6e1ae77f486ebe8118353a56f2cabbef811412eeb6876f90847efbaecd42295a",
+  "checked_parent_files": 3008,
+  "modified_parent_files": [
+    "v2/internal/bap/activity.go",
+    "v2/internal/bap/generated_mission_binding.go",
+    "v2/internal/bap/mission_adapter.go",
+    "v2/internal/bap/selected_account_core.go"
+  ],
+  "new_private_files": [
+    "v2/internal/bap/earned_cayde_stash_restore.go",
+    "v2/internal/bap/earned_cayde_stash_restore_test.go"
+  ],
+  "private_source_sha256": {
+    "v2/internal/bap/activity.go": "f2647ae229978f5b29195f3c9252d0f3b5f33418dd52a8fbbdefdb5039e186b7",
+    "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+    "v2/internal/bap/earned_cayde_stash_restore_test.go": "8acf1bc70226cd969954341d5bb66dedab1af9ea61909f98bf75a7cb0516f4bf",
+    "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+    "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+    "v2/internal/bap/selected_account_core.go": "e2b3225651559b858259048c2ecd0a08d5c9120b94ae27c923e577b3b177c5a0"
+  },
+  "native_release": false
+}

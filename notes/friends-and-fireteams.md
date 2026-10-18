@@ -48,9 +48,28 @@ orbit. Compact evidence and continuation provenance are retained under
 `captures/rpcs3/analysis/20261016-fireteam-earned-postgame-continuation/`.
 This admission policy is
 limited to generated story activities. Strikes/raids are not enabled by this
-change. Cooperative wipe/reset and reconnect checkpoint parity remain separate
-unsupported or unvalidated boundaries; shared membership correctly vetoes the
-existing solo-only reset. See
+change. Cooperative wipe/reset and reconnect checkpoint parity remain outside
+those native proofs. The October17 shared checkpoint implementation now
+qualifies every exact admitted current life, coordinates per-player reset and
+fresh readiness, and preserves live state on precommit revive. Focused
+runtime/race checks alone do not establish native recovery. The subsequent
+[Dark Within trial](../progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/receipt.json)
+accepted one same-room shared wipe, reset, rearm and restored Ghost interaction
+with ordinary passage. Normal production24 then demonstrated an actual Revive
+with ordinary control, and a 64/48 split with per-client restriction ON/OFF,
+ordinary respawn and regroup; these are joined in the
+[remaining-party receipt](../progress_logs/2026-10-17-darkness-implementation/shared-party/native-production24-remaining/receipt.json).
+Production25 also passed the remaining guest's first new death and checkpoint
+recovery after the original leader confirmed Change Character: native release
+preserved guest slot 1, one retry restored its own fresh player, restriction
+rearmed and ordinary movement worked. The
+[independent promotion review](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion25-native-review/receipt.json)
+qualifies the natural main-roster timing and first-cycle scope. Precommit
+shared-countdown cancellation and the stronger all-dead incompatible-map
+fallback retain offline coverage without a native acceptance claim; ordinary
+Revive or split respawn does not establish those cases. See the current
+[shared runtime contract](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/README.md)
+and
 `progress_logs/2026-10-15-fireteam-mission-repair.md` for the implementation and
 validation ledger.
 

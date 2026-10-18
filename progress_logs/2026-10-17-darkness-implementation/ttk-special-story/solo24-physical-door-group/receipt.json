@@ -1,0 +1,177 @@
+{
+  "task": "Solo24 cold earned recreation: exact physical door/group/authority join",
+  "result": "Settled controller current1/target1 is confirmed; physical map device is separate and has an independently gated group update. No production correction is justified from this private-cold-fixture result.",
+  "solo_native_witness": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-solo-candidate24-earned-door/receipt.json",
+    "sha256": "8645ae9ed69009ba3dd386395bec04ca004c574710d0a186572f263c0aa296b0",
+    "observed": "Both guarded reads are actualCurrent64, same own alive F12, auth1/sense1/live and bound controller80aad787. Channels0/1/2 current/target=[1/1,0/0,1/1]; motion revision1/immediateRevision0; firstUpdate1/dirty0/pendingDelay0; group1274265601 present. Wrapper=[0,0,0,ffffffff,ffffffff,ffffffff,ffffffff,ffffffff] unready. Shutter visually closed and ordinary passage not established. First observation30.411s afterCurrent64, second22.396s later; no interpolation trace or physical device state was sampled."
+  },
+  "scope": {
+    "supported_production_failure": "Not established. Cold saved-activity-ID recreation used a private earned-admission fixture and has no ordinary production launch path. It does not establish failure of an actual fresh guest joining a live canonical runtime.",
+    "source_changes": "None. No immediate/gen/delay/sequence workaround or general persistence feature proposed.",
+    "native_actions": "None by this reviewer; all reads belong to the stopped driver trial. No new probe/setup requested.",
+    "ghidra": "Read-only/noanalysis original1.24 project; all temporary normalization discarded. Lease released after completed calls."
+  },
+  "source_chain": {
+    "destination": "80cda002",
+    "map_bubble": 8,
+    "map_resource": "80ce01c8",
+    "container": "80ce5d17",
+    "placement_table": "80ceae9c",
+    "placement_offset": "0x1fa0",
+    "physical_entity": "80ce01e9",
+    "physical_device_component_ordinal": 3,
+    "physical_device": "80ce10d3",
+    "group": "dg_cosmo_dome_a_door01",
+    "position": [
+      -558.0,
+      -597.0,
+      39.46990203857422
+    ],
+    "rotation_quaternion": [
+      0.0,
+      0.0,
+      0.9999999403953552,
+      -5.960464477539063e-08
+    ],
+    "device_runtime": "808028ef",
+    "device_definition": "808025e3",
+    "root_header": [
+      "80ce10d3",
+      "000004b4",
+      "808025e3"
+    ],
+    "typed_native_extent": "0x460",
+    "interface_export": {
+      "guid": "bd097d7a",
+      "export_index": 76,
+      "definition_view_offset": "0x52c",
+      "limit": "Interface view offset is not root definition offset."
+    },
+    "authored_properties": {
+      "physical_motion_selector": "00209f46",
+      "physical_profile_definition_plus_0x240_float": 7.0,
+      "physical_delay_definition_plus_0x304_float": 1.0,
+      "controller_motion_selector": "5e19d274",
+      "limit": "These are authored definition inputs, not new server timing requirements."
+    },
+    "second_initializer": {
+      "schema": "80802b15",
+      "component_ordinal": 10,
+      "selector_hash": "811c9dc5",
+      "slot_hash": "1848b23a",
+      "choice_hash": "faa33c0c",
+      "limit": "Authored named choice retained as source data; no additional semantics inferred."
+    },
+    "discovery_bound": "Map8 declares79 containers and120 unique placement tables (84,566 bytes combined). Only this map membership was inspected for the exact group string; one matching placement was found. Source membership is not active-layer/live-collision proof."
+  },
+  "native_consumer_contract": [
+    {
+      "entry": "004a139c",
+      "meaning": "Registers the calling device component in a bounded global list and resolves or creates a shared named group. New group channel values initialize1/0/0. This registration is distinct from F4 entity allocation and motion-wrapper binding."
+    },
+    {
+      "entry": "004a1b20",
+      "meaning": "Stores shared group motion at+4c, then enumerates registered device components with the same group handle, excluding the originating component, forwarding through005ba710."
+    },
+    {
+      "entry": "005ba710",
+      "meaning": "Forwarded motion is applied only when the destination physical component owner+1c has its bit set in DAT01a21138. Otherwise this function performs no target/revision change. Under the bit it invokes005ba408, increments motion revision and optionally immediate revision, then marks device state dirty. No equivalence to wireSIM or F4Enabled is asserted."
+    },
+    {
+      "entry": "005bb07c",
+      "meaning": "The first update pulls shared group channels only for local entity authority and a corresponding retained revision still-1; first-update byte is then set. This is an observed single-update branch, not a proof no other authority-change callback can reconcile state."
+    },
+    {
+      "entry": "005ba2d8\u2192005e4668",
+      "meaning": "Wrapper setup uses an entity-associated resource and a named selector from definition+300.003f3230 locates that name;003f3404 obtains its indexed resource handle. Unavailable lookup/resource leaves sentinel handles and wrapper readinessfalse. This is not itself a group-registration failure or proof of missing physical geometry."
+    },
+    {
+      "entry": "005e4608",
+      "meaning": "Wrapper readiness requires its+c/+14/+18 words !=ffffffff. The sampled unready wrapper belongs to controller80aad787, not the distinct physical80ce10d3 component."
+    }
+  ],
+  "f5_join_result": {
+    "source_sensors": [
+      "8bd80dbe:5:4 seq_d_o2_s02",
+      "8bd80dbe:5:5 seq_d_o2_s03"
+    ],
+    "declared_resources": [
+      "80cb947b",
+      "80cb947c"
+    ],
+    "declared_components": [
+      "80cb9488",
+      "80cb9489"
+    ],
+    "structure": "Both resolve event definition80800610 with one trigger, no sustained actions, no inputs, and one opaque one-shot808007aa/kind5. Durations5.274 and3.555 respectively.",
+    "conclusion": "No typed device-group/shutter dependency recovered in these bounded targets. Names and the difference from normal Ghost effects do not justify sequence restore. The opaque action and its indirect effects remain unresolved; no no-dependency proof is claimed."
+  },
+  "next_falsifiable_boundary_if_a_supported_production_path_fails": [
+    "Resolve physical80ce10d3 from its own source-qualified entity/component, not controller80aad787. Validate full handle generation, root header, owner association and exact placement/current scope.",
+    "Read physical current/target/revision, group binding and wrapper state, plus its owner-indexed entity authority bit using the recovered predicate. Compare normal successful Ghost versus the failing supported path.",
+    "Only that applied physical state/order can distinguish a missed authority-gated group update, absent physical binding, or later motion/collision issue. No runtime addresses from these stopped trials are reusable inputs."
+  ],
+  "references": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/NormalizeDoorWrapper.java.txt",
+      "bytes": 214,
+      "sha256": "269c3b19e00a3c06eb18d4195d6655f8a31561205320e28680d8eb9594c14b08"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/code-range-verification.json",
+      "bytes": 2697,
+      "sha256": "0bbb730fa9b051e3570488103fbbbcb2278d6e84eb04eddf34860d243e62adee"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/exact-door-group-placements.json",
+      "bytes": 1152,
+      "sha256": "11cbcc9013d1c8f6bfe5948db2d3d05ef7951f4a7cc96d90151f70bfba200aca"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/f5-bounded-join.json",
+      "bytes": 3065,
+      "sha256": "8c3f273353732dcfa01b0dbb28623f463d4b33b6e105bcff530accb896ac3442"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/native-evidence.txt",
+      "bytes": 27047,
+      "sha256": "d6713c255d83e7744dd658707d9a29daa903852a7a9a9cb914811a874685fec6"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/physical-door-component-join.json",
+      "bytes": 1035,
+      "sha256": "291662a260d8d61cd730a80f76a5f82952eeda85ab0302899dabf0e06ca1922e"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/solo24-physical-door-group/source-discovery-receipt.json",
+      "bytes": 5460,
+      "sha256": "f321a76f3ebc6922cac45f691f9b044e333b71a02465d147f0cc44d2b2bf7fb0"
+    },
+    {
+      "path": "tools/package_destination_map.py",
+      "bytes": 7404,
+      "sha256": "1271e2b52236c9cedd6359b6fd110ea30098a0bcd5fcd7d042b139318c3f37df"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "bytes": 23644,
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    },
+    {
+      "path": "tools/package_placement.py",
+      "bytes": 5988,
+      "sha256": "b890bbee310af839c8b9136f7764aa9a3e250320226e0c9e291774de759c6610"
+    },
+    {
+      "path": "tools/package_component_graph.py",
+      "bytes": 9222,
+      "sha256": "e64865b533f2dc7b0b70b7435bd92a449acf02700c9ae40485e51a9952306c1b"
+    },
+    {
+      "path": "tools/package_event_graph.py",
+      "bytes": 4796,
+      "sha256": "5e8519339ca3e9decd5d344e67ad6053ccd28f5a1d32dcdd7c7ff975b5ac1747"
+    }
+  ]
+}

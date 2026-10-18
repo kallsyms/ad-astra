@@ -1,0 +1,199 @@
+{
+  "schema": "d1-native-boundary-receipt-v1",
+  "candidate": 15,
+  "result": "entry/death/countdown/OFF/both_oldclaim_S18_pass; source_preload_missing; full_recovery_not_passed",
+  "activity": "QueensRansom215",
+  "host": "a7950x",
+  "server_sha256": "9d9dd5aac517ac174d5da320845e7b1a99ba8dae398400ec6d22a01db5f21276",
+  "source_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+  "owned_manifest_sha256": "1545f47817ebff30b673d5269216057ac12c808bf95108b3673e88a87044eae3",
+  "rpcn_public_identity": "RPCS3_vzMFq3fIFZ/423109",
+  "account_binding": {
+    "source_sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+    "output_sha256": "42698bf6bbfe5e7f68d3cee0c0b66186720b3e92635840e494a2bc8e3ebcfcc6",
+    "profile_rpcn_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "delta": {
+      "old_user_id": "397255",
+      "new_user_id": "423109",
+      "issuer": "7970eb6b5f7fcc4d5cc0d32ab7cb1c83c17dbeb353454f276e1cf8e9f439883b",
+      "account": "generated-destination",
+      "changed_fields": [
+        "user_id"
+      ],
+      "rows": 1
+    }
+  },
+  "preparation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-preparation.json",
+    "sha256": "ea1a2627e53e75d287f86e33972b549a1239c38359b0691338d87af59112abe4"
+  },
+  "route": "Normal Director215\u2192actual224; first public Goblin death uses ordinary Square Respawn; three qualified floor hops then ordinary32 crossing; qualified Citadel floor and ordinary enemy lane/exposure.",
+  "guard_rejections": "Attempts1/2 rejected dead-player camera before any write/journal; attempt3 three hops PASS25.883s. No blind write retry.",
+  "assists": {
+    "guarded_floor_hops": true,
+    "health": "Bounded90s refresh-only helper; one damage-pool refresh in Waking, no limit scaling; helper expired and confirmedinactive before enemy lane/targetdeath.",
+    "stop_receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-travel-refresh-stopped.json",
+    "enemy_counter_sensor_writes": false,
+    "super_writes": false
+  },
+  "native_probe": {
+    "source_sha256": "c1ffd48557742b5a5b37044fc2417709b42d2d6cc8f15e6ad4ccdb1a8ce9eca7",
+    "sample_count": 1176,
+    "memory_writes": 0,
+    "inputs_sent": 0,
+    "transitions": [
+      {
+        "wall_timestamp": 1792264325.7290623,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792264361.4074414,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792264529.0112567,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 3.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792264530.796012,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 2.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792264531.8189895,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792264532.8410704,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      }
+    ]
+  },
+  "actual_deaths": {
+    "ordinary_unrestricted_public": 1,
+    "planned_restricted_enemy_damage": 1,
+    "final_statistics_deaths": 2,
+    "kills": 0
+  },
+  "failed_boundary": {
+    "positive_claims": [
+      {
+        "source": 3,
+        "s17": 1853,
+        "bits": 29,
+        "c1a": 1867,
+        "s18": 1868,
+        "ack_epoch": 2
+      },
+      {
+        "source": 3,
+        "s17": 1855,
+        "bits": 28,
+        "c1a": 1869,
+        "s18": 1870,
+        "ack_epoch": 3
+      }
+    ],
+    "unknown_header": "All reset C19/C20/C1a have0; distinct from paired14c nonzero-bitmask issue.",
+    "missing_output": "Source3 Requested32_1863 has no later S11 preload, even after primary State3_1890\u2192wholeS05_1893 epoch1/slot4enabled/gen2.",
+    "primary_tail": "OldCurrent1877\u2192emptyCurrent1878;State3_1890\u2192Requested32_1898\u2192Goal0_1900\u2192State4_1905. No finalCurrent/State5/fresh epoch1F12/retry/rearm/control.",
+    "runtime_gate_cause": "Unresolved; offline exact-tail gate discrimination underway, no new production change."
+  },
+  "snapshot": {
+    "time": 1792264630.563634,
+    "prefix_sha256": "73a365dbc54db655fe983417b302f86e19987f527e22b1743f743c11a503948d",
+    "prefix_bytes": 1158573,
+    "db_sha256": "a95bd3d03ea199bf414c6693fb7c547d5d08d89ff4aaf0374f1a4ce0a63a80bb",
+    "revision": 14,
+    "state": {
+      "checkpointTarget": {
+        "epoch": 2,
+        "index": 32,
+        "phase": "approach",
+        "scene": "citadel"
+      },
+      "interrupted": true,
+      "phase": "approach",
+      "scene": "citadel",
+      "sceneEpoch": 2,
+      "stats": {
+        "deaths": 2,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "event_type_counts": {
+      "activity.created": 1,
+      "activity.ready": 1,
+      "command.delivered": 7,
+      "strike.scene.ready": 2,
+      "combat.death-statistics": 2,
+      "combat.report": 1
+    },
+    "primary_connection": 1,
+    "own32_source_connection": 3,
+    "context224_connection": 2,
+    "native_result": "Actual restricted death/countdown/OFF; remains Restarting, finalCurrent/freshF12/rearm/control not accepted."
+  },
+  "frozen_private_evidence": {
+    "complete_stopped_trace_sha256": "47ccdafac4cf8fa18983867e64c19692b0a0710db0dc46e0eaeefc089eaabb9e",
+    "complete_stopped_db_sha256": "7b4cec6fcd603a21d4b4750c02715d908850422d680ab8e3640813a0cd512a26",
+    "server_log_sha256": "0150098305e86938ce7a3e9ffaffb8e43e01b3c20edd3b7d6f26cbd2009be16a",
+    "no_nonempty_wal": true,
+    "location": "a7950x:~/d1-darkness-queen15-20261017; raw security-bearing wire remains ignored"
+  },
+  "independent_boundary": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-first-missing-preload-boundary.json",
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-entry-death-reset1.jsonl.gz": {
+      "sha256": "c47c6d46b66ac13dc9e3431712ab32793e6bfce4fb38474a6e0756c480eff357",
+      "bytes": 9143
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-final-reset.png": {
+      "sha256": "31d125c13a8c1de5fba35e77112df63501210296066bdbbf2ebdaffa26e624af",
+      "bytes": 615166
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-countdown.png": {
+      "sha256": "ae5830125514dbe507b97a8f01eb83090b7c717d34c6a24b35fb7903aa2356bc",
+      "bytes": 1049906
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-travel-refresh.jsonl": {
+      "sha256": "9e79acb38a36720ad73c2a235617105527542228fff6e1e2814597e61cb771db",
+      "bytes": 305
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen15-travel-refresh-stopped.json": {
+      "sha256": "246f3ec6a28421cca11bf0deb88b83990438c621853688c022557b4de4263d68",
+      "bytes": 174
+    }
+  },
+  "teardown": {
+    "rpcs3": "PID66 standard-stopped; processes[]/tracked_pidnull/PINE notrunning",
+    "containers": "Both ownQueen15 client/server exited/Runningfalse/PID0",
+    "helpers": "Refresh expired, nativeprobe completed, localguardmonitor ended; no controllers active",
+    "account": "Explicit vzMF423109 release sent to root/final reviewer"
+  },
+  "acceptance_limit": "Candidate15 multiple oldclaim completion is now native-positive. Full checkpoint recovery remains failed at missing source preload; no unchanged replay."
+}

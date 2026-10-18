@@ -1,0 +1,283 @@
+{
+  "scenarios": [
+    {
+      "catalog": "winters-run",
+      "node": 307,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "late-ordinary-sniper-pair",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_adds_2"
+          },
+          "snapshot": {
+            "scene": "arena",
+            "phase": "aksor",
+            "reinforcements": 2
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "echo-chamber",
+      "node": 294,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "boss_initial_adds-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_initial_adds"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_initial_pickup_adds": {
+                "effect": "boss_initial_adds",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_pickup_adds_0-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_pickup_adds_0"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_pickup_adds[0]": {
+                "effect": "boss_pickup_adds_0",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_pickup_adds_1-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_pickup_adds_1"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_pickup_adds[1]": {
+                "effect": "boss_pickup_adds_1",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_pickup_adds_2-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_pickup_adds_2"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_pickup_adds[2]": {
+                "effect": "boss_pickup_adds_2",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_delivery_adds_0-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_delivery_adds_0"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_deliver_adds[0]": {
+                "effect": "boss_delivery_adds_0",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_delivery_adds_1-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_delivery_adds_1"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_deliver_adds[1]": {
+                "effect": "boss_delivery_adds_1",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_delivery_adds_2-admitted",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_delivery_adds_2"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossAddWaves": {
+              "sq_deliver_adds[2]": {
+                "effect": "boss_delivery_adds_2",
+                "admitted": true
+              }
+            }
+          }
+        },
+        {
+          "label": "boss_summon-valid-carry-route",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_summon"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossRoute": 0,
+            "bossPreviousRoute": 2,
+            "bossCycle": 1
+          }
+        },
+        {
+          "label": "boss-valid-carry-route",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossRoute": 0,
+            "bossPreviousRoute": 2,
+            "bossCycle": 1
+          }
+        },
+        {
+          "label": "boss_charge_delivered-valid-carry-route",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_charge_delivered"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossRoute": 0,
+            "bossPreviousRoute": 2,
+            "bossCycle": 1
+          }
+        },
+        {
+          "label": "boss_charge_reset-valid-carry-route",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "boss_charge_reset"
+          },
+          "snapshot": {
+            "scene": "tracker",
+            "phase": "boss",
+            "bossAdmitted": true,
+            "bossRoute": 0,
+            "bossPreviousRoute": 2,
+            "bossCycle": 1
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "dust-palace",
+      "node": 301,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "cerberus-vae-iii",
+      "node": 302,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "undying-mind",
+      "node": 303,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    },
+    {
+      "catalog": "sunless-cell",
+      "node": 288,
+      "initialize": true,
+      "capabilities": true,
+      "effects": [
+        {
+          "label": "earned-asylum-battery-wizards",
+          "command": {
+            "type": "encounter.activate",
+            "objective": "asylum_guards"
+          },
+          "snapshot": {
+            "scene": "asylum",
+            "phase": "runes",
+            "fountsComplete": true
+          }
+        }
+      ]
+    },
+    {
+      "catalog": "shield-brothers",
+      "node": 291,
+      "initialize": true,
+      "capabilities": true,
+      "effects": []
+    }
+  ],
+  "ambient": [
+    {
+      "catalog": "venus_world",
+      "seed": 1,
+      "budget": 16
+    },
+    {
+      "catalog": "mars_world",
+      "seed": 1,
+      "budget": 16
+    },
+    {
+      "catalog": "dreadnaught_world",
+      "seed": 1,
+      "budget": 16
+    }
+  ]
+}

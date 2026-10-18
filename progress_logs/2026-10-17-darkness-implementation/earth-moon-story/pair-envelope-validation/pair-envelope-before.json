@@ -1,0 +1,87 @@
+{
+  "parent_manifest_sha256": "b8c8a86ab1704ac4443d02d612a55e1a745fae489e245a1ddde0253dbb8bec39",
+  "source_manifest_sha256": "024cf2e607e146d0a5a7a85c1adc08f51c31ff9b6c83e20bf057d5981d573af2",
+  "base_regular_files": 7117,
+  "tested_regular_files": 7119,
+  "expected_overlays": {
+    "v2/internal/bap/checkpoint_session.go": "8662d69ff61a5bd946fc160f2ca24071c96e79061b98b1431ab4d7f24821fc97",
+    "v2/internal/bap/mission_checkpoint_transport.go": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0",
+    "v2/internal/bap/checkpoint_release.go": "0a2ff3c1dccc7f68fa115069400346a04fa54471898422c26e4be6019726c934",
+    "v2/internal/bap/checkpoint.go": "f554e508e59506d0ca5e345a67942b09ec8242986ec72544db9b9e0359318869",
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": "f0b0a5fe450704639114bcbc792a8f36d5bc62abf624f8fdb02fab1076f4ae8c",
+    "v2/internal/bap/checkpoint_auxiliary_claim.go": "10330f812e0ec44ba1a0ba77c887b731d668c4336a3b6366fa007ca27d06a5b5",
+    "v2/internal/bap/checkpoint_auxiliary_release.go": "65402daf176ef1c57bee2136915dfb2d2e009c5bd0e8374e6bc6452e81244590",
+    "v2/internal/bap/checkpoint_auxiliary_claim_test.go": "c93871a3a963cd12e061e594df5eebc06dcaa83bdca5c2821e74fba11143f6cf",
+    "v2/internal/bap/checkpoint_auxiliary_release_test.go": "e787b83519e08c272e990348e75358d7a598ec1f6d4ce35eab7eb1905b61b23d",
+    "v2/internal/bap/mission_checkpoint_pair_envelope_test.go": "e27471f2813654e0664ac5d752f807c23e598c46e9c85deb34dc75ef66c04693",
+    "v2/internal/bap/testdata/dark-within-pair14c-reset-envelopes.json": "ae31eaca596703b5afce47a3bce5b0273c7ea907f062f1dddd2393b05f0ecd2d",
+    "v2/internal/bap/guardian_bubble.go": "393bdbc7ed15ad9cff2a7be9959c88e2a78f69bd5d4449056febbe9e1eb2a0fb",
+    "v2/internal/bap/mission_darkness_runtime_test.go": "a3a54158c9e1f25530673bb6b7b24aa0423041f6ba19f50e69c6706a1794f90a",
+    "v2/internal/bap/mission_checkpoint_party_ownership_test.go": "86fe8d5836fa21ab2423e78479264396ac63078960971fbd80a47af297f6093e",
+    "v2/internal/bap/checkpoint_player.go": "f27ce228342cf136bd434a764d85f98eb2b9de4999a3ed22818a6346060f421c"
+  },
+  "changed": {
+    "v2/internal/bap/checkpoint.go": {
+      "base": "f9f1bf7579844b721baaca722ec83fff30ef6467e19b7253c857e9fc0d8ab9d2",
+      "tested": "f554e508e59506d0ca5e345a67942b09ec8242986ec72544db9b9e0359318869"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_claim.go": {
+      "base": "68d067c8eee45a0c17bd2ae033b5b57027f6a7419ff50414aa288d80389c06e6",
+      "tested": "10330f812e0ec44ba1a0ba77c887b731d668c4336a3b6366fa007ca27d06a5b5"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_claim_test.go": {
+      "base": "2b1ed5d265e8d0313b05bd2eba8a4e02b9249a999ff7b0bc4b29d01dc551f4b9",
+      "tested": "c93871a3a963cd12e061e594df5eebc06dcaa83bdca5c2821e74fba11143f6cf"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_release.go": {
+      "base": "af0f0c725b3ee65ff70b53df066cfcbdc4490b82f72e67925037467f1457ca79",
+      "tested": "65402daf176ef1c57bee2136915dfb2d2e009c5bd0e8374e6bc6452e81244590"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_release_test.go": {
+      "base": "0fa23e7a9891f9183d1fad015784a772adfe0bac5fde905916e6d5ac6cc8298b",
+      "tested": "e787b83519e08c272e990348e75358d7a598ec1f6d4ce35eab7eb1905b61b23d"
+    },
+    "v2/internal/bap/checkpoint_player.go": {
+      "base": "f214e8bd6b8bc10c217a12a4d012440c21763595c476fa8498f1388343a27861",
+      "tested": "f27ce228342cf136bd434a764d85f98eb2b9de4999a3ed22818a6346060f421c"
+    },
+    "v2/internal/bap/checkpoint_release.go": {
+      "base": "80f0241591ab4de25eba09a961034a70d370e4c881cb293a4e75b6914b431897",
+      "tested": "0a2ff3c1dccc7f68fa115069400346a04fa54471898422c26e4be6019726c934"
+    },
+    "v2/internal/bap/checkpoint_session.go": {
+      "base": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+      "tested": "8662d69ff61a5bd946fc160f2ca24071c96e79061b98b1431ab4d7f24821fc97"
+    },
+    "v2/internal/bap/guardian_bubble.go": {
+      "base": "72893cbcb3921d8f4998b1b8cb0339f3fd251b9abc85586eb6d991bcf2de8bcd",
+      "tested": "393bdbc7ed15ad9cff2a7be9959c88e2a78f69bd5d4449056febbe9e1eb2a0fb"
+    },
+    "v2/internal/bap/mission_checkpoint_pair_envelope_test.go": {
+      "base": null,
+      "tested": "e27471f2813654e0664ac5d752f807c23e598c46e9c85deb34dc75ef66c04693"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": {
+      "base": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+      "tested": "f0b0a5fe450704639114bcbc792a8f36d5bc62abf624f8fdb02fab1076f4ae8c"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership_test.go": {
+      "base": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e",
+      "tested": "86fe8d5836fa21ab2423e78479264396ac63078960971fbd80a47af297f6093e"
+    },
+    "v2/internal/bap/mission_checkpoint_transport.go": {
+      "base": "93cb1f216c01d3d693226ffdd0197e53df0eec6c619a6dc891632df572dc9984",
+      "tested": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+    },
+    "v2/internal/bap/mission_darkness_runtime_test.go": {
+      "base": "df8cf9826dec0585ef84154b758d0de9505d312b32089ec3d79c8d6066470134",
+      "tested": "a3a54158c9e1f25530673bb6b7b24aa0423041f6ba19f50e69c6706a1794f90a"
+    },
+    "v2/internal/bap/testdata/dark-within-pair14c-reset-envelopes.json": {
+      "base": null,
+      "tested": "ae31eaca596703b5afce47a3bce5b0273c7ea907f062f1dddd2393b05f0ecd2d"
+    }
+  },
+  "unexpected": {},
+  "whole_tree_sha256": "18a9329ab8a5696b9965a13f7ec737956c9ba3439298ffc84d72bc789bea7456"
+}

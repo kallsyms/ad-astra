@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-17",
+  "status": "PASS source/offset/guard review; offline only, no native acceptance",
+  "scope": "Independent read-only review of driver-prepared one-shot F4 reader and fresh Extra0 orchestration. Reviewer made no driver script edits and issued no SSH/PINE/boot/login/controller/process/memory operations. Exact reviewed source copies preserved below.",
+  "native_contract": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair19-ghost-native/receipt.json",
+    "sha256": "a3ac920f079b8546d774f9397b7e035e69e56b5f3bdee9417787b85ec2491412"
+  },
+  "confirmed_fields": {
+    "F4_runtime": "808007dd",
+    "authority": "808007d9; signed32 Generation at resource+110, Enabled byte+114",
+    "sensed": "80800387; signed32 Generation+1f0, bool byte+1f4 (high byte of second BE word); five native words retained through+203",
+    "entity_reference": "two raw32 words+2e0/+2e4; existing maintained binding reader uses+2e4 as bound entity handle",
+    "generic_interaction": "Only exact runtime808028db receives raw words+1b8..1d7; runtime type size0x1e0 covers that span. Retain unknown mode/counters/flags without inferring eligibility."
+  },
+  "missing_entity_handling": "Authority/sensed fields belong to the live F4 sensor resource and are independent of entity reference. When bound-handle word isffffffff, the script returns raw fields and skips entity/component resolution. This is a valid absence witness in its bracketed context, not proof of destruction, a missing wire prerequisite or native creation failure. Initial/update pending flags remain explicit.",
+  "identity_and_lifetime_checks": [
+    "Existing Linux Unix-socket peer credentials bind PINE to configured PID before/after; maintained catalog checks NPUB31202/01.24/running and known executable UUID.",
+    "Exact authored sensor key41d61614/F4/index46 and authority/sense/runtime types; activity and sensor/resource handle/header/pending fields bracketed.",
+    "Re-resolve the catalog after reading: matching resource_handle/resource_address/sensor_address/key/family/index/schemas/activity and activity registry required.",
+    "For a live entity, maintained read_target checks entity generation/owner/flags/pose and current F4 reference. Registered interaction list associates component ownhandle/header/type/definition to that exact entity.",
+    "Re-resolve registered component associations at the end and compare raw headers/words again; repeat outer F4 observation after all association reads.",
+    "Failure produces a guarded failed observation, no retry and no writes."
+  ],
+  "Extra0_orchestration": [
+    "Full native C15 descriptor80800c56 and complete zero padding, known CA descriptor ELF SHA pinned before decode.",
+    "Exact configured primary connection, newer own baseline epoch, matching own live ReadyStarted F12 and actual Current resource-map agreement via existing Wire watcher.",
+    "Both clients read in parallel, with released server-binary hash check; no controller inputs.",
+    "Before/after trace-Wire scope record requires same configured Current, epoch, own live F12 and no C0e. Scope change invalidates the snapshot instead of retrying or using the old Extra0 label."
+  ],
+  "offline_validation": {
+    "independent_command": "python3 .d1/darkness-implementation-20261017/pair-native-c21/object_snapshot_offline.py",
+    "independent_result": "5 tests PASS,0.001s; no PINE/SSH/emulator calls",
+    "cases": [
+      "absent entity retains auth/sense generation",
+      "changing authority fails",
+      "wrong schema/sensor identity/activity/component type fails",
+      "registry replacement fails",
+      "resource replacement after outer bracket fails"
+    ],
+    "driver_Extra0_validation": {
+      "path": ".d1/darkness-implementation-20261017/pair-native-c21/extra0-offline-validation.json",
+      "decoded_C15": 73,
+      "actual_host_frame": 6691,
+      "actual_guest_frame": 6697,
+      "matches_existing_independent_pair19_wire": true
+    }
+  },
+  "limits": [
+    "No live trial was run by reviewer; this approves read-only witness semantics, not production behavior or a successful Ghost redeploy.",
+    "Trace scope checks use available append-only trace data; final frozen-prefix chronology must still confirm capture timestamps precede any departure/new life.",
+    "No native predicate values or raw component words are interpreted as interaction eligibility.",
+    "An absent component list does not prove that every possible interaction mechanism is absent."
+  ],
+  "reviewed_source": {
+    "object_snapshot.py": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair21-object-reader-review/source/object_snapshot.py",
+      "sha256": "6a6316dabb1557405074baba02d27d3b0982aa8bb8ff6670ab2384354f8d3706",
+      "bytes": 7667
+    },
+    "capture_objects.py": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair21-object-reader-review/source/capture_objects.py",
+      "sha256": "7d8c67de89bb758e4c0651d0507ba6820bb922baa211c17655e69099921cf6ae",
+      "bytes": 8278
+    },
+    "object_snapshot_offline.py": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair21-object-reader-review/source/object_snapshot_offline.py",
+      "sha256": "7d0422a335f60352641c42e2eba69302fb293ba1c0657df7061a4a11eab0fad1",
+      "bytes": 4078
+    }
+  }
+}

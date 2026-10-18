@@ -1,0 +1,61 @@
+{
+  "activity": "fallen-saber",
+  "node": 285,
+  "host": "epyc2",
+  "native_started": false,
+  "candidate2_archive_sha256": "6f9b68ebe977790fd6fb85e46ac9819475d1b22089d828b0df978030dc6eb489",
+  "candidate2_source_manifest_sha256": "61e12dd363b55afb23cd014847602a09d2613e2516c9667ef86b9c54901186b9",
+  "normal_binary_sha256": "1fd01f83dffe68349fe462911f69e3dcd872ef4e21d86878a5af7fd69c65165e",
+  "trial_binary_sha256": "c92a911373394ef32059a7f84771c24f2339ad179bafffda516d1273f6698201",
+  "overlay_changed": {
+    "v2/internal/bap/activity.go": "db8dd70a92af3e73e4ee87b8f60d167cd5bdb0e7a78cda70da88d4974288ef2b"
+  },
+  "overlay_added": {
+    "v2/internal/db/population_saber_auth_test.go": "0ee1e9092c0617d18e4ba5a933e59bfe1f9e8c6f554d5db7caadc20b52384ecf",
+    "v2/internal/bap/earned_saber_population.go": "1181423b9fa6ca95b70d7b7520014c65d70d9915ee369d680058cfe1296d6736",
+    "v2/internal/bap/earned_saber_population_test.go": "b5b6f11756db61a24d9a6d4ebcbc2872150e001dd636f55437fd2116ab94da5d"
+  },
+  "original_complete_sha256": "2d5d9b4411108a61ef0135049da36fe6e18123aa0fe244656ecfb03b6ade5d17",
+  "prepared_sha256": "3f2f74c73beefb7223764a485adb50fdd931174d34e6c3258fc6b6704db80b7f",
+  "changed_tables": [
+    "game_instances"
+  ],
+  "unchanged_tables": 48,
+  "original_history_preserved": {
+    "game_events": 5063,
+    "game_event_receipts": 4771,
+    "activity_awards": 2
+  },
+  "identity_edits": 0,
+  "preparation_manifest_sha256": "25e5dfd5d4e7c5a79e7013649e35716a6798b57bda6ee0a1f8e22dee6a215332",
+  "auth": {
+    "account_id": "generated-destination",
+    "actual_calls": [
+      "Open(seed=none)",
+      "IssueLogin(verified issuer,user423109)",
+      "AuthenticateLogin",
+      "FindRPCNAccount",
+      "WithAccount",
+      "SelectedAccount",
+      "ListCharacters"
+    ],
+    "awards": 2,
+    "character_id": "generated-destination:titan-light8",
+    "character_owner": "generated-destination",
+    "fixture_sha256": "3f2f74c73beefb7223764a485adb50fdd931174d34e6c3258fc6b6704db80b7f",
+    "journal": 5063,
+    "level": 40,
+    "light": 300,
+    "pass": true,
+    "roster_count": 1,
+    "writes": "only temporary test copy; prepared trial DB unchanged"
+  },
+  "checks": {
+    "recorded_coolant_replay": "PASS: exact historical carry state plus new empty pickup bookkeeping; exactly3 earned commands, no arc_hall",
+    "all_private_bap_tests": "PASS1.956s incl actual C03 -> captured cold C11 before heartbeat -> normal Current128 publication -> Ready-only negative -> captured Ready16/Started; carry26/0, no positive71/74",
+    "prepared_auth_test": "PASS0.467s; actual IssueLogin/AuthenticateLogin/FindRPCNAccount and selected original Titan40/light300 on temporary copy",
+    "cold_baseline": "Carry enabled and earned blocker motion rebuilt; native readiness not prepopulated",
+    "profile": "Reserved identity string verified privately; both LLVM recompilers"
+  },
+  "bootstrap_limits": "Ignored overlay only: fixed authenticated instance binding and earned physical carry initializer. Initial attempted generic gameplay-common startup failed C03 preflight and was removed; ordinary SABER readiness path now passes. No original tables/rewards rewritten, no synthetic native Ready/Started, no new completion/reward acceptance."
+}

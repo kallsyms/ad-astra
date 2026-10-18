@@ -84,7 +84,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	kind, serial, precision := classifyMissionCombat(in)
 	if kind == "" {
-		if s.restorationSocket != 1 {
+		if s.restorationSocket != 1 && !a.managedPlayerLifecycle() {
 			return nil
 		}
 		var ok bool
@@ -106,21 +106,41 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	identity, admitted := a.missionCombatEventIdentity(s, req, kind, serial)
+	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"participant": a.owner, "kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
 	if kind == "death" && !admitted {
 		// Only the unbound observer needs the additional primary scene/lease
 		// join. Its report owns a personal statistic, never mission effects.
 		if canonical, ok := a.missionDeathEventIdentity(s, req, in, serial); ok {
+			event.Data["statisticsRecorded"] = true
+			if _, err := a.retainMissionPlayerLifecycle(ctx, s, req, event, serial); err != nil {
+				return err
+			}
 			return a.dispatchMissionDeathStatistics(ctx, canonical)
 		}
+	}
+	if kind == "respawn" && !admitted && a.managedPlayerLifecycle() {
+		state := a.game.Snapshot().State
+		event.Type = "player.respawned"
+		event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
+		if _, err := a.retainMissionPlayerLifecycle(ctx, s, req, event, serial); err != nil {
+			return err
+		}
+		return a.drain(ctx)
 	}
 	if !admitted {
 		return nil
 	}
 	// Participant identity comes from the authenticated activity facade. The
 	// incident's subject is checked above, but never chooses an investment owner.
-	event := game.Event{ID: identity, Type: "combat.report", Data: map[string]any{"participant": a.owner, "kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": missionCombatXP(a.kind, in)}}
 	if kind == "death" {
 		if canonical, ok := a.missionDeathReceiptIdentity(serial); ok {
+			event.Data["statisticsRecorded"] = true
+			if handled, err := a.retainMissionPlayerLifecycle(ctx, s, req, event, serial); handled || err != nil {
+				if err != nil {
+					return err
+				}
+				return a.dispatchMissionDeathStatistics(ctx, canonical)
+			}
 			if err := a.dispatchMissionDeathStatistics(ctx, canonical); err != nil {
 				return err
 			}
@@ -141,8 +161,11 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		event.Data["epoch"] = a.game.Snapshot().State["sceneEpoch"]
 		event.Data["atUnixMilli"] = time.Now().UnixMilli()
 	}
-	if a.checkpointPolicy() != nil && kind == "death" {
-		event.Data["solo"] = s.restorationSocket == 1 && a.checkpointSolo(s)
+	definition, _ := a.activityDefinition()
+	if (a.checkpointPolicy() != nil || definition.RespawnRestriction != nil) && kind == "death" {
+		solo, teamWipe, permitted := a.checkpointDeathQualification(s, event.ID)
+		event.Data["solo"], event.Data["teamWipe"], event.Data["checkpointWipe"] = solo, teamWipe, permitted
+		a.addCheckpointTarget(&event)
 	}
 	if kind == "respawn" {
 		event.Type, event.Data = "player.respawned", nil
@@ -150,7 +173,14 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 			state := a.game.Snapshot().State
 			event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
 		}
-		if consume, err := a.checkpoint.respawn(ctx, a, s, event); consume || err != nil {
+		if handled, err := a.retainMissionPlayerLifecycle(ctx, s, req, event, serial); handled || err != nil {
+			if err != nil {
+				return err
+			}
+			return a.drain(ctx)
+		}
+		event = a.checkpointRespawnTarget(s, event)
+		if consume, err := a.checkpointRespawnInput(ctx, s, event); consume || err != nil {
 			return err
 		}
 		if err := a.game.Dispatch(ctx, event); err != nil {
@@ -165,6 +195,9 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	if err := a.game.Dispatch(ctx, event); err != nil {
 		return err
+	}
+	if kind == "death" {
+		a.commitCheckpointDeathFallback()
 	}
 	if err := a.drain(ctx); err != nil {
 		return err
@@ -303,9 +336,9 @@ func (a *activityInstance) participantMissionStats(state map[string]any, shared 
 // The common mission outbox calls this once per private facade with its saved
 // snapshot. Do not reacquire the runtime mutex from this projection.
 func (a *activityInstance) projectParticipantMissionStats(ctx context.Context, state map[string]any) error {
-	participants := a.missionParticipants()
+	participants := a.missionProjectionParticipants()
 	if len(participants) <= 1 {
-		stats, err := a.participantMissionStats(state, false)
+		stats, err := a.participantMissionStats(state, len(a.missionParticipants()) > 1)
 		if err != nil {
 			return err
 		}

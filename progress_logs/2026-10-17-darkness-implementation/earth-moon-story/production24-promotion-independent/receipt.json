@@ -1,0 +1,42 @@
+{
+  "scope": "Independent read-only normal-production24 promotion diagnosis; no runtime, source, account or controller actions. This is failed native recovery evidence, not a promotion acceptance.",
+  "source": {
+    "remote_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/production24-remaining/promotion-first-death",
+    "prefix_bytes": 23865851,
+    "prefix_sha256": "5b8ce3e0e0da0b5e228372e22fc7232039b4512d979dcbe7b3e53abac3a962e6",
+    "database_bytes": 48664576,
+    "database_sha256": "a5d9502773554430c14216649dbe1db23b374660306a72894b823e8766c092b6",
+    "database_access": "Read-only immutable SQLite query; frozen snapshot revision27."
+  },
+  "bindings": {
+    "primary19": "logicalslot0; own4786c0e0:F12:5",
+    "primary20": "logicalslot1; own4786c0e0:F12:6"
+  },
+  "findings": [
+    {
+      "fact": "Guest20 whole-written S0b27863@1792296414.6076303 carries generation2/revision89/connected2/reserved3/recipients2; departed slot0 still retains authenticated identity with disconnect6."
+    },
+    {
+      "fact": "Actual guest C0d27873@1792296415.2011733 has opaque header1/generation2/revision89 and targets departed19 hardware. Later guest S0b revisions92,94,97 still carry reserved3. No intervening C0c renewal is present in the bounded departure interval."
+    },
+    {
+      "fact": "Own guest death is full-record C0628172@1792296446.5905232, second record, idx6/epoch0/sequence5/map8/ReadyStarted/raw0A=true.470 complete C06 packets and1129 records decoded with zero errors."
+    },
+    {
+      "fact": "DB revision27 combat.report has solo=false/teamWipe=false/checkpointWipe=false; state remains enter_hive/interruptedfalse/earnedGhost retained. No new checkpoint retry is recorded."
+    },
+    {
+      "inference": "The retained foreign reserved bit is sufficient to veto current admittedCheckpointSolo. Production owner independently found the guest main explicit-solo report occurs only at28227@1792296463.3935,16.803s after the actual death, providing a second possible veto until ChangeCharacter retirement is handled correctly."
+    }
+  ],
+  "limits": [
+    "Native roster/HUD departure is not substituted for committed server membership.",
+    "No explicit connection-close records exist in this trace. No primary19 C0e is present; retirement is demonstrated by received disconnected membership, not by claiming an absent packet is a close.",
+    "The exact internal canonical room revision and admission retirement cause require the implementation owner\u2019s reproduction. The wire result alone does not prove which release guard ignored C0d.",
+    "Earlier accepted shared reset, actual revive and partial split ordinary recovery remain separate; no all-dead split or promoted recovery pass claimed."
+  ],
+  "artifact": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/production24-promotion-independent/ordered-wire.json",
+    "sha256": "60ce59d62a961cdcc99ea39a3e5c5e03d5878d19fbb25b55ad1c0f4ebc56a6ad"
+  }
+}

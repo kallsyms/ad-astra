@@ -1,0 +1,1680 @@
+{
+  "format_version": 1,
+  "activity": "ruling-house",
+  "catalog": "ruling-house",
+  "normal_node": 213,
+  "scenario": "80cb808d",
+  "scenario_sha256": "10b361370dd63db5bca379c88be03e114437932cd6ab802ac5baa556c876e5af",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80cb808d",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 22,
+    "complete_scene_count": 22,
+    "scenario_sha256": "10b361370dd63db5bca379c88be03e114437932cd6ab802ac5baa556c876e5af",
+    "consumed_source_tag_count": 4400,
+    "consumed_source_hash_manifest_sha256": "c8cdcf9d74b1116c64baa73f2dd8170996f4e5bb23fadeac2aa4220c87ea79c4"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 65,
+      "F2": 7,
+      "F1_classifications": {
+        "activated": 19,
+        "unknown": 46
+      }
+    },
+    "shared": {
+      "F1": 326,
+      "F2": 47,
+      "F1_classifications": {
+        "unknown": 326
+      }
+    }
+  },
+  "verdict": "Preserve accepted Servitor and three-Baron gates, with Barons killable in any order. Report the unimplemented route/support population rather than declaring parity.",
+  "when": "Two interference Servitor stages precede Rocket Yard and Kings' Watch room travel, followed by the three Barons with support. Support deaths are not additional Baron gates.",
+  "unused_review": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap.",
+  "guide_sources": {
+    "sources": [
+      "https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/the-ruling-house"
+    ],
+    "when": [
+      "Grottos starts with Hive, then tunnel Fallen/Hive combat around the first interference Servitor.",
+      "Refinery crossfire and its later Captain/Servitor precede Rocket Yard travel.",
+      "Kings' Watch rooms contain distinct lower, upper and stair resistance.",
+      "The final room contains three Barons and support; Barons can be defeated in any order."
+    ],
+    "limits": [
+      "Support must not become three extra required Barons or a fixed boss kill order.",
+      "The guide does not distinguish ordinary versus tier2 add controllers or provide their spawn clocks."
+    ]
+  },
+  "groups": [
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_lockerroom01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_lunchroom01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_lunchroom02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_lunchroom03",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_2levels_lower01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_2levels_lower02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_2levels_upper01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_2levels_upper02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_2levels_upper03",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_servitor",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "kings-watch"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_devils",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "barons"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_wolves",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "barons"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_kings",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "barons"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_sword_vandals",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_devils01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_kings_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_t2_adds_kings_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_kings_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_t2_adds_kings_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_wolves_center01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_t2_adds_wolves_center01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_wolves_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_t2_adds_wolves_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_wolves_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_t2_adds_wolves_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_kings_left02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_kings_right02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_ammo_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 1,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_ammo_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_pike_guards01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_pike_guards02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_ds_fallen_entrance01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_entrance01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_entrance02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_entrance03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_servitor",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "servitor-a"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_cave02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_cave03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_cave04a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_fallen_cave04b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_road_base01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "grottos"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_road_mid01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "grottos"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_road_mid02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_road_mid03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_front01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "grottos"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_front02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_shrieker01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "grottos"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_back01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_back02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_entrance_thrall01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_cave_left01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_hive_cave_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_strike01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_strike02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_pod01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_pod02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_guards01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_guards02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_fallen_servitor",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "servitor-b"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_strike01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_strike02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_pod01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_pod02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_runners01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "61b048de",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 19,
+      "state_index": 0,
+      "name": "sq_hive_guards01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#ruling-house"
+      ],
+      "decision": "46 private rows remain across Grottos/Refinery crossfire and final adds, including tier2-shaped alternatives. Guides confirm support belongs here, but do not recover normal tier membership, source clocks or exact AI routing. The existing typed fixture qualifies only the selected19 parent cohorts; unused cohort AI interfaces remain a concrete gap."
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_fallen_servitor__servitor",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_devils__captain",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_wolves__captain",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_boss_kings__captain",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "dynamic parent already has a positive path; source fixed actor is retained as distinct allocation capability, not counted as an extra required enemy"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_sword_vandals__vandal_devils",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "66c01eb9",
+      "family": 2,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 4,
+      "state_index": 0,
+      "name": "sq_adds_sword_vandals__vandal_kings",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "99f4fbfa",
+      "family": 2,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 15,
+      "state_index": 0,
+      "name": "sq_ds_fallen_entrance01__dropship",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Recover route volumes and ordinary add membership. Name-only t2 exclusion or activating every crossfire row on load would both be unsupported."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

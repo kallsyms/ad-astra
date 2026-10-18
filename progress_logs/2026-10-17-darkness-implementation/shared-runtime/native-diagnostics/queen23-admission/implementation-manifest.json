@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "base": "candidate23",
+  "base_manifest_sha256": "11cbb06504380897c456d0f843af49b9df899d3ae6383f181d18e1678876f7de",
+  "base_archive_sha256": "2bb30af734d29494fa88622c2fde85f866d6c7e2e1d8dc5ab467c58076c879ab",
+  "files": {
+    "v2/internal/bap/checkpoint.go": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+    "v2/internal/bap/mission_group_admission.go": "41fd82039cdc2a1919e7f00fc1deac7b9a1aa7cccd9c32a80c39acbf5b036b3f",
+    "v2/internal/bap/checkpoint_request_generation_test.go": "dbc80769fc91bf8655fc11884b014b35ef5b8da96bad4eeca3c8d9b4885403be",
+    "v2/internal/bap/mission_group_retired_world_admission_test.go": "869a26e9637680f9edda09bb1b9bd422ff027e76279ecec653bf654972ce9b38",
+    "v2/internal/bap/testdata/queen-checkpoint-same-target-retry.json": "74311a54a4f9647656303ef59366eac2fa41e307e24de2cef3c6c9dc7f8e2ee5"
+  },
+  "prior_files": {
+    "v2/internal/bap/checkpoint.go": "16f7879045ad7324317d9e1d3b2de620c160ccf1d0107ad623d1dbd7d06a67f8",
+    "v2/internal/bap/mission_group_admission.go": "0cf18df7b9eda21cc272158c05fa384a7b450eeddb8f0dd8e55bb19f204664fc"
+  },
+  "new_files": [
+    "v2/internal/bap/checkpoint_request_generation_test.go",
+    "v2/internal/bap/mission_group_retired_world_admission_test.go",
+    "v2/internal/bap/testdata/queen-checkpoint-same-target-retry.json"
+  ],
+  "deleted_files": {},
+  "overlay_directory": ".d1/darkness-implementation-20261017/queen23-admission/overlay",
+  "implementation_patch_sha256": "e96f6ff2004612704a189c4fb48f21617cac874d4aec1fbda939fd289d7332f3",
+  "source_contract": [
+    "Implicit reservation scan excludes only hostless or closed-host rooms; exact live token/key path unchanged.",
+    "Nonzero changed request generation supported only inside the already acquired unloaded exact target/Goal3/State2,3,4 window, retaining Extra/Goal identity and source guards.",
+    "Mirrored generation follows latest accepted byte without numeric ordering, Flags-only retains Ready and coalesced duplicate output remains silent."
+  ],
+  "native_contract": "ttk-special-story/queen23-flags-generation/receipt.json",
+  "native_contract_sha256": "dfd91f717b6435667248072d6dd388e8ecef13ff59fd214fa4f333d3f07cbfac",
+  "frozen": true
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "pair12-view-only-native-producer-consult-v1",
+  "date": "2026-10-17",
+  "result": "Ordinary nonSIM readiness proved; continuously view-only guest checkpoint C20/C19 sequence remains unproven. Do not treat a synthetic reset replay as native producer proof.",
+  "scope": "Bounded read-only native predicates/callers and existing ordinary paired transitions; no production edits, emulator actions, account actions or new package scan.",
+  "trace": {
+    "sha256": "c305146f54f0c399bc5fb8823f67d829f5cfa4b607399b731d4b87fb2d36a109",
+    "remote": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate12-pair-reset/reset-prefix.jsonl"
+  },
+  "analysis_elf": {
+    "elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "patch_scope": "Retained analysis ELF with TLS CA bundle patch; same hash as earlier native audits.",
+    "project": "destiny / EBOOT.1.24.elf",
+    "access": "Existing Ghidra project, analyzeHeadless -readOnly -noanalysis; temporary analysis normalization discarded. MCP discovery found no running instances; GUI launch rejected headless environment."
+  },
+  "native_findings": [
+    {
+      "function": "001d8edc",
+      "result": "Returns whether the requested source bit is set in ActivityClientWorldState previous mask at +850. Canonical PPC at001d8ef8..001d8f0c is decisive.",
+      "evidence": "newly-active-inactive-ppc.txt"
+    },
+    {
+      "function": "001d8e5c",
+      "result": "Returns current mask +844 bit set AND previous mask +850 bit clear.",
+      "evidence": "newly-active-inactive-ppc.txt"
+    },
+    {
+      "function": "0091f914",
+      "result": "C20 path runs only if world state exists and newly-active OR previous-active source bit is true; Boolean gate simplifies to current OR previous bit. Then builds source mask and calls00275e88. This is not an unconditional per-view C20.",
+      "evidence": "c20-gate-ppc.txt"
+    },
+    {
+      "function": "00275e88",
+      "result": "Captured existing decompile copies provided mask or zeros and sends kind0x20. Empty mask itself does not prevent a C20 send.",
+      "existing_evidence": "captures/ps3/analysis/20260927-release-lifecycle/native-excerpts.json"
+    },
+    {
+      "function": "0092edc4",
+      "result": "Direct caller loops three replication-type instances and calls0091f914, with shared temporary bookkeeping; higher direct caller is002fcf74 (branch002fcfd4).",
+      "evidence": [
+        "release-caller-ppc.txt",
+        "release-view-switch-caller-ppc.txt",
+        "guest-release-native-2.log"
+      ]
+    },
+    {
+      "function": "008e8278\u219200275ac0",
+      "result": "Removed-map entity processing conditionally reaches C19 sender. C19 is not mandatory for every view or a prerequisite for C20. Per-map eligible local entities and caller processing flags constrain the send path.",
+      "evidence": "guest-release-native-2.log"
+    },
+    {
+      "function": "001d8468/001d99cc/001d8b6c",
+      "result": "Installed activity-world state initializes/copies/clears the masks, with authority telemetry and registered callback processing. The bounded pass did not recover a direct mask writer join to S05 SIM ownership versus replication-view/load residency. Do not rename the generic mask as a SIM mask.",
+      "evidence": [
+        "guest-release-native-1.log",
+        "guest-release-native-2.log",
+        "guest-release-native-3.log"
+      ]
+    }
+  ],
+  "ordinary_transition_findings": {
+    "report_count": 3,
+    "C20_count": 3,
+    "C19_count": 0,
+    "all_C20_masks_empty": true,
+    "all_C20_senders_locally_SIM_enabled": true,
+    "details": "guest-release-review.json",
+    "consequence": "These transitions support empty-mask handling but do not establish a continuously view-only guest reset release."
+  },
+  "ordinary_nonSIM_readiness": {
+    "trace_sha256": "c305146f54f0c399bc5fb8823f67d829f5cfa4b607399b731d4b87fb2d36a109",
+    "connection": 5,
+    "own_player_sensor_index": 6,
+    "nonSIM_current64_ready_started_alive_count": 1,
+    "first": {
+      "frame": 7028,
+      "time": 1792257821.731885,
+      "current": 64,
+      "map8_enabled": false,
+      "map8_generation": 1,
+      "ordinal": 8,
+      "ready": true,
+      "started": true,
+      "dead": false,
+      "sequence": 7,
+      "epoch": 0
+    },
+    "last": {
+      "frame": 7028,
+      "time": 1792257821.731885,
+      "current": 64,
+      "map8_enabled": false,
+      "map8_generation": 1,
+      "ordinal": 8,
+      "ready": true,
+      "started": true,
+      "dead": false,
+      "sequence": 7,
+      "epoch": 0
+    },
+    "errors": [],
+    "limit": "Ordinary pre-death native readiness. No guest reset/recovery sequence was reached in pair12."
+  },
+  "readiness_contract": "Require each exact primary admission to prove its new reset/load epoch, native Current/Goal completion and fresh owned Ready+Started player; local map SIM is a separate canonical ownership fact. The ordinary witness supports this separation, not a completed guest reset.",
+  "next_native_boundary": "After the arm/preflight correction, capture the first nonSIM guest countdown/reset prefix and check actual C15/C20/C19 production before assuming any synthetic guest release sequence. Stop/report if the producer differs.",
+  "ghidra": {
+    "project": ".d1/ghidra-v124-headless/destiny_v124",
+    "program": "EBOOT.elf",
+    "flags": [
+      "-readOnly",
+      "-noanalysis"
+    ],
+    "batches": 3,
+    "all_changes_discarded": true,
+    "no_remaining_headless_process": true,
+    "lock_released": true,
+    "scripts": {
+      ".d1/resource-re-scripts/NearbyDecompile.java": "212e57ff599ed32c59cd41dac2c59c2600255338336f6ebdce843de81937b9d6",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/QueenSwapDecompile.java": "b9df021ce352ead5538379736d8655b11c416767469df47b8680fee996ce7a6d",
+      "PairResetDecompile.java": "58bf6004f736e7189592ba003f17bd33e5b28e17b45cd69fc68478a276c092a2"
+    },
+    "normalization": "Existing script locally replaces erroneous ABI save-register prologue calls, clears incorrect no-return analysis for memcpy/memset helpers and recreates requested functions only in the discarded read-only session. Canonical ELF bytes remain unchanged.",
+    "known_bad_excerpts_excluded": [
+      "Batch1 caller0092edc4 truncates at incorrectly non-returning memset; corrected in batch2.",
+      "Batch2 writer001d8470 is body-entry analysis; actual function entry001d8468 recovered in batch3 and PPC.",
+      "Batch3 requested002fcfd4 had no recognized enclosing function and created an interior stub; it is not used as caller evidence. Canonical PPC002fcf74..002fd010 supplies that caller."
+    ]
+  },
+  "artifacts": {
+    "guest-release-review.json": {
+      "sha256": "d0d68a24e6010f40bec894e0396b53edc0ccd53b5162fc89e31194a59de7440f",
+      "bytes": 1834
+    },
+    "guest-release-review.py": {
+      "sha256": "87ca1877a51b1efdad9eaf2463651a0dcdb322d375ed7032744f883960189d93",
+      "bytes": 2153
+    },
+    "nonSIM-readiness-witness.json": {
+      "sha256": "b09d0e7086b00d51d18963fa90109f9e3167ccbabce518f912bc15ec5bd80e5e",
+      "bytes": 815
+    },
+    "newly-active-inactive-ppc.txt": {
+      "sha256": "6539a9ac6d03fafeee47545b05588ba822e4c18b5f02940ed91c570901c8da69",
+      "bytes": 2438
+    },
+    "c20-gate-ppc.txt": {
+      "sha256": "2ecfa04562b2b9a8a6e769fde277f2bae0aeef1b35debf3752ce798da539091d",
+      "bytes": 2910
+    },
+    "release-caller-refs.txt": {
+      "sha256": "f75bd51e44c4159b7146f44d03c0e407f088630fa1cd9bf76ead59768b8f5b28",
+      "bytes": 336
+    },
+    "release-producer-caller-refs.txt": {
+      "sha256": "590e6b90487ef827dc36a350aa070eac49d7bd4c17aa4b1dc86ced0110cad8fd",
+      "bytes": 181
+    },
+    "release-caller-ppc.txt": {
+      "sha256": "ba21566e39bbe22bd483484e5f4128ae198ac7ff7dad643a90b61d856c5e8e57",
+      "bytes": 3392
+    },
+    "release-view-switch-caller-ppc.txt": {
+      "sha256": "c5f8d84411caec0fb3d4fd52cbd24b24221f3cef762fbdd4c29c5e0e1f88b3d4",
+      "bytes": 1606
+    },
+    "guest-release-native-1.log": {
+      "sha256": "2bcdca9b7fe1768a658d632945baf6dc36c9df917d204d3f414ccc2a61bea9fd",
+      "bytes": 12137
+    },
+    "guest-release-native-2.log": {
+      "sha256": "b2d5d01c203ad89590bc12e1cbabe15fc3190d784f16b0fdc150839c22bd0474",
+      "bytes": 19945
+    },
+    "guest-release-native-3.log": {
+      "sha256": "81b4e4aaa7ced65459da8c2a2af77b08274a9e1b1d9dc41d4db73d737d4bb508",
+      "bytes": 16308
+    },
+    "PairResetDecompile.java": {
+      "sha256": "58bf6004f736e7189592ba003f17bd33e5b28e17b45cd69fc68478a276c092a2",
+      "bytes": 4555
+    }
+  }
+}

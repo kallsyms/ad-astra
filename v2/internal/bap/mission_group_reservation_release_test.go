@@ -26,8 +26,17 @@ func releaseMissionGuest(t *testing.T, host, guest *Session, g *missionGroup, ro
 	identity := guest.selectedCore.Join.Identity
 	guest.mu.Unlock()
 	g.mu.Lock()
-	generation, revision := room.state.Groups, room.state.Revision
+	snapshot := cloneMembershipDelta(room.state)
 	g.mu.Unlock()
+	if err := g.publishMissionMembership(t.Context(), room, snapshot, nil); err != nil {
+		t.Fatal("publish actual host reservation view", err)
+	}
+	host.mu.Lock()
+	generation, revision := host.selectedCore.Membership.Groups, host.selectedCore.MembershipWireRevision
+	host.mu.Unlock()
+	if revision == 0 {
+		t.Fatal("release has no successfully written native membership")
+	}
 	body := make([]byte, 16)
 	binary.BigEndian.PutUint32(body, generation)
 	binary.BigEndian.PutUint32(body[4:], revision)

@@ -1,0 +1,19 @@
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/valid_busy_activity
+2026/10/17 14:42:07 INFO mission instance created instance_id=queens-ransom-bb7c9e85a134f259236a824c9dd50eca owner=rpcn-43391c4e4481610bc80a7fe161907c16/character-200000000ef38648
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel
+2026/10/17 14:42:09 INFO mission instance created instance_id=queens-ransom-92e40b0140d86aebb95e879b3421bce4 owner=rpcn-a7e2f14e92cf7fb703e62404656b5bea/character-200000000ef38648
+2026/10/17 14:42:09 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel-manual message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement
+2026/10/17 14:42:09 INFO mission instance created instance_id=queens-ransom-8db233514c8d5742e36041bacb19a8ed owner=rpcn-228d1a638604c89104735c0bd989e394/character-200000000ef38648
+2026/10/17 14:42:09 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement-manual message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement
+2026/10/17 14:42:09 INFO mission instance created instance_id=queens-ransom-c81f418977e4b62693c27b001d56866a owner=rpcn-29e489f8991becde3d1b87323f21c885/character-200000000ef38648
+2026/10/17 14:42:09 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement-manual message_count=4 err="checkpoint preload publication lost its admitted owner"
+--- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards (1.87s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/valid_busy_activity (1.56s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel (0.11s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement (0.10s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement (0.10s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.275s

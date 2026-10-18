@@ -8,6 +8,9 @@ import (
 )
 
 func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
+	if err := a.reconcileLegacyEarthCheckpoint(ctx, s); err != nil {
+		return err
+	}
 	if s.restorationSocket != 1 {
 		return nil
 	}
@@ -28,7 +31,7 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 			}
 			name := fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)
 			event = game.Event{ID: "sensor/" + name, Type: "sensor.signal", Data: map[string]any{"sensor": name}}
-		} else if report, err := DecodeGhostInteractionReport(x); err == nil && report.ownedBy(ownerKey) {
+		} else if report, err := DecodeGhostInteractionReport(x); err == nil && a.darkWithinGhostReportOwned(s, x, report, ownerKey) {
 			// The producer serial distinguishes reports. An early report must not
 			// consume the identity of the one that arrives in deploy_ghost.
 			event = game.Event{ID: fmt.Sprintf("lunar-ghost/incident/%d/%08x", report.Event, report.Header.Serial), Type: "interaction.evidence", Data: map[string]any{"incident": report.Event}}
@@ -38,11 +41,16 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 		if err != nil {
 			return nil
 		}
-		for _, r := range x.Records {
-			if r.Sensor != (StorySensorKey{0x41d61614, 4, 46}) || r.State != 1 || !r.Enabled || r.Sequence == 0 || len(r.Values) != 2 || r.Values[0].Schema != 0x80802021 || !r.Values[0].Bool || r.Values[1].Schema != 0x80802a74 {
+		committed := a.darkWithinCommittedGhostObjects(s, x)
+		for index, r := range x.Records {
+			if r.Sensor != (StorySensorKey{0x41d61614, 4, 46}) || !ghostObjectInteractionSense(r, a.publishedObjectGeneration(s, r.Sensor)) {
+				continue
+			}
+			if _, fresh := committed[committedObjectSenseKey{r.Sensor, r.Sequence, index}]; !fresh {
 				continue
 			}
 			event = game.Event{ID: fmt.Sprintf("lunar-ghost/sense/%d", r.Sequence), Type: "interaction.evidence", Data: map[string]any{"sensor": true}}
+			event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 			if err := a.game.Dispatch(ctx, event); err != nil {
 				return err
 			}
@@ -52,6 +60,7 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 	if event.ID == "" {
 		return nil
 	}
+	event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 	if err := a.game.Dispatch(ctx, event); err != nil {
 		return err
 	}

@@ -1,0 +1,28 @@
+{
+  "composite_sha256": "93870f60e443457f3aebbff3fa98b8fa8ff1e5b03be232d2261702a584a633e0",
+  "components": [
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "git_ref": "5fe33812",
+      "sha256": "45a47d7e99dab08dab9bf202628289a7c307f8beac75ab81aa4f366a92d71187"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "git_ref": "5fe33812",
+      "sha256": "1070c62b71749a9e64fdf70039f76703d190656c7c19ce23012060daaf2d416f"
+    },
+    {
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "git_ref": "5fe33812",
+      "sha256": "c0ab6890c56ed4a78479830e8776e6a8b1510416e54a42e32731d02bc1f4c975"
+    }
+  ],
+  "wrapper": "git5fe33812:v2/internal/game/authored_strike_definition.go",
+  "historical_change": {
+    "source": "captures/rpcs3/analysis/20261013-eye-gate-lord-earned-campus-continuation/earned_gate_lord_restore.go.txt#earnedGateLordPrivateDefinition",
+    "from": "var gates = [\"gate-pocket\", \"gate-01\", \"gate-02\", \"gate-03\", \"gate-05\", \"gate-06\"];",
+    "to": "var gates = [\"gate-pocket\", \"gate-01\", \"gate-03\", \"gate-06\"];",
+    "scope": "historical six-gate original has two already-qualified gates; exact original continuation binder retained for replay only"
+  },
+  "warning": "Current ordinary candidate remains six gates; this recovered private source is not a new production policy."
+}

@@ -1,0 +1,119 @@
+{
+  "status": "PASS independent frozen source review and original negative/fixed positive; owner affected race and root full integration pending separate validation join",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/continuation-source-manifest.json",
+  "source_manifest_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+  "source_parent": "candidate17 / 3050 files / manifest db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+  "frozen_files": {
+    "v2/internal/bap/checkpoint_auxiliary_continuation.go": {
+      "sha256": "82b795cb35e7f505eb500ad9bbee6afc6ed234e8f883e16530aeb0c9719cc2a9",
+      "bytes": 3286,
+      "parent_sha256": null,
+      "role": "production"
+    },
+    "v2/internal/bap/selected_account_publication.go": {
+      "sha256": "7ab143baf521c29b760ef107a71364ae21e193294be536b935bdda2d63f4be53",
+      "bytes": 30051,
+      "parent_sha256": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": {
+      "sha256": "c0e01b4a2ce20023ed19f02ea216d4b22e5ec3a936a03034fbc705401e307407",
+      "bytes": 20670,
+      "parent_sha256": "a13fee0317ab2b5c4bd8e15968fc0d825c4f7d4e3f2b64b414c762af13882210",
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_continuation_test.go": {
+      "sha256": "d43dc8ec141ecd67eead7654a5051c306eb48d6aa25339250a00a39f32803b3e",
+      "bytes": 11755,
+      "parent_sha256": null,
+      "role": "test"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_unbound_test.go": {
+      "sha256": "f5b684802aa16b3bf27f1099dc981fc9e7356bbb541f1b83d095bf53b7d8ca27",
+      "bytes": 34239,
+      "parent_sha256": "93e2b75edc9c6bb9bc6da87990026e58f7ce6d647e8dfc67b6fda0151540c3f9",
+      "role": "test"
+    }
+  },
+  "unchanged_dependencies": {
+    "v2/internal/bap/checkpoint_session.go": "44677459ea7254320e7c0c5f8c6106273d9ab23ed9cec75196b5edb4c28b89c5",
+    "v2/internal/bap/checkpoint_auxiliary_requested.go": "c0b5663f0e873ea2f040765502fc4a34444861583c0cb5d012328391b42e466d",
+    "v2/internal/bap/checkpoint_auxiliary_claim.go": "10330f812e0ec44ba1a0ba77c887b731d668c4336a3b6366fa007ca27d06a5b5",
+    "v2/internal/bap/checkpoint_auxiliary_release.go": "65402daf176ef1c57bee2136915dfb2d2e009c5bd0e8374e6bc6452e81244590",
+    "v2/internal/bap/guardian_bubble.go": "393bdbc7ed15ad9cff2a7be9959c88e2a78f69bd5d4449056febbe9e1eb2a0fb",
+    "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2"
+  },
+  "affected_paths_byte_identical_between_old15_and_parent17": {
+    "v2/internal/bap/selected_account_publication.go": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+    "v2/internal/bap/checkpoint_auxiliary_requested.go": "c0b5663f0e873ea2f040765502fc4a34444861583c0cb5d012328391b42e466d",
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": "a13fee0317ab2b5c4bd8e15968fc0d825c4f7d4e3f2b64b414c762af13882210",
+    "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2"
+  },
+  "implementation_review": {
+    "scheduling": "One optional wake for the same immutable Requested on the existing per-core 500ms publication timer; no second request queue or checkpoint_session hook. Retention owns scheduling before or after primary acquisition.",
+    "locks": "Retention arms under existing activity then source-session lock. Timer snapshots/prepares under source.mu and releases it before ordinary frozen flush and activity/intent resumer. No primary.mu to source.mu nesting, no writer activity lock.",
+    "owner_lifetime": "Wake pins proof core/generation/pending/context. A different wake rebinds the existing timer. Stop/cancel/replacement retires exact timer/context or atomic intent; real Current clears matching retired wake without stopping newer ordinary work. Completion clears wake only after prepared.written.",
+    "failure": "Same prepared receipt is retained across busy/deferred and failed writes. Existing fatal transport-close policy remains; old retired worker cannot close a replacement. Fake-fault reopening is an offline frozen-scheduling test, not native socket recovery.",
+    "authority": "Primary whole-written acquisition accessor, exact primary/source/main leases and generation, native Current/epoch/occurrence, Requested projection, writer guards and unbound role are unchanged. No Current/F12/progress/sensor-authority synthesis."
+  },
+  "resolved_draft_review_findings": [
+    "Rebind timer when replacing its captured wake owner, rather than silently reusing old closure.",
+    "Clear retired wake on actual Current even when its preload already committed and ordinary prepared slot is nil.",
+    "Pin wake.proof.core explicitly to prevent replacement core borrowing a copied wake pointer.",
+    "Gate old worker fatal-close on exact still-owned wake after wait/retirement.",
+    "Observe held-lock state before releasing it; avoid instantaneous timer-nil assertions while callback can be in flight.",
+    "Observe worker Close on existing fake connection instead of swapping a live transport; fake provides explicit SetWriteDeadline/Close semantics."
+  ],
+  "independent_controls": {
+    "old": "Original unchanged15 normal control PASS1.57s; contended case fails automatic-wake requirement after2s, source timer absent. Explicit diagnostic existing-resumer call then writes same valid demand. Original test b70ef07c and failing log preserved.",
+    "fixed": "Same actual15 private prefix and production overlay82b795cb/7ab143ba/c0e01b4a: both cases PASS, contended automatic recovery0.59s, suite2.21s/package2.614s. No later client packet or explicit resumer executed.",
+    "test_delta": "Only move held-lock unwritten observation before pending mutex unlock. This permits repaired worker to win after unlock; exact diff/source hash preserved.",
+    "private_fixture": "Original security-bearing peer descriptor remains ignored; helper typed-normalizes descriptor/owner and binds admitted source. No raw fixture or credentials copied into tracked review."
+  },
+  "maintained_behavior_matrix_reviewed": [
+    "Actual native13 one-shot early Requested and independent actual primary State3/whole acquire; pending.mu and activity.mu contention survive without more input.",
+    "Wait before whole acquire; cancellation/source-core/source-lease retire work without preload authority.",
+    "Same frozen failed receipt/rows/revision reused by worker; fatal Close observed and fake-only subsequent write labeled.",
+    "Actual queued Session.writer succeeds while activity lock held; cancel/core replacement writes zero bytes/no receipt/no replacement Close.",
+    "Actual Current from initially unapplied or failed prepared wake retains normal publication and healthy context."
+  ],
+  "native_limits": [
+    "Unchanged15 sequential actual77 selected-request replay passes with real ownership, marker/gate and whole source preload.",
+    "Native15 has later primary packets; deterministic lost wake does not establish those retry opportunities were also contended.",
+    "Queen native recovery remains unaccepted; no unchanged native rerun, client control or production edit by reviewer."
+  ],
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/receipt.json": {
+      "sha256": "268b389b2d5828c66dd9977eaf33deb93b6fec943dd828fc628765daa9808eea",
+      "bytes": 3132
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/private-test.go.txt": {
+      "sha256": "b70ef07cbfa0361c359ecf72947212bc1cd78c7a329d1b23d3744b58b3427205",
+      "bytes": 5106
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/contention.log": {
+      "sha256": "7cbd15946a7973eaecf8f19d64d476d385d88e92d5f7b510ebd39812f0779ee2",
+      "bytes": 1315
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/fixed-private-test.go.txt": {
+      "sha256": "4d3c27bbc6446dcc9aeb29346c289bc0769b3162c5f22c62cce6f1af8d134eee",
+      "bytes": 5162
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/timing-only-test.diff": {
+      "sha256": "7eec0c29edfacd0c2af90812c53eb6eda581a1589e88ca9b742a834180974e1e",
+      "bytes": 1079
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/fixed-test-request.json": {
+      "sha256": "a32fd84b6be11f6f6ea2e3de831fe7b247764ce527c431271d47cb378d25081a",
+      "bytes": 1384
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/fixed-test-result.json": {
+      "sha256": "b0658c6fac7ff0a7a3962717066c95461397f98485212a637b81f6fbceecb701",
+      "bytes": 254
+    },
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen15-contention/contention-fixed.log": {
+      "sha256": "732fea5a5635c0f02480eb8009e288313b2fa2015b2a19913822d1d31ddbe08d",
+      "bytes": 924
+    }
+  }
+}

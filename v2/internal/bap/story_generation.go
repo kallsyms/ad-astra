@@ -77,6 +77,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 		return fmt.Errorf("withdrawn peer cannot report gameplay")
 	}
 	unlock()
+	if handled, err := s.handleGeneratedArmedCheckpointRelease(ctx, req); handled || err != nil {
+		return err
+	}
 	if handled, err := s.handleMissionGroupCrossing(ctx, req); handled || err != nil {
 		return err
 	}
@@ -206,6 +209,9 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 			return err
 		}
 		return s.handlePatrolBountyIncident(ctx, a, req)
+	}
+	if a.checkpointPolicy() != nil && s.restorationSocket == 1 {
+		a.observeCheckpointLife()
 	}
 
 	if req.Kind == SAKind06 {

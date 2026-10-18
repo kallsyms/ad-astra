@@ -1,0 +1,412 @@
+{
+  "schema": "d1-participant-local-recovery-source-v2",
+  "supersedes": "participant-local-recovery-source-manifest.json",
+  "supersedes_sha256": "4140932e52cdbdc8e9f11b1236bf53f2565989b99151ac3672715a9690c91cf0",
+  "date": "2026-10-17",
+  "base": {
+    "path": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate10/checktree",
+    "source_archive_sha256": "3a5c68a5d7f9d8664d82fda7fd991302f30513cf633edb7626904cced4cc8277",
+    "source_manifest_sha256": "994f63dc9f613fcb745a0b2229264172cdb08ea972d1c65abafa8c2e9748eda2"
+  },
+  "scope": "Per-participant restriction context, immutable local checkpoint targets across lifecycle/retry/cancel, ordinary Resume retirement, exact armed checkpoint release before group crossing. No native controls or new gameplay acceptance.",
+  "follow_up": "Pure exact armed-checkpoint release classifier excludes foreign19/20, all1a and invalid selector/core/generation before pending cancellation/write retry. Ordinary group crossing retains those packets. Actual outer-handler negative fails all3kinds on prior source.",
+  "owned_file_count": 94,
+  "files": [
+    {
+      "path": "v2/internal/bap/cayde_stash.go",
+      "sha256": "1a365c276d899b393314343d3c7fa86a9669671472f00311f910a3f60dceb9a1"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "sha256": "bbf55e1a25247cd3fa0067a1652971995cd5c7e7b2104c6f9148f6659c5604a1"
+    },
+    {
+      "path": "v2/internal/bap/coming_war.go",
+      "sha256": "b957ab272d4b8e1d63ac928f8fafce4ebc4fdaeb98ef82acc112f35f3d8c8439"
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_darkness.go",
+      "sha256": "fa27c9759734df710c9b8dffb963a1b06fe22a4064ee265ec23d28f8754199e4"
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_darkness_test.go",
+      "sha256": "6ab5c9187f3d66d0992225f8ded4ad1898e6ab1504d3b965693264713963ce02"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_checkpoint_test.go",
+      "sha256": "d602471331235639cbb8efc54b1c06aaf54f53ceb4fcbc5742922af77f2de571"
+    },
+    {
+      "path": "v2/internal/bap/enemy_of_my_enemy.go",
+      "sha256": "56f0e754ded63a49afabfe63654d68e42cd42b34360fc5d5c2707b2433e99c91"
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_checkpoint_test.go",
+      "sha256": "75f91f4ed1f4543fc9ebb00676934db80b3ec90742d1d3705327b0dfb9c36425"
+    },
+    {
+      "path": "v2/internal/bap/first_firewall.go",
+      "sha256": "0390727b010c909333517f423fdd42567cd6d0c5be4b57aaa04fe09156424bcb"
+    },
+    {
+      "path": "v2/internal/bap/last_rites.go",
+      "sha256": "2a7f002ed970e248e7bf97f1de2f91a879ff87e38f28f478745309d7bcf7784d"
+    },
+    {
+      "path": "v2/internal/bap/lost_to_light.go",
+      "sha256": "eaeb744295e11f63b6ca314d47d9327b8ffcd6fa2d10e1bd18ab5abb737dba4c"
+    },
+    {
+      "path": "v2/internal/bap/mission_adapter.go",
+      "sha256": "ba1764f45a569e3e24b51d15c9ef54f0906f966f832ff24895c043fa2194f126"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "sha256": "13a92dc3bf13a8b0f4f910d4857fe43745a63bd438a75891efd4983d4b617190"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party.go",
+      "sha256": "0aa650b02402579b7d746aa09d8fc02c21a088f88c1520640088d02b9e92553f"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_release_routing_test.go",
+      "sha256": "bee8ae64f4f2318bf69a0d8ce0b1977400f2f0c59f7c2c9eb2504e225e910fdd"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_target.go",
+      "sha256": "d952fce2fdd4e29df87290bb8ddf67952a66b17aa9f780924c346d7e848c9ab9"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_target_resume_test.go",
+      "sha256": "d8daa8e52b4e4f6ac4273d3bc7d3ac7e874c162e3ff58525a1791e9fd15d299c"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_target_test.go",
+      "sha256": "49a123958fd4879cde0e550e776b47d10ff23264a4bb0a0dd01ca85537aba2a8"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_transport.go",
+      "sha256": "93cb1f216c01d3d693226ffdd0197e53df0eec6c619a6dc891632df572dc9984"
+    },
+    {
+      "path": "v2/internal/bap/mission_darkness_runtime_test.go",
+      "sha256": "89808fe7dc296b732b12e34bac54d9f17938a2f6f05bfea6f2184de00b4c8a44"
+    },
+    {
+      "path": "v2/internal/bap/mission_player_lifecycle.go",
+      "sha256": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0"
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction.go",
+      "sha256": "19d1f3579fbcb67cc83bf597520c2fde9e2d9b844394587873d93a9b8cd48cf6"
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction_participant_test.go",
+      "sha256": "3459f6a215ffa9378271a3307931d083be7f22f854dec760cb36312f7e3ec3e7"
+    },
+    {
+      "path": "v2/internal/bap/mission_scene_observation_test.go",
+      "sha256": "92de8ff647ec553480d6727e3683e3127134841e2f792be38b3d5f14fcbbaa32"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a"
+    },
+    {
+      "path": "v2/internal/bap/promethean_code.go",
+      "sha256": "ec58464300641dc945a8f14812cb9f4cd7a23da9c18441469a00fd341379f2c9"
+    },
+    {
+      "path": "v2/internal/bap/regicide.go",
+      "sha256": "574c91ca961656d4d5726bc49b9b411d96668f407b60c3e39f9de652b44750f5"
+    },
+    {
+      "path": "v2/internal/bap/shadow_call.go",
+      "sha256": "987fdeb83e9e35895f037b2026def257b39145d90f86ad1e2165345d5378e4d3"
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "sha256": "398944f642fed7c1c475a5468b11860fd009c25c0b0f8c984349cf37f5c0971b"
+    },
+    {
+      "path": "v2/internal/bap/strike_respawn_restriction.go",
+      "sha256": "c6277d89ffb3dd15c6b7c24a268a2a8fb1c8d55ab37d40b2bc20089b09c10818"
+    },
+    {
+      "path": "v2/internal/bap/strike_respawn_restriction_test.go",
+      "sha256": "d3a209d887c0434361dbcf71ea6227cded0666ed4a4ae3e0b6959cfe8e8fb4e0"
+    },
+    {
+      "path": "v2/internal/bap/strike_travel_recovery_test.go",
+      "sha256": "5285a694d3803cb01acd00d297c481fd92c618bed19f533fd187a517adf24329"
+    },
+    {
+      "path": "v2/internal/bap/sunless_cell_checkpoint_test.go",
+      "sha256": "dfb813fcab2a076370cd51a414e4b700e6873088e01e6902b94deea44374f9be"
+    },
+    {
+      "path": "v2/internal/bap/testdata/dark-within-native-reset.json",
+      "sha256": "b475e214f90c752b42efdb98c6537032fa606b977bcf8f78a7ba2ed1fe72520f"
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught.go",
+      "sha256": "03be9b3874d1a8badcff193cd1f7f03639ae793475f8a2bab5d073b50fee42d8"
+    },
+    {
+      "path": "v2/internal/bap/ttk_special_respawn_test.go",
+      "sha256": "fd81180192a37a94d5f608a783bb2c37cfd212df080b72170a1f3503d187794c"
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_story_respawn.go",
+      "sha256": "e23055ac7ab34a456bb5654a95f1adf4f81c93a9a95a312798e9b5afe89d9645"
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_story_respawn_test.go",
+      "sha256": "16c41b3946afcbd7b19e6903c0ca83b140d7a816c0255fe079d5118610a2dd99"
+    },
+    {
+      "path": "v2/internal/game/scripts/a_kell_rising.js",
+      "sha256": "3566ecd1705fb3378f5eb56d2ccf21185aa494eb2eb31f0f12d142628c360820"
+    },
+    {
+      "path": "v2/internal/game/scripts/a_strangers_call.js",
+      "sha256": "d03424772f52b473e7ce58e6f5736c9f38530193ee9b2964b7a5bab05bf3ae0f"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "sha256": "80d01c716f19d4ac6627104f341bc5cc1d05106f7e4626fd6c6d7873d41e2fa6"
+    },
+    {
+      "path": "v2/internal/game/scripts/black_garden.js",
+      "sha256": "eb3b14d1e3a021fc26b5b0f2801584157bb5e8c77e1bb02981e798433d8758f4"
+    },
+    {
+      "path": "v2/internal/game/scripts/blighted_chalice.js",
+      "sha256": "5324bbf3cdcbe5bbf1962e33cc26a85b950cd668d5ae2ebfcf11943b7a6b99b3"
+    },
+    {
+      "path": "v2/internal/game/scripts/buried_city.js",
+      "sha256": "86833e13f81c74988f9dd3bab58b0988b309e1b360e531b7897ba0be62e56945"
+    },
+    {
+      "path": "v2/internal/game/scripts/cayde_stash.js",
+      "sha256": "0166b3f87e00e88071c2cb2cfa6b730c424a90225d9631cd670141c88b479a98"
+    },
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+      "sha256": "5b633c50bac6babce167913dd0fc15ab630db9a86d053ca5ace193d9f2cbe807"
+    },
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii_taken.js",
+      "sha256": "62cda46d7acca6b9924aa679ae3f5ee63bcf56ba7d8055be7d1d81ce161d05ec"
+    },
+    {
+      "path": "v2/internal/game/scripts/chamber_night.js",
+      "sha256": "2ef2c60cce0687df9596ea82b804dadafdf99668f5616935f0a090130b43f6d7"
+    },
+    {
+      "path": "v2/internal/game/scripts/coming_war.js",
+      "sha256": "5db47de40ed1d6f543aa2ec1693c51675b82acc8b0ee06aabf2b726aa203fcf2"
+    },
+    {
+      "path": "v2/internal/game/scripts/dark_beyond.js",
+      "sha256": "716f416946ae16f95682bd16f9eeb28a4a7b8833e9d2e4394966289850c64c62"
+    },
+    {
+      "path": "v2/internal/game/scripts/dark_within.js",
+      "sha256": "0424f65195dbfc162f35b485f029088cfc619bf1e5cb94744107f47fefd4cc84"
+    },
+    {
+      "path": "v2/internal/game/scripts/devils_lair.js",
+      "sha256": "9806d994aea4c07ada7ef3281d1b2dd1ef7b91a434b148d01b2c9bdf5d88306f"
+    },
+    {
+      "path": "v2/internal/game/scripts/dread_patrol.js",
+      "sha256": "00a3e4073362a2aae1d1662e35a4f65c4c2a70e9a0bf4263de50530f4a199458"
+    },
+    {
+      "path": "v2/internal/game/scripts/dust_palace.js",
+      "sha256": "4604e538440b60a0e3abb683c2bbf7735df37a1cefd264306b834450b65d93e3"
+    },
+    {
+      "path": "v2/internal/game/scripts/echo_chamber.js",
+      "sha256": "0d46a5884b3c1ad76e8569af80266849f038eb1fe92b53e5fe2e9d7cd1052441"
+    },
+    {
+      "path": "v2/internal/game/scripts/enemy_of_my_enemy.js",
+      "sha256": "fd8954c51262c5e902ffb2a931b3297da30968d473e9fc5675e9e77099a59999"
+    },
+    {
+      "path": "v2/internal/game/scripts/exclusion_zone.js",
+      "sha256": "94c89784a79465b0283dc551a7ad2253a6d0e84076189f90e47c7721c250f647"
+    },
+    {
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "sha256": "51f19eb1b1ac9499dcd06354557c6a8b8544c090f794f9bb554f332aa9ab2cf3"
+    },
+    {
+      "path": "v2/internal/game/scripts/fallen_saber.js",
+      "sha256": "73d796004409ff33aeb0489486014cc68a4a8c4fa12be2ad93d4bd5994deed50"
+    },
+    {
+      "path": "v2/internal/game/scripts/first_firewall.js",
+      "sha256": "7ff7068b6ee6106c52620e8ff8bc49b3b32df3742bff0e1108e9e187b1fc83f6"
+    },
+    {
+      "path": "v2/internal/game/scripts/fist_of_crota.js",
+      "sha256": "a29107896b802ebc8494af1af93ece0d4dffb706f8c344c48bdd5fbed6d6b55f"
+    },
+    {
+      "path": "v2/internal/game/scripts/gardens_spire.js",
+      "sha256": "e7bec7d533a8a1ad5423cb9b6cfdec37caadfab8b0294426c20132802624f079"
+    },
+    {
+      "path": "v2/internal/game/scripts/ishtar_collective.js",
+      "sha256": "501829fae8e4b12394f618500ad26f2016760e62bee3bb21a9622fa544e45a7c"
+    },
+    {
+      "path": "v2/internal/game/scripts/last_array.js",
+      "sha256": "eb32b40b71105688e7c7dd0f95f0cc391f6e551963528c10d523392f4200ba60"
+    },
+    {
+      "path": "v2/internal/game/scripts/last_rites.js",
+      "sha256": "010137a19e348a036f8fbb2375950040a82163e437bc482c12548031646fe65c"
+    },
+    {
+      "path": "v2/internal/game/scripts/lost_to_light.js",
+      "sha256": "96a8510912b1a5c75688e6dfb504ecb2819b4e973c9df498a0e46a193fdf622f"
+    },
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "sha256": "cf80da3b8dd68efe6d279e1df11ae9c12cbc004c4960a4767780d63fd64794af"
+    },
+    {
+      "path": "v2/internal/game/scripts/nexus.js",
+      "sha256": "6ba89e5a18dc1ac7b01bbea0d09282e6478dc9e4f22938f030e1223c72e9bb78"
+    },
+    {
+      "path": "v2/internal/game/scripts/promethean_code.js",
+      "sha256": "0ac172f9961eaa05e0302ac6c6e910563bd9c132785f033ffd8581500c8552a1"
+    },
+    {
+      "path": "v2/internal/game/scripts/queens_ransom.js",
+      "sha256": "b503ec73cc5fb6295144858b3f896da3eb6bce9160f045549fe0e4f15aeaaa25"
+    },
+    {
+      "path": "v2/internal/game/scripts/regicide.js",
+      "sha256": "7c91b59e9cdc759608430e5de48068a7a15f691f2b109419956b474de77bed3f"
+    },
+    {
+      "path": "v2/internal/game/scripts/restoration.js",
+      "sha256": "e335b062ae0119a114fd38ea34378d0eb27a89d33152e39d79f608b39f09b759"
+    },
+    {
+      "path": "v2/internal/game/scripts/rising_tide.js",
+      "sha256": "1f3a3bce2ea4ae771437102ee35cbb36f1f0ba41e062b39a72fe65cf5ac1ee3c"
+    },
+    {
+      "path": "v2/internal/game/scripts/ruling_house.js",
+      "sha256": "907a4c8b6c572f1b4cff100cf905be6aa67330efbb3c261fe5449860f39ba871"
+    },
+    {
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "sha256": "d63ef18924087fdad1300134140bb03edd58a51dc95a2894ba6a11377b03fbde"
+    },
+    {
+      "path": "v2/internal/game/scripts/shadow_call.js",
+      "sha256": "9bf0a99d16168013ba3016ed96b3fc1c48fda3727c7580c554ab2af1053f1ebb"
+    },
+    {
+      "path": "v2/internal/game/scripts/shadow_thief.js",
+      "sha256": "db8c1195ad727f4934e7a3e55116c83d9ba1da2d6f9bd36c19df75eaa3402fac"
+    },
+    {
+      "path": "v2/internal/game/scripts/shield_brothers.js",
+      "sha256": "ebbef3ef40364c8a4bfc99a6b56f239b194edea50363b7618f59eacd9d223a5b"
+    },
+    {
+      "path": "v2/internal/game/scripts/shrine_oryx.js",
+      "sha256": "f7d8b0785eccbb873b8129d4f71a0db965f1c1ac7f0962a2fa7f72028459efc8"
+    },
+    {
+      "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+      "sha256": "a67fc7b9ff8022b9bb861d3a1bd81be3585070abcc0e39ab1c8145a8aa7c22d6"
+    },
+    {
+      "path": "v2/internal/game/scripts/silent_fang.js",
+      "sha256": "7514d91d1350201ce55975d35a3dc73b34d477050eedacd0d7fb265a35473913"
+    },
+    {
+      "path": "v2/internal/game/scripts/summoning_pits.js",
+      "sha256": "c5ae4e7275f05efa1704a6bf69ff94c0b0e99cd3246cc2840507a599436d53ff"
+    },
+    {
+      "path": "v2/internal/game/scripts/sunless_cell.js",
+      "sha256": "03ec6827bd4f38c97ad3f9a3e0350ad7c3ddc5b78520fe37243fe1f119af2c88"
+    },
+    {
+      "path": "v2/internal/game/scripts/sword_crota.js",
+      "sha256": "16686764cc2f8b20e6ba7b4520f81d7f616a7b5cdb5b69219b7f6ba68ea6dec9"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_archive.js",
+      "sha256": "62652f094b157370975e6679792e6c069302bd947cf574ee7f9407957ba84309"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_dreadnaught.js",
+      "sha256": "65efe85630f8a5671467696acaa1c87a767de9361b7f5b9c75cc4dca06a8bdcd"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_wakening.js",
+      "sha256": "8f9b13e2c52a9095a74b496a4127ad0b7bb58cc05daa0f1786b41189f5089359"
+    },
+    {
+      "path": "v2/internal/game/scripts/undying_mind.js",
+      "sha256": "1b5e3a8a71f927d3f3d3abc03fce36d81329f6dc941044d8646f52fb2f26b582"
+    },
+    {
+      "path": "v2/internal/game/scripts/warmind.js",
+      "sha256": "6a5e0d02925ad648e3391012f8d76a819b4f41fd031f4766db5e7af2b746b1b5"
+    },
+    {
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "sha256": "c6473dc92b92acb1336f2ade0401a83548d931affa40e1293c6f529b36cc8344"
+    },
+    {
+      "path": "v2/internal/game/scripts/winters_run.js",
+      "sha256": "ea3bdf03a66a524cf31b9c1af8f072176fef6790c3501e83ac6d4ba92e847d68"
+    },
+    {
+      "path": "v2/internal/game/scripts/winters_run_taken.js",
+      "sha256": "e82be88ee25ffeca9de8294ce3daad3a34b0a42636f33af54e376c26e3235cf8"
+    },
+    {
+      "path": "v2/internal/game/scripts/wolves_gambit.js",
+      "sha256": "3982de38d8ad509b52a89c205c3d7ed17dbe98822a9f1ebaf98bfcfb16ce6a69"
+    },
+    {
+      "path": "v2/internal/game/scripts/worlds_grave.js",
+      "sha256": "a5259dabf976e83deb51c66984bac5b2a5c5c6f7ccff80ffd02a899a0953b4ec"
+    }
+  ],
+  "dependencies": [
+    {
+      "manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-source-manifest.json",
+      "note": "Frozen C11 auxiliary scope; checkpoint_session.go owned hybrid includes its unchanged retireCheckpointAuxiliaryRequested call. Later Queen source-release six-leaf tranche is separate and not part of isolated lane checks."
+    },
+    {
+      "files": [
+        {
+          "path": "v2/internal/bap/mission_checkpoint_fallback.go",
+          "sha256": "693760704b7797eaa372cb31ee92a1ef9cc4ff5291ed06b812ab4175b06992ff"
+        },
+        {
+          "path": "v2/internal/bap/mission_checkpoint_fallback_test.go",
+          "sha256": "a93d903b6ed3f779b1c1180cf691658b2d72ee421aa117e0c53750545ae197b1"
+        }
+      ],
+      "note": "Shared owner split all-dead fallback component; exact source joins to own hooks, reviewed independently."
+    }
+  ],
+  "validation": "Initial93cut race38rows/21top-level55.334s PASS preserved. Narrow follow-up focus/race receipt to follow; root combined candidate supersedes immutable11."
+}

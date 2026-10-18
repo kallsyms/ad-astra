@@ -134,6 +134,7 @@
         ctx.state.retreats = {};
         ctx.state.baselines = {};
         ctx.state.clearedGroups = {};
+        ctx.state.walkerSupportCleared = false;
         ctx.state.boardingEarned = false;
         ctx.state.eyeComplete = false;
         ctx.state.walkerComplete = false;
@@ -156,8 +157,12 @@
         var required = ctx.state.phase === "warrens" ? warrensGroups :
             ctx.state.phase === "eye" ? eyeGroups : [];
         if (required.indexOf(event.name) < 0) {
-            if (typeof event.name === "string" && event.name.indexOf("optional:") === 0)
-                common.observeSquad(ctx, event);
+            if (typeof event.name === "string" && event.name.indexOf("optional:") === 0) {
+                var walkerSupport = event.name === "optional:sq_front_right_captain";
+                if (walkerSupport && ctx.state.phase !== "walker") return;
+                if (common.observeSquad(ctx, event) && walkerSupport)
+                    ctx.state.walkerSupportCleared = true;
+            }
             return;
         }
         if (!common.observeSquad(ctx, event)) return;
@@ -185,9 +190,11 @@
     });
     ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
+        ctx.state.walkerSupportCleared = false;
         ctx.state.baselines = {};
         enterScene();
     });
@@ -195,12 +202,23 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true &&
-            ["warrens", "warrens-taniks", "eye", "walker", "chase", "final"].indexOf(ctx.state.phase) >= 0)
-            ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (["warrens", "warrens-taniks", "eye", "walker", "chase", "final"].indexOf(ctx.state.phase) >= 0 ||
+                event.checkpointWipe === true &&
+                    (MissionCommon.checkpointScene(ctx.state, event) === "launch-tubes" && ctx.state.phase === "approach" ||
+                     MissionCommon.checkpointScene(ctx.state, event) === "warrens" && ctx.state.phase === "board" && ctx.state.boardingEarned)))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
         }

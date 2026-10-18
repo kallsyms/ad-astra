@@ -1,0 +1,765 @@
+{
+  "format_version": 2,
+  "reviewed_on": "2026-10-17",
+  "stage": "all11_gameplay_and6_cinematic_contracts_frozen_offline_pass;targeted_native_pending",
+  "evidence_class": "Explicit reconstruction from original2015 retail HUD/deaths plus installed source stage/scene/physical-gate identities. Native consumer RE proves control semantics separately. Original authored server phase/volume-to-B0 graph remains unrecovered.",
+  "common_contract": {
+    "policy_callback": "Desired earned restriction interval; runtime independently suppresses during cold/reset/unready/replaced admission and requires current scene/map-qualified whole-write publication.",
+    "native_control": "F34 RespawnRestricted (B0) plus Current native map == F16 Lifetime.MapBubble; other F34 fields preserved.",
+    "death": "common.isCheckpointWipe(event); explicit production checkpointWipe true is effective restriction/admission + checkpoint eligibility + factual solo/all-dead roster proof. Present false suppresses historical fallback.",
+    "cancellation": "Matching checkpointCancelled=true + exact scene/current epoch clears interruption only; no NPC reset, scan replay or earned mutation.",
+    "retry": "Clear before reset; re-arm only after fresh admission/readiness and successful current Playing publication.",
+    "terminal": "All callbacks explicit off at true completion/outro; Lost fake completion is nonterminal.",
+    "historical_compatibility": "Undefined-field journal fallback retained only for original eligible phase lists; new recovery phases require explicit qualified true."
+  },
+  "source_receipt": "source-overlay.json",
+  "validation": "validation.json",
+  "retail_evidence": "retail-evidence.json",
+  "prior_analysis": "progress_logs/2026-10-17-dialogue-darkness-audit/ttk-special-story/activities.json is historical preimplementation analysis; its missing-checkpoint observations are superseded here.",
+  "activities": [
+    {
+      "kind": "coming-war",
+      "nodes": [
+        232
+      ],
+      "source_scenario": "812a6004",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-coming-war-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war-opening-cinematic",
+          "role": "Opening-film context.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war-closing-cinematic",
+          "role": "Closing-film context, separate from gameplay.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "base",
+          "native_scene_index": 8,
+          "phases": [
+            "investigate"
+          ],
+          "earned_conditions": "Current admitted Base; incomplete"
+        },
+        {
+          "scene": "base",
+          "native_scene_index": 8,
+          "phases": [
+            "survive"
+          ],
+          "earned_conditions": "investigated=true; incomplete"
+        }
+      ],
+      "off_contract": "Initial travel and post-Syrok escape/outro are unrestricted.",
+      "recovery_contract": "Expanded Base recovery to investigation with EntryPhaseIndex2. Investigation retry restores Playing/objective without allocating future Syrok. Survive rebuilds only its current encounter.",
+      "journal_compatibility": "Only investigate is newly eligible: explicit checkpointWipe=true required; original survive retains undefined-field historical fallback.",
+      "implementation": {
+        "definition": "v2/internal/bap/coming_war.go",
+        "script": "v2/internal/game/scripts/coming_war.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#coming-war",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "cayde-stash",
+      "nodes": [
+        238
+      ],
+      "source_scenario": "80cb8104",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/cayde-stash",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-cayde-stash-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.destinypedia.com/Cayde%27s_Stash",
+          "role": "Optional room/card, Echo alternatives, Daily Heroic caveat and successor hangar film.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "spire",
+          "native_scene_index": 8,
+          "phases": [
+            "boss"
+          ],
+          "earned_conditions": "bridgePowered=true; bossDead!=true; incomplete"
+        }
+      ],
+      "off_contract": "Climb, pre-Echo approach, cache and completion unrestricted.",
+      "recovery_contract": "Added boss-only shared checkpoint at independently joined installed spawn f2714b62 / EntryPhaseIndex3 /4s. Retains earned power, physical ride and climb checkpoint. Existing lower/gantry/climb named-spawn logic remains separate.",
+      "journal_compatibility": "Original boss historical fallback preserved; explicit checkpointWipe=false prevents ordinary solo death interruption.",
+      "implementation": {
+        "definition": "v2/internal/bap/cayde_stash.go",
+        "script": "v2/internal/game/scripts/cayde_stash.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#cayde-stash",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "the-dreadnaught",
+      "nodes": [
+        272
+      ],
+      "source_scenario": "8127000c",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-dreadnaught",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-dreadnaught-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "hull",
+          "native_scene_index": 8,
+          "phases": [
+            "tank"
+          ],
+          "earned_conditions": "all three cores dead; beaconPlaced=true; tankDead!=true; incomplete"
+        }
+      ],
+      "off_contract": "Hall/core travel and combat, pre-beacon Hull, tank-clear and dustoff film unrestricted.",
+      "recovery_contract": "Existing Hull tank recovery restores fresh tank observation. Existing cores checkpoint capability retained independently of restriction; normal production core death does not arm it.",
+      "journal_compatibility": "Original cores/tank historical fallback preserved; production qualification controls death eligibility.",
+      "implementation": {
+        "definition": "v2/internal/bap/the_dreadnaught.go",
+        "script": "v2/internal/game/scripts/the_dreadnaught.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#the-dreadnaught",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "enemy-of-my-enemy",
+      "nodes": [
+        251
+      ],
+      "source_scenario": "8127006e",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/enemy-of-my-enemy",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-enemy-my-enemy-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "hull",
+          "native_scene_index": 8,
+          "phases": [
+            "weaken"
+          ],
+          "earned_conditions": "incomplete"
+        },
+        {
+          "scene": "hull",
+          "native_scene_index": 8,
+          "phases": [
+            "enter-hold"
+          ],
+          "earned_conditions": "hullCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "native_scene_index": 96,
+          "phases": [
+            "hold"
+          ],
+          "earned_conditions": "hullCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "native_scene_index": 96,
+          "phases": [
+            "terminal"
+          ],
+          "earned_conditions": "hullCleared=true; holdCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "native_scene_index": 96,
+          "phases": [
+            "wall"
+          ],
+          "earned_conditions": "hullCleared=true; terminalScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "native_scene_index": 152,
+          "phases": [
+            "wall",
+            "rupture",
+            "first-statue"
+          ],
+          "earned_conditions": "terminalScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "native_scene_index": 152,
+          "phases": [
+            "other-statues",
+            "approach",
+            "contain"
+          ],
+          "earned_conditions": "terminalScanned=true; firstStatueScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "native_scene_index": 152,
+          "phases": [
+            "echo"
+          ],
+          "earned_conditions": "terminalScanned=true; containmentCleared=true; incomplete"
+        }
+      ],
+      "off_contract": "One enclosing restricted route from Hull through terminal/statue travel into Echo; completion unrestricted.",
+      "recovery_contract": "Expanded recovery through earned ship/Mausoleum travel and scans. Preserves completed hull/hold/terminal/statue/containment facts; terminal retry issues a fresh scanner revision and rejects old proof.",
+      "journal_compatibility": "Original weaken/hold/contain/echo retain historical fallback; every newly eligible travel/terminal/statue phase requires explicit checkpointWipe=true.",
+      "implementation": {
+        "definition": "v2/internal/bap/enemy_of_my_enemy.go",
+        "script": "v2/internal/game/scripts/enemy_of_my_enemy.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#enemy-of-my-enemy",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "lost-to-light",
+      "nodes": [
+        235
+      ],
+      "source_scenario": "80d4c1f5",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/lost-to-light",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-lost-light-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/tips/destiny-age-triumph-best-places-farm-hive-wizards",
+          "role": "Explicit Lost to Light Darkness/checkpoint report.",
+          "version_limit": "March2017 later D1; Wizard segment unspecified, not exact1.24 boundary.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "grave",
+          "native_scene_index": 88,
+          "phases": [
+            "travel"
+          ],
+          "earned_conditions": "ready=true; crystalCollected!=true; incomplete"
+        },
+        {
+          "scene": "chamber",
+          "native_scene_index": 80,
+          "phases": [
+            "boss-approach",
+            "weaken"
+          ],
+          "earned_conditions": "ready=true; incomplete"
+        },
+        {
+          "scene": "chamber",
+          "native_scene_index": 80,
+          "phases": [
+            "escape-chamber"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        },
+        {
+          "scene": "grave",
+          "native_scene_index": 88,
+          "phases": [
+            "approach-1",
+            "door-1",
+            "approach-2",
+            "door-2",
+            "escape-grave"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        },
+        {
+          "scene": "temple",
+          "native_scene_index": 24,
+          "phases": [
+            "return-grave",
+            "approach-3",
+            "door-3",
+            "exit"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        }
+      ],
+      "off_contract": "Opening Circle travel and crystal pickup gap unrestricted. Fake Mission Complete is presentation only, never the terminal completed flag; crystal re-arms escape.",
+      "recovery_contract": "Added inbound Grave travel and Temple return-grave recovery. Actual adapter tests retain physical doors/markers and earned relic deposits without fabricating pickup. Chamber gap re-arms across all three earned escape maps.",
+      "journal_compatibility": "Original death phase coverage retained; explicit production false suppresses ordinary crystal-gap interruption.",
+      "implementation": {
+        "definition": "v2/internal/bap/lost_to_light.go",
+        "script": "v2/internal/game/scripts/lost_to_light.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#lost-to-light",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "promethean-code",
+      "nodes": [
+        274
+      ],
+      "source_scenario": "80cb813b",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-promethean-code",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-promethean-code-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "mine",
+          "native_scene_index": 128,
+          "phases": [
+            "entry",
+            "hall",
+            "depths"
+          ],
+          "earned_conditions": "bunkerCleared=true; incomplete"
+        }
+      ],
+      "off_contract": "Bunker and earned final codes terminal unrestricted; ordinary geographic subtitles are not off proof.",
+      "recovery_contract": "Existing Mine recovery covers enclosing combat. Terminal rescan retry capability remains independent of zone; explicit true interruption refreshes revision while retaining earned clears.",
+      "journal_compatibility": "Original combat phases retain historical fallback; newly codes guard requires explicit checkpointWipe=true, preserving old unstamped journals.",
+      "implementation": {
+        "definition": "v2/internal/bap/promethean_code.go",
+        "script": "v2/internal/game/scripts/promethean_code.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#promethean-code",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "last-rites",
+      "nodes": [
+        265
+      ],
+      "source_scenario": "8108e00b",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/last-rites",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-last-rites-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "lens",
+          "native_scene_index": 32,
+          "phases": [
+            "key",
+            "deposit",
+            "bridge",
+            "hallway",
+            "funeral",
+            "survive",
+            "extract"
+          ],
+          "earned_conditions": "lensEntered=true; incomplete"
+        }
+      ],
+      "off_contract": "Abyss opening ordinary respawn; actual Lens entry starts enclosing restricted route through extraction. Completion unrestricted.",
+      "recovery_contract": "Existing Lens recovery covers route. Production death defers survivalDeadline deletion until committed checkpoint retry; marked revive cancellation retains deadline and NPC attempt. Historical unstamped personal-death behavior preserved.",
+      "journal_compatibility": "Original eligible phase list retained. Exact scene/epoch marked cancellation clears interruption without re-observation or reset.",
+      "implementation": {
+        "definition": "v2/internal/bap/last_rites.go",
+        "script": "v2/internal/game/scripts/last_rites.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#last-rites",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "regicide",
+      "nodes": [
+        270
+      ],
+      "source_scenario": "8127003a",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/regicide",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-regicide-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "asylum",
+          "native_scene_index": 136,
+          "phases": [
+            "asylum"
+          ],
+          "earned_conditions": "ready=true; wallPortalEntered=true; incomplete"
+        },
+        {
+          "scene": "asylum",
+          "native_scene_index": 136,
+          "phases": [
+            "henchmen-approach",
+            "henchmen"
+          ],
+          "earned_conditions": "ready=true; wallPortalEntered=true; asylumCleared=true; incomplete"
+        },
+        {
+          "scene": "trenchway",
+          "native_scene_index": 128,
+          "phases": [
+            "orb-approach",
+            "oryx-approach"
+          ],
+          "earned_conditions": "ready=true; towerPortalEntered=true; incomplete"
+        },
+        {
+          "scene": "altar",
+          "native_scene_index": 104,
+          "phases": [
+            "oryx-approach",
+            "oryx"
+          ],
+          "earned_conditions": "ready=true; orbReached=true; incomplete"
+        }
+      ],
+      "off_contract": "Post-henchmen tower portal and shroud interval unrestricted; actual bridge kickoff re-arms through Trenchway travel into Altar. Outro unrestricted.",
+      "recovery_contract": "Expanded Asylum approach, Trenchway and Altar approach checkpoints. Retry preserves five physical bridge wrappers. Actual F16 already uses current native map while objective targets Oryx; no broad lifetime rewrite made.",
+      "journal_compatibility": "Original asylum/henchmen/oryx retain historical fallback; added approach/travel phases require explicit checkpointWipe=true.",
+      "implementation": {
+        "definition": "v2/internal/bap/regicide.go",
+        "script": "v2/internal/game/scripts/regicide.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#regicide",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "first-firewall",
+      "nodes": [
+        260
+      ],
+      "source_scenario": "80cb8281",
+      "retail_references": [
+        {
+          "url": "https://www.destinypedia.com/The_First_Firewall",
+          "role": "Gameplay-only transcript: signal\u2192console/outage\u2192waves\u2192boss\u2192power.",
+          "version_limit": "No spoken text; not audio absence proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://gameranx.com/features/id/30823/article/destiny-the-taken-king-guide-how-to-get-sleeper-simulant/",
+          "role": "October8,2015 quest mechanics/formation order.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "vault",
+          "native_scene_index": 136,
+          "phases": [
+            "console",
+            "waves",
+            "boss"
+          ],
+          "earned_conditions": "actual admitted Vault after earned bunker trigger; incomplete"
+        }
+      ],
+      "off_contract": "Earlier Bunker travel and completion unrestricted.",
+      "recovery_contract": "Existing Vault checkpoint covers console before formations, ordered wave progress and Kandorak; current-epoch reconstruction rejects stale actor/console proof.",
+      "journal_compatibility": "Original eligible phase list and historical fallback retained; explicit production false always controls.",
+      "implementation": {
+        "definition": "v2/internal/bap/first_firewall.go",
+        "script": "v2/internal/game/scripts/first_firewall.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#first-firewall",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "shadow-call",
+      "nodes": [
+        240
+      ],
+      "source_scenario": "80cb8483",
+      "retail_references": [
+        {
+          "url": "https://destiny.fandom.com/wiki/Shadow_Call",
+          "role": "Gameplay-only transcript/search result;4min chest+Wizards.",
+          "version_limit": "Direct access robots-blocked; search extraction used, no voice transcript.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.shacknews.com/article/91643/destiny-the-taken-king---how-to-get-the-sleeper-simulant-exotic-fusion-rifle",
+          "role": "October7,2015 quest mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_retail_reconstruction",
+      "restricted_intervals": [
+        {
+          "scene": "spire",
+          "native_scene_index": 8,
+          "phases": [
+            "ascent",
+            "wizards"
+          ],
+          "earned_conditions": "valid positive finite safe-integer deadline; incomplete"
+        }
+      ],
+      "off_contract": "Waiting/loading, failed attempt and completion unrestricted. Four-minute timeout is an independent forced-retry condition.",
+      "recovery_contract": "Timed attempt recovery preserves distinction between ordinary death, qualified wipe and checkpointRequired timeout. Timeout cannot be cancelled by ordinary respawn or marked revive; committed retry requires fresh clock.",
+      "journal_compatibility": "Original phase guards retained; shared helper obeys explicit qualification, with undefined-field historical fallback.",
+      "implementation": {
+        "definition": "v2/internal/bap/shadow_call.go",
+        "script": "v2/internal/game/scripts/shadow_call.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#shadow-call",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "dread-patrol",
+      "nodes": [
+        234
+      ],
+      "source_scenario": "812700e8",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/dread-patrol",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit managed unrestricted normal tutorial in all scenes/phases. Race and hunt ordinary deaths plus final Champion plain visible shieldbar support this bounded policy.",
+      "recovery_contract": "Existing scout/race/hunt recovery capabilities and race timeout remain independent. Modern qualified death defers restart/timer/hunt mutation until retry commit; marked revive leaves attempt intact. Historical unstamped death retains old restart behavior.",
+      "journal_compatibility": "Explicit production false prevents tutorial death from starting checkpoint wipe; hypothetical true branch has cancellation-safe deferred reset.",
+      "implementation": {
+        "definition": "v2/internal/bap/dread_patrol.go",
+        "script": "v2/internal/game/scripts/dread_patrol.js"
+      },
+      "retail_pixel_evidence": "retail-evidence.json#dread-patrol",
+      "status": "owned_source_frozen_focused_offline_pass;native_pending"
+    },
+    {
+      "kind": "awoken",
+      "nodes": [
+        183
+      ],
+      "source_scenario": "80c02004",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-awoken",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Two original D1 films; first Queen audience, not Key Awaits.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "v2/internal/bap/awoken.go"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    },
+    {
+      "kind": "speaker",
+      "nodes": [
+        164
+      ],
+      "source_scenario": "80c3e011",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-speaker",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Original D1 Speaker meeting; D2 Red War scenes excluded.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "shared owner singleFilmCinematic factory or City registered definition"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    },
+    {
+      "kind": "key-awaits",
+      "nodes": [
+        192
+      ],
+      "source_scenario": "80c0200a",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/a-key-awaits",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Original D1 second Queen audience, separate from Awoken.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "shared owner singleFilmCinematic factory or City registered definition"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    },
+    {
+      "kind": "heroes-return",
+      "nodes": [
+        203
+      ],
+      "source_scenario": "80c3e004",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-black-garden",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Black Garden transcript includes successor cinematic; separate activity identity.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "shared owner singleFilmCinematic factory or City registered definition"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    },
+    {
+      "kind": "hangar-stakes",
+      "nodes": [
+        226
+      ],
+      "source_scenario": "80c3e15f",
+      "retail_references": [
+        {
+          "url": "https://www.destinypedia.com/Cayde%27s_Stash",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "D1 post-Cayde hangar scene, not D2 Tower content.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "shared owner singleFilmCinematic factory or City registered definition"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    },
+    {
+      "kind": "city-arrival",
+      "nodes": [
+        162
+      ],
+      "source_scenario": "80c3e00a",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/a-guardian-rises",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "D1 transcript2015.09.09 closing section; D2 New Light excluded.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "policy": "managed_unrestricted",
+      "restricted_intervals": [],
+      "off_contract": "Explicit unrestrictedRespawnPolicy; native B0 remains false even during Initial or cinematic playback. Existing film/dialogue lifecycle unchanged.",
+      "implementation": {
+        "definition": "shared owner singleFilmCinematic factory or City registered definition"
+      },
+      "recovery_contract": "No gameplay wipe/checkpoint added to cinematic lifecycle.",
+      "status": "registered_definition_offline_policy_test_pass"
+    }
+  ]
+}

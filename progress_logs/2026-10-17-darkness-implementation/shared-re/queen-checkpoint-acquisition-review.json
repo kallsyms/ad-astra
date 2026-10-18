@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-17",
+  "status": "independent_frozen_source_review_closed_owner_validation_join_pending_native_acceptance_pending",
+  "native_contract": "queen-checkpoint-acquisition.json",
+  "native_contract_sha256": "e52816afc363972a83c467b42a978cca0ebb052232e13563aef4e7c8ede03664",
+  "owner_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-source-manifest.json",
+  "owner_manifest_sha256": "7d2390d3d773f6acdda2cbcf368e4c701b6f2417fc889fa9ec38c697b932518a",
+  "reviewed_files": [
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "f9f1bf7579844b721baaca722ec83fff30ef6467e19b7253c857e9fc0d8ab9d2",
+      "bytes": 26368
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_acquisition_state_test.go",
+      "sha256": "954b6b190dc193c0872def815da3a1f1363c5ce0731765bcbb8c6939bb183c52",
+      "bytes": 12083
+    },
+    {
+      "path": "v2/internal/bap/testdata/queen-checkpoint-acquisition.json",
+      "sha256": "3f7ffc337679064e441a2d1f8c84a018cb40f4a698d277c8de8f9ab8b264389c",
+      "bytes": 6120
+    }
+  ],
+  "candidate9_manifest_sha256": "4394bd6a39cdd7a5dc417c1d1e9ace09addfedf0289fbd1959edafa5c9547af6",
+  "scope": "Compared exact frozen candidate6 and candidate8 checkpoint.go to final current source. Only changed acquisition State predicate and explanatory comments; no initial admission, release, lease, timing or retry-policy changes.",
+  "source_findings": [],
+  "independent_fixture_checks": {
+    "body_hashes": "all7 original bodies independently matched capture and fixture SHA values",
+    "native_decode": "all6 C15 bodies completely decode as optional80800c56 with zero padding against pinned analysis ELF",
+    "c20": "exact source4 byte followed by1536zero bytes; no C19 claimed",
+    "privacy": "No nonzero peer records/owners retained; redundant Current32 peer advertisement is omitted and explicitly body-hashed;1624 identity field4 is zero."
+  },
+  "test_review": [
+    "Actual native request order including Goal3 before emptyCurrent, no sampled State2, must acquire exactly once on State3 without early scene/retry.",
+    "Original rawState4 becomes first status by omitting only captured1634 State3; no fabricated replacement value.",
+    "Synthetic complete/split field permutations enforce all required evidence before acquisition; source explicitly labels these as variations.",
+    "Missing/idle/completed/unsupported State and wrong target, generation, operation clock, release, purge and life-scope boundaries remain blocked.",
+    "Initial phase-two State3/4 remains rejected; this acquisition fix does not broaden initial operation admission.",
+    "Real deliver/flush failure retains committed planner state/core.Load and an unwritten receipt, then retries identical frozen bytes and commits one acquisition/generation; duplicate status cannot reacquire. Prepared wire state is correctly distinguished from receipt-committed core/load state."
+  ],
+  "reported_owner_checks": {
+    "focused_seconds": 0.858,
+    "status": "reported PASS; exact log join pending",
+    "old_planner_negative_control": "reported both exact raw capture variants fail with zero acquisitions; exact log join pending"
+  },
+  "remaining_limits": [
+    "No new native Queen recovery accepted after this fix yet.",
+    "Combined candidate9 full checks and owner broad/race checks still running when source review closed.",
+    "Separate current-world lease retirement error remains outside this patch; no causal fix claimed."
+  ]
+}

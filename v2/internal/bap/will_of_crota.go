@@ -26,7 +26,8 @@ func willOfCrotaDefinitionFor(node int16, level uint8) activityDefinition {
 	spec := willOfCrotaSpec()
 	return activityDefinition{
 		Kind: "will-of-crota", Catalog: "will-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: willOfCrotaRespawnRestrictionPolicy(),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"terrestrial": {Scene: checkpointScenePolicy{Index: 72, Registry: willTerrestrial, EntryPhaseIndex: 1}, Phases: []string{"indoor", "outdoor", "reach_jovian"}},
@@ -96,6 +97,7 @@ func willOfCrotaSpec() authoredStrikeSpec {
 			scene.Bindings = append(scene.Bindings,
 				authoredStrikeBinding{ID: "jovian_ghost", Registry: willJovian, Name: "pf_strike_ghost02._object", Family: 4, InteractionToken: willGhostToken},
 				authoredStrikeBinding{ID: "hillside", Registry: willJovian, Name: "pt_hill01", Family: 29},
+				authoredStrikeBinding{ID: "final_hillside", Registry: willJovian, Name: "pt_final_hillside", Family: 29},
 				authoredStrikeBinding{ID: "final_chamber", Registry: willJovian, Name: "pt_boss_fight", Family: 29},
 				authoredStrikeBinding{ID: "omnigul_intro", Registry: willJovian, Name: "sq_bossbattle_boss01__wizard01", Family: 2, CombatantHash: willOmnigulCombatant, RequireDeathWitness: true},
 				authoredStrikeBinding{ID: "omnigul_final", Registry: willJovian, Name: "sq_finalboss__boss", Family: 2, CombatantHash: willOmnigulCombatant, RequireDeathWitness: true},
@@ -182,6 +184,13 @@ func willOfCrotaEffects(command game.Command, _ map[string]any) ([]storySensorCo
 		commands = append(commands, willOfCrotaDoor(willScenario, "o_dome_hive_gate01", true), willObject(willJovian, "pf_strike_ghost02._object", false))
 	case "pursuit":
 		commands = append(commands, willOmnigulActor(false, false))
+		thralls, err := willHillsideThrallCommands(false)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, thralls...)
+	case "pursuit_thralls":
+		return willHillsideThrallCommands(false)
 	case "omnigul":
 		commands = append(commands, willOmnigulActor(true, false))
 	default:

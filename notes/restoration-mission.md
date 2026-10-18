@@ -17,9 +17,12 @@ verified both original streams continuing after this acknowledgment.
 
 Dock entry is the owned `pt_final_fallback` trigger. Groups
 `sq_amb_fallen_north_2` and `sq_amb_fallen_south_1` must have been active and
-subsequently clear before Riksis and the first three supporting Vandal groups
-activate. All four Archon groups must clear before the mission award. Input
-sequence and phase checks reject stale or out-of-phase group reports.
+subsequently clear before Riksis and the initial three supporting Vandal groups
+activate. Those initial four Archon groups must clear before the mission award.
+Two optional support refills now follow qualified Riksis health crossings; their
+clears do not add a completion gate. Input admission, sequence and phase scope
+the original support reports; explicitly restarted cohorts additionally require
+their actually received current generation.
 
 The [mission walkthrough](https://portforward.com/games/walkthroughs/Destiny/Restoration.htm) and [recorded transcript](https://www.ishtar-collective.net/transcripts/restoration) corroborate the authored order: wreck scan, underground map scan, Dock encounter, Riksis and surviving enemies, then the drive. They orient navigation and the high-level flow; hardware records establish exact owned inputs and wire effects.
 
@@ -79,17 +82,70 @@ Combat XP is mission-specific: tag2547=20, tag2633=35, tag658=20 and
 Riksis tags1411/198/2954=250. All22 retail kills sum to850 combat XP,
 separate from1800 mission XP and any owned quest-step award.
 
-Unresolved: later Archon support replenishment conditions. Sparse boss auth
-updates at 4518/4898 change fields 12/13 while client group state stays active;
-those changes are not proof of a squad-clear signal. The named boss actor
-reports a separate normalized four-bit field8, falling through10 before4518
-and6 before4898. Its runtime vitality meaning and the retail threshold rule
-remain unrecovered; see
-`progress_logs/2026-09-18-restoration-actor-threshold-candidate.md` and
-`progress_logs/2026-09-18-restoration-actor-interface-boundary.md`.
-The adapter currently activates the first supporting wave only. Q proves
-completion of that scope; native22kills comprise9ambient,9support,1boss and
-3incidental public kills, so22 is not a required total.
+The October17 follow-up closes the old health-observation blocker. The shared
+native getter proof in `notes/earth-strikes.md` establishes field8 as body
+vitality and distinguishes allocated intermediate values from unbound full/zero
+defaults. Riksis is exactly `b41e2f1d:F2:3`; mixed hardware C06 frame4107 supplies
+his actual generation1 seed, before rawBODY10/sequence88 at4514 and
+rawBODY6/sequence222 at4884. Boss routing updates4518/4898 follow those
+crossings by0.595/0.727seconds, with all three supports already clear. The
+complete selected bodies and their parent capture hash are pinned in
+`v2/internal/bap/testdata/restoration-reinforcement-hardware.json`. This
+supersedes the September18 notes' unresolved field8 interpretation; their
+negative searches remain historical records.
+
+The [contemporary guide](https://primagames.com/eguides/destiny-signature-series-strategy-guide/earth/restoration)
+places reinforcement at70% and40% health. The adapter now reuses the shared
+committed actor-generation and bound-vitality observers, rather than decoding
+another mission-specific health channel. Four-bit interior code k represents
+`(k-.5)/14`; raw10/6 are the first representable samples below those thresholds,
+about67.86%/39.29%. A current positive report can earn both crossings at once.
+Zero, retirement, a wrong generation, stale sequence or old observation cannot
+earn a refill.
+
+Each earned refill reuses the existing three fixed Vandals5/7/9 and parent
+squads4/6/8; no dynamic quota or unused difficulty controller is added. It waits
+until all current supports have an owned active4→clear2 witness, then restarts
+only those free parent/actor lifetimes. Waiting for all three free slots is a
+conservative reconstruction supported by the source ordering, not a recovered
+retail scheduling predicate. Two rounds permit at most six additional optional
+actors. Current-round clears retire their exact F2 authority so replacement
+snapshots preserve dead supports. Initial required clear facts stay separate.
+Riksis clear cancels unreleased rounds, retires optional survivors and preserves
+the original completion gate. Native22kills comprise9ambient,9support,1boss and
+3incidental public kills;22 remains neither a required total nor a new gate.
+
+The three original fixed-support parents retain their actual omitted-generation
+constructor and wire behavior. Native C06 from3664 through4391 omits field0;
+requiring a received zero would reject that original sequence. Only these exact
+never-restarted parents may use fresh committed initial-constructor observations
+from the owned current Dock13 admission. Their event metadata marks
+`initialConstructor`, without synthesizing a generation or received-seed proof.
+They still need active4→clear2 in that observation scope. The first explicit
+refill retains parent generation1, immediately switching to the shared strict
+received-seed path. The real cold constructor, initial effects and complete
+original C06 sequence have an independent regression. No shared constructor or
+initial wire-generation change is included.
+
+Earned stages and optional clears persist through VM reopen and transport
+replacement. Health observations reset on reentry and personal death/respawn;
+the scope includes the actual session ID because activity generation is retained
+across a replacement transport. A scope change resets sequence and unfinished
+active witnesses for the original boss/support groups as well as optional
+groups, preserving earned clears. Surviving supports and Riksis are not restarted.
+Old Archon snapshots lack
+the new optional history, so they suppress both future refills while preserving
+all initial required progression. The omitted history cannot be reconstructed.
+This adds no full-wipe checkpoint policy. Focused source/adapter/game tests pass;
+new native allocation and refill timing remain explicitly unverified. Prior
+completion acceptance below covers the original encounter scope.
+
+Initial-constructor qualification is deliberately weaker than a received native
+generation witness. The underlying nil-generation core path retains its existing
+raw sequence highwater; a future-generation report can affect that watermark
+even though this adapter rejects it as a mission fact. That separate highwater
+hardening is not implemented or claimed here. Native refill timing/allocation
+and native same-session reentry behavior remain unverified.
 
 Fresh V verifies the corrected display path: actual Mission Summary primary13
 matches total13, Activity Rewards shows13kills/4precision/1death, and both Orbit

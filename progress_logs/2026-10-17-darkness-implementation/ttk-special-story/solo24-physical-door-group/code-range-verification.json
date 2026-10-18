@@ -1,0 +1,75 @@
+{
+  "elf_sha256": {
+    "pristine": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "ca_analysis": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+  },
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "runtime_patch_manifest_sha256": "93396c5e58ed0dfe550ab86dae931aecbed487e4fa60963200cae88e789ee3a6",
+  "ranges": [
+    {
+      "name": "named_group_registration",
+      "start": "004a139c",
+      "end_exclusive": "004a17b4",
+      "bytes": 1048,
+      "sha256": "d8c5455ff4ba91bf043881b41381871b5851e71c6ec8e3d03b80980873b9916e",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "group_motion_forwarding",
+      "start": "004a1b20",
+      "end_exclusive": "004a1c44",
+      "bytes": 292,
+      "sha256": "489d89c2ec3dcaa6ab7cac2b09e0fdc1b56cbb2e3fa487511c6ee8cea0cf52c6",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "physical_entity_authority_gate",
+      "start": "005ba710",
+      "end_exclusive": "005ba7a0",
+      "bytes": 144,
+      "sha256": "f5328f8e9e145eacf07e09b83db302a54826a7f606620a0293b7bb3196c5364b",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "entity_wrapper_post_create",
+      "start": "005ba2d8",
+      "end_exclusive": "005ba3c8",
+      "bytes": 240,
+      "sha256": "41744addd9db9e5b793c09c91a12799e0da63273d5b84b202dacb0fdc5f14a5f",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "wrapper_named_resource_binding",
+      "start": "005e4668",
+      "end_exclusive": "005e4810",
+      "bytes": 424,
+      "sha256": "8b77a1a76e861f3a4e2e7fa0d8974d967c4925b8d19c9b110488c0c33f9efbce",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "named_resource_index_lookup",
+      "start": "003f3230",
+      "end_exclusive": "003f329c",
+      "bytes": 108,
+      "sha256": "d7595c53e4ecac559fedb68e0b0d3f587bb50924230c0beaa213f6584e41ca90",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "indexed_resource_handle_lookup",
+      "start": "003f3404",
+      "end_exclusive": "003f3460",
+      "bytes": 92,
+      "sha256": "dc6df084752f56b00dc106780f1bcafdd87ac201059f9817faf47dcf7e5c2245",
+      "pristine_ca_runtime_bytes_equal": true
+    },
+    {
+      "name": "first_update_group_pull_and_motion_update",
+      "start": "005bb07c",
+      "end_exclusive": "005bb578",
+      "bytes": 1276,
+      "sha256": "5a39a37d0aebbc813b5329176844f2f329223050bd88b3b8ca579db50db0c935",
+      "pristine_ca_runtime_bytes_equal": true
+    }
+  ]
+}

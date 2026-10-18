@@ -1,0 +1,159 @@
+{
+  "status": "Entry/restriction, actual enemy-damage death, sampled4s countdown and reset-off PASS. Recovery/current swap/fresh player/retry/rearm/control FAIL; no native acceptance of auxiliary fix.",
+  "candidate": "candidate10",
+  "binary_sha256": "6ac7ac28050d5308abd7cf3686c121cac13377694eeb02d26007836446470f25",
+  "archive_sha256": "3a5c68a5d7f9d8664d82fda7fd991302f30513cf633edb7626904cced4cc8277",
+  "trial": "a7950x:~/d1-darkness-queen10-20261017",
+  "network": "172.29.130.0/24",
+  "account": "RPCS3_vzMFq3fIFZ /423109",
+  "character": "generated-destination:titan-light8",
+  "fixture": "Original49table coldsource fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6; exactone rpcn_identities.user_id397255\u2192423109, other48tables and all otherrows unchanged. Fresh output42698bf6bbfe5e7f68d3cee0c0b66186720b3e92635840e494a2bc8e3ebcfcc6. No earned/runtimeDB copied.",
+  "assists": "Four previously qualified same-map floor hops only; ordinary UI, crossing and enemy-damage terminal. No vitality/super/enemy/mission-sensor/death writes, no player attacks.",
+  "ordinary_launch": {
+    "selector": 215,
+    "level": 24,
+    "actual_starting_Current": 224,
+    "Current224_frame": 359,
+    "Current32_frame": 855,
+    "Current32_time": 1792251740.7753084,
+    "native_on_time": 1792251741.025,
+    "route": "Existing guarded three-hop road chain26.033s then ordinary Citadel crossing; final qualified current32 floor hop9.321s. No public death or repeated uncertain write."
+  },
+  "positive": {
+    "death": "Real Vex fire after visible shield/health loss; deaths1/kills0",
+    "timer_at": 1792252018.3896,
+    "timer_remaining": 3,
+    "timer_total": 4,
+    "native_off_at": 1792252022.23145,
+    "HUD": "The Darkness Consumed You / Restarting From Last Checkpoint"
+  },
+  "failure": {
+    "first_missing_boundary": "Actual native Current32/emptyRequested/State5 after primary acquisition, then scene/fresh-player/retry/rearm/control",
+    "actual_primary": "State3 frame1861, Requested32 frame1869, State4 frame1880; final Current empty; no restart input",
+    "source3": "C20 frame1830\u2192C19 frame1836 commits own map/membership release beforeC0e1841\u2192Requested1842. Prior checkpoint proof required active/full Current atC0e, so source3 incorrectly retired. Exact prefix fails frozen10 offline and new scoped release-proof implementation is under review.",
+    "source2": "Owns224 and has foreignCurrent32. Its ordinary retirement remains outside same-source fix; no32authority granted.",
+    "DB": "queens-ransom-582eb0165c502e7c30be23bdfd45b68a, revision13, approach, sceneempty, sceneToRestorecitadel, sceneEpoch2, interruptedtrue, needsRestoretrue, observationEpoch1, deaths1/kills0,pending[]"
+  },
+  "ownership_join": "Actual C03 outer token equals decodedJoin token for all3 managers. In primary855/aux867/868 Current32 owner matches onlyconn3; Requested224 owner matches onlyconn2. Private peer records/C03 bytes remain ignored.",
+  "probe_limit": "Probe1 ends1843.854; probe2 starts1988.886. Do not claim continuous sampling in this gap. Actual death/countdown/off sampled in probe2.",
+  "private_evidence": {
+    "reset_prefix_sha256": "a962394e2be1c19940428bb3281b33a5439dfa5824842f1d72dc267712be7c4e",
+    "reset_DB_sha256": "dc87203873d9ba8052c5595c1661d94037f1acbb45cc08628b62efe19e0360b7",
+    "complete_trace_sha256": "1e7e3a0aea3e39997ebe1f329137ee362e2aca8b76c7eaa585d2b3dff541a90f",
+    "complete_DB_sha256": "51f0822b65e0a5d96f92214e4eab719cd2d343c521090e368ad09013308eac6d",
+    "location": "Stopped trialroot above; full DB/trace stay private/ignored"
+  },
+  "native_probes": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-entry-death-reset1.jsonl.gz",
+      "sha256": "f9d18d0bf829b9766ab482e883e81fd194e169baf1c505ceabc6c7beeacae979",
+      "uncompressed_sha256": "857644860effa1aa656dbb9bca3650e160e83915734814fc3d5e30d74aecc374",
+      "samples": 469,
+      "range": [
+        1792251723.848349,
+        1792251843.854184
+      ],
+      "transitions": [
+        {
+          "wall_timestamp": 1792251723.848349,
+          "restricted": false,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792251741.0250041,
+          "restricted": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        }
+      ],
+      "memory_writes": 0,
+      "inputs_sent": 0
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-death-reset2.jsonl.gz",
+      "sha256": "d07e2546aa9b979164b2f82aba8cac5e5012c33c7fb3e6f26c4b27fa37bad458",
+      "uncompressed_sha256": "8d585a16c6ea56f4ebe41b1b858ec9c6ab947053a11b83d4705abe66f8ea8a7e",
+      "samples": 471,
+      "range": [
+        1792251988.8861582,
+        1792252108.8908384
+      ],
+      "transitions": [
+        {
+          "wall_timestamp": 1792251988.8861582,
+          "restricted": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792252018.3896012,
+          "restricted": true,
+          "timer_running": true,
+          "timer_remaining": 3.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792252019.9291868,
+          "restricted": true,
+          "timer_running": true,
+          "timer_remaining": 2.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792252021.2102928,
+          "restricted": true,
+          "timer_running": true,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792252022.2314546,
+          "restricted": false,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0
+        },
+        {
+          "wall_timestamp": 1792252022.4861448,
+          "restricted": false,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 0.0
+        }
+      ],
+      "memory_writes": 0,
+      "inputs_sent": 0
+    }
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-queen-card1.png",
+      "sha256": "bab63676f3eb122c0329ec999490085742639ba41d54ed91d6b5a3136274bd4f"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-enemy-damage1.png",
+      "sha256": "34d639ddffe9adb22238d60e169a153dd63ecf316e8b22949f7043310f86a00d"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-final-reset1.png",
+      "sha256": "0a3646a891326445c7f3701bd926faaa1aae3c8cf55a65461a09e1b9d0b4f38e"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-preparation.json",
+      "sha256": "01e5cdd9969c2238d0ad18bba85bd069f0c8abbf65d334c39bcea5fb7be2c54f"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-ordinary-entry-receipt.json",
+      "sha256": "cb6d29a73ab3a73990114cbf2a51dd1bfb81ca26d8e3c95c259288b258bb9a82"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen10-enemy-lane-receipt.json",
+      "sha256": "6a9b04f66d99392e3e37ef3b0abad72cf22d3bbf13b8d65a88a4aacb6eab582b"
+    }
+  ],
+  "teardown": "OwnedRPCS3 PID84 stopped via standardctl: processes[],tracked_pidnull,PINE notrunning. Both Queen10 containersExited/Runningfalse/PID0. No assist/controller/probe left. ExplicitvzMF423109release sentparent/reviewer. Pair129 and unownedprofiles unchanged."
+}

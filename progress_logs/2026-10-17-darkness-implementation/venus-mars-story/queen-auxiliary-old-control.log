@@ -1,0 +1,13 @@
+=== RUN   TestCheckpointQueenUnboundAuxiliaryCapturedDeparture
+=== RUN   TestCheckpointQueenUnboundAuxiliaryCapturedDeparture/2
+2026/10/17 14:03:43 INFO mission instance created instance_id=queens-ransom-b3907dfd7199d5ebe93118ca09a3c0b3 owner=rpcn-bf4eb7673cdddcd92f2c7843ad82020e/character-200000000ef38648
+    checkpoint_auxiliary_unbound_test.go:106: captured same-slice reentry lost its authenticated manager: coreRetired=true joinRetired=true err=departed world withdrawal is not terminal feedback
+=== RUN   TestCheckpointQueenUnboundAuxiliaryCapturedDeparture/3
+2026/10/17 14:03:45 INFO mission instance created instance_id=queens-ransom-555ed3f4def4b3cc00e2226b2b08d2eb owner=rpcn-a2993cb3f3314f38a820b89e87b2009f/character-200000000ef38648
+    checkpoint_auxiliary_unbound_test.go:106: captured same-slice reentry lost its authenticated manager: coreRetired=true joinRetired=true err=departed world withdrawal is not terminal feedback
+--- FAIL: TestCheckpointQueenUnboundAuxiliaryCapturedDeparture (1.65s)
+    --- FAIL: TestCheckpointQueenUnboundAuxiliaryCapturedDeparture/2 (1.55s)
+    --- FAIL: TestCheckpointQueenUnboundAuxiliaryCapturedDeparture/3 (0.09s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.036s
+FAIL

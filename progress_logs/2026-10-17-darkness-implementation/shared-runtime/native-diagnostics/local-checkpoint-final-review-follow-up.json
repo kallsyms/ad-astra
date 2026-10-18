@@ -1,0 +1,110 @@
+{
+  "schema": "d1-local-checkpoint-final-review-follow-up-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "result": "PASS; no remaining scoped source or focused-validation finding",
+  "supersedes_scope": {
+    "prior_review": "local-checkpoint-final-review.json",
+    "prior_review_sha256": "e077c91470f2da6871ac2ebe66684625e00801f86b8c569c90fa82544e70689b",
+    "explanation": "Prior review pins initial93-source routing. This append-only follow-up corrects its initial C1a wrapper wording: final early armed ownership is C19/C20 only; all C1a remains ordinary group traffic."
+  },
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-source-manifest-final.json",
+    "sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+    "all94_current_hashes_verified": true,
+    "only_delta_from_initial93": [
+      {
+        "path": "v2/internal/bap/mission_checkpoint_release_routing_test.go",
+        "sha256": "bee8ae64f4f2318bf69a0d8ce0b1977400f2f0c59f7c2c9eb2504e225e910fdd"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_transport.go",
+        "sha256": "93cb1f216c01d3d693226ffdd0197e53df0eec6c619a6dc891632df572dc9984"
+      }
+    ]
+  },
+  "owner_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-validation.json",
+    "sha256": "0e391a726c118fb881792272130311f844c912e32637d0abaf00dbdbcdafb776",
+    "source_before_after94_exact": {
+      "before_narrow_race_files": 94,
+      "before_mismatches": [],
+      "after_files": 94,
+      "after_mismatches": []
+    }
+  },
+  "source_review": [
+    "Pure ownsEntityRelease classifies before any checkpoint pending flush or shared cancellation continuation.",
+    "An exact live admitted primary, same captured core/generation, active controller, selector0 and parsed matching source map are required; foreign/malformed/nonprimary/replacement traffic grants no checkpoint ownership.",
+    "Only C19/C20 can be claimed early; C1a always follows ordinary group crossing. The established ordinary handler remains unchanged after group routing.",
+    "No extra locks, operation counters, scene mutation or packet buffering: existing bubbleMu then shared activity lock plus short own Session lock are retained.",
+    "Actual failed-countdown foreign19/20/1a outer requests preserve the frozen checkpoint owner and independently produce ordinary claims/purges. Exact retained owned reset still completes, rearms and retries once."
+  ],
+  "normal_follow_up": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestArmedCheckpointForeignRelease|TestLocalCheckpointTargetActualNativeReload|TestMissionGroupInterleavedEntityEpochsAndPrivateClaims|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry\" -count=1",
+    "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/participant-policy-release-routing-final-focus.log",
+    "sha256": "237a1db87dfc94e095983eb108f041c1b26f859eca23cc1f74686f5a58d3ed71",
+    "result": "PASS",
+    "package_seconds": 2.633
+  },
+  "independently_joined_races": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/participant-policy-final-exact-race.jsonl",
+      "sha256": "ed5908b8b922bf095c364dc607de20bad03f704ce2d32a1b6913f544919d6c56",
+      "passed_rows": 38,
+      "passed_top_level": [
+        "TestCheckpointTargetColdAdapterResume",
+        "TestCheckpointTargetForcedFailureSupersedesDeathPhase",
+        "TestCheckpointTargetForeignRespawnKeepsInterruption",
+        "TestCheckpointTargetOneShotDeathSurvivesFailedCountdown",
+        "TestCheckpointTargetPrearmFailureActualRespawnCancelsLocalHold",
+        "TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer",
+        "TestCheckpointTargetReturnCannotBorrowPriorCurrentOccurrence",
+        "TestLocalCheckpointTargetActualNativeReloadAndFreshRearm",
+        "TestMissionGroupInterleavedEntityEpochsAndPrivateClaims",
+        "TestMissionGroupNaturalPublicationCannotOvertakeRevocationReceipt",
+        "TestMissionGroupOwnershipReceiptAndFailedEpochDelivery",
+        "TestParticipantRestrictionDoesNotFollowPeersCurrent",
+        "TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry",
+        "TestShadowThiefEarnedBoardingTargetHasRecovery",
+        "TestSplitCheckpointFallbackCannotPublishBeforeFinalDeathIsDurable",
+        "TestSplitCheckpointFallbackFrozenOffCannotCrossAdmissionBoundaries",
+        "TestSplitCheckpointFallbackOneShotDeathRetriesWholeOffOnOrdinaryTraffic",
+        "TestSplitCheckpointFallbackOrdinaryRespawnNeedsBothFreshProofs",
+        "TestSplitCheckpointFallbackPreservesLiveReportBeforeInstallation",
+        "TestSplitCheckpointFallbackRejectsStaleLiveProofAndRetiresOldScope",
+        "TestSplitCheckpointFallbackReturnCannotInheritUnreadyExcursion"
+      ],
+      "package_seconds": 55.334,
+      "race_reports": 0
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/participant-policy-release-routing-final-race.jsonl",
+      "sha256": "e6452e5ebf47ffd3d2c4fed986b8668e05d91d2d1e95086bc863830105a6ed09",
+      "passed_rows": 11,
+      "passed_top_level": [
+        "TestArmedCheckpointForeignReleaseKeepsOrdinaryGroupCrossing",
+        "TestLocalCheckpointTargetActualNativeReloadAndFreshRearm",
+        "TestMissionGroupInterleavedEntityEpochsAndPrivateClaims",
+        "TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry"
+      ],
+      "package_seconds": 28.175,
+      "race_reports": 0
+    }
+  ],
+  "negative_control": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/participant-policy-foreign-release-negative.log",
+    "sha256": "917c5b32b087da263b8e7b8361cfaf998bc24fffff79d0ce6ad7ff0ef610d9ed",
+    "result": "Expected old-source failures for all3 foreign outer kinds; no claimed production acceptance"
+  },
+  "related_reviews": [
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/split-party-fallback-final-review.json",
+    "progress_logs/2026-10-17-darkness-implementation/strikes/managed-checkpoint-js-review-validation.json"
+  ],
+  "limits": [
+    "Root still owns full exact combined Go/staticcheck/build and integration regression closure. This is not a whole-repository pass.",
+    "Separate Queen auxiliary source-release/core changes remain outside this isolated source cut.",
+    "Paired native same-room reset, split ordinary respawn and survivor recovery remain actual gameplay release gates.",
+    "No owned source/test changes after the final fallback2 freeze; this follow-up is read-only review/evidence."
+  ]
+}

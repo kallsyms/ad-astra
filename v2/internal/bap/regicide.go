@@ -98,12 +98,46 @@ func regicideDefinition() activityDefinition {
 				Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4},
 			}),
 		},
+		RespawnRestriction: regicideRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(regicideSelection, map[string]checkpointEncounter{
 			"asylum": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
-				Phases: []string{"asylum", "henchmen"}},
-			"altar": {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 7}, Phases: []string{"oryx"}},
+				Phases: []string{"asylum", "henchmen-approach", "henchmen"}},
+			"trenchway": {Scene: checkpointScenePolicy{Index: 128, Registry: storyCommonRegistry, EntryPhaseIndex: 5},
+				Phases: []string{"orb-approach", "oryx-approach"}},
+			"altar": {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 7}, Phases: []string{"oryx-approach", "oryx"}},
 		}, 4*time.Second, regicideLifetime),
 	}
+}
+
+// QyE357W2SGE shows the Asylum fight restricted at170–300s, an ordinary
+// post-boss portal interval, then Trenchway / Darkness Zone at365s across
+// the bridge into Altar417s. Combat-cleared travel is not automatically off.
+func regicideRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] == true || state["ready"] != true {
+			return -1, false
+		}
+		phase, _ := state["phase"].(string)
+		switch view.SceneIndex {
+		case 136:
+			if state["wallPortalEntered"] != true {
+				break
+			}
+			if phase == "asylum" || (phase == "henchmen-approach" || phase == "henchmen") && state["asylumCleared"] == true {
+				return 136, true
+			}
+		case 128:
+			if state["towerPortalEntered"] == true && (phase == "orb-approach" || phase == "oryx-approach") {
+				return 128, true
+			}
+		case 104:
+			if state["orbReached"] == true && (phase == "oryx-approach" || phase == "oryx") {
+				return 104, true
+			}
+		}
+		return -1, false
+	}}
 }
 
 type regicideTriggerDefinition struct {

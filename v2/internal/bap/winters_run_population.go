@@ -47,13 +47,17 @@ var wintersRunEncounters = map[string]missionEncounter{
 		{"sq_boss_shanks_btm01", 13, 10, []int16{4}}, {"sq_boss_shanks_top01", 15, 12, []int16{4}},
 	}},
 	"boss_adds_2": {22, wintersArena, "obj_technogod_portal2", []missionEncounterGroup{
+		// The ordinary guide has two sniper Vandals; Heroic/Epic replaces
+		// them with Majors. Keep tier zero and admit this optional pair in
+		// the existing late support round, whose threshold is reconstruction.
+		{"sq_ledge_sniper01", 7, 5, []int16{1}}, {"sq_ledge_sniper02", 8, 6, []int16{1}},
 		{"sq_boss_invis_vandals_top", 17, 14, []int16{3}},
 		{"sq_boss_invis_vandals_btm01", 18, 15, []int16{3}},
 		{"sq_boss_shanks_btm02", 14, 11, []int16{4}}, {"sq_boss_shanks_top02", 16, 13, []int16{4}},
 	}},
 }
 
-func wintersRunPopulation(effect string) ([]storySensorCommand, error) {
+func wintersRunPopulation(effect string, state map[string]any) ([]storySensorCommand, error) {
 	var commands []storySensorCommand
 	if effect == "dock_clear" || effect == "arena_clear" || effect == "finished" {
 		// Restarting an encounter must retire old reinforcements as well as its
@@ -77,6 +81,27 @@ func wintersRunPopulation(effect string) ([]storySensorCommand, error) {
 	}
 	if encounter, exists := wintersRunEncounters[effect]; exists {
 		batch, err := missionEncounterCommands("winters-run", encounter, false)
+		if err == nil && effect == "boss_adds_2" {
+			squads, _ := state["squads"].(map[string]any)
+			filtered := batch[:0]
+			for _, command := range batch {
+				if command.Name == "sq_ledge_sniper01" || command.Name == "sq_ledge_sniper02" {
+					if state["scene"] != "arena" || state["phase"] != "aksor" || state["reinforcements"] != float64(2) ||
+						state["completed"] == true || state["interrupted"] == true {
+						continue
+					}
+					cleared, _ := squads["arena:"+command.Name].(map[string]any)
+					if cleared["cleared"] == true {
+						zero := []int16{0}
+						demand := command.State.(SquadSensorState)
+						demand.DesiredMemberCounts = &zero
+						command.State, command.Restart = demand, false
+					}
+				}
+				filtered = append(filtered, command)
+			}
+			batch = filtered
+		}
 		return append(commands, batch...), err
 	}
 	switch effect {

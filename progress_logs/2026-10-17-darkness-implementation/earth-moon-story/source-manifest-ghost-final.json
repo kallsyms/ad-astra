@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-17",
+  "status": "frozen;49focusedPASS+49racePASS;negative-control detects all4one-shot cases",
+  "parent_manifest": "source-manifest-ghost-candidate8.json",
+  "parent_manifest_sha256": "ed77fe127814a00e0756ddef3cae46fc952a4485503638e2d1c27237181690b5",
+  "base": "rootcandidate7 plus exact6ownedleaves; combined sharedscene/runtime changes are separately validated by root",
+  "files": [
+    {
+      "path": "v2/internal/bap/dark_within_objectives.go",
+      "sha256": "e940959e30ff46c95b6cf061ea466bf14921835ff22a2ecf21daeecb245ed66d",
+      "bytes": 2608
+    },
+    {
+      "path": "v2/internal/bap/dark_within_ghost.go",
+      "sha256": "cd43abcd68f8870b0ef9486c6be2dda612c3f740cb64738371dc250c7a61a0cc",
+      "bytes": 3862
+    },
+    {
+      "path": "v2/internal/bap/mission_interaction_participant.go",
+      "sha256": "181e991516f55ca4f441fc570c8c5f8f164978fe6d70a160dc172614fcf80d2f",
+      "bytes": 3296
+    },
+    {
+      "path": "v2/internal/bap/dark_within_ghost_test.go",
+      "sha256": "76a20706ed3f1da201ceb94195906e0c04c1a6a5bc07c96fa4a475be164f2445",
+      "bytes": 19270
+    },
+    {
+      "path": "v2/internal/bap/testdata/dark-within-paired-ghost.json",
+      "sha256": "c523d5cb24c8d399f056535796dadb4fd506d6fdb8414eaab160c4da0d32eb46",
+      "bytes": 1491
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_darkness_test.go",
+      "sha256": "15e3a0b5ea76a2b61175273babe4201297771b05510dd4e9b1c5f7acf55d8e25",
+      "bytes": 23993,
+      "test_only_addendum": "Production event-lock ownership and deadline cleanup in original F4-reset fixture; no assertions removed."
+    }
+  ],
+  "validation": "ghost-candidate8-validation.json",
+  "validation_sha256": "399fc6df66c1e35944a3a251dc40227efc94d5867ac4097757bb634a8b87a389"
+}

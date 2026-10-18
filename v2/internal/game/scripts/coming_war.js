@@ -106,21 +106,31 @@
         ctx.state.scene = "";
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
-        resumeEncounter();
+        // The newly recovered pre-reveal interval must republish Playing
+        // investigation after reset without spawning the later Syrok fight.
+        if (ctx.state.phase === "investigate" && ctx.state.scene === "base") objective("investigate");
+        else resumeEncounter();
     });
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && ctx.state.phase === "survive")
-            ctx.state.interrupted = true;
+        if (common.isCheckpointWipe(event) &&
+            (ctx.state.phase === "survive" ||
+             (ctx.state.phase === "investigate" && event.checkpointWipe === true)))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
     });
     ctx.on("mission.countdown.elapsed", function() {

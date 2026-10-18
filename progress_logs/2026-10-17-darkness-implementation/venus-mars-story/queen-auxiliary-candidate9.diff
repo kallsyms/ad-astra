@@ -1,0 +1,1488 @@
+--- candidate9/v2/internal/bap/checkpoint_auxiliary_reload.go
++++ candidate10/v2/internal/bap/checkpoint_auxiliary_reload.go
+@@ -1,6 +1,7 @@
+ package bap
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"encoding/binary"
+ 	"fmt"
+@@ -33,12 +34,14 @@
+ 	scene           string
+ 	sceneEpoch      uint64
+ 	checkpointEpoch byte
++	sourceEpoch     byte // This auxiliary's independent admitted sensor lifetime.
+ 	withdrawal      *selectedAccountPreparedPublication
+ 	expiry          *checkpointAuxiliaryExpiry // Fresh replacement, never an inherited manager.
++	requested       *checkpointAuxiliaryRequested
+ }
+ 
+ func (s *Session) prepareCheckpointAuxiliaryReload(ctx context.Context, core *selectedAccountCore) *checkpointAuxiliaryReload {
+-	a, main := s.missionInstance(), s.associatedMain()
++	a, main := s.checkpointAuxiliaryActivity(), s.associatedMain()
+ 	if a == nil || main == nil || core == nil {
+ 		return nil
+ 	}
+@@ -60,9 +63,11 @@
+ 	primary.mu.Unlock()
+ 	s.mu.Lock()
+ 	socket := s.restorationSocket
++	bound := socket >= 2 && socket <= len(a.sockets) && a.sockets[socket-1] == s && s.activity == a
++	unbound := s.unboundCheckpointAuxiliary(core, a, primaryCore)
+ 	if s.closed.Load() || s.selectedCore != core || !core.Published || core.PeerWithdrawn || core.Role != SelectedAccountCurrentWorldStream ||
+ 		!s.resourceServiceOwned || s.resourceJoin == nil || s.resourceJoinRole != SelectedAccountCurrentWorldStream ||
+-		socket < 2 || socket > len(a.sockets) || a.sockets[socket-1] != s ||
++		(!bound && !unbound) ||
+ 		core.Selection != a.selection || core.AuxiliaryScene == nil ||
+ 		s.resourceJoin.Identity != core.Join.Identity || s.resourceJoin.ServiceToken != core.Join.ServiceToken {
+ 		s.mu.Unlock()
+@@ -82,6 +87,9 @@
+ 		generation: s.resourceJoinGeneration, selection: core.Selection, socket: socket, join: core.Join.Identity, token: core.Join.ServiceToken,
+ 		current: current, publicScene: publicScene, scene: c.state.scene, sceneEpoch: c.state.sceneEpoch, checkpointEpoch: c.state.oldEpoch,
+ 		primaryCore: primaryCore, primaryJoin: primaryJoin, primaryToken: primaryToken}
++	if unbound {
++		proof.sourceEpoch = s.restorationWire().sensorEpoch
++	}
+ 	s.mu.Unlock()
+ 	if !proof.live(ctx, c, s) {
+ 		return nil
+@@ -130,10 +138,15 @@
+ 		// Native 0091ffa4's false branch destroys an already-enabled view.
+ 		Membership:    cloneMembershipDelta(old.Membership),
+ 		Load:          MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}},
+-		Story:         &storyMissionState{Kind: old.Story.Kind},
+ 		VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{},
+ 		// This belongs to the activity, not the departed peer's observations.
+ 		PublicWorld: old.PublicWorld,
++	}
++	if old.Story != nil {
++		fresh.Story = &storyMissionState{Kind: old.Story.Kind}
++	}
++	if proof.socket == 0 {
++		fresh.combatAdmissionIdentity = old.combatAdmissionIdentity
+ 	}
+ 	if old.AuxiliaryTarget != nil {
+ 		// This scope belongs to the unchanged authenticated public admission,
+@@ -183,8 +196,11 @@
+ 	a := p.activity
+ 	if ctx.Err() != nil || a == nil || c != &a.checkpoint || c.state == nil || c.serial != p.serial ||
+ 		c.state.step < 1 || c.state.scene != p.scene || c.state.sceneEpoch != p.sceneEpoch || c.state.oldEpoch != p.checkpointEpoch ||
+-		c.state.current.bubbleReference != p.current || p.socket < 2 || p.socket > len(a.sockets) || a.sockets[p.socket-1] != s ||
++		c.state.current.bubbleReference != p.current || !p.ownsSocket(a, s) ||
+ 		a.selection != p.selection || s.associatedMain() != p.main || p.main.closed.Load() {
++		return false
++	}
++	if p.socket == 0 && (p.primaryCore != c.admissionCore || p.generation != c.admissionGeneration) {
+ 		return false
+ 	}
+ 	if p.expiry != nil && c.expiredAuxiliaries[p.socket] != p.expiry {
+@@ -212,7 +228,14 @@
+ 	}
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if s.activity != a || s.restorationSocket != p.socket || s.resourceJoinGeneration != p.generation ||
++	sourceBound := s.activity == a && s.restorationSocket == p.socket
++	if p.socket == 0 {
++		sourceBound = s.activity == nil && s.restorationSocket == 0 && s.selectedCoreOwned &&
++			s.restorationWire().sensorEpoch == p.sourceEpoch && p.core.Role == SelectedAccountCurrentWorldStream && p.core.Selection == p.selection &&
++			p.core.Catalog == p.primaryCoreWorldCatalog() && p.core.Join.Identity.AccountKey == p.primaryJoin.AccountKey &&
++			p.core.Join.Identity.CharacterKey == p.primaryJoin.CharacterKey
++	}
++	if !sourceBound || s.resourceJoinGeneration != p.generation ||
+ 		!s.resourceServiceOwned || s.resourceJoinRole != SelectedAccountCurrentWorldStream || binary.BigEndian.Uint64(s.serviceToken[:]) != p.token {
+ 		return false
+ 	}
+@@ -237,11 +260,14 @@
+ 	default:
+ 		return false, nil
+ 	}
+-	a := s.missionInstance()
++	a := s.checkpointAuxiliaryActivity()
+ 	if a == nil {
+ 		return false, nil
+ 	}
+-	a.mu.Lock()
++	pending := lockCheckpointAuxiliaryRequested(a, s)
++	if pending != nil {
++		defer pending.mu.Unlock()
++	}
+ 	defer a.mu.Unlock()
+ 	c := &a.checkpoint
+ 	proof, exists := c.auxiliaryReloads[s]
+@@ -257,7 +283,7 @@
+ 	if !proof.live(ctx, c, s) || binary.BigEndian.Uint64(req.ServiceToken[:]) != proof.token {
+ 		return true, fmt.Errorf("checkpoint auxiliary reload lost its authenticated owner")
+ 	}
+-	if proof.withdrawal != nil {
++	if proof.withdrawal != nil && req.Kind != SAClientAuthoritativeDataUpdate {
+ 		if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
+ 			return true, err
+ 		}
+@@ -293,23 +319,48 @@
+ 				owner = proof.primaryToken
+ 			}
+ 			allowed := ref.Index == proof.current.Index
+-			if proof.expiry != nil || proof.publicScene != nil {
++			if proof.socket == 0 || proof.expiry != nil || proof.publicScene != nil {
+ 				allowed = ref.bubbleReference == proof.peerScene() || context
+ 			}
+ 			if !allowed || ref.Peer != nil && ref.Peer.Owner != 0 && ref.Peer.Owner != owner {
+ 				return true, fmt.Errorf("checkpoint auxiliary reload references another source or peer")
+ 			}
+ 		}
++		// Retain only the exact original intent before any fallible withdrawal
++		// retry. Queen emits this once while primary acquisition is still due.
++		if proof.socket == 0 && authority.Current == nil && authority.Requested != nil && authority.Requested.bubbleReference == proof.current {
++			if authority.State != nil || authority.OtherFlags != nil || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
++				return true, fmt.Errorf("checkpoint auxiliary retained intent contains lifecycle controls")
++			}
++			if pending != nil && !bytes.Equal(pending.request.Body, req.Body) {
++				return true, fmt.Errorf("checkpoint auxiliary already retained another preload control")
++			}
++			proof.retainRequested(req)
++			c.auxiliaryReloads[s] = proof
++			return true, nil
++		}
++		if proof.withdrawal != nil {
++			if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
++				return true, err
++			}
++		}
+ 		// Publication must have completed the primary purge and reacquisition,
+ 		// not merely prepared an action or received an auxiliary Requested.
+-		proof.primary.mu.Lock()
+-		wire := proof.primary.restorationWire()
+-		slot := int(proof.current.Index >> 3)
+-		acquired := c.state.step >= 3 && c.pending == nil && c.release.Seen20 &&
+-			wire.sensorEpoch == c.state.epoch && wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
+-		proof.primary.mu.Unlock()
+-		if !acquired {
++		if !proof.primaryAcquired(c) {
+ 			return true, errStoryStreamPending
++		}
++		if pending != nil && authority.Current != nil {
++			// A genuinely received Current supersedes old descriptive intent.
++			// Its normal handler must never be followed by replay of that intent.
++			pending.retired.Store(true)
++			proof.requested = nil
++			c.auxiliaryReloads[s] = proof
++			s.mu.Lock()
++			if pending.prepared != nil && proof.core.Publication.prepared == pending.prepared {
++				proof.core.Publication.stop()
++				proof.core.Publication.ctx, proof.core.Publication.cancel = nil, nil
++			}
++			s.mu.Unlock()
+ 		}
+ 		s.mu.Lock()
+ 		proof.core.Publication.leaving = false
+@@ -325,7 +376,7 @@
+ }
+ 
+ func (s *Session) finishCheckpointAuxiliaryReload(ctx context.Context) (bool, error) {
+-	a := s.missionInstance()
++	a := s.checkpointAuxiliaryActivity()
+ 	if a == nil {
+ 		return false, nil
+ 	}
+@@ -354,7 +405,7 @@
+ 		!wire.sensorOwners[slot].enabled || core.Publication.prepared != nil {
+ 		return true, nil
+ 	}
+-	if (proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
++	if (proof.socket == 0 || proof.expiry != nil || proof.publicScene != nil) && *wire.current != scene {
+ 		return true, fmt.Errorf("checkpoint replacement committed another world reference")
+ 	}
+ 	core.PeerWithdrawn = false
+--- candidate9/v2/internal/bap/checkpoint_auxiliary_unbound.go
++++ candidate10/v2/internal/bap/checkpoint_auxiliary_unbound.go
+@@ -0,0 +1,275 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/binary"
++	"fmt"
++	"sync"
++	"sync/atomic"
++)
++
++// The two Queen9 current-world managers are authenticated ambient services,
++// not authored mission sockets. Their exact C0e -> Requested32 controls are in
++// testdata/queen-checkpoint-auxiliary-reentry.json. Looking up this operation
++// never attaches the service to the activity or grants it mission authority.
++func (s *Session) checkpointAuxiliaryActivity() *activityInstance {
++	if a := s.missionInstance(); a != nil {
++		return a
++	}
++	if main := s.associatedMain(); main != nil {
++		return main.missionInstance()
++	}
++	return nil
++}
++
++// Caller holds the source session and activity locks. These are the source's
++// committed admission facts, independent of the now-dead primary's F12/loading
++// state. In particular, neither source epoch nor member flags are equated to
++// another manager's epoch/flags.
++func (s *Session) unboundCheckpointAuxiliary(core *selectedAccountCore, a *activityInstance, primary *selectedAccountCore) bool {
++	if s.activity != nil || s.restorationSocket != 0 || !s.selectedCoreOwned || primary == nil || a.checkpoint.state == nil ||
++		primary != a.checkpoint.admissionCore || s.resourceJoinGeneration != a.checkpoint.admissionGeneration {
++		return false
++	}
++	definition := activityDefinitions[a.selection]
++	wire := s.restorationWire()
++	reference, committed := core.auxiliarySceneReference(nil)
++	return definition.WorldCatalog != "" && primary.Catalog == definition.Catalog && core.Catalog == definition.WorldCatalog &&
++		core.Join.Identity.AccountKey == primary.Join.Identity.AccountKey && core.Join.Identity.CharacterKey == primary.Join.Identity.CharacterKey &&
++		core.ClientSceneInitialized && core.PendingMissionSceneLoad == nil && core.Load.GoalPhase == 0 && !core.Publication.loadPending() &&
++		committed && reference != nil && reference.bubbleReference == a.checkpoint.state.current.bubbleReference &&
++		core.AuxiliaryScene != nil && core.AuxiliaryScene.bubbleReference == a.checkpoint.state.current.bubbleReference &&
++		wire.current != nil && *wire.current == core.AuxiliaryScene.bubbleReference && wire.active && wire.pendingScene == nil &&
++		(!wire.handoff || wire.purgeReceived)
++}
++
++func (p checkpointAuxiliaryReload) ownsSocket(a *activityInstance, s *Session) bool {
++	return p.socket == 0 || p.socket >= 2 && p.socket <= len(a.sockets) && a.sockets[p.socket-1] == s
++}
++
++func (p checkpointAuxiliaryReload) primaryCoreWorldCatalog() string {
++	return activityDefinitions[p.selection].WorldCatalog
++}
++
++// The immutable native request is a continuation of one existing lease and
++// checkpoint operation. No Current, incident or player readiness is buffered.
++// mu serializes follow-up publication with an actual newer Current; retired
++// can be set under the activity lock without waiting for a transport write.
++type checkpointAuxiliaryRequested struct {
++	mu       sync.Mutex
++	retired  atomic.Bool
++	request  SelectedAccountRequest
++	prepared *selectedAccountPreparedPublication
++	applied  bool
++}
++
++func (p *checkpointAuxiliaryReload) retainRequested(request SelectedAccountRequest) {
++	if p.requested != nil {
++		return // A duplicate does not apply the same semantic delta twice.
++	}
++	request.Body = bytes.Clone(request.Body)
++	p.requested = &checkpointAuxiliaryRequested{request: request}
++}
++
++// Acquire the continuation mutex before the activity lock. Ordinary C15 takes
++// admission/publication locks, so its execution must happen after releasing
++// a.mu. A source Current waits for any in-flight intent and then supersedes it.
++func lockCheckpointAuxiliaryRequested(a *activityInstance, s *Session) *checkpointAuxiliaryRequested {
++	for {
++		a.mu.Lock()
++		pending := a.checkpoint.auxiliaryReloads[s].requested
++		a.mu.Unlock()
++		if pending != nil {
++			pending.mu.Lock()
++		}
++		a.mu.Lock()
++		current := a.checkpoint.auxiliaryReloads[s].requested
++		if current == pending {
++			// Return with a.mu held so a new intent cannot appear between this
++			// snapshot and the caller's Current-supersession decision.
++			return pending
++		}
++		a.mu.Unlock()
++		if pending != nil {
++			pending.mu.Unlock()
++		}
++	}
++}
++
++// Called before the normal story-delivery TryLock region, including after an
++// actual primary C15 completes its acquisition burst. Never recursively enter
++// the request dispatcher while holding activity or investment locks.
++func (s *Session) resumeCheckpointAuxiliaryRequested(ctx context.Context) error {
++	a := s.checkpointAuxiliaryActivity()
++	if a == nil {
++		return nil
++	}
++	if !a.mu.TryLock() {
++		return nil
++	}
++	var sources []*Session
++	for source, proof := range a.checkpoint.auxiliaryReloads {
++		if proof.requested != nil {
++			sources = append(sources, source)
++		}
++	}
++	a.mu.Unlock()
++	var firstError error
++	for _, source := range sources {
++		if err := source.resumeOwnedCheckpointAuxiliaryRequested(ctx, a); err != nil {
++			if firstError == nil {
++				firstError = err
++			}
++		}
++	}
++	return firstError
++}
++
++func (s *Session) resumeOwnedCheckpointAuxiliaryRequested(ctx context.Context, a *activityInstance) error {
++	if !a.mu.TryLock() {
++		return nil
++	}
++	pending := a.checkpoint.auxiliaryReloads[s].requested
++	a.mu.Unlock()
++	if pending == nil || !pending.mu.TryLock() {
++		return nil
++	}
++	defer pending.mu.Unlock()
++	if !a.mu.TryLock() {
++		return nil
++	}
++	c := &a.checkpoint
++	proof, found := c.auxiliaryReloads[s]
++	live := found && proof.requested == pending && !pending.retired.Load() && proof.live(ctx, c, s)
++	acquired := live && proof.primaryAcquired(c)
++	if !live && found && proof.requested == pending {
++		proof.retireRequested(s)
++		delete(c.auxiliaryReloads, s)
++	}
++	a.mu.Unlock()
++	if !live || !acquired {
++		return nil
++	}
++	if proof.withdrawal != nil {
++		if err := s.awaitSelectedAccountPublication(ctx, proof.core, proof.withdrawal); err != nil {
++			return err
++		}
++	}
++	if pending.prepared == nil {
++		if pending.applied {
++			return fmt.Errorf("checkpoint requested continuation lost its publication")
++		}
++		pending.applied = true
++		s.mu.Lock()
++		if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
++			s.mu.Unlock()
++			return errStoryStreamPending
++		}
++		proof.core.Publication.leaving = false
++		s.mu.Unlock()
++		_, err := s.handleSelectedAccountCoreWithAuthorityPublication(ctx, pending.request, func(rows []SelectedAccountResponse) error {
++			if pending.retired.Load() {
++				return errStoryStreamPending
++			}
++			s.mu.Lock()
++			defer s.mu.Unlock()
++			if pending.retired.Load() || s.selectedCore != proof.core || s.resourceJoinGeneration != proof.generation || s.closed.Load() {
++				return errStoryStreamPending
++			}
++			prepared := &selectedAccountPreparedPublication{rows: clonePublicationRows(rows),
++				checkpointRequested: &checkpointAuxiliaryRequestedScope{proof: proof, pending: pending}}
++			proof.core.Publication.prepared = prepared
++			pending.prepared = prepared
++			return nil
++		})
++		if err != nil {
++			return err
++		}
++	}
++	if pending.prepared == nil {
++		return fmt.Errorf("checkpoint requested continuation produced no preload publication")
++	}
++	if pending.retired.Load() {
++		return nil
++	}
++	if err := s.awaitSelectedAccountPublication(ctx, proof.core, pending.prepared); err != nil {
++		return err
++	}
++	// Keep the successful receipt until a real Current or retirement. A repeated
++	// native Requested before Current must not apply another preload or revision.
++	return nil
++}
++
++// Caller holds a.mu. Cancel/replacement cannot schedule a failed old preload
++// or commit its publication receipt later; authentication remains quarantined
++// behind PeerWithdrawn until a real new admission owns another operation.
++func (c *checkpointSession) retireUnboundAuxiliaryRequested() {
++	for source, proof := range c.auxiliaryReloads {
++		if proof.socket != 0 {
++			continue
++		}
++		proof.retireRequested(source)
++	}
++}
++
++func (p checkpointAuxiliaryReload) retireRequested(source *Session) {
++	if p.requested != nil {
++		p.requested.retired.Store(true)
++	}
++	source.mu.Lock()
++	if source.selectedCore == p.core && source.resourceJoinGeneration == p.generation {
++		p.core.Publication.stop()
++		p.core.Publication.leaving = true
++	}
++	source.mu.Unlock()
++}
++
++// The writer cannot take the activity lock: another publisher may own it while
++// waiting for this transport. Operation cancellation/supersession retires the
++// atomic scope; admission identities and leases have their existing locks.
++// These locks are taken separately, never while holding another session lock.
++type checkpointAuxiliaryRequestedScope struct {
++	proof   checkpointAuxiliaryReload
++	pending *checkpointAuxiliaryRequested
++}
++
++func (scope *checkpointAuxiliaryRequestedScope) validate(source *Session, receipt *selectedAccountPublicationReceipt) error {
++	p := scope.proof
++	if scope.pending.retired.Load() || source.closed.Load() || p.primary.closed.Load() || p.main.closed.Load() || source.associatedMain() != p.main {
++		return fmt.Errorf("checkpoint preload publication outlived its operation")
++	}
++	p.main.mu.Lock()
++	auxiliary, auxExists := p.main.activityServiceLeases[source.id]
++	primary, primaryExists := p.main.activityServiceLeases[p.primary.id]
++	bound := p.main.activity == p.activity && p.main.resourceActivity.Generation == p.generation && p.main.resourceActivity.Selection == p.selection &&
++		auxExists && auxiliary.Session == source && auxiliary.Generation == p.generation && auxiliary.Role == SelectedAccountCurrentWorldStream && binary.BigEndian.Uint64(auxiliary.Token[:]) == p.token &&
++		primaryExists && primary.Session == p.primary && primary.Generation == p.generation && primary.Role == SelectedAccountPrimaryStream && binary.BigEndian.Uint64(primary.Token[:]) == p.primaryToken
++	p.main.mu.Unlock()
++	p.primary.mu.Lock()
++	bound = bound && p.primary.selectedCore == p.primaryCore && p.primary.resourceJoinGeneration == p.generation &&
++		p.primaryCore.Join.Identity == p.primaryJoin && p.primaryCore.Join.ServiceToken == p.primaryToken
++	p.primary.mu.Unlock()
++	source.mu.Lock()
++	defer source.mu.Unlock()
++	bound = bound && !scope.pending.retired.Load() && !source.closed.Load() && !p.primary.closed.Load() && !p.main.closed.Load() &&
++		source.selectedCore == p.core && receipt.core == p.core && receipt.generation == p.generation && source.resourceJoinGeneration == p.generation &&
++		source.selectedCoreOwned && source.resourceServiceOwned && source.resourceJoinRole == SelectedAccountCurrentWorldStream && source.activity == nil && source.restorationSocket == 0 &&
++		source.resourceJoin != nil && source.resourceJoin.Identity == p.join && source.resourceJoin.ServiceToken == p.token && binary.BigEndian.Uint64(source.serviceToken[:]) == p.token &&
++		source.restorationWire().sensorEpoch == p.sourceEpoch && p.core.Publication.prepared == receipt.prepared && receipt.prepared.finished == receipt.finished
++	if !bound {
++		return fmt.Errorf("checkpoint preload publication lost its admitted owner")
++	}
++	return nil
++}
++
++// Caller holds a.mu. Primary publication must have committed, not merely
++// prepared source acquisition or observed descriptive auxiliary Requested.
++func (p checkpointAuxiliaryReload) primaryAcquired(c *checkpointSession) bool {
++	p.primary.mu.Lock()
++	defer p.primary.mu.Unlock()
++	wire := p.primary.restorationWire()
++	slot := int(p.current.Index >> 3)
++	return c.state != nil && c.state.step >= 3 && c.pending == nil && c.release.Seen20 &&
++		wire.sensorEpoch == c.state.epoch && wire.sensorOwners[slot].enabled && wire.sensorOwners[slot].owner == c.sourceOwner
++}
+--- candidate9/v2/internal/bap/checkpoint_auxiliary_expiry.go
++++ candidate10/v2/internal/bap/checkpoint_auxiliary_expiry.go
+@@ -51,7 +51,7 @@
+ 	defer a.mu.Unlock()
+ 	c := &a.checkpoint
+ 	proof, exists := c.auxiliaryReloads[s]
+-	if !exists || proof.expiry != nil || proof.withdrawal == nil || !proof.live(ctx, c, s) {
++	if !exists || proof.socket == 0 || proof.expiry != nil || proof.withdrawal == nil || !proof.live(ctx, c, s) {
+ 		return nil
+ 	}
+ 	s.mu.Lock()
+--- candidate9/v2/internal/bap/checkpoint_session.go
++++ candidate10/v2/internal/bap/checkpoint_session.go
+@@ -63,6 +63,7 @@
+ // cancel retires a completed respawn, launch or closed admission under a.mu.
+ // A completed checkpoint can subsequently arm a new death.
+ func (c *checkpointSession) cancel() {
++	c.retireUnboundAuxiliaryRequested()
+ 	if c.timer != nil {
+ 		c.timer.Stop()
+ 	}
+--- candidate9/v2/internal/bap/selected_account_core.go
++++ candidate10/v2/internal/bap/selected_account_core.go
+@@ -463,6 +463,12 @@
+ }
+ 
+ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAccountRequest) (bool, error) {
++	return s.handleSelectedAccountCoreWithAuthorityPublication(ctx, req, nil)
++}
++
++// The optional publisher belongs only to an already-authenticated retained
++// checkpoint Requested. Normal requests keep their existing immediate sender.
++func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.Context, req SelectedAccountRequest, publishAuthority func([]SelectedAccountResponse) error) (bool, error) {
+ 	if s.role != "activity" {
+ 		return false, nil
+ 	}
+@@ -875,8 +881,14 @@
+ 			s.scheduleSelectedAccountPublication(ctx, core)
+ 		}
+ 		unlock()
+-		if err := s.sendGeneratedAccountResponses(ctx, rows); err != nil {
+-			return true, err
++		var publicationErr error
++		if publishAuthority != nil {
++			publicationErr = publishAuthority(rows)
++		} else {
++			publicationErr = s.sendGeneratedAccountResponses(ctx, rows)
++		}
++		if publicationErr != nil {
++			return true, publicationErr
+ 		}
+ 		s.bubbleMu.Unlock()
+ 		bubbleLocked = false
+--- candidate9/v2/internal/bap/story_delivery.go
++++ candidate10/v2/internal/bap/story_delivery.go
+@@ -148,6 +148,9 @@
+ // not be repeated after a replacement socket. An active publisher already owns
+ // delivery, so this hook never waits for that publisher's activity lock.
+ func (s *Session) resumePendingMissionPublications(ctx context.Context) error {
++	if err := s.resumeCheckpointAuxiliaryRequested(ctx); err != nil {
++		return err
++	}
+ 	s.mu.Lock()
+ 	a, core, generation := s.activity, s.selectedCore, s.resourceJoinGeneration
+ 	s.mu.Unlock()
+--- candidate9/v2/internal/bap/selected_account_publication.go
++++ candidate10/v2/internal/bap/selected_account_publication.go
+@@ -58,21 +58,22 @@
+ }
+ 
+ type selectedAccountPreparedPublication struct {
+-	entity         *selectedAccountEntityPublication
+-	finished       chan struct{}
+-	written        bool
+-	eventsPrepared bool
+-	events         []activityEventPublication
+-	playerEntry    *activityPlayerEntry
+-	entryBinding   *activityEntryBindingUpdate
+-	initial        bool
+-	data           selectedAccountPublicationData
+-	rows           []SelectedAccountResponse
+-	enqueued       bool
+-	loadPrepared   bool
+-	cityLoad       *cityLoadPublication
+-	rejected       error                      // A lost world invalidates this frozen operation; only new admission may rebuild it.
+-	startup        *missionPublicationReceipt // Owns a frozen compound startup before the applied membership row.
++	checkpointRequested *checkpointAuxiliaryRequestedScope // Optional exact reset/lease scope for retained native preload only.
++	entity              *selectedAccountEntityPublication
++	finished            chan struct{}
++	written             bool
++	eventsPrepared      bool
++	events              []activityEventPublication
++	playerEntry         *activityPlayerEntry
++	entryBinding        *activityEntryBindingUpdate
++	initial             bool
++	data                selectedAccountPublicationData
++	rows                []SelectedAccountResponse
++	enqueued            bool
++	loadPrepared        bool
++	cityLoad            *cityLoadPublication
++	rejected            error                      // A lost world invalidates this frozen operation; only new admission may rebuild it.
++	startup             *missionPublicationReceipt // Owns a frozen compound startup before the applied membership row.
+ }
+ 
+ // Session.mu protects this attempt notification. Unlike the writer's error
+--- candidate9/v2/internal/bap/selected_account_withdrawal.go
++++ candidate10/v2/internal/bap/selected_account_withdrawal.go
+@@ -113,6 +113,11 @@
+ }
+ 
+ func (s *Session) validateSelectedAccountPublication(receipt *selectedAccountPublicationReceipt) error {
++	if receipt != nil && receipt.prepared.checkpointRequested != nil {
++		if err := receipt.prepared.checkpointRequested.validate(s, receipt); err != nil {
++			return err
++		}
++	}
+ 	if receipt == nil || receipt.prepared.entity == nil {
+ 		return nil
+ 	}
+--- candidate9/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
++++ candidate10/v2/internal/bap/checkpoint_auxiliary_unbound_test.go
+@@ -0,0 +1,761 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"reflect"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++type queenAuxiliaryPacket struct {
++	Connection int
++	Frame      int
++	Kind       string
++	BodyHex    string `json:"body_hex"`
++	BodySHA256 string `json:"body_sha256"`
++}
++
++func queenAuxiliaryPackets(t *testing.T) map[int]queenAuxiliaryPacket {
++	t.Helper()
++	raw, err := os.ReadFile("testdata/queen-checkpoint-auxiliary-reentry.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Source  string `json:"source_prefix_sha256"`
++		Records []queenAuxiliaryPacket
++	}
++	if err := json.Unmarshal(raw, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if fixture.Source != "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959" || len(fixture.Records) != 7 {
++		t.Fatal("Queen auxiliary capture provenance changed")
++	}
++	packets := make(map[int]queenAuxiliaryPacket)
++	for _, packet := range fixture.Records {
++		packets[packet.Frame] = packet
++	}
++	return packets
++}
++
++func (packet queenAuxiliaryPacket) request(t *testing.T, s *Session) SelectedAccountRequest {
++	t.Helper()
++	body, err := hex.DecodeString(packet.BodyHex)
++	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != packet.BodySHA256 {
++		t.Fatal("Queen auxiliary body changed", packet.Frame, err)
++	}
++	var kind uint32
++	if _, err := fmt.Sscanf(packet.Kind, "%x", &kind); err != nil {
++		t.Fatal(err)
++	}
++	return NewSelectedAccountRequest(s.serviceToken, SelectedAccountKind(kind), body, 0)
++}
++
++// Publication belongs to the connection context. A short-lived test-call
++// context would cancel the fresh manager coordinator before its next request.
++func runQueenAuxiliaryAccountRequest(t *testing.T, source *Session, request SelectedAccountRequest) {
++	t.Helper()
++	done := make(chan error, 1)
++	go func() { done <- source.handleSelectedAccount(source.lifetime, Plaintext{Payload: request.Marshal()}) }()
++	select {
++	case err := <-done:
++		if err != nil {
++			t.Fatal(err)
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("ordinary selected-account request did not finish")
++	}
++}
++
++func queenAuxiliaryCurrent(t *testing.T, s *Session, reference *worldReference) {
++	t.Helper()
++	// The original Current peer profile is private. Project only its exact
++	// typed scene tuple through ordinary admission; no native body is rebound.
++	var writer SchemaBitWriter
++	writer.WriteBit(true)
++	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: reference.bubbleReference}})
++	runQueenAuxiliaryAccountRequest(t, s, NewSelectedAccountRequest(s.serviceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
++}
++
++func queenUnboundCheckpointTrial(t *testing.T) playerLifecycleTrial {
++	trial, _ := queenUnboundCheckpointTrialCount(t, 1)
++	return trial
++}
++
++func queenUnboundCheckpointTrialCount(t *testing.T, count int) (playerLifecycleTrial, []*Session) {
++	t.Helper()
++	trial := queenPlayerLifecycleTrial(t)
++	packet := queenAuxiliaryPackets(t)[1986]
++	authority, ok := decodeWorldAuthority(packet.request(t, trial.world).Body)
++	if !ok || authority.Current != nil || authority.Requested == nil || authority.Requested.Index != 32 ||
++		authority.Requested.Hash != 0xee9a1f90 || authority.Flags == nil || *authority.Flags != 6 {
++		t.Fatal("captured source lost its exact same-slice preload")
++	}
++	queenAuxiliaryCurrent(t, trial.primary, authority.Requested)
++	queenAuxiliaryCurrent(t, trial.world, authority.Requested)
++	sources := []*Session{trial.world}
++	for len(sources) < count {
++		world, _ := admitTriggerReporter(t, trial.main, fmt.Sprintf("%s-world%d", t.Name(), len(sources)), uint64(902+len(sources)))
++		runQueenAuxiliaryAccountRequest(t, world, NewSelectedAccountRequest(world.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++		public := &worldReference{bubbleReference: bubbleReference{Ordinal: 224, Index: 224, Hash: EmptyDefinitionHash, Kind: 1}}
++		queenAuxiliaryCurrent(t, world, public)
++		// Original conn2 owns224 while conn3 owns32. Describing foreign
++		// Current32 must not turn conn2 into a second simulation owner32.
++		var context SchemaBitWriter
++		context.WriteBit(true)
++		writeWorldDelta(&context, worldAuthority{
++			Current:   &worldReference{bubbleReference: authority.Requested.bubbleReference, Peer: &worldPeer{Role: 2, Owner: trial.world.selectedCore.Join.ServiceToken}},
++			Requested: &worldReference{bubbleReference: public.bubbleReference, Peer: &worldPeer{Role: 2, Owner: world.selectedCore.Join.ServiceToken}},
++		})
++		runQueenAuxiliaryAccountRequest(t, world, NewSelectedAccountRequest(world.serviceToken, SAClientAuthoritativeDataUpdate, context.Bytes(), 0))
++		sources = append(sources, world)
++	}
++	trial.sense(t, "2506")
++	trial.death(t, trial.world)
++	trial.stopCountdown(t)
++	runPostResetCheckpointAction(t, trial.primary, func() error {
++		trial.activity.mu.Lock()
++		defer trial.activity.mu.Unlock()
++		return trial.activity.checkpoint.beginNow(t.Context(), trial.activity, trial.primary)
++	})
++	if trial.activity.checkpoint.state == nil || trial.activity.checkpoint.state.step != 1 || trial.world.activity != nil || trial.world.restorationSocket != 0 {
++		t.Fatal("real unbound Queen death did not begin its owned checkpoint")
++	}
++	return trial, sources
++}
++
++// These are unchanged original primary C15/C20 schema bodies. Their independent
++// reset/slice ticks establish this test operation normally; no fresh Current,
++// Goal0, player state or eventual recovery is fabricated by this prefix.
++func queenAuxiliaryPrimaryAcquisition(t *testing.T, trial playerLifecycleTrial) {
++	t.Helper()
++	if err := queenAuxiliaryPrimaryAcquisitionResult(t, trial); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func queenAuxiliaryPrimaryAcquisitionResult(t *testing.T, trial playerLifecycleTrial) error {
++	t.Helper()
++	var firstError error
++	for _, packet := range queenCheckpointPackets(t) {
++		body, err := hex.DecodeString(packet.BodyHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var kind uint32
++		if _, err := fmt.Sscanf(packet.Kind, "0x%x", &kind); err != nil {
++			t.Fatal(err)
++		}
++		request := NewSelectedAccountRequest(trial.primary.serviceToken, SelectedAccountKind(kind), body, 0)
++		if err := trial.primary.handleSelectedAccount(t.Context(), Plaintext{Payload: request.Marshal()}); err != nil {
++			if packet.Frame < 1634 {
++				t.Fatal("primary failed before auxiliary continuation", packet.Frame, err)
++			}
++			if firstError == nil {
++				firstError = err
++			}
++		}
++	}
++	if trial.activity.checkpoint.state == nil || trial.activity.checkpoint.state.step != 3 || trial.activity.checkpoint.pending != nil {
++		t.Fatal("actual sparse primary prefix did not complete exactly its acquisition")
++	}
++	return firstError
++}
++
++func TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate(t *testing.T) {
++	trial, sources := queenUnboundCheckpointTrialCount(t, 2)
++	packets := queenAuxiliaryPackets(t)
++	before := trial.activity.game.Snapshot()
++	contextSource := sources[1]
++	if contextSource.selectedCore.AuxiliaryScene == nil || contextSource.selectedCore.AuxiliaryScene.Index != 224 || contextSource.towerBubble.current.Index != 32 {
++		t.Fatal("fixture lost the native foreign-current/owned-target split")
++	}
++	runQueenAuxiliaryAccountRequest(t, contextSource, packets[1973].request(t, contextSource))
++	runQueenAuxiliaryAccountRequest(t, contextSource, packets[1977].request(t, contextSource))
++	err := contextSource.handleSelectedAccount(contextSource.lifetime, Plaintext{Payload: packets[1989].request(t, contextSource).Marshal()})
++	if err == nil || contextSource.selectedCore != nil || trial.activity.checkpoint.auxiliaryReloads[contextSource].activity != nil {
++		t.Fatal("foreign Current borrowed another manager's source checkpoint authority")
++	}
++	for _, source := range sources[:1] {
++		leave, requested := 1985, 1986
++		runQueenAuxiliaryAccountRequest(t, source, packets[leave].request(t, source))
++		request := packets[requested].request(t, source)
++		authority, ok := decodeWorldAuthority(request.Body)
++		if !ok || authority.Current != nil || authority.Requested == nil || authority.Requested.Index != 32 || authority.Requested.Hash != 0xee9a1f90 || len(authority.ResetState) != 0 || len(authority.SliceTransitionState) != 0 {
++			t.Fatal("original reentry gained Current/reset/slice completion", requested)
++		}
++		runQueenAuxiliaryAccountRequest(t, source, request)
++		runQueenAuxiliaryAccountRequest(t, source, request)
++		pending := trial.activity.checkpoint.auxiliaryReloads[source].requested
++		if pending == nil || pending.applied || pending.prepared != nil || source.selectedCore.ClientSceneInitialized || !source.selectedCore.PeerWithdrawn {
++			t.Fatal("one-shot Requested was lost or admitted before primary acquisition")
++		}
++		request.Body[0] ^= 1
++		if bytes.Equal(request.Body, pending.request.Body) {
++			t.Fatal("retained request aliases its incoming byte slice")
++		}
++	}
++	queenAuxiliaryPrimaryAcquisition(t, trial)
++	for _, source := range sources[:1] {
++		pending := trial.activity.checkpoint.auxiliaryReloads[source].requested
++		if pending == nil || pending.prepared == nil || !pending.prepared.written || !pending.applied {
++			t.Fatal("one-shot intent required a native resend after primary whole write")
++		}
++		core := source.selectedCore
++		group, found := core.localMembershipGroup()
++		if !found || core.Membership.Slots[group].Authority.Requested == nil || core.Membership.Slots[group].Authority.Requested.Index != 32 ||
++			core.ClientSceneInitialized || !core.PeerWithdrawn || source.activity != nil || source.restorationSocket != 0 || source.towerBubble.sensorOwners[4].enabled {
++			t.Fatal("preload lost its target or manufactured source/mission authority")
++		}
++		revision := core.Membership.Revision
++		requested := 1986
++		runQueenAuxiliaryAccountRequest(t, source, packets[requested].request(t, source))
++		if core.Membership.Revision != revision || trial.activity.checkpoint.auxiliaryReloads[source].requested != pending {
++			t.Fatal("duplicate after whole preload reapplied or lost its served receipt")
++		}
++	}
++	if !reflect.DeepEqual(before, trial.activity.game.Snapshot()) || len(trial.events(t, "strike.checkpoint.retry")) != 0 {
++		t.Fatal("descriptive auxiliary preload bypassed primary completion/fresh-player gates")
++	}
++}
++
++func TestCheckpointAuxiliaryResumeDoesNotWaitForUnrelatedActivityPublisher(t *testing.T) {
++	trial := queenUnboundCheckpointTrial(t)
++	trial.activity.mu.Lock()
++	done := make(chan error, 1)
++	go func() { done <- trial.primary.resumePendingMissionPublications(context.Background()) }()
++	select {
++	case err := <-done:
++		trial.activity.mu.Unlock()
++		if err != nil {
++			t.Fatal(err)
++		}
++	case <-time.After(time.Second):
++		trial.activity.mu.Unlock()
++		<-done
++		t.Fatal("ordinary resume blocked behind an unrelated activity publisher")
++	}
++}
++
++func queenAuxiliaryRetain(t *testing.T, trial playerLifecycleTrial) *checkpointAuxiliaryRequested {
++	t.Helper()
++	packets := queenAuxiliaryPackets(t)
++	runQueenAuxiliaryAccountRequest(t, trial.world, packets[1973].request(t, trial.world))
++	runQueenAuxiliaryAccountRequest(t, trial.world, packets[1989].request(t, trial.world))
++	pending := trial.activity.checkpoint.auxiliaryReloads[trial.world].requested
++	if pending == nil {
++		t.Fatal("missing captured one-shot request")
++	}
++	return pending
++}
++
++type checkpointAuxiliaryFaultConn struct {
++	net.Conn
++	fail     atomic.Bool
++	failures atomic.Uint32
++	writes   atomic.Uint32
++}
++
++func (c *checkpointAuxiliaryFaultConn) Write(body []byte) (int, error) {
++	c.writes.Add(1)
++	if c.fail.Load() {
++		c.failures.Add(1)
++		return len(body) / 2, io.ErrClosedPipe
++	}
++	return len(body), nil
++}
++
++// This one source uses the same production constructor/handlers but a manually
++// serviced writer, so the test can hold an actual frozen outbound batch before
++// running Session.writer. No live queue or goroutine is replaced underneath it.
++func queenManualAuxiliaryTrial(t *testing.T) playerLifecycleTrial {
++	t.Helper()
++	trial := queenPlayerLifecycleTrial(t)
++	packets := queenAuxiliaryPackets(t)
++	runQueenAuxiliaryAccountRequest(t, trial.world, packets[1985].request(t, trial.world))
++	source := &Session{id: t.Name() + "-manual", role: "activity", server: trial.main.server,
++		authenticatedAccountID: trial.main.authenticatedAccountID, lifetime: t.Context(), outbound: make(chan outboundBatch, 8),
++		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	trial.main.server.Registry.register(source)
++	if err := source.issueActivityServiceLease(nil); err != nil {
++		t.Fatal(err)
++	}
++	account, character, err := trial.main.accountProjectionState(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	accountKey, err := parseHexUint64(account.ParentKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	token := source.currentServiceToken()
++	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
++		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 903}}
++	body, err := join.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
++	if err := source.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
++		t.Fatal(err)
++	}
++	runCheckpointExpiryRequest(t, source, request)
++	runCheckpointExpiryRequest(t, source, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
++	authority, ok := decodeWorldAuthority(packets[1986].request(t, source).Body)
++	if !ok || authority.Requested == nil {
++		t.Fatal("missing independent target tuple")
++	}
++	queenAuxiliaryCurrent(t, trial.primary, authority.Requested)
++	var current SchemaBitWriter
++	current.WriteBit(true)
++	writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: authority.Requested.bubbleReference}})
++	runCheckpointExpiryRequest(t, source, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
++	trial.world = source
++	trial.sense(t, "2506")
++	trial.death(t, source)
++	trial.stopCountdown(t)
++	runPostResetCheckpointAction(t, trial.primary, func() error {
++		trial.activity.mu.Lock()
++		defer trial.activity.mu.Unlock()
++		return trial.activity.checkpoint.beginNow(t.Context(), trial.activity, trial.primary)
++	})
++	runCheckpointExpiryRequest(t, source, packets[1985].request(t, source))
++	if err := source.handleSelectedAccount(source.lifetime, Plaintext{Payload: packets[1986].request(t, source).Marshal()}); err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { source.retireSelectedAccountCore() })
++	return trial
++}
++
++func TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards(t *testing.T) {
++	for _, change := range []string{"valid_busy_activity", "cancel", "source_replacement", "primary_replacement"} {
++		t.Run(change, func(t *testing.T) {
++			trial := queenManualAuxiliaryTrial(t)
++			primaryDone := make(chan error, 1)
++			go func() {
++				for _, packet := range queenCheckpointPackets(t) {
++					if packet.Frame > 1634 {
++						break
++					}
++					body, err := hex.DecodeString(packet.BodyHex)
++					if err != nil {
++						primaryDone <- err
++						return
++					}
++					var kind uint32
++					if _, err := fmt.Sscanf(packet.Kind, "0x%x", &kind); err != nil {
++						primaryDone <- err
++						return
++					}
++					request := NewSelectedAccountRequest(trial.primary.serviceToken, SelectedAccountKind(kind), body, 0)
++					if err := trial.primary.handleSelectedAccount(trial.primary.lifetime, Plaintext{Payload: request.Marshal()}); err != nil {
++						primaryDone <- err
++						return
++					}
++				}
++				primaryDone <- nil
++			}()
++			var held outboundBatch
++			select {
++			case held = <-trial.world.outbound:
++			case err := <-primaryDone:
++				t.Fatal("primary returned without queued preload", err)
++			case <-time.After(10 * time.Second):
++				t.Fatal("missing frozen auxiliary preload")
++			}
++			pending := trial.activity.checkpoint.auxiliaryReloads[trial.world].requested
++			if pending == nil || pending.prepared == nil || !pending.prepared.enqueued || pending.prepared.written {
++				t.Fatal("test did not hold the actual uncommitted preload receipt")
++			}
++			connection := &checkpointAuxiliaryFaultConn{}
++			trial.world.conn = connection
++			switch change {
++			case "valid_busy_activity":
++				trial.activity.mu.Lock()
++			case "cancel":
++				trial.activity.mu.Lock()
++				trial.activity.checkpoint.cancel()
++				trial.activity.mu.Unlock()
++			case "source_replacement":
++				trial.world.mu.Lock()
++				copy := *trial.world.selectedCore
++				trial.world.selectedCore = &copy
++				trial.world.mu.Unlock()
++			case "primary_replacement":
++				trial.primary.mu.Lock()
++				copy := *trial.primary.selectedCore
++				trial.primary.selectedCore = &copy
++				trial.primary.mu.Unlock()
++			}
++			writerContext, cancelWriter := context.WithCancel(t.Context())
++			writerDone := make(chan struct{})
++			trial.world.outbound <- held
++			go func() { defer close(writerDone); trial.world.writer(writerContext) }()
++			select {
++			case err := <-held.done:
++				if change == "valid_busy_activity" {
++					trial.activity.mu.Unlock()
++					if err != nil || connection.writes.Load() != 1 || !pending.prepared.written {
++						t.Fatal("valid write depended on acquiring the busy activity lock", err)
++					}
++				} else if err == nil || connection.writes.Load() != 0 || pending.prepared.written {
++					t.Fatal("retired queued preload wrote stale bytes or acquired a receipt", err)
++				}
++			case <-time.After(10 * time.Second):
++				if change == "valid_busy_activity" {
++					trial.activity.mu.Unlock()
++				}
++				cancelWriter()
++				t.Fatal("actual writer did not resolve the held preload")
++			}
++			cancelWriter()
++			<-writerDone
++			select {
++			case err := <-primaryDone:
++				if change == "valid_busy_activity" && err != nil {
++					t.Fatal(err)
++				}
++			case <-time.After(10 * time.Second):
++				t.Fatal("primary did not finish its original preload waiter")
++			}
++		})
++	}
++}
++
++func (c *checkpointAuxiliaryFaultConn) SetWriteDeadline(time.Time) error { return nil }
++func (c *checkpointAuxiliaryFaultConn) Close() error                     { return nil }
++
++func queenAuxiliaryFailPreload(t *testing.T) (playerLifecycleTrial, *checkpointAuxiliaryRequested, *checkpointAuxiliaryFaultConn) {
++	t.Helper()
++	trial := queenUnboundCheckpointTrial(t)
++	pending := queenAuxiliaryRetain(t, trial)
++	// Supply this manager's independent source-release fence before primary
++	// acquisition; it cannot itself admit a scene or play the retained intent.
++	runQueenAuxiliaryAccountRequest(t, trial.world, queenAuxiliaryPackets(t)[1977].request(t, trial.world))
++	// C0e's whole receipt has drained the old writer, publication timer and
++	// sensor idle. This withdrawn manager has no other writer demand here.
++	connection := &checkpointAuxiliaryFaultConn{}
++	connection.fail.Store(true)
++	trial.world.conn = connection
++	if err := queenAuxiliaryPrimaryAcquisitionResult(t, trial); err == nil || connection.failures.Load() == 0 {
++		t.Fatal("expected retained auxiliary half-write failure", err)
++	}
++	if pending.prepared == nil || pending.prepared.written || !pending.applied || trial.world.selectedCore.ClientSceneInitialized || !trial.world.selectedCore.PeerWithdrawn {
++		t.Fatal("failed auxiliary preload acquired a write or scene receipt")
++	}
++	return trial, pending, connection
++}
++
++func TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication(t *testing.T) {
++	trial, pending, connection := queenAuxiliaryFailPreload(t)
++	core := trial.world.selectedCore
++	revision := core.Membership.Revision
++	rows := clonePublicationRows(pending.prepared.rows)
++	connection.fail.Store(false)
++	if err := trial.primary.resumePendingMissionPublications(t.Context()); err != nil {
++		t.Fatal(err)
++	}
++	if !pending.prepared.written || core.Membership.Revision != revision || !reflect.DeepEqual(rows, pending.prepared.rows) {
++		t.Fatal("ordinary continuation reapplied Requested or changed frozen payloads")
++	}
++	if core.ClientSceneInitialized || !core.PeerWithdrawn || trial.activity.checkpoint.state.step != 3 || len(trial.events(t, "strike.checkpoint.retry")) != 0 {
++		t.Fatal("auxiliary whole write bypassed actual Current/fresh player")
++	}
++}
++
++func TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner(t *testing.T) {
++	for _, change := range []string{"cancel", "primary_core", "primary_lease", "source_lease", "source_epoch", "source_core", "scene_epoch", "current_reference", "selection"} {
++		t.Run(change, func(t *testing.T) {
++			trial, pending, connection := queenAuxiliaryFailPreload(t)
++			core := trial.world.selectedCore
++			prepared := pending.prepared
++			before := trial.activity.game.Snapshot()
++			trial.activity.mu.Lock()
++			switch change {
++			case "cancel":
++				trial.activity.checkpoint.cancel()
++			case "primary_core":
++				copy := *trial.primary.selectedCore
++				trial.primary.selectedCore = &copy
++			case "primary_lease":
++				lease := trial.main.activityServiceLeases[trial.primary.id]
++				lease.Generation++
++				trial.main.activityServiceLeases[trial.primary.id] = lease
++			case "source_lease":
++				lease := trial.main.activityServiceLeases[trial.world.id]
++				lease.Token[0] ^= 1
++				trial.main.activityServiceLeases[trial.world.id] = lease
++			case "source_epoch":
++				trial.world.towerBubble.sensorEpoch++
++			case "source_core":
++				copy := *core
++				trial.world.selectedCore = &copy
++			case "scene_epoch":
++				trial.activity.checkpoint.state.sceneEpoch++
++			case "current_reference":
++				trial.activity.checkpoint.state.current.Hash++
++			case "selection":
++				trial.main.resourceActivity.Selection = towerActivity
++			}
++			trial.activity.mu.Unlock()
++			connection.fail.Store(false)
++			if err := trial.primary.resumePendingMissionPublications(t.Context()); err != nil {
++				t.Fatal(err)
++			}
++			trial.world.commitSelectedAccountPublication(&selectedAccountPublicationReceipt{
++				ctx: t.Context(), core: core, generation: trial.world.resourceJoinGeneration, prepared: prepared, finished: prepared.finished,
++			})
++			if !pending.retired.Load() || prepared.written || trial.world.selectedCore.ClientSceneInitialized || !trial.world.selectedCore.PeerWithdrawn || !reflect.DeepEqual(before, trial.activity.game.Snapshot()) {
++				t.Fatal("changed operation or old queued receipt resurrected a failed auxiliary preload")
++			}
++		})
++	}
++}
++
++func TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested(t *testing.T) {
++	trial, pending, connection := queenAuxiliaryFailPreload(t)
++	core := trial.world.selectedCore
++	prepared := pending.prepared
++	connection.fail.Store(false)
++	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++	var body SchemaBitWriter
++	body.WriteBit(true)
++	writeWorldDelta(&body, worldAuthority{
++		Current:   &worldReference{bubbleReference: proof.current},
++		Requested: &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Index: -1, Hash: EmptyDefinitionHash}},
++		State:     resourcePointer(int8(5)),
++	})
++	runQueenAuxiliaryAccountRequest(t, trial.world, NewSelectedAccountRequest(trial.world.serviceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0))
++	if !pending.retired.Load() || core.PeerWithdrawn || !core.ClientSceneInitialized || trial.world.activity != nil || trial.world.restorationSocket != 0 || len(trial.activity.checkpoint.auxiliaryReloads) != 0 {
++		t.Fatalf("actual Current did not restore only ambient admission: retired=%t withdrawn=%t initialized=%t socket=%d activity=%t proofs=%d source=%+v current=%+v prepared=%t", pending.retired.Load(), core.PeerWithdrawn, core.ClientSceneInitialized, trial.world.restorationSocket, trial.world.activity != nil, len(trial.activity.checkpoint.auxiliaryReloads), trial.world.towerBubble.sensorOwners[4], trial.world.towerBubble.current, core.Publication.prepared != nil)
++	}
++	before := cloneMembershipDelta(core.Membership)
++	trial.world.commitSelectedAccountPublication(&selectedAccountPublicationReceipt{ctx: t.Context(), core: core,
++		generation: trial.world.resourceJoinGeneration, prepared: prepared, finished: prepared.finished})
++	if err := trial.primary.resumePendingMissionPublications(t.Context()); err != nil {
++		t.Fatal(err)
++	}
++	if prepared.written || !reflect.DeepEqual(before, core.Membership) || trial.activity.checkpoint.state.step != 3 {
++		t.Fatal("old intent rewound new Current or completed the primary checkpoint")
++	}
++}
++
++func TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission(t *testing.T) {
++	for _, change := range []string{"no_checkpoint", "primary_replacement", "source_role", "source_token", "source_generation", "source_lease", "source_account", "source_character", "source_catalog", "unpublished", "uninitialized", "unowned_core", "pending_load", "current_hash", "scene_hash", "closed_source"} {
++		t.Run(change, func(t *testing.T) {
++			trial := queenUnboundCheckpointTrial(t)
++			source, core := trial.world, trial.world.selectedCore
++			switch change {
++			case "no_checkpoint":
++				trial.activity.mu.Lock()
++				trial.activity.checkpoint.cancel()
++				trial.activity.mu.Unlock()
++			case "primary_replacement":
++				copy := *trial.primary.selectedCore
++				trial.primary.selectedCore = &copy
++			case "source_role":
++				source.resourceJoinRole = SelectedAccountPrimaryStream
++			case "source_token":
++				source.serviceToken[0] ^= 1
++			case "source_generation":
++				source.resourceJoinGeneration++
++			case "source_lease":
++				delete(trial.main.activityServiceLeases, source.id)
++			case "source_account":
++				core.Join.Identity.AccountKey++
++			case "source_character":
++				core.Join.Identity.CharacterKey++
++			case "source_catalog":
++				core.Catalog = "mars_world"
++			case "unpublished":
++				core.Published = false
++			case "uninitialized":
++				core.ClientSceneInitialized = false
++			case "unowned_core":
++				source.selectedCoreOwned = false
++			case "pending_load":
++				core.Load.GoalPhase = 2
++			case "current_hash":
++				copy := *source.towerBubble.current
++				copy.Hash++
++				source.towerBubble.current = &copy
++			case "scene_hash":
++				core.AuxiliaryScene.Hash++
++			case "closed_source":
++				source.closed.Store(true)
++			}
++			if proof := source.prepareCheckpointAuxiliaryReload(t.Context(), core); proof != nil {
++				t.Fatal("unowned/uncommitted source obtained checkpoint continuation", change)
++			}
++			if source.selectedCore != core || core.PeerWithdrawn || len(trial.activity.checkpoint.auxiliaryReloads) != 0 {
++				t.Fatal("rejected preparation changed peer admission")
++			}
++		})
++	}
++}
++
++func TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference(t *testing.T) {
++	trial := queenUnboundCheckpointTrial(t)
++	queenAuxiliaryRetain(t, trial)
++	queenAuxiliaryPrimaryAcquisition(t, trial)
++	core := trial.world.selectedCore
++	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++	current := proof.current
++	current.Hash++
++	var body SchemaBitWriter
++	body.WriteBit(true)
++	writeWorldDelta(&body, worldAuthority{Current: &worldReference{bubbleReference: current}, State: resourcePointer(int8(5))})
++	request := NewSelectedAccountRequest(trial.world.serviceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)
++	if err := trial.world.handleSelectedAccount(trial.world.lifetime, Plaintext{Payload: request.Marshal()}); err == nil {
++		t.Fatal("same index with a foreign source hash restored gameplay")
++	}
++	if core.ClientSceneInitialized || !core.PeerWithdrawn || trial.world.activity != nil || trial.world.restorationSocket != 0 {
++		t.Fatal("foreign Current changed unbound ownership")
++	}
++}
++
++func TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls(t *testing.T) {
++	for _, field := range []string{"state", "reset", "goal", "other_flags"} {
++		t.Run(field, func(t *testing.T) {
++			trial := queenUnboundCheckpointTrial(t)
++			packets := queenAuxiliaryPackets(t)
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[1985].request(t, trial.world))
++			delta, ok := decodeWorldAuthority(packets[1986].request(t, trial.world).Body)
++			if !ok {
++				t.Fatal("captured intent did not decode")
++			}
++			proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++			switch field {
++			case "state":
++				delta.State = resourcePointer(int8(5))
++			case "reset":
++				delta.ResetState = checkpointExtra(4, 123)
++			case "goal":
++				delta.SliceTransitionState = checkpointGoal(0, worldReference{bubbleReference: proof.current}, 321)
++			case "other_flags":
++				delta.OtherFlags = resourcePointer(byte(1))
++			}
++			var body SchemaBitWriter
++			body.WriteBit(true)
++			writeWorldDelta(&body, delta)
++			request := NewSelectedAccountRequest(trial.world.serviceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)
++			if err := trial.world.handleSelectedAccount(trial.world.lifetime, Plaintext{Payload: request.Marshal()}); err == nil {
++				t.Fatal("lifecycle-bearing control acquired retained preload permission")
++			}
++			if trial.activity.checkpoint.auxiliaryReloads[trial.world].requested != nil || trial.world.selectedCore.ClientSceneInitialized {
++				t.Fatal("unsupported lifecycle input was buffered or admitted")
++			}
++		})
++	}
++}
++
++func TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication(t *testing.T) {
++	trial := queenUnboundCheckpointTrial(t)
++	trial.activity.mu.Lock()
++	trial.activity.checkpoint.cancel()
++	trial.activity.mu.Unlock()
++	before := trial.activity.game.Snapshot()
++	packets := queenAuxiliaryPackets(t)
++	runQueenAuxiliaryAccountRequest(t, trial.world, packets[1985].request(t, trial.world))
++	if trial.world.selectedCore != nil || trial.world.resourceJoin != nil || trial.world.activity != nil || trial.world.restorationSocket != 0 {
++		t.Fatal("ordinary unbound departure acquired checkpoint authentication retention")
++	}
++	for _, frame := range []int{1985, 1986} {
++		if err := trial.world.handleSelectedAccount(trial.world.lifetime, Plaintext{Payload: packets[frame].request(t, trial.world).Marshal()}); err == nil {
++			t.Fatal("duplicate leave or unsolicited Requested revived a retired ordinary service")
++		}
++	}
++	if !reflect.DeepEqual(before, trial.activity.game.Snapshot()) {
++		t.Fatal("ordinary leave changed encounter state")
++	}
++}
++
++func TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal(t *testing.T) {
++	trial := queenUnboundCheckpointTrial(t)
++	packets := queenAuxiliaryPackets(t)
++	// Drain ordinary pre-leave replication successfully first. The injected
++	// failure below targets the new frozen checkpoint withdrawal, not an old
++	// admission row whose failure correctly prevents withdrawal altogether.
++	for attempts := 0; attempts < 8; attempts++ {
++		trial.world.mu.Lock()
++		publication := &trial.world.selectedCore.Publication
++		due := publication.prepared != nil || publication.pending.membership != nil || len(publication.pending.globals) != 0 || publication.entry || publication.startup
++		trial.world.mu.Unlock()
++		if !due {
++			break
++		}
++		if err := trial.world.flushSelectedAccountPublication(trial.world.lifetime, trial.world.selectedCore); err != nil {
++			t.Fatal(err)
++		}
++	}
++	trial.world.mu.Lock()
++	trial.world.stopSensorIdle()
++	trial.world.selectedCore.Publication.stopScheduling()
++	trial.world.mu.Unlock()
++	connection := trial.world.conn.(*storyPartialWriteConn)
++	connection.closed.Store(true)
++	leave := packets[1985].request(t, trial.world)
++	if err := trial.world.handleSelectedAccount(trial.world.lifetime, Plaintext{Payload: leave.Marshal()}); err == nil {
++		t.Fatal("withdrawal unexpectedly committed through a failing writer")
++	}
++	proof := trial.activity.checkpoint.auxiliaryReloads[trial.world]
++	if proof.withdrawal == nil || proof.withdrawal.written {
++		t.Fatal("failed withdrawal lost its frozen receipt")
++	}
++	rows := clonePublicationRows(proof.withdrawal.rows)
++	requested := packets[1986].request(t, trial.world)
++	runQueenAuxiliaryAccountRequest(t, trial.world, requested)
++	if trial.activity.checkpoint.auxiliaryReloads[trial.world].requested == nil || proof.withdrawal.written {
++		t.Fatal("only native Requested was lost behind a failing withdrawal")
++	}
++	connection.closed.Store(false)
++	queenAuxiliaryPrimaryAcquisition(t, trial)
++	proof = trial.activity.checkpoint.auxiliaryReloads[trial.world]
++	if !proof.withdrawal.written || !reflect.DeepEqual(rows, proof.withdrawal.rows) || proof.requested == nil ||
++		proof.requested.prepared == nil || !proof.requested.prepared.written || trial.world.selectedCore.ClientSceneInitialized {
++		t.Fatal("ordinary continuation did not finish exact withdrawal then intent without a resend")
++	}
++}
++
++// Both original body shapes are applied to the same-source test admission.
++// This is codec/control compatibility, not a claim that native conn2 owned32.
++func TestCheckpointQueenUnboundAuxiliaryCapturedDeparture(t *testing.T) {
++	for _, connection := range []int{2, 3} {
++		t.Run(fmt.Sprint(connection), func(t *testing.T) {
++			trial := queenUnboundCheckpointTrial(t)
++			packets := queenAuxiliaryPackets(t)
++			leaveFrame, reloadFrame := 1973, 1989
++			if connection == 3 {
++				leaveFrame, reloadFrame = 1985, 1986
++			}
++			core, join := trial.world.selectedCore, trial.world.resourceJoin
++			lease := trial.main.activityServiceLeases[trial.world.id]
++			before := trial.activity.game.Snapshot()
++			runQueenAuxiliaryAccountRequest(t, trial.world, packets[leaveFrame].request(t, trial.world))
++			err := trial.world.handleSelectedAccount(t.Context(), Plaintext{Payload: packets[reloadFrame].request(t, trial.world).Marshal()})
++			if trial.world.selectedCore == nil || trial.world.resourceJoin != join || trial.main.activityServiceLeases[trial.world.id] != lease || err != nil {
++				t.Fatalf("captured same-slice reentry lost its authenticated manager: coreRetired=%t joinRetired=%t err=%v", trial.world.selectedCore == nil, trial.world.resourceJoin == nil, err)
++			}
++			if trial.world.selectedCore == core || !trial.world.selectedCore.PeerWithdrawn || trial.world.activity != nil || trial.world.restorationSocket != 0 {
++				t.Fatal("checkpoint peer withdrawal retained old gameplay or acquired an authored role")
++			}
++			if trial.activity.game.Snapshot().Revision != before.Revision || len(trial.events(t, "strike.checkpoint.retry")) != 0 {
++				t.Fatal("auxiliary intent changed earned state before primary reacquisition")
++			}
++		})
++	}
++}
+--- candidate9/v2/internal/bap/testdata/queen-checkpoint-auxiliary-reentry.json
++++ candidate10/v2/internal/bap/testdata/queen-checkpoint-auxiliary-reentry.json
+@@ -0,0 +1,128 @@
++{
++  "source_prefix_sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
++  "records": [
++    {
++      "connection": 2,
++      "frame": 1973,
++      "time": 1792244493.2578619,
++      "kind": "0e",
++      "declared_length": 20,
++      "selector": 0,
++      "body_bytes": 20,
++      "body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
++      "body_hex": "0000000000000000000000000000000000000000",
++      "original_body_sha256": "00a1f14316e6f007d291ba4a51675646e4f1e3ee254d90b1541835acbb9b2088",
++      "sanitization": "All20bytes zeroed: opaque selector/TailKey are not consumed by serving beyond the typed20-byte structural extent. Original bodies remain in ignored private capture; original digest retained."
++    },
++    {
++      "connection": 3,
++      "frame": 1976,
++      "time": 1792244493.2634335,
++      "kind": "20",
++      "declared_length": 1537,
++      "selector": 0,
++      "body_bytes": 1537,
++      "body_sha256": "9bc7a80df708121b201c7f666732cb1460bb843da51a1839c6e245df6afef54f",
++      "body_hex": "0430180000ffffe0600000000f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
++    },
++    {
++      "connection": 2,
++      "frame": 1977,
++      "time": 1792244493.2643807,
++      "kind": "20",
++      "declared_length": 1537,
++      "selector": 0,
++      "body_bytes": 1537,
++      "body_sha256": "7c7bac079c5cb4e2927eefa9e3eb49fb935b7e8705f6719de3613feb345838db",
++      "body_hex": "04000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
++    },
++    {
++      "connection": 3,
++      "frame": 1981,
++      "time": 1792244493.266006,
++      "kind": "19",
++      "declared_length": 1538,
++      "selector": 0,
++      "body_bytes": 1538,
++      "body_sha256": "06207ced621fbea2d7fce6324d9420491c5610d9b87ef45c4152a602ca3ab16d",
++      "body_hex": "04cfe7f00200001f9f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080"
++    },
++    {
++      "connection": 3,
++      "frame": 1985,
++      "time": 1792244493.291876,
++      "kind": "0e",
++      "declared_length": 20,
++      "selector": 0,
++      "body_bytes": 20,
++      "body_sha256": "de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90",
++      "body_hex": "0000000000000000000000000000000000000000",
++      "original_body_sha256": "ca722993df07ab43070e83ab3110bebd43416282bafa1006c727daebe7552aaf",
++      "sanitization": "All20bytes zeroed: opaque selector/TailKey are not consumed by serving beyond the typed20-byte structural extent. Original bodies remain in ignored private capture; original digest retained."
++    },
++    {
++      "connection": 3,
++      "frame": 1986,
++      "time": 1792244493.2933214,
++      "kind": "15",
++      "declared_length": 23,
++      "selector": 0,
++      "body_bytes": 23,
++      "body_sha256": "4c41682dfc9a19767885b724590af7b3c2c5f2df693e933ee59ec242d2b355eb",
++      "body_hex": "a843dd343f210000004128020000000000000000010600",
++      "retained_control": {
++        "current_present": false,
++        "requested": {
++          "ordinal": 32,
++          "index": 32,
++          "hash": "ee9a1f90",
++          "kind": 1,
++          "mode": 0
++        },
++        "flags": 6,
++        "state_present": false,
++        "reset_present": false,
++        "slice_transition_present": false
++      }
++    },
++    {
++      "connection": 2,
++      "frame": 1989,
++      "time": 1792244493.3897834,
++      "kind": "15",
++      "declared_length": 25,
++      "selector": 0,
++      "body_bytes": 25,
++      "body_sha256": "379abcebae9add6f2d80c23de3716434a0ecb8efd75e94eb4715164b4fdf43ce",
++      "body_hex": "ee01421ee9a1f9080000020940100000000000000000083000",
++      "retained_control": {
++        "current_present": false,
++        "requested": {
++          "ordinal": 32,
++          "index": 32,
++          "hash": "ee9a1f90",
++          "kind": 1,
++          "mode": 0
++        },
++        "flags": 6,
++        "state_present": false,
++        "reset_present": false,
++        "slice_transition_present": false
++      }
++    }
++  ],
++  "provenance": {
++    "activity": "Queens Ransom, normal 215",
++    "binary_sha256": "15f1bd4f01b79eb9c162a747c90cc7f9da17b6aa460f814e338f798d7cc3fae6",
++    "source_class": "owned native candidate9 trial, not original retail server",
++    "source": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate9-native.json",
++    "scope": "Original C19/C20/C15 schema bodies plus structurally sanitized20-byte C0e bodies from two authenticated current-world streams. Outer token and selector excluded. Tests bind only outer token to fresh production admission. No C03 identity, peer profiles or credentials included.",
++    "limit": "These requests prove nonterminal same-slice reentry intent after C0e, not native Current swap/completion or fresh-player readiness."
++  },
++  "manager_scope": {
++    "evidence": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen9-auxiliary-manager-scope.json",
++    "current32_owner": "connection3 C03.Join.ServiceToken",
++    "requested224_owner": "connection2 C03.Join.ServiceToken",
++    "qualification": "connection3 is the same-source32 reload candidate; connection2 owns224 and only describes foreign Current32. The latter is a separate target-admission boundary, not repaired by matching the player Current index."
++  }
++}

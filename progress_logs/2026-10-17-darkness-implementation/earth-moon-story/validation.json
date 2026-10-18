@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-17",
+  "status": "offline_pass_native_pending",
+  "host": "epyc2",
+  "checktree": "/home/nickgregory/d1-darkness-earth-moon-20261017/checktree",
+  "baseline": "read-only accepted population candidate3 copied to unique lane root; current v2 overlay; no baseline changes",
+  "source_manifest_sha256": "ce8d8b2451db8cabbee7878a6dd18dfbb9910aaa001369d36795da11ae9bb4d5",
+  "owned_file_hashes_matched_remote": 36,
+  "owned_hash_mismatches": [],
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test -json ./v2/internal/bap ./v2/internal/game -run \"Test(.*(Restoration|DarkWithin|Warmind|LastArray|DarkBeyond|WorldsGrave|SwordCrota|ChamberNight|ShrineOryx|FistOfCrota|SiegeOfTheWarmind|TheWakening|Wakening|Guardian|EarthMoon|LegacyEarth|EarthLegacy|MoonWholeZone|LegacyReplacement|LegacyPrivateGhost|NewFistApproach).*)\" -count=1 -timeout=120s",
+      "result": "PASS",
+      "packages": [
+        {
+          "package": "v2/internal/bap",
+          "elapsed_seconds": 18.653
+        },
+        {
+          "package": "v2/internal/game",
+          "elapsed_seconds": 5.484
+        }
+      ],
+      "passed_test_and_subtest_rows": 689,
+      "failed_test_rows": 0,
+      "remote_raw_output": "/home/nickgregory/d1-darkness-earth-moon-20261017/earth-moon-renamed-scoped.jsonl",
+      "raw_output_sha256": "cf9311110adb6bcfae72f3e1495eb732ded7eb1462b3a7aa86c0f9e0d744dfdc"
+    },
+    {
+      "command": "gofmt -l <24 owned Go files>",
+      "result": "PASS: empty output"
+    },
+    {
+      "command": "git diff --check -- <36 owned files> <lane output>",
+      "result": "PASS"
+    },
+    {
+      "command": "JSON parse of lane reports; Python compile of ignored stopped-only trial preparer",
+      "result": "PASS"
+    },
+    {
+      "command": "mission_trial_preflight.py on isolated copied profile/DB",
+      "result": "PASS",
+      "account": "pair-leader",
+      "character": "pair-leader:generated-destination:titan-light8",
+      "display_name": "RPCS3_3c8hMRy3CA",
+      "level": 40,
+      "light": 300,
+      "issues": []
+    }
+  ],
+  "independent_review": "population_final_review read final constructors/reset paths and F4 actual source-commit regression; no actionable scoped defect. Shared whole-wire/new-epoch control acceptance remains common runtime/native work.",
+  "failures_resolved": [
+    {
+      "finding": "Dark Within reset entry lacked retained Playing lifetime because deploy objective assumed original startup",
+      "resolution": "Reuse only original activity.player-ready F16 at retry entry; no opening cue replay"
+    },
+    {
+      "finding": "Three old whole-write fixtures omitted real cold common-controller admission",
+      "resolution": "Use actual buildDestinationSensorSnapshot(...,initializeClient=true); preserve identical batch/generation assertions"
+    },
+    {
+      "finding": "Legacy private raw F4 could reuse an uncommitted/sequence-rejected report after Ghost facts reset",
+      "resolution": "Exact current-owned committedStrikeObjectSenses under Current64/72 readiness; original full C06 stale-negative/fresh-positive tests"
+    }
+  ],
+  "broader_checks": "Earlier unscoped game-package run on a moving shared snapshot failed DevilsLair death/scope tests outside this lane; coordinator informed. This receipt claims named Earth/Moon scopes only. Root owns combined full checks against freeze.",
+  "limits": [
+    "No native restriction/HUD/death/reset/rearm trial accepted on this tree.",
+    "Four-second grace is reconstructed per activity; retained Ishtar examples are not a universal retail proof.",
+    "Nil initial Restoration lifetime metadata is not received generation0; absent/reused native identity cannot be invented by an adapter. Existing resource/session/epoch fences remain shared ownership.",
+    "No generic future-generation raw highwater migration/relaxation or dialogue scheduling change."
+  ],
+  "native_state": "a3950x reservation confirmed; unique profile/DB/harness prepared; containers/network/processes not started; awaiting reviewed combined binary."
+}

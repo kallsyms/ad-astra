@@ -611,3 +611,71 @@ shorter holds had produced no departure request. The owned emulator/server and
 helpers stopped, inactivity returned to 900000 ms, and the stopped 49-table DB
 passes integrity and foreign-key checks. The final receipt and independent
 acceptance above retain all of these boundaries.
+
+## October 17 population scheduling review
+
+Independent full scenario accounting is recorded under
+`progress_logs/2026-10-17-population-rollout/earth-moon-strikes/`.
+Will has122 resource0/2 squads/43 fixed actors; ordinary builder capability
+covers41 parent squads after fixed joins and eight enabled fixed actors. SABER
+has166 resource0/2 squads/eight fixed actors, with21 ordinary parent-squad
+activations and one enabled fixed actor. These are source-controller counts,
+including unknown and alternative rows, not retail completeness percentages.
+Additional group1 rows are separated by the authored scene's public flag in
+the lane's `scene-ownership.json`. Private-scene group1 may be primary-owned;
+its admission/activation remains unresolved and receives no coverage credit
+merely from a shared-world catalog.
+Will now admits six authored fixed Cursed Thralls after the accepted Jovian
+Ghost, first hill and owned `pt_final_hillside` trigger (`74d68dd5:29:139`).
+The authored volume lies between the first hill and final-room triggers, matching
+the original guide's Cursed Thralls after Ogre/Knights. Each fixed actor has its
+own zero-demand parent and named exploder1..6 AI route; the existing dynamic
+Ogre remains unchanged. The cohort is optional and once per attempt, with no new
+kill gate. Same-scene reconnect and true scene reentry retain the started flag
+and authority without issuing another activation. Final-room entry and Jovian
+retry disable all six; retry requires the Ghost and hill again. Native
+self-explosion and actor reconstruction after scene unload remain unvalidated;
+no durable per-member clear or personal kill is inferred from retirement.
+Five-alias cold snapshots, exact source joins and lifecycle regressions pass.
+The changed native boundary remains pending. See
+`v2/internal/bap/testdata/will_of_crota_hillside_thralls_source.json`.
+
+The October17 finite native trial cold-admitted ordinary300 into the exact
+earned Ghost pursuit prefix at72kills/0deaths. All six source parent squads
+were empty before the required hills and remained empty. Bounded180s visual
+navigation, followed by one guarded previously measured near-side floor hop
+and a same-conversation90s leg, did not earn first-hill138. The route stopped
+near(-783.899,-433.362,62.848), outside the trigger. No hill prerequisite was
+injected, final139/141 was not entered, and no new Thrall allocation or behavior
+pass is claimed. Player vitality assistance was restored and owned processes
+stopped. The exact remaining navigation gap and negative-prefix evidence are in
+[`native-will-hillside.json`](../progress_logs/2026-10-17-population-rollout/earth-moon-strikes/native-will-hillside.json).
+
+SABER's existing arc-hall controllers `31978f1d:1:71` and`:74` both select
+entity `80cc2a27`, the same independently authored candidate as the boss's
+Exploder cohort. Their80801333 identity triples also match each other.
+The separate unused hallway48 instead selects `80cc2a28`, matching the boss's
+Sniper category; its route and activation remain unresolved. Source/AI joins
+are retained in `v2/internal/bap/testdata/fallen_saber_arc_hall_source.json`.
+
+The two finite4-member Exploder cohorts now start on the first fresh current
+live charge-parent report resolving to an admitted fireteam player during
+Bunker/carry. This follows the original TTK walkthrough's pickup ordering.
+Coolant destruction exposes the carry stage; loose, foreign, stale or absent
+charges cannot start these enemies. Duplicate reports, drop/repick and observer
+replacement do not replenish them. Ordinary reentry restores only uncleared
+started cohorts; a bunker retry resets the pickup prerequisite. Accepted deposit
+cancels future demand without replacing surviving actor lifetimes. These are
+explicit finite reconstruction choices, not recovered retail recurrence.
+Six-alias cold construction and source checks, actual mission pickup negatives
+and lifecycle regressions pass. The October17 finite native trial also passed:
+fresh Mine128 admission and genuine Square pickup changed the two independently
+owned native squads from0/0 to4/4 members. The admitted selected-character parent
+was retained, all eight actor/entity generations survived a second census and
+held-Square negative, and their native routing moved them85.7–108.8m. This
+establishes allocation and movement, not kills, self-explosion, attack-on-player
+or a full clear. One guarded previously measured pickup-floor relocation was
+used; no vitality/super assist or enemy writes. The trial stopped in carry26/0,
+with original journal/receipts and both awards preserved. See
+[`native-saber-pickup.json`](../progress_logs/2026-10-17-population-rollout/earth-moon-strikes/native-saber-pickup.json).
+Earlier assisted core completion/reward/Orbit evidence is retained.

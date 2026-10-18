@@ -24,6 +24,10 @@ var shadowEncounters = map[string]missionEncounter{
 		{"sq_far_balcony_sniper_right", 5, 4, []int16{2}},
 		{"sq_front_left_vandals", 10, 9, []int16{3}},
 		{"sq_front_right_vandals", 16, 15, []int16{3}},
+		// The ordinary Walker fight includes a Captain pressing the entry
+		// position. Its finite count is reconstruction; the matching named
+		// selector and policy row are independently authored in80d4de46.
+		{"sq_front_right_captain", 19, 18, []int16{1}},
 	}},
 	"chase": {7, shadowKetch, "obj_moonbay_chase", []missionEncounterGroup{
 		{"sq_chase_shanks", 1, 0, []int16{3}},

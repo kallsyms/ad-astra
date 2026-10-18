@@ -23,11 +23,12 @@ func cerberusVaeIIITakenDefinition(node int16, level uint8) activityDefinition {
 	spec := cerberusTakenSpec()
 	return activityDefinition{
 		Kind: cerberusTakenCatalog, Catalog: cerberusTakenCatalog, Destination: "mars", WorldCatalog: "mars_world",
-		MissionLevel: level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		RespawnRestriction: cerberusRespawnRestrictionPolicy(true),
+		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"trenchworks": {Scene: checkpointScenePolicy{Index: 80, Registry: cerberusTakenTrenchworks, EntryPhaseIndex: 2},
-				Phases: []string{"outpost-wave-1", "outpost-wave-2", "outpost-console", "arena-lure-1", "arena-wave-1", "arena-lure-2", "arena-wave-2", "arena-lure-3", "arena-wave-3", "gate-lord"}},
+				Phases: []string{"outpost-wave-1", "outpost-wave-2", "outpost-console", "arena-lure-1", "arena-wave-1", "arena-lure-2", "arena-wave-2", "arena-lure-3", "arena-wave-3", "gate-lord", "travel"}},
 			"land-tank": {Scene: checkpointScenePolicy{Index: 184, Registry: cerberusTakenLandTank, EntryPhaseIndex: 5},
 				Phases: []string{"taken-corridor", "clear-arena", "valus"}},
 		}, 4*time.Second, cerberusTakenLifetime),

@@ -1,0 +1,17 @@
+{
+  "source_files": {
+    "v2/internal/bap/scourge_of_winter.go": "1c910ea6f8bbd8f4378e31278965bc065deb598e1c0968a0da0053795b86a998",
+    "v2/internal/bap/scourge_of_winter_population.go": "501df9112fca4836631d15a20742b04639e7f3bafaaf6d4c8a71764bb24e8f9d",
+    "v2/internal/bap/scourge_of_winter_optional_population_test.go": "f360d09cb876d5090b6a0cc5df91d5e13b81d18acdbe865d714552dfc08850a3",
+    "v2/internal/bap/testdata/scourge-of-winter-optional-lair-source.json": "1d352c2078e017ccb580693f3c130f7c8b5cfb120761dfa6dccd74cc0c01e47e",
+    "v2/internal/game/scourge_of_winter_definition.go": "92ec1a7e0a44ca147cc16013301362165f1200f1157c6aff15fea823964a7b1a",
+    "v2/internal/game/scourge_of_winter_test.go": "0d3235c009680558f345b2a2ea310a8decdd6a6bf1b1aba4a85cf4ab21e22c09",
+    "v2/internal/game/scripts/scourge_of_winter.js": "d28f198593fbcfedcd1fad9b01b14681cc003d9a050303c1edc45edf22f132ba"
+  },
+  "focused_command": "GOMAXPROCS=4 go test ./v2/internal/bap ./v2/internal/game -run Test(VenusMarsStoryPopulationAuditExport|ScourgeOfWinter) -count=1 -v",
+  "host": "epyc2",
+  "tree": "/home/nickgregory/d1-population-venus-mars-20261017/checktree",
+  "focused": "pass",
+  "old_script_control": "both new lifecycle tests fail with original HEAD script; candidate script restored afterward",
+  "native": "pending root coherent build and reservation"
+}

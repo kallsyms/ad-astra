@@ -1,0 +1,958 @@
+{
+  "format_version": 1,
+  "activity": "exclusion-zone",
+  "catalog": "exclusion-zone",
+  "normal_node": 193,
+  "scenario": "80d0000b",
+  "scenario_sha256": "29e18c5dd79a392aeeb4f6078a6a6c4ec9780c8d6b4362945b726c1e1bc722ee",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80d0000b",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 30,
+    "complete_scene_count": 30,
+    "scenario_sha256": "29e18c5dd79a392aeeb4f6078a6a6c4ec9780c8d6b4362945b726c1e1bc722ee",
+    "consumed_source_tag_count": 3260,
+    "consumed_source_hash_manifest_sha256": "b59b7d3cc9632cc3ef7e0288046cf423b6a3a70c1e50b06e6b2241c32cf848a3"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 32,
+      "F2": 7,
+      "F1_classifications": {
+        "unknown": 9,
+        "activated": 23
+      }
+    },
+    "shared": {
+      "F1": 321,
+      "F2": 36,
+      "F1_classifications": {
+        "unknown": 321
+      }
+    }
+  },
+  "verdict": "Retain the vacant pre-hack bunker and two ordered assault waves. Do not add backup squads at scene admission.",
+  "when": "The bunker is empty until hacking opens the doors. First assault and reinforced second assault precede travel; Bracus/key combat is later.",
+  "unused_review": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion.",
+  "guide_sources": {
+    "sources": [
+      "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-04-mars-26/story-17-exclusion-zone/"
+    ],
+    "when": [
+      "The bunker is vacant on approach and on first entry.",
+      "Hacking the system starts the assault after the blast doors open.",
+      "Two dropship waves follow: Legionaries/Phalanxes first, then a reinforced wave with a Centurion. Travel unlocks after the assault clear.",
+      "Checkpoint guards and the Bracus/key objective occur later on the route."
+    ],
+    "limits": [
+      "Transport controllers are not interchangeable with ground combat demand.",
+      "Unused backup Legionaries lack an independently mapped normal prerequisite and stay unresolved."
+    ]
+  },
+  "groups": [
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_front_legionary",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_front_phalanx",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_overlook_legionary",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_overlook_phalanx",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bunker_legionary_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "checkpoint-guards"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bunker_legionary_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "checkpoint-guards"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bunker_legionary_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "checkpoint-guards"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bunker_legionary_d",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "checkpoint-guards"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bunker_phalanx",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "checkpoint-guards"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_phalanx_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_phalanx_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_phalanx_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_psion_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_psion_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_psion_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_legionary_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss_legionary_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus-support"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_dropship_boss",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_dropship_base",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_dropship_sand",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_base_phalanx",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_base_legionary_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_base_legionary_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_base_legionary_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_backup_legionary_a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_backup_legionary_b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone"
+      ],
+      "decision": "Nine private rows remain unused: four checkpoint road groups, three ship controllers and two bunker backup Legionary groups. Ground-route timing and transport lifecycle are not independently mapped; a ship-like name is not enough to claim a transport exclusion."
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_sand_legionary_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_sand_legionary_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_sand_legionary_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_anchor_phalanx",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "420903e4",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_anchor_centurion",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "assault-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#exclusion-zone",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "20e6676d",
+      "family": 2,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_front_legionary__legionary_a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "20e6676d",
+      "family": 2,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_front_legionary__legionary_b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "20e6676d",
+      "family": 2,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_road_front_legionary__legionary_c",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "20e6676d",
+      "family": 2,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_boss__boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bracus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "20e6676d",
+      "family": 2,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_dropship_boss__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "420903e4",
+      "family": 2,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_dropship_base__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "420903e4",
+      "family": 2,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 18,
+      "state_index": 0,
+      "name": "sq_dropship_sand__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Recover current source triggers/kill thresholds for road groups and backup Legionaries, plus typed transport behavior for the ship candidates."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

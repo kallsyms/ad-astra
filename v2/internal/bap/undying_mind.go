@@ -45,11 +45,12 @@ func (p undyingMindPolicy) definition(node int16, level uint8) activityDefinitio
 	selection := installedStrikeActivities[node].Selection
 	return activityDefinition{
 		Kind: p.catalog, Catalog: p.catalog, WorldCatalog: "mars_world", Destination: "mars",
-		MissionLevel: level, StoryProtocol: true, Completes: true, Mission: spec.adapter(),
+		RespawnRestriction: undyingMindRespawnRestrictionPolicy(p.taken),
+		MissionLevel:       level, StoryProtocol: true, Completes: true, Mission: spec.adapter(),
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(selection, map[string]checkpointEncounter{
 			"lower": {Scene: checkpointScenePolicy{Index: 104, Registry: p.lower, EntryPhaseIndex: 0},
-				Phases: []string{"lower-initial", "lower-wave-1", "lower-wave-2", "lower-wave-3", "lower-polyps", "lower-taken-boss"}},
+				Phases: []string{"lower-initial", "lower-wave-1", "lower-wave-2", "lower-wave-3", "lower-polyps", "lower-taken-boss", "travel"}},
 			"upper": {Scene: checkpointScenePolicy{Index: 200, Registry: p.upper, EntryPhaseIndex: 2},
 				Phases: []string{"upper-residents", "upper-polyps", "upper-necro", "cyclops"}},
 			"boss-room": {Scene: checkpointScenePolicy{Index: 88, Registry: p.boss, EntryPhaseIndex: 4},
@@ -243,9 +244,9 @@ func undyingMindBoundObject(object undyingMindPolyp, enabled bool) storySensorCo
 		State: ObjectInitialState{Enabled: enabled, Arguments: []ObjectInitialArgument{{ReportBoundEntity: true}}}}
 }
 
-func (p undyingMindPolicy) effects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+func (p undyingMindPolicy) effects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if command.Type == "objective.activate" {
-		return p.objective(command.Objective)
+		return p.objectiveState(command.Objective, state)
 	}
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Undying Mind effect %s/%s", command.Type, command.Objective)
@@ -308,7 +309,7 @@ func (p undyingMindPolicy) objectives() []struct{ ID, Name string } {
 	return objectives
 }
 
-func (p undyingMindPolicy) objective(name string) ([]storySensorCommand, error) {
+func (p undyingMindPolicy) objectiveState(name string, snapshot map[string]any) ([]storySensorCommand, error) {
 	phase := int32(0)
 	switch name {
 	case "upper", "cyclops", "upper-polyps", "upper-necro":
@@ -318,7 +319,16 @@ func (p undyingMindPolicy) objective(name string) ([]storySensorCommand, error) 
 	case "boss":
 		phase = 4
 	}
-	commands := []storySensorCommand{{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: p.lifetime(phase)}}
+	lifetime := p.lifetime(phase)
+	if name == "upper" && snapshot["scene"] == "lower" && snapshot["lowerCleared"] == true && snapshot["upperCleared"] != true {
+		// The original guide keeps this restriction until the later Oculator
+		// terminal. Native00c08078's map getter feeds restriction/last-standing;
+		// spawn selection uses the separate SpawnOverrideSlice/SpawnPointName.
+		// Keep the owned lower map while the upper objective is already shown.
+		// Actual upper arrival publishes its own map25 lifetime normally.
+		lifetime.MapBubble = 13
+	}
+	commands := []storySensorCommand{{Role: 1, Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: lifetime}}
 	found := false
 	for _, objective := range p.objectives() {
 		state := initialPlayerObjectiveState()

@@ -1,0 +1,100 @@
+{
+  "format_version": 1,
+  "status": "Closed: Scourge narrow native PASS; Gate Lord accepted partial assisted Top/summit evidence with explicit Mid/pillar gaps; all owned trials stopped",
+  "host": "a7950x",
+  "trial": "~/d1-population-story-venus-20261017",
+  "network": "172.29.118.0/24",
+  "rpcn_profile": "private copy of existing RPCS3_7KCJ0UIUcU working Nexus profile; issuer/numeric identity checked privately",
+  "candidate_binary_sha256": "1fd01f83dffe68349fe462911f69e3dcd872ef4e21d86878a5af7fd69c65165e",
+  "scourge": {
+    "node": 188,
+    "starting_state": "unmodified SQLite backup of existing unlocked40 account; fresh ordinary mission, no earned-state bootstrap",
+    "route": "tools/input_examples/routes/scourge_of_winter.md; known current24 to72 to184 transitions",
+    "source_trigger": "993ee7f8:F29:22 pt_bottom -> F58:44; current184, phase kell-guard, guards alive",
+    "volume_minimum": [
+      -262.451019,
+      554.138184,
+      65.5
+    ],
+    "volume_maximum": [
+      -228.814255,
+      576.93158,
+      81.5
+    ],
+    "known_standing": [
+      -245.9208069,
+      598.0293579,
+      72.0224228
+    ],
+    "known_standing_evidence": "captures/rpcs3/analysis/20261012-scourge-winter-three-guards-native/lower-floor-independent-standing.json",
+    "normal_movement_evidence": "captures/rpcs3/analysis/20261012-scourge-winter-three-guards-native/rifle-close-standing-input.json",
+    "crossing": "After guarded known-floor relocation with current184 and full owned stationary physics, walk south normally through the remaining lower floor and across the north face y576.932. Do not relocate to actor/AI coordinates or blindly retry a write.",
+    "acceptance": [
+      "Before entry, new demand remains absent while the Guard stage is current.",
+      "Ordinary current source-volume entry reaches lair-bottom and latches lairSupportActive once.",
+      "sq_den_ledge01 F1:5 and sq_ledge_sniper01 F1:14 allocate source-owned actors with the exact local AI policies; observe movement and screenshots plus traces.",
+      "A bounded real attack/kill is valuable; no enemy-health or sensor write may stand in for gameplay.",
+      "No full Draksis replay is required: prior mission completion remains accepted. Cleanup/reconnect/optional-gate behavior has offline regression coverage."
+    ],
+    "assists": "Only existing opt-in player vitality/super assistance and guarded owned-player known-route travel; record any used writes. No enemy or completion writes.",
+    "result": "native-scourge/receipt.json"
+  },
+  "gate_lord_queued": {
+    "node": 190,
+    "status": "closed partial: native-gate-lord/receipt.json",
+    "original_instance": "eye-of-a-gate-lord-028ecf862e30f91ada3cde08978ce14b",
+    "earned_revision": 6740,
+    "earned_state": "captures/rpcs3/analysis/20261013-eye-gate-lord-native-completion/admitted-state30.json",
+    "earned_condition": "original-script exact journal replay to campus/find-steps; scanned/gatesCleared/campusCleared true, topReached/summoned/completed false; four earned kills. Initialize only the two new optional flags false and preserve all unrelated tables, rewards and original rows.",
+    "route": "tools/input_examples/routes/eye_of_a_gate_lord.md",
+    "known_steps_entry": [
+      621.670532,
+      -162.023163,
+      20.745705
+    ],
+    "known_steps_entry_evidence": "captures/rpcs3/analysis/20261013-eye-gate-lord-native-completion/steps-source-row320-fresh-result.json",
+    "mid_bounds": [
+      [
+        694.7374,
+        -96.75076,
+        13.04669
+      ],
+      [
+        773.6377,
+        -56.59512,
+        34.04669
+      ]
+    ],
+    "top_bounds": [
+      [
+        722.2632,
+        -104.9507,
+        13.506
+      ],
+      [
+        813.5143,
+        -54.32965,
+        34.506
+      ]
+    ],
+    "summon_ring_bounds": [
+      [
+        773.4782,
+        -92.5201,
+        23.7353
+      ],
+      [
+        783.069,
+        -83.4602,
+        35.7353
+      ]
+    ],
+    "crossing": "Qualify ordinary stream/stair movement from the previously standing Steps entry. Source bounds or row320 alone do not establish an ordinary crossing. Overlap allows either report order. Avoid entering the separate summon ring before both optional allocation observations.",
+    "navigation_limit": "Only genuinely unknown path exploration may use one continuous Luna fast/low visual driver, bounded about180 seconds; save useful route proof. No prolonged prerequisite replay.",
+    "exact_replay": "gate-lord-earned-replay.json: all7124original revisions reproduce the full original completion snapshot exactly; prefix6740 exactly equals tracked native witness",
+    "source": "gate-lord-original-source-proof.json and gate-lord-original-journal-source.json; original historical four-remaining-gate binder is replay provenance only",
+    "required_base_binary_sha256": "61cd823dc97485d2a9948b1403dd3d941ac308608ed4dfe9ab6a93c08564af66",
+    "native_168_to104_claim": false
+  },
+  "route": "tools/input_examples/routes/scourge_lair_optional_population.json (static validate:4hops passed)"
+}

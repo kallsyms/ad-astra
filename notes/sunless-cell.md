@@ -1,5 +1,20 @@
 # Sunless Cell reconstruction
 
+The ordinary Asylum now admits one optional Hive Wizard at each Rune battery,
+after the earned Founts clear and Asylum entry. The September 21, 2015
+[walkthrough](https://primagames.com/news/destiny-taken-king-sunless-cell-strike-beat-darkblade)
+places these guards before battery hacks. Independently reparsed controllers
+`36befb56:1:37/38` use normal Wizard template `81284a55`; their authored
+`obj_pandora_tower` routes are left selector3/row3 and right selector5/row5.
+One member of the first category per side (`[1,0]`) is finite reconstruction
+policy. Their deaths are optional and do not gate either Rune or defense wave.
+Qualified clears survive ordinary reentry; an incomplete-Asylum checkpoint
+retry starts a fresh guard attempt. Completion withdraws both demands. Focused
+source, cold snapshot and lifecycle regressions pass; native allocation of these
+two newly enabled controllers remains unverified. The full population audit and
+source limits are in
+`progress_logs/2026-10-17-population-rollout/outer-strikes/`.
+
 The ordinary Taken King strike and its separate sword-quest variant are
 implemented and statically checked. Ordinary Director node288 now has an assisted native end-to-end pass through completion, rewards/results and settled Orbit; the separate variants remain statically validated.
 Direct Director node 288 selects `strike_pandora` (scenario `81270086`).
@@ -57,8 +72,10 @@ the desired counts remain explicit finite reconstruction policy. The original
 retail server gate predicate was not recovered. Exact joins and limits are in
 `captures/ps3/analysis/20261009-dreadnaught-trials/sunless-founts-gate.json`.
 An incomplete Founts re-entry/retry resets the opening, while an earned opening
-is restored without resetting later travel. Founts retains ordinary owned
-respawn behavior and has no registered hard-wipe checkpoint.
+is restored without resetting later travel. The current Darkness implementation
+registers Founts recovery for `founts` and `approach` and publishes restriction
+against owned Current0/map0. This supersedes the earlier ordinary-respawn policy;
+the historical Founts respawn below does not validate the new wipe behavior.
 
 The earlier native zero-kill Founts crossing used the old unconditional door
 opening. It remains assisted traversal research, not earned ordinary acceptance.
@@ -122,11 +139,12 @@ health crossings, fireteam deaths and completion once. Package-binding checks
 resolve every requested controller and serialize the generated state. These
 checks do not substitute for the native milestones above.
 
-The third ordinary trial verified a normal owned Founts respawn after actual
+The third ordinary trial verified the then-current normal owned Founts respawn after actual
 Misadventure: the native Square prompt restored the player, retained sceneEpoch2,
 advanced observationEpoch0→1 and cleared interrupted. The entry's Respawning
-Restricted ribbon alone does not establish a hard-wipe policy. No Founts
-checkpoint is added. The actual tower device is now joined independently to
+Restricted ribbon alone did not establish hard-wipe semantics. That trial predates
+the current Founts checkpoint/restriction policy and is not its native acceptance.
+The actual tower device is now joined independently to
 map0 placement8128e018 row160/template81296770 at(281.379456,232.328247,9.878325)
 through its exact 128-bit target ID; a different closed corridor near(279,146)
 is not the tower origin. A later actual close-range Striker attack killed the

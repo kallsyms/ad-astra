@@ -1,0 +1,33 @@
+=== RUN   TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint
+2026/10/18 04:36:07 INFO mission instance created instance_id=dark-within-c9a7e68ec9c6a566ebaf74b83d3f278d owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:36:07 INFO mission instance created instance_id=dark-within-4b3d67f91b714c616eb3828eb9a1b24c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:36:08 INFO mission fireteam peers reserved instance_id=dark-within-c9a7e68ec9c6a566ebaf74b83d3f278d session=darkness-host participants=1
+--- PASS: TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint (1.53s)
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false
+2026/10/18 04:36:08 INFO mission instance created instance_id=dark-within-7fc8a5ce504a76a090facba9773bd3e7 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:36:08 INFO mission instance created instance_id=dark-within-1d91c4b477fd5b1de47367603170a2ca owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:36:08 INFO mission fireteam peers reserved instance_id=dark-within-7fc8a5ce504a76a090facba9773bd3e7 session=darkness-host participants=1
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-560b5301458ba730368832076e04e260 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-d4c539b40cd4200983b782dd1faf43f9 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:36:09 INFO mission fireteam peers reserved instance_id=dark-within-560b5301458ba730368832076e04e260 session=darkness-host participants=1
+2026/10/18 04:36:09 INFO mission fireteam peers reserved instance_id=dark-within-560b5301458ba730368832076e04e260 session=darkness-guest participants=1
+--- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes (0.31s)
+    --- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false (0.16s)
+    --- PASS: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true (0.14s)
+=== RUN   TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-f2d4955b8e05c013d1efc59385f9a77a owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-99f41e378af75cf9636eab5a4af53b89 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:36:09 INFO mission fireteam peers reserved instance_id=dark-within-f2d4955b8e05c013d1efc59385f9a77a session=darkness-host participants=1
+--- PASS: TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision (0.14s)
+=== RUN   TestMissionPromotionPreparedReleaseCannotCrossRenewal
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-d6f38a9fc0c26d7ff32f64785daedda0 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:36:09 INFO mission instance created instance_id=dark-within-9e509f68bf9824c06ea2ee2cded90513 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:36:09 INFO mission fireteam peers reserved instance_id=dark-within-d6f38a9fc0c26d7ff32f64785daedda0 session=darkness-host participants=1
+2026/10/18 04:36:14 INFO mission fireteam peers reserved instance_id=dark-within-d6f38a9fc0c26d7ff32f64785daedda0 session=darkness-guest participants=1
+    mission_group_promotion_checkpoint_test.go:305: renewal did not start above the older prepared native serial
+--- FAIL: TestMissionPromotionPreparedReleaseCannotCrossRenewal (5.17s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	7.548s
+FAIL

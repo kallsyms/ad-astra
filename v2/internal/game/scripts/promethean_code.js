@@ -111,7 +111,8 @@
         ctx.state.scanSequences = {};
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         resume();
     });
@@ -119,11 +120,19 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && quotas[ctx.state.phase]) ctx.state.interrupted = true;
+        // The final scan is newly eligible; undefined-field historical deaths
+        // retain the original encounter-only replay behavior.
+        if (common.isCheckpointWipe(event) &&
+            (quotas[ctx.state.phase] || (ctx.state.phase === "codes" && event.checkpointWipe === true)))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        // A teammate revived before the shared reset committed. Keep current
+        // populations, scanner challenges and earned attempt state intact.
+        if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
         resume();
     });

@@ -1,0 +1,55 @@
+{
+  "status": "Proven ordinary public-peer selection omitted by armed checkpoint routing; native causation and completion remain unproved",
+  "parent": "candidate18",
+  "parent_source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "native_prefix_sha256": "c9a10a189384835e5bc8ebf5b3d86b43551b45c2f70efb5aab33fa7c16115c02",
+  "privacy": "No raw envelopes, service tokens, peer descriptors or account/hardware identity values retained. Normalized load/reference metadata and relationship assertions only.",
+  "activity_scope": {
+    "queen": {"current": 32, "map": 4, "state": 0, "scenario": "80fe006c", "entry": "80fe0083", "state_hash": "4195fe5e", "public": true, "primary_hosts_private_areas": true},
+    "will": {"current": 72, "map": 9, "state": 0, "scenario": "80cb8120", "entry": "80cc06d9", "state_hash": "442d9178", "public": false, "primary_hosts_private_areas": true},
+    "will_acceptance_limit": "The accepted Will reset reaches Current72/State5 and Extra0 before its fresh C03 requests neighboring88. It does not establish replacement of a public Current needed to complete Queen32."
+  },
+  "actual_primary_output": {
+    "S01_frame1442": {"valid": true, "active_activity": 215, "descriptor_activity": 215, "insertion": 32, "spawn_hash": "ee9a1f90", "checkpoint_ordinal": -1},
+    "S0b_frame1445": {"load_epoch": 1, "load_phase": 2, "goal_phase": 3, "target": 32, "target_hash": "ee9a1f90", "member32_ready": false, "member32_group_state": 6, "member224_ready": true, "member224_group_state": 5},
+    "later": "Actual primary Requested32/Role1 frame1449, Goal0 frame1451 and State4 frame1456 still leave delivered LoadPhase2/GoalPhase3. Exact final Current32/State5 and fresh player readiness never arrive.",
+    "metadata": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-public-peer-routing/primary-output-metadata.json",
+    "metadata_sha256": "fa490a593394a561dab7f7188c1bdaf9f9b04ceea5412a9a1dfa59eb8d948698"
+  },
+  "isolated_reproduction": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-independent-checkpoint-20261017/checktree",
+    "production": "All3052 immutable candidate18 source leaves unchanged; new private test and read-only owner test dependencies only",
+    "factory_source": "v2/internal/bap/selected_account_departure_snapshot_test.go",
+    "factory_source_sha256": "4465972cef9348924d864cb97c2411e9727c8ac4a23ca93dde798f4344f6cd97",
+    "sanitized_native_fixture": "v2/internal/bap/testdata/departed-world-descriptive-snapshot.json",
+    "sanitized_native_fixture_sha256": "726fdca111e1f73efdf6275e499b70b975b5282e349cc5449fc0374ad80ca93a",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run '^TestQueen18IndependentArmedPublicPeerSelection$' -count=1 -v",
+    "result": "Expected diagnostic failure: unarmed control PASS; armed target-selection invariant FAIL. Package2.062s.",
+    "native_facts_preserved": [
+      "Real worldhost.Directory is present through newPeerPublicationSession; the subsystem was not omitted by the fixture.",
+      "The two unbound auxiliaries have equal complete Join.Identity and ConnectionIdentity0 but distinct issued service leases and correlation IDs, constructed before ordinary C03.",
+      "Actual source2 frame1422 error invokes production state cleanup; source3 closes after its final frame1423 and before actual primary acquisition.",
+      "Actual primary State3 frame1441 completes its owned whole acquisition and checkpoint step3 before the compared request.",
+      "Both cases receive the same actual authenticated Requested32/Role1 frame1449. No new C03, Current or readiness is inserted."
+    ],
+    "control": "Cancel only the armed checkpoint after its valid acquisition. The ordinary serving route handles actual frame1449 and changes main.publicPeers.Requested from224 to32.",
+    "negative": "Retain the armed operation after the same valid acquisition. The same actual frame1449 returns success and publishes its checkpoint membership echo, but main.publicPeers.Requested remains224.",
+    "test": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-public-peer-routing/private-test.go.txt",
+    "test_sha256": "cd93ab1ff61f563c69d9e092f3601d8ff0ce3763030400907ccd8d1b1aa2741c",
+    "log": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen18-public-peer-routing/old-negative.log",
+    "log_sha256": "684422144de2d22acbb129973533ff2dcd7caed625199997d6931b89392f0736"
+  },
+  "source_join": {
+    "omission": "story_generation.go returns a handled armed checkpoint control before the normal selected-account authority handler runs. checkpointSession.handle plans checkpoint membership/acquisition but never invokes ordinary public-peer selection.",
+    "ordinary_path": "selected_account_core.go C15 calls publishAuthorityPeer, which calls publishGeneratedWorldPeer and updates the primary-selected Current/Requested world references under main.resourcePublishMu.",
+    "consequence_proven": "A real admitted public-world target received during checkpoint is omitted from ordinary peer selection.",
+    "consequence_not_yet_proven": "The omission exclusively causes absent fresh Queen world-service admission or native reset failure."
+  },
+  "fix_requirements": [
+    "Reuse ordinary public-peer semantics after a validated whole-written checkpoint target publication.",
+    "Enter outside the activity lock and preserve main publication lock ordering; exact operation/core/generation/epoch/target fences must survive the unlock gap.",
+    "Retain one-shot work through pending or failed publication, and retire it on cancel, supersession or new admission.",
+    "Do not republish historical Current from a closed auxiliary or inject fresh service, Current or readiness."
+  ],
+  "implementation": "Root assigned checkpoint_native_review a separate shared-publication lane over candidate19; VM owns the independent generic inert departure-tail repair."
+}

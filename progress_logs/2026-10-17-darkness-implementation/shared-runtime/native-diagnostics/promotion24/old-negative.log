@@ -1,0 +1,38 @@
+=== RUN   TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint
+2026/10/18 04:39:29 INFO mission instance created instance_id=dark-within-bea0d90165c169d0157b90682980175d owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:39:29 INFO mission instance created instance_id=dark-within-cd7f83b4818de5157c50950421f641a8 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:39:30 INFO mission fireteam peers reserved instance_id=dark-within-bea0d90165c169d0157b90682980175d session=darkness-host participants=1
+    mission_group_promotion_checkpoint_test.go:168: actual written revision/released former account did not permit remaining admitted player
+--- FAIL: TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint (1.48s)
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false
+2026/10/18 04:39:30 INFO mission instance created instance_id=dark-within-f3ac7813af6454daef9a781c310da7fd owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-2eb78db8c9efe6ed5cb5844380eb4bf6 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-f3ac7813af6454daef9a781c310da7fd session=darkness-host participants=1
+    mission_group_promotion_checkpoint_test.go:232: explicitly removing only the unknown report lost valid departure proof
+=== RUN   TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-f19d9ef4aec6d3879f495de5dbd1ae47 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-5158214a3803caa451381e1f70cc1d9c owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-f19d9ef4aec6d3879f495de5dbd1ae47 session=darkness-host participants=1
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-f19d9ef4aec6d3879f495de5dbd1ae47 session=darkness-guest participants=1
+    mission_group_promotion_checkpoint_test.go:222: old release or departure fact crossed a renewed reservation
+--- FAIL: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes (0.33s)
+    --- FAIL: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false (0.16s)
+    --- FAIL: TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true (0.17s)
+=== RUN   TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-3965730d1ab508725dffd5ab8671e191 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-2763efd6072753d92c3eb54cf2a6826a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-3965730d1ab508725dffd5ab8671e191 session=darkness-host participants=1
+--- PASS: TestMissionPromotionReleaseRejectsUnwrittenAndFutureRevision (0.15s)
+=== RUN   TestMissionPromotionPreparedReleaseCannotCrossRenewal
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-6dc1401350ecc266eeedc51b8f150e92 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/18 04:39:31 INFO mission instance created instance_id=dark-within-a706ce0ccc38a0f508e1f7d9a12fa4dc owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-6dc1401350ecc266eeedc51b8f150e92 session=darkness-host participants=1
+2026/10/18 04:39:31 INFO mission fireteam peers reserved instance_id=dark-within-6dc1401350ecc266eeedc51b8f150e92 session=darkness-guest participants=1
+2026/10/18 04:39:36 WARN mission peer membership write failed session=darkness-guest error="context deadline exceeded"
+2026/10/18 04:39:36 WARN mission peer membership write failed session=darkness-guest error="context deadline exceeded"
+    mission_group_promotion_checkpoint_test.go:312: renewal did not start above the older prepared native serial
+--- FAIL: TestMissionPromotionPreparedReleaseCannotCrossRenewal (5.16s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	7.512s
+FAIL

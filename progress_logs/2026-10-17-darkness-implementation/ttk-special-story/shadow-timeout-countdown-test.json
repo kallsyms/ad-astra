@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "scope": "Supplemental test-only Shadow forced-timeout countdown regression;production29 unchanged",
+  "base": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate1/checktree",
+  "isolated_test_tree": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-shadow-countdown",
+  "owned_additional_test": "v2/internal/bap/shadow_call_checkpoint_native_test.go",
+  "tested_overlay_sha256": {
+    "v2/internal/bap/shadow_call_checkpoint_native_test.go": "9830b4bbbcb7359090b3e43c8e13572fed9a387918a03dd682474df2ab2e8954",
+    "v2/internal/bap/mission_checkpoint_party.go": "aeda5c3efd0d1a045b6f478215c1473c531887628e2dd5b22a154ebb693a4b35",
+    "v2/internal/bap/checkpoint_session.go": "ee734425ce35afbec5aef174557dcd0bda4e2499645ef6852e43338210f915b3",
+    "v2/internal/bap/mission_respawn_restriction.go": "d7b1d8197a6705fc0fd26794ebd7c2d2e1ce5f9bb60f8d4a4f28767f9d41d054",
+    "v2/internal/bap/activity.go": "109795c2d44fdcc0ec5ea11b03563f26a89f4d455822f7f23b7e66d916e3489c",
+    "v2/internal/bap/mission_checkpoint_hooks.go": "b037d25d422e70d05499e06e922df4af07c76b6fe910efd3f43b8bfd655994df"
+  },
+  "shared_files_changed_after_overlay": [
+    "v2/internal/bap/mission_respawn_restriction.go",
+    "v2/internal/bap/mission_checkpoint_hooks.go"
+  ],
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestShadowCallCheckpointCapturedFirstReload -count=1 -v",
+  "result": "PASS1.883s;both reload_inputs and owned_death_during_reload subtests",
+  "evidence": [
+    "Actual serving cold constructor includes managed restriction off",
+    "Acknowledged S05 decoded F34 Running=true;RespawnRestricted=false;positive remaining ticks",
+    "Subsequent managed reconciliation preserves delivered countdown exactly and emits no F34 overwrite",
+    "Actual checkpointRespawnInput personal respawn preserves checkpointRequired forced reset",
+    "Independent captured native first reload sequence still reaches fresh Load4/player readiness"
+  ],
+  "shared_owner_confirmation": "Native00392820 copies B0 and Timer.Running/remaining independently;countdown does not require B0. Native UI acceptance remains separate.",
+  "native": "Not run;preparation only"
+}

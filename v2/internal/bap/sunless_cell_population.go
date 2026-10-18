@@ -21,6 +21,13 @@ var sunlessCellEncounters = map[string]missionEncounter{
 		{"sq_sentinel2", 13, 12, []int16{1, 3}},
 		{"sq_balcony1", 10, 9, []int16{2}}, {"sq_balcony2", 11, 10, []int16{2}},
 	}},
+	// The September 2015 walkthrough places Hive Wizards at both batteries
+	// before the Rune interactions. One guard per side is finite reconstruction,
+	// not the number of candidate alternatives or an interaction prerequisite.
+	"asylum_guards": {17, sunlessAsylum, "obj_pandora_tower", []missionEncounterGroup{
+		{"sq_left_wizard", 3, 3, []int16{1, 0}},
+		{"sq_right_wizard", 5, 5, []int16{1, 0}},
+	}},
 	"rune_left": {17, sunlessAsylum, "obj_pandora_tower", []missionEncounterGroup{
 		{"sq_left_shrieker", 4, 2, []int16{1}}, {"sq_thrall1", 1, 0, []int16{4}},
 	}},
@@ -66,7 +73,10 @@ var sunlessCellEncounters = map[string]missionEncounter{
 	}},
 }
 
-func sunlessCellPopulation(effect string) ([]storySensorCommand, error) {
+func sunlessCellPopulation(effect string, state map[string]any) ([]storySensorCommand, error) {
+	if effect == "asylum_guards" {
+		return sunlessCellAsylumGuards(state, false)
+	}
 	if encounter, exists := sunlessCellEncounters[effect]; exists {
 		return missionEncounterCommands("sunless-cell", encounter, false)
 	}
@@ -105,6 +115,12 @@ func sunlessCellPopulation(effect string) ([]storySensorCommand, error) {
 		}
 		if effect == "cell_reset" {
 			commands = append(commands, primarySensorCommand(sunlessCrypts, "sq_boss__boss", 2, ActorSensorState{}))
+		} else {
+			guards, err := sunlessCellAsylumGuards(state, true)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, guards...)
 		}
 	case "darkblade":
 		scene, err := destinationPackageScene("sunless-cell", 24)
@@ -132,6 +148,35 @@ func sunlessCellPopulation(effect string) ([]storySensorCommand, error) {
 		commands = append(commands, sunlessCellBossPhase(2))
 	default:
 		return nil, fmt.Errorf("unknown Sunless Cell encounter %q", effect)
+	}
+	return commands, nil
+}
+
+func sunlessCellAsylumGuards(state map[string]any, retire bool) ([]storySensorCommand, error) {
+	if !retire && (state["scene"] != "asylum" || state["fountsComplete"] != true ||
+		state["completed"] == true || state["interrupted"] == true ||
+		state["phase"] != "runes" && state["phase"] != "defense" && state["phase"] != "travel") {
+		return nil, nil
+	}
+	encounter := sunlessCellEncounters["asylum_guards"]
+	cleared, _ := state["asylumGuardClears"].(map[string]any)
+	var commands []storySensorCommand
+	for _, group := range encounter.Groups {
+		one := encounter
+		one.Groups = []missionEncounterGroup{group}
+		isCleared := cleared[group.Name] == true
+		batch, err := missionEncounterCommands("sunless-cell", one, retire || isCleared)
+		if err != nil {
+			return nil, err
+		}
+		if !retire && isCleared {
+			// Refresh can retain positive authority from before the earned
+			// clear. Explicitly withdraw it without restarting its generation.
+			for index := range batch {
+				batch[index].Restart = false
+			}
+		}
+		commands = append(commands, batch...)
 	}
 	return commands, nil
 }

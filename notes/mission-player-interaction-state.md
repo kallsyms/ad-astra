@@ -2,9 +2,10 @@
 
 October 3's [incident research](server-workaround-research.md) joins these target
 tokens to native `+40` of the 58-byte client event2805 payload. All22 reports in
-four captures fit descriptor80802f35. This supplies target identity for future
-structural interaction validation; the current tag/length handlers have not yet
-been replaced.
+four captures fit descriptor80802f35. Dark Within, Warmind and Restoration now
+use the typed `DecodeGhostInteractionReport` decoder. Target validation remains
+caller-specific: the paired Dark Within path binds the exact authored token,
+while the legacy same-character paths do not yet check it explicitly.
 
 Native Restoration's authoritative player schema `808022a5` includes a counted
 u32 list at `root.2.3`: child `80800646` → `8080419a` → `80804345`, capacity 8.

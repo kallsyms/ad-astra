@@ -1,0 +1,1088 @@
+{
+  "format_version": 1,
+  "activity": "the-silent-fang",
+  "catalog": "the-silent-fang",
+  "normal_node": 217,
+  "scenario": "80cb80cf",
+  "scenario_sha256": "e15e844390e878f2f705b352561699aeb180bf4467793d00ebd7396ff2e28ef5",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80cb80cf",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 22,
+    "complete_scene_count": 22,
+    "scenario_sha256": "e15e844390e878f2f705b352561699aeb180bf4467793d00ebd7396ff2e28ef5",
+    "consumed_source_tag_count": 4425,
+    "consumed_source_hash_manifest_sha256": "302cf39b3f8e5264b3a41ee414a7a36efb1490febf6f7b2da6d9be5748bdda8b"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 38,
+      "F2": 7,
+      "F1_classifications": {
+        "unknown": 20,
+        "activated": 18
+      }
+    },
+    "shared": {
+      "F1": 375,
+      "F2": 47,
+      "F1_classifications": {
+        "unknown": 375
+      }
+    }
+  },
+  "verdict": "Retain the accepted corridor/bridge progression and three staged outdoor attacks. Extra intro/bounce cohorts lack qualified ordinary activation and must not become mandatory wave quotas.",
+  "when": "Travel encounters precede outdoor wave1; its clear enables dropship wave2; later Servitor/stealth wave3 ends on full clear. The similarly named Prima Grottos bounty is a different activity and is rejected for story timing.",
+  "unused_review": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name.",
+  "guide_sources": {
+    "sources": [
+      "https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/the-silent-fang",
+      "https://primagames.com/news/destiny-silent-fang"
+    ],
+    "when": [
+      "Breach corridor and bridge enemies appear during travel among the mines.",
+      "Outside, clearing the initial Fallen wave precedes a dropship wave containing Vandals and a Servitor.",
+      "A later Servitor and stealth units follow; the final full-wave clear ends the mission."
+    ],
+    "contradictions": [
+      "The similarly named Prima Silent Fang page is a Grottos bounty, explicitly not this story mission. Its no-waves and repeated-Orbit behavior must not be imported."
+    ],
+    "limits": [
+      "Guide normal/hard levels predate the TTK normalization; installed activity selectors govern eligibility.",
+      "Unused intro, bounce and ship cohorts have no exact ordinary timing mapping yet."
+    ]
+  },
+  "groups": [
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_intro_bridge",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bridge_fb",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bridge_mid",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "breach"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bridge_snipe_end",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "breach"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bridge_snipe_a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_bridge_snipe_b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "wanted_main_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_landing",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_landing_rear",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_corridor_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "breach"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_corridor_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "breach"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bf1d6e1a",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 3,
+      "state_index": 0,
+      "name": "sq_corridor_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "breach"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "captain_squad",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "captain"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "dreg_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "captain"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "dreg_squads[1]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "captain"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "sq_skiffs",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_intro_a._squad[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_intro_a._squad[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_intro_a._squad[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_intro_a._squad[3]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._squad[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._squad[1]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._squad[2]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._squad[3]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._dropship_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._squad[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._squad[1]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._squad[2]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._squad[3]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._squad[4]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._dropship_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_c._squad[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_c._squad[1]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_c._squad[2]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "wave-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_c._dropship_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_bounce._squad[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_bounce._squad[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 1,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_bounce._dropship_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-silent-fang"
+      ],
+      "decision": "20 private squads remain, including corridor/landing choices, outdoor intro groups, drop_b extras, bounce and ship controllers. Existing source fixture explicitly leaves transport pilots, optional named choices lacking AI identities and bounce populations outside required kill quotas. wanted_main_squad is not classified as a quest from its name."
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "sq_skiffs__pilot_a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "sq_skiffs__pilot_b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "sq_skiffs__pilot_c",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_a._dropship_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_b._dropship_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_c._dropship_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "bd3354e6",
+      "family": 2,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 14,
+      "state_index": 0,
+      "name": "enc_fa_drop_bounce._dropship_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Qualify source AI identities and normal stage assignments for corridor/intro/bounce support; preserve optional versus required distinctions."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

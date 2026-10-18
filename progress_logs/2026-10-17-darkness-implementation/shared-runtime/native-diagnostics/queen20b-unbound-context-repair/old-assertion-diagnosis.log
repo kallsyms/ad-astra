@@ -1,0 +1,8 @@
+=== RUN   TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate
+2026/10/17 22:17:00 INFO mission instance created instance_id=queens-ransom-ef3c920df6c8bd4b808bd2fa551ae7e9 owner=rpcn-6fdb0b802ff79c0fc118d7c24c889a5c/character-200000000ef38648
+    checkpoint_auxiliary_unbound_test.go:195: diagnosis err=<nil> core_live=false reload_bound=false receipt_present=true receipt_same=true descriptive=true session_unchanged=true source_queue=0 requested32=true flags6=true canonical_peer=true
+    checkpoint_auxiliary_unbound_test.go:197: foreign Current borrowed another manager's source checkpoint authority
+--- FAIL: TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate (1.53s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.920s
+FAIL

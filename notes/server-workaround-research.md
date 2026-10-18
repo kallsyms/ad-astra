@@ -65,10 +65,15 @@ The 13-byte form has no target field. Neither report should authorize a mission
 interaction just from tag/length. Validate subject/player ownership, admitted
 scene, expected target token and the corresponding sensed object.
 `DecodeGhostInteractionReport` decodes both forms (2934 header-only, 2805
-`InteractionIncident`) with padding checks, and Dark Within, Warmind and
-Restoration require the owning character. Dark Within keys each report by its
-producer serial so an early report cannot consume the in-phase identity.
-Expected target tokens are still not checked.
+`InteractionIncident`) with padding checks. Warmind, Restoration and Dark
+Within's legacy same-character path require the owning character and do not
+explicitly check target tokens. Dark Within additionally accepts the captured
+mixed-player form only after binding its exact authored token, authenticated
+reporter, live admitted initiator and private controller's simulator ownership.
+This does not relax generic incident ownership or establish the same contract
+for public/world-owned objects. Dark Within keys each report by its producer
+serial so an early report cannot consume the in-phase identity. See the
+[paired diagnosis](../progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/pair-candidate6-ghost-door-diagnosis.json).
 
 The follow-up corrected the initial combat search: indirectly derived compact
 schemas `80803021/80803023` consume all 689 event606 reports across the 22

@@ -1,0 +1,49 @@
+{
+  "schema": "d1-split-checkpoint-fallback-focused-v1",
+  "source_manifest": "source-manifest.json",
+  "context_manifest": "initial-focused-context.json",
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"^TestSplitCheckpointFallback\" -count=1 -timeout=90s -v",
+  "result": "PASS",
+  "package_seconds": 3.032,
+  "tree": "epyc2:/home/nickgregory/d1-darkness-shared-20261017/local-recovery-review-checktree",
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fifth.log",
+      "sha256": "d5fd5694ad213937339203698b8ff48c8ccdc53ee0ae3dbc79f8a50ca5f3aeff",
+      "result": "preserved setup failure; not production acceptance"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-first.log",
+      "sha256": "2d1d7dca11014529b9d2492b6b1cbf4f1466418c4d8df3e33b0f010e253ad720",
+      "result": "preserved setup failure; not production acceptance"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-fourth.log",
+      "sha256": "f535e43aaceec670a48e6f62780f2f2cc030dfef44a09f39172dd66a27a4e102",
+      "result": "preserved setup failure; not production acceptance"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-second.log",
+      "sha256": "4d0c762d7004b686af67a02ca1ae8c9915c7fc300b57f137ffe1982b3732519e",
+      "result": "preserved setup failure; not production acceptance"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-sixth.log",
+      "sha256": "c31527751e7fa76377ed3e56be9276c39a884ba8dd8e706325725b621db7ca88",
+      "result": "PASS3.032s"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/fallback-validation/local-recovery-third.log",
+      "sha256": "67ed00c5341a82658c15f28879f12daa35eb6be0e2468814778ed06f67a4bdd0",
+      "result": "preserved setup failure; not production acceptance"
+    }
+  ],
+  "limits": [
+    "Initial target/context dependency cut; exact refreshed full context broad/race run is separate.",
+    "Native-derived DarkWithin64/48 case uses actual protocol handlers, not an emulator run.",
+    "Two-ON Shrine case is a supported story protocol fixture with source constructors/preload, resolved offline Baron terminal proof, declared per-scene lifetime commands and normal publications; no retail/native traversal claim.",
+    "Failed Shield trial was unsupported strike-type mission-group admission; it was replaced by Shrine, without changing admission policy.",
+    "Earlier missing source door constructors and omitted main writers were fixture setup failures.",
+    "Primary replacement preserves exact existing reservation Join/profile; the earlier arbitrary hardware-ID setup was rejected correctly."
+  ]
+}

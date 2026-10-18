@@ -67,7 +67,7 @@ func TestDevilsLairWalkerAdmissionOrderingAndDeath(t *testing.T) {
 		t.Fatal("stale/future report advanced")
 	}
 	h.walkerReport("walker_dropship", 2, 42)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.walkerReport("walker_dropship", 3, 57)
 	h.send("player.respawned", map[string]any{"scene": "blast", "epoch": 2})
 	h.walkerReport("walker_dropship", 3, 57)

@@ -1,0 +1,108 @@
+{
+  "schema": "d1-validation-receipt-v1",
+  "created_at_utc": "2026-10-17T18:17:47.019756+00:00",
+  "status": "offline focused/broad/race PASS; combined build and paired native release are root-owned separate gates",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-source-manifest-final.json",
+    "sha256": "8534d6218711da0eb17bf82d9ca29da2a34764782379a12d012ac8cdc5c93528",
+    "bytes": 4014
+  },
+  "context": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/party-ownership-c13-checktree",
+    "base": {
+      "tree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate13/checktree",
+      "source_manifest_sha256": "98b5163d2d18bfe683e7993a5b2b4259c6e24925f62c8cf35b22e9b202ff687a"
+    },
+    "overlay_files": 9,
+    "before_test_join": "All9 manifest hashes independently recomputed in isolated remote tree before final two runs.",
+    "after_test_join": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/hashes-after-tests.json",
+      "sha256": "b47707cb760bd40a0b5f5afa811b51d1650dd1ee509e3f3099fa32d76fb52dfb",
+      "bytes": 1161
+    },
+    "local_after": "All9 current local source hashes also match the frozen manifest."
+  },
+  "focus": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/new-party-focus.log",
+    "sha256": "6e88f11ff18aea3797ba0e2a7842b2235883f0ddd04d653b7bbe6ea3cafb149a",
+    "bytes": 57,
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestPartyCheckpoint\" -count=1 -timeout 60s",
+    "source_manifest_sha256": "aa9cf5522f582d3c1c3bbd336f34ad0daf661d25c3fcc89984f63cec594eff5b",
+    "top_level_tests": 7,
+    "package_elapsed_seconds": 4.011
+  },
+  "broad": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/broad-final.jsonl",
+    "sha256": "e8c272ad66e913f4f3972de6011a7252d23ac83d89a7c9539a867991138416a1",
+    "bytes": 1544003,
+    "command": "GOMAXPROCS=4 go test -json ./v2/internal/bap -run \"TestParty|TestLocalCheckpoint|TestSplitCheckpoint|TestMissionGroup|TestQueen|TestCheckpoint|TestWorldRespawn|TestManagedRestriction\" -count=1 -timeout 4m",
+    "package_elapsed_seconds": 25.518,
+    "top_level_passes": 183,
+    "pass_rows": 1424,
+    "failures": 0,
+    "data_races": false
+  },
+  "race": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/race-final.jsonl",
+    "sha256": "2dbcc3e9f302a310140e3013bf79a9331eb7a8b4bea6f2173a279063ab60fd3b",
+    "bytes": 40219,
+    "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"TestPartyCheckpoint|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry|TestLocalCheckpointTargetActualNativeReload|TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase|TestMissionGroupOwnerFollowsCurrentAndRetainsResident|TestCheckpointCountdownFailureRetriesTypedOwnedPublication|TestCheckpointRespawnRetainsFailedClearAndContinuation|TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission|TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry\" -count=1 -timeout 4m",
+    "package_elapsed_seconds": 44.15,
+    "top_level_passes": 15,
+    "pass_rows": 25,
+    "failures": 0,
+    "data_races": false
+  },
+  "prior_race": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/race-original8.jsonl",
+    "sha256": "87a6b8f8b30bd115f2a37d31a0cd728f4371be30ce3ef70633c5c6c76c60081c",
+    "bytes": 34541,
+    "command": "GOMAXPROCS=4 go test -race -json ./v2/internal/bap -run \"TestPartyCheckpoint|TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry|TestLocalCheckpointTargetActualNativeReload|TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase|TestMissionGroupOwnerFollowsCurrentAndRetainsResident\" -count=1 -timeout 4m",
+    "package_elapsed_seconds": 40.658,
+    "top_level_passes": 11,
+    "pass_rows": 19,
+    "failures": 0,
+    "data_races": false
+  },
+  "regressions": {
+    "captured_pair12_old_source_negative": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/old-source-native-prefix-negative.log",
+      "sha256": "1677634625139cc32562695a05b0680e50d016a1953b68cda257af7254416328",
+      "bytes": 766,
+      "actual_failing_input_frame": 8933,
+      "logical_slot": 1,
+      "error": "checkpoint current sensor owner unavailable",
+      "seconds": 1.823,
+      "source_baseline": "immutable candidate12 checkpoint_session.go bbf55e1a25247cd3fa0067a1652971995cd5c7e7b2104c6f9148f6659c5604a1; mission_checkpoint_party.go 0aa650b02402579b7d746aa09d8fc02c21a088f88c1520640088d02b9e92553f",
+      "harness_limit": "Prior iteration of real-publisher asymmetric test; retained five native schema bodies and their fixture hashes are unchanged in the final test."
+    },
+    "initial_broad_failure": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/broad-original8-failed.log",
+      "sha256": "a50930c6d5c6c4a9e7fa9402c19067391e17662b003c304f74b4ac7a9a557edf",
+      "bytes": 70645,
+      "seconds": 74.609,
+      "cause": "Clock-only checkpointWipeSession bypassed C03, declared enabled owner123, but left own wire.sensorOwner zero. Strict recipient preflight correctly deferred.",
+      "resolution": "One matching fixture identity line; deadlines, injected write failures and behavior assertions unchanged."
+    },
+    "repaired_original_clock_controls": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-ownership-validation/clock-fixture-controls.log",
+      "sha256": "cfd418999ebf5b0044bd194a8e2f904868e0912703e9143c16fde0f87cf06577",
+      "bytes": 57,
+      "seconds": 1.955
+    }
+  },
+  "checks": {
+    "gofmt": "all8 owned Go leaves clean",
+    "git_diff_check": "PASS"
+  },
+  "review_artifacts": [
+    "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/source-review-final.json",
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/paired-acquisition-accessor-final-join.json"
+  ],
+  "limits": [
+    "Native continuously nonSIM guest postarm C20 producer is not yet captured; offline server reset replay explicitly assumes an empty per-view release.",
+    "Guest C19 is conditional/optional; no received release, readiness or acquired proof is synthesized.",
+    "SourceOwner remains canonical simulator identity. Recipient identity and whole-written view acquire are distinct; ordinary room revoke/grant owns any later simulation migration."
+  ],
+  "native_acceptance": false
+}

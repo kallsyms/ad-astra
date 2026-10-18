@@ -43,7 +43,8 @@ func silentFangDefinition() activityDefinition {
 		InitialPhaseHash:  silentFangPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: silentFangPhases[0],
 	}
 	d := activityDefinition{
-		Kind: "the-silent-fang", Catalog: "the-silent-fang", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: silentFangRespawnRestriction},
+		Kind:               "the-silent-fang", Catalog: "the-silent-fang", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 18, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -56,7 +57,7 @@ func silentFangDefinition() activityDefinition {
 	}
 	d.Checkpoints = spec.checkpointPolicy(silentFangSelection, map[string]checkpointEncounter{
 		"highway": {Scene: checkpointScenePolicy{Index: 112, Registry: storyCommonRegistry,
-			EntryPhaseIndex: 2, SpawnPointName: silentFangHighwaySpawn}, Phases: []string{"captain", "wave-1", "wave-2", "wave-3"}},
+			EntryPhaseIndex: 2, SpawnPointName: silentFangHighwaySpawn}, Phases: []string{"reach-highway", "captain", "wave-1", "wave-2", "wave-3"}},
 	}, 4*time.Second, silentFangLifetime)
 	return d
 }

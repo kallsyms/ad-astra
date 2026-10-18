@@ -1,0 +1,44 @@
+{
+  "scope": "STOPPED exact candidate24 private ID binding preparation; no native release",
+  "parent_manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+  "private_binary_sha256": "9650da274c82803d53e20c90fe07caf341569d5b171f45227ca3463108b20866",
+  "private_delta": "Same reviewed3-leaf binding; one normal random-ID launch site plus private helper/tests. No native/scene/admission override.",
+  "tests": {
+    "focused.jsonl": {
+      "top_level": 3,
+      "rows": 9,
+      "all_run_pass": true,
+      "failed_or_skipped": 0,
+      "package_elapsed": [
+        2.64
+      ],
+      "data_race_reported": false
+    },
+    "affected-race.jsonl": {
+      "top_level": 9,
+      "rows": 32,
+      "all_run_pass": true,
+      "failed_or_skipped": 0,
+      "package_elapsed": [
+        62.923
+      ],
+      "data_race_reported": false
+    }
+  },
+  "fixture": "Original accepted revision31 SHA8aefe206bf3b4b76f2519674852ccf5b3295bcab6b531d2053acb768e4697b83, all59tables byte/logical identical; source and activeDB untouched.",
+  "native_actions": 0,
+  "account_logins": 0,
+  "artifacts": {
+    "focused-validation.json": "c222efe861d1b102b2c63bc3c9fc3fd627ae3042ec28de9bd17a54b07c9123b2",
+    "fixture-review.json": "3f83d6c253edee9af089975b25b0b6a0b5dfff95a5539182e0592a7f7796fa9d",
+    "affected-race.jsonl": "056ff99c24b9d98edc8358ab5f5b3b38af9afee2b3c205478ed6d6f7f2b45e05",
+    "binding-full-tree-delta.json": "dd4f5d3237ee86b48f2f19e505e7ba3ae0a771963db7f1887de907b2e3a2886a",
+    "binding-only.diff": "588bba0cc44d162e80b25f5d863c191014d3028295d7163887a79031ed425e2f",
+    "focused.jsonl": "228ac3bf7a9302a54e82f276ca090dfefd5c3204cd216b75b7bc7001da1870a5",
+    "staged-binary.json": "4a69feeb7815659d72188464b054a690728eb64be4979d148f0d953fb75d546b",
+    "affected-race-validation.json": "84612841e431d06c963bed46a0b0d81c61a82d4d858ba07df179dcea565a7319",
+    "staticcheck-validation.json": "82a962fe31cfc61942d99a30f1fcc7e1530116f6f4a8b7b7cadbc744b3be5564",
+    "binding-source-manifest.json": "3099482e597db853c155cff6f06dfdd24fd38cf825793cb51d19bdbd0effb776",
+    "build-validation.json": "e896c917881ececc770df2cd0741c42b418cc85a2e6a6be23cf6175e4b2eec09"
+  }
+}

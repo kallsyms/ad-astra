@@ -1,0 +1,1012 @@
+{
+  "format_version": 1,
+  "source_inventory": "captures/ps3/analysis/20261016-offline-mission-regression/mission-inventory.json",
+  "limitations": [
+    "Exact serving selection/policy inventory from October16 source; activity catalogue IDs are not reachability or retail population completeness.",
+    "Repeated strike kind denotes a separately scripted quest policy.",
+    "Shared Patrol beacon assignments and ordinary ambient have independent policy outside game definitions.",
+    "offline_report_written records file presence only; approval, exact-tree validation and native acceptance remain in the activity report/root ledger."
+  ],
+  "primary_story_count": 36,
+  "ordinary_strike_kind_count": 14,
+  "activities": [
+    {
+      "kind": "a-kell-rising",
+      "scope": "main_story",
+      "catalog": "a-kell-rising",
+      "scenario": "80fe001a",
+      "world_catalog": "venus_world",
+      "nodes": [
+        211
+      ],
+      "policy_id": "a-kell-rising:9f81e49577c3",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/a-kell-rising.json"
+    },
+    {
+      "kind": "a-strangers-call",
+      "scope": "main_story",
+      "catalog": "a-strangers-call",
+      "scenario": "80fe000d",
+      "world_catalog": "venus_world",
+      "nodes": [
+        181
+      ],
+      "policy_id": "a-strangers-call:388fc6fa396f",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/a-strangers-call.json"
+    },
+    {
+      "kind": "awoken",
+      "scope": "quest_cinematic",
+      "catalog": "awoken",
+      "scenario": "80c02004",
+      "world_catalog": null,
+      "nodes": [
+        183
+      ],
+      "policy_id": "awoken:a11d77784741",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "black-garden",
+      "scope": "main_story",
+      "catalog": "black-garden",
+      "scenario": "80d000a4",
+      "world_catalog": "mars_world",
+      "nodes": [
+        201
+      ],
+      "policy_id": "black-garden:4cb24f189661",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/black-garden.json"
+    },
+    {
+      "kind": "blighted-chalice",
+      "scope": "strike",
+      "catalog": "blighted-chalice",
+      "scenario": "80d54fdb",
+      "world_catalog": "moon_world",
+      "nodes": [
+        87,
+        327,
+        335,
+        336
+      ],
+      "policy_id": "blighted-chalice:039bc1e9d792",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/blighted-chalice.json"
+    },
+    {
+      "kind": "buried-city",
+      "scope": "main_story",
+      "catalog": "buried-city",
+      "scenario": "80d00031",
+      "world_catalog": "mars_world",
+      "nodes": [
+        195
+      ],
+      "policy_id": "buried-city:3e62efbc46b6",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/buried-city.json"
+    },
+    {
+      "kind": "cayde-stash",
+      "scope": "main_story",
+      "catalog": "cayde-stash",
+      "scenario": "80cb8104",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        238
+      ],
+      "policy_id": "cayde-stash:33e1df45a9d0",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/cayde-stash.json"
+    },
+    {
+      "kind": "cerberus-vae-iii-taken",
+      "scope": "strike",
+      "catalog": "cerberus-vae-iii-taken",
+      "scenario": "80d00228",
+      "world_catalog": "mars_world",
+      "nodes": [
+        76,
+        296,
+        324
+      ],
+      "policy_id": "cerberus-vae-iii-taken:dc8dc10eb216",
+      "audit_status": "variant_review_in_parent_report",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/cerberus-vae-iii.json"
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "scope": "strike",
+      "catalog": "cerberus-vae-iii",
+      "scenario": "80d000f1",
+      "world_catalog": "mars_world",
+      "nodes": [
+        81,
+        302,
+        311
+      ],
+      "policy_id": "cerberus-vae-iii:1e18e5bde522",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/cerberus-vae-iii.json"
+    },
+    {
+      "kind": "chamber-night",
+      "scope": "main_story",
+      "catalog": "chamber-night",
+      "scenario": "80d4c050",
+      "world_catalog": "moon_world",
+      "nodes": [
+        177
+      ],
+      "policy_id": "chamber-night:c864c256b029",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/chamber-night.json"
+    },
+    {
+      "kind": "city-arrival",
+      "scope": "cinematic",
+      "catalog": "city",
+      "scenario": "80c3e00a",
+      "world_catalog": "city_world",
+      "nodes": [
+        162
+      ],
+      "policy_id": "city-arrival:8fd14d2ed3c9",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "coming-war",
+      "scope": "main_story",
+      "catalog": "coming-war",
+      "scenario": "812a6004",
+      "world_catalog": null,
+      "nodes": [
+        232
+      ],
+      "policy_id": "coming-war:695c8d7a4ee9",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/coming-war.json"
+    },
+    {
+      "kind": "crotas-end-hard",
+      "scope": "raid",
+      "catalog": "crotas-end",
+      "scenario": "8108e004",
+      "world_catalog": "crotas-end-world",
+      "nodes": [
+        16
+      ],
+      "policy_id": "crotas-end-hard:564871c1bf28",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "crotas-end",
+      "scope": "raid",
+      "catalog": "crotas-end",
+      "scenario": "8108e004",
+      "world_catalog": "crotas-end-world",
+      "nodes": [
+        15
+      ],
+      "policy_id": "crotas-end:66e6b7a6edb6",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "dark-beyond",
+      "scope": "main_story",
+      "catalog": "moon",
+      "scenario": "80d4c00b",
+      "world_catalog": "moon_world",
+      "nodes": [
+        171
+      ],
+      "policy_id": "dark-beyond:b848f23b3dbe",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/moon.json"
+    },
+    {
+      "kind": "dark-within",
+      "scope": "main_story",
+      "catalog": "dark-within",
+      "scenario": "80cb804b",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        165
+      ],
+      "policy_id": "dark-within:a7c76642e055",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/dark-within.json"
+    },
+    {
+      "kind": "devils-lair",
+      "scope": "strike",
+      "catalog": "devils-lair",
+      "scenario": "80cb80a8",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        78,
+        299,
+        308
+      ],
+      "policy_id": "devils-lair:8bf33352c0de",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/devils-lair.json"
+    },
+    {
+      "kind": "dread-patrol",
+      "scope": "quest_patrol",
+      "catalog": "dread-patrol",
+      "scenario": "812700e8",
+      "world_catalog": null,
+      "nodes": [
+        234
+      ],
+      "policy_id": "dread-patrol:3594887dc626",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/dread-patrol.json"
+    },
+    {
+      "kind": "dust-palace-taken",
+      "scope": "strike",
+      "catalog": "dust-palace-taken",
+      "scenario": "80d0020a",
+      "world_catalog": "mars_world",
+      "nodes": [
+        75,
+        295,
+        323
+      ],
+      "policy_id": "dust-palace-taken:baface305f05",
+      "audit_status": "variant_review_in_parent_report",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/dust-palace.json"
+    },
+    {
+      "kind": "dust-palace",
+      "scope": "strike",
+      "catalog": "dust-palace",
+      "scenario": "80d000cb",
+      "world_catalog": "mars_world",
+      "nodes": [
+        80,
+        301,
+        310
+      ],
+      "policy_id": "dust-palace:f85d2a70708f",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/dust-palace.json"
+    },
+    {
+      "kind": "echo-chamber",
+      "scope": "strike",
+      "catalog": "echo-chamber",
+      "scenario": "80fe014b",
+      "world_catalog": "venus_world",
+      "nodes": [
+        89,
+        283,
+        294,
+        322
+      ],
+      "policy_id": "echo-chamber:15fea3179b08",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/echo-chamber.json"
+    },
+    {
+      "kind": "enemy-of-my-enemy",
+      "scope": "main_story",
+      "catalog": "enemy-of-my-enemy",
+      "scenario": "8127006e",
+      "world_catalog": null,
+      "nodes": [
+        251
+      ],
+      "policy_id": "enemy-of-my-enemy:7231c4354b63",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/enemy-of-my-enemy.json"
+    },
+    {
+      "kind": "exclusion-zone",
+      "scope": "main_story",
+      "catalog": "exclusion-zone",
+      "scenario": "80d0000b",
+      "world_catalog": "mars_world",
+      "nodes": [
+        193
+      ],
+      "policy_id": "exclusion-zone:47325145ac53",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/exclusion-zone.json"
+    },
+    {
+      "kind": "eye-of-a-gate-lord",
+      "scope": "main_story",
+      "catalog": "eye-of-a-gate-lord",
+      "scenario": "80fe009c",
+      "world_catalog": "venus_world",
+      "nodes": [
+        190
+      ],
+      "policy_id": "eye-of-a-gate-lord:18e502865e19",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/eye-of-a-gate-lord.json"
+    },
+    {
+      "kind": "fallen-saber",
+      "scope": "strike",
+      "catalog": "fallen-saber",
+      "scenario": "80cb8512",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        72,
+        280,
+        285,
+        287,
+        319
+      ],
+      "policy_id": "fallen-saber:889c0f8a4dbc",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/fallen-saber.json"
+    },
+    {
+      "kind": "fallen-saber",
+      "scope": "strike",
+      "catalog": "fallen-saber",
+      "scenario": "80cb8512",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        286
+      ],
+      "policy_id": "fallen-saber:c55d20bc446f",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/fallen-saber.json"
+    },
+    {
+      "kind": "first-firewall",
+      "scope": "special_story",
+      "catalog": "first-firewall",
+      "scenario": "80cb8281",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        260
+      ],
+      "policy_id": "first-firewall:803938149303",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/first-firewall.json"
+    },
+    {
+      "kind": "fist-of-crota",
+      "scope": "main_story",
+      "catalog": "fist-of-crota",
+      "scenario": "80cb8036",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        204
+      ],
+      "policy_id": "fist-of-crota:ab1e28719709",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/fist-of-crota.json"
+    },
+    {
+      "kind": "gardens-spire",
+      "scope": "main_story",
+      "catalog": "gardens-spire",
+      "scenario": "80d00058",
+      "world_catalog": "mars_world",
+      "nodes": [
+        197
+      ],
+      "policy_id": "gardens-spire:842684263021",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/gardens-spire.json"
+    },
+    {
+      "kind": "guardian-intro",
+      "scope": "main_story_tutorial",
+      "catalog": "guardian",
+      "scenario": "80cb800d",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        161
+      ],
+      "policy_id": "guardian-intro:8a6f62e31124",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/guardian.json"
+    },
+    {
+      "kind": "hangar-stakes",
+      "scope": "quest_cinematic",
+      "catalog": "hangar-stakes",
+      "scenario": "80c3e15f",
+      "world_catalog": null,
+      "nodes": [
+        226
+      ],
+      "policy_id": "hangar-stakes:6ae8bb5a0145",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "heroes-return",
+      "scope": "quest_cinematic",
+      "catalog": "heroes-return",
+      "scenario": "80c3e004",
+      "world_catalog": null,
+      "nodes": [
+        203
+      ],
+      "policy_id": "heroes-return:0eb216615cf7",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "ishtar-collective",
+      "scope": "main_story",
+      "catalog": "ishtar-collective",
+      "scenario": "80fe0032",
+      "world_catalog": "venus_world",
+      "nodes": [
+        184
+      ],
+      "policy_id": "ishtar-collective:5ba6d030e77b",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/ishtar-collective.json"
+    },
+    {
+      "kind": "key-awaits",
+      "scope": "quest_cinematic",
+      "catalog": "key-awaits",
+      "scenario": "80c0200a",
+      "world_catalog": null,
+      "nodes": [
+        192
+      ],
+      "policy_id": "key-awaits:b8775eef2303",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "last-array",
+      "scope": "main_story",
+      "catalog": "last-array",
+      "scenario": "80cb8089",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        169
+      ],
+      "policy_id": "last-array:ae1b0d18cac7",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/last-array.json"
+    },
+    {
+      "kind": "last-rites",
+      "scope": "main_story",
+      "catalog": "last-rites",
+      "scenario": "8108e00b",
+      "world_catalog": "crotas-end-world",
+      "nodes": [
+        265
+      ],
+      "policy_id": "last-rites:887aae7b36a6",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/last-rites.json"
+    },
+    {
+      "kind": "lost-to-light",
+      "scope": "main_story",
+      "catalog": "lost-to-light",
+      "scenario": "80d4c1f5",
+      "world_catalog": "moon_world",
+      "nodes": [
+        235
+      ],
+      "policy_id": "lost-to-light:a76265a0c196",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/lost-to-light.json"
+    },
+    {
+      "kind": "nexus",
+      "scope": "strike",
+      "catalog": "nexus",
+      "scenario": "80fe00bf",
+      "world_catalog": "venus_world",
+      "nodes": [
+        85,
+        306,
+        315
+      ],
+      "policy_id": "nexus:ced4fa3c1d76",
+      "audit_status": "prior_review_carried",
+      "audit_owner": "prior-reviewed",
+      "report_path": "progress_logs/2026-10-16-nexus-populations/README.md"
+    },
+    {
+      "kind": "promethean-code",
+      "scope": "main_story",
+      "catalog": "promethean-code",
+      "scenario": "80cb813b",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        274
+      ],
+      "policy_id": "promethean-code:cf0e9734e707",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/promethean-code.json"
+    },
+    {
+      "kind": "queens-ransom",
+      "scope": "main_story",
+      "catalog": "queens-ransom",
+      "scenario": "80fe006c",
+      "world_catalog": "venus_world",
+      "nodes": [
+        215
+      ],
+      "policy_id": "queens-ransom:e78a655770b7",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/queens-ransom.json"
+    },
+    {
+      "kind": "regicide",
+      "scope": "main_story",
+      "catalog": "regicide",
+      "scenario": "8127003a",
+      "world_catalog": "dreadnaught_world",
+      "nodes": [
+        270
+      ],
+      "policy_id": "regicide:741ad1679ee8",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/regicide.json"
+    },
+    {
+      "kind": "restoration",
+      "scope": "main_story",
+      "catalog": "restoration",
+      "scenario": "80cb802b",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        163
+      ],
+      "policy_id": "restoration:257010b57b59",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/restoration.json"
+    },
+    {
+      "kind": "rising-tide",
+      "scope": "main_story",
+      "catalog": "rising-tide",
+      "scenario": "80d0007e",
+      "world_catalog": "mars_world",
+      "nodes": [
+        199
+      ],
+      "policy_id": "rising-tide:f977af6a858d",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/rising-tide.json"
+    },
+    {
+      "kind": "ruling-house",
+      "scope": "main_story",
+      "catalog": "ruling-house",
+      "scenario": "80cb808d",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        213
+      ],
+      "policy_id": "ruling-house:e1ee49390ba5",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/ruling-house.json"
+    },
+    {
+      "kind": "scourge-of-winter",
+      "scope": "main_story",
+      "catalog": "scourge-of-winter",
+      "scenario": "80fe0079",
+      "world_catalog": "venus_world",
+      "nodes": [
+        188
+      ],
+      "policy_id": "scourge-of-winter:07c920d94015",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/scourge-of-winter.json"
+    },
+    {
+      "kind": "shadow-call",
+      "scope": "special_story",
+      "catalog": "shadow-call",
+      "scenario": "80cb8483",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        240
+      ],
+      "policy_id": "shadow-call:a4cf76b6aace",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/shadow-call.json"
+    },
+    {
+      "kind": "shadow-thief",
+      "scope": "strike",
+      "catalog": "shadow-thief",
+      "scenario": "80d4c0bc",
+      "world_catalog": "moon_world",
+      "nodes": [
+        84,
+        284,
+        305,
+        314,
+        326
+      ],
+      "policy_id": "shadow-thief:5b0e9569c5d4",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/shadow-thief.json"
+    },
+    {
+      "kind": "shield-brothers",
+      "scope": "strike",
+      "catalog": "shield-brothers",
+      "scenario": "8127009f",
+      "world_catalog": "dreadnaught_world",
+      "nodes": [
+        292
+      ],
+      "policy_id": "shield-brothers:60432e606052",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/shield-brothers.json"
+    },
+    {
+      "kind": "shield-brothers",
+      "scope": "strike",
+      "catalog": "shield-brothers",
+      "scenario": "8127009f",
+      "world_catalog": "dreadnaught_world",
+      "nodes": [
+        74,
+        282,
+        291,
+        293,
+        321
+      ],
+      "policy_id": "shield-brothers:f554b28e7a45",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/shield-brothers.json"
+    },
+    {
+      "kind": "shrine-oryx",
+      "scope": "main_story",
+      "catalog": "shrine-oryx",
+      "scenario": "80d4c068",
+      "world_catalog": "moon_world",
+      "nodes": [
+        179
+      ],
+      "policy_id": "shrine-oryx:79dcf61942c5",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/shrine-oryx.json"
+    },
+    {
+      "kind": "siege-warmind",
+      "scope": "main_story",
+      "catalog": "siege-warmind",
+      "scenario": "80cb8101",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        206
+      ],
+      "policy_id": "siege-warmind:1a5272f5b161",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/siege-warmind.json"
+    },
+    {
+      "kind": "speaker",
+      "scope": "quest_cinematic",
+      "catalog": "speaker",
+      "scenario": "80c3e011",
+      "world_catalog": null,
+      "nodes": [
+        164
+      ],
+      "policy_id": "speaker:0b70489db59e",
+      "audit_status": "inventory_only"
+    },
+    {
+      "kind": "summoning-pits",
+      "scope": "strike",
+      "catalog": "summoning-pits",
+      "scenario": "80d4c07f",
+      "world_catalog": "moon_world",
+      "nodes": [
+        83,
+        304,
+        313
+      ],
+      "policy_id": "summoning-pits:06eb794180ef",
+      "audit_status": "prior_review_carried",
+      "audit_owner": "prior-reviewed",
+      "report_path": "progress_logs/2026-10-16-summoning-pits-populations.md"
+    },
+    {
+      "kind": "sunless-cell",
+      "scope": "strike",
+      "catalog": "sunless-cell",
+      "scenario": "81270086",
+      "world_catalog": "dreadnaught_world",
+      "nodes": [
+        289
+      ],
+      "policy_id": "sunless-cell:090c384e8e44",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/sunless-cell.json"
+    },
+    {
+      "kind": "sunless-cell",
+      "scope": "strike",
+      "catalog": "sunless-cell",
+      "scenario": "81270086",
+      "world_catalog": "dreadnaught_world",
+      "nodes": [
+        73,
+        281,
+        288,
+        290,
+        320
+      ],
+      "policy_id": "sunless-cell:effce179453d",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/sunless-cell.json"
+    },
+    {
+      "kind": "sword-crota",
+      "scope": "main_story",
+      "catalog": "sword-crota",
+      "scenario": "80d4c039",
+      "world_catalog": "moon_world",
+      "nodes": [
+        175
+      ],
+      "policy_id": "sword-crota:4dc791611de6",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/sword-crota.json"
+    },
+    {
+      "kind": "the-archive",
+      "scope": "main_story",
+      "catalog": "the-archive",
+      "scenario": "80fe0055",
+      "world_catalog": "venus_world",
+      "nodes": [
+        186
+      ],
+      "policy_id": "the-archive:95f894c0d7ae",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/the-archive.json"
+    },
+    {
+      "kind": "the-dreadnaught",
+      "scope": "main_story",
+      "catalog": "the-dreadnaught",
+      "scenario": "8127000c",
+      "world_catalog": null,
+      "nodes": [
+        272
+      ],
+      "policy_id": "the-dreadnaught:3ea981fc07c6",
+      "audit_status": "offline_report_written",
+      "audit_owner": "ttk-special-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/ttk-special-story/the-dreadnaught.json"
+    },
+    {
+      "kind": "the-silent-fang",
+      "scope": "main_story",
+      "catalog": "the-silent-fang",
+      "scenario": "80cb80cf",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        217
+      ],
+      "policy_id": "the-silent-fang:23732a1a5e9d",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/the-silent-fang.json"
+    },
+    {
+      "kind": "the-wakening",
+      "scope": "main_story",
+      "catalog": "the-wakening",
+      "scenario": "80d4c0a8",
+      "world_catalog": "moon_world",
+      "nodes": [
+        208
+      ],
+      "policy_id": "the-wakening:a65fbe539109",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/the-wakening.json"
+    },
+    {
+      "kind": "undying-mind-taken",
+      "scope": "strike",
+      "catalog": "undying-mind-taken",
+      "scenario": "80d00248",
+      "world_catalog": "mars_world",
+      "nodes": [
+        297
+      ],
+      "policy_id": "undying-mind-taken:01401e2f571d",
+      "audit_status": "variant_review_in_parent_report",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/undying-mind.json"
+    },
+    {
+      "kind": "undying-mind-taken",
+      "scope": "strike",
+      "catalog": "undying-mind-taken",
+      "scenario": "80d00248",
+      "world_catalog": "mars_world",
+      "nodes": [
+        77,
+        298,
+        325
+      ],
+      "policy_id": "undying-mind-taken:f1618c89bb9c",
+      "audit_status": "variant_review_in_parent_report",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/undying-mind.json"
+    },
+    {
+      "kind": "undying-mind",
+      "scope": "strike",
+      "catalog": "undying-mind",
+      "scenario": "80d0013b",
+      "world_catalog": "mars_world",
+      "nodes": [
+        82,
+        303,
+        312
+      ],
+      "policy_id": "undying-mind:bd7ed4081d20",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/undying-mind.json"
+    },
+    {
+      "kind": "warmind",
+      "scope": "main_story",
+      "catalog": "warmind",
+      "scenario": "80cb806a",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        167
+      ],
+      "policy_id": "warmind:9a4ceee0ee87",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/warmind.json"
+    },
+    {
+      "kind": "will-of-crota",
+      "scope": "strike",
+      "catalog": "will-of-crota",
+      "scenario": "80cb8120",
+      "world_catalog": "patrol_world",
+      "nodes": [
+        79,
+        279,
+        300,
+        309,
+        318
+      ],
+      "policy_id": "will-of-crota:a832a10bf623",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/will-of-crota.json"
+    },
+    {
+      "kind": "winters-run-taken",
+      "scope": "strike",
+      "catalog": "winters-run-taken",
+      "scenario": "80fe61a0",
+      "world_catalog": "venus_world",
+      "nodes": [
+        88,
+        328,
+        337
+      ],
+      "policy_id": "winters-run-taken:0a192ee128f5",
+      "audit_status": "variant_review_in_parent_report",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/winters-run.json"
+    },
+    {
+      "kind": "winters-run",
+      "scope": "strike",
+      "catalog": "winters-run",
+      "scenario": "80fe00e1",
+      "world_catalog": "venus_world",
+      "nodes": [
+        86,
+        307,
+        316
+      ],
+      "policy_id": "winters-run:ca2615f3c5b2",
+      "audit_status": "offline_report_written",
+      "audit_owner": "outer-strikes",
+      "report_path": "progress_logs/2026-10-17-population-rollout/outer-strikes/winters-run.json"
+    },
+    {
+      "kind": "wolves-gambit",
+      "scope": "main_story",
+      "catalog": "wolves-gambit",
+      "scenario": "80fe00cd",
+      "world_catalog": "venus_world",
+      "nodes": [
+        220
+      ],
+      "policy_id": "wolves-gambit:0d720def18f3",
+      "audit_status": "offline_report_written",
+      "audit_owner": "venus-mars-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/venus-mars-story/wolves-gambit.json"
+    },
+    {
+      "kind": "worlds-grave",
+      "scope": "main_story",
+      "catalog": "worlds-grave",
+      "scenario": "80d4c023",
+      "world_catalog": "moon_world",
+      "nodes": [
+        173
+      ],
+      "policy_id": "worlds-grave:0340bec0cd22",
+      "audit_status": "offline_report_written",
+      "audit_owner": "earth-moon-story",
+      "report_path": "progress_logs/2026-10-17-population-rollout/earth-moon-story/worlds-grave.json"
+    }
+  ]
+}

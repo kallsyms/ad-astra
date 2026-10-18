@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "owner": "checkpoint_native_review",
+  "base": "candidate24",
+  "base_manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+  "files": {
+    "v2/internal/bap/checkpoint_sparse_initial_state_test.go": "29f21508bdaa512653158e5789ee1af2fb1e7dad3427528fcbd1bdf497e07755",
+    "v2/internal/bap/devils_lair_checkpoint_sparse_test.go": "f33908072c181dea118db5fb76217d8d5f2dedfba3bee8811bff08e42673c7f2"
+  },
+  "prior_files": {
+    "v2/internal/bap/checkpoint_sparse_initial_state_test.go": "cfb0145ba6be8e98b519515c896ec2d170adcd9d5642cbda2563cd476a20cd3c",
+    "v2/internal/bap/devils_lair_checkpoint_sparse_test.go": "e29f8e6b4dfa9191eb9dbf689e014c7e21f62e7a446ddc47f77f366a5c705848"
+  },
+  "new_files": [],
+  "deleted_files": {},
+  "overlay_directory": ".d1/darkness-implementation-20261017/queen23-generation-test-compat24/overlay",
+  "production_unchanged": true,
+  "production_manifest": "../implementation-manifest.json",
+  "production_manifest_sha256": "7549096f4ff9edc92c92f9f16937a3eee521ee3d88644e7d91544bc00233ea25",
+  "implementation_patch_sha256": "1a02692f882390867be11944cbacd6e7fa00c7331471f1fea0e080956aef488b",
+  "contract": "Replace only obsolete arbitrary nonzero generation rejection after valid acquired/unloaded state with one-membership latest-version assertion and zero-generation rejection. Preserve all incomplete tuple, operation identity, foreign reference, epoch, earlyExtra0 and fresh-arm controls.",
+  "frozen": true
+}

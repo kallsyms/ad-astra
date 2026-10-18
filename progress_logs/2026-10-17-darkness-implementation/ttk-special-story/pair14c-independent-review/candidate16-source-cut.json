@@ -1,0 +1,83 @@
+{
+  "base": "/home/nickgregory/d1-darkness-integration-20261017/candidate15/checktree",
+  "test": "/home/nickgregory/d1-darkness-earth-moon-20261017/pair-native-envelope-c16-checktree",
+  "parent_file_count": 7117,
+  "overlay_file_count": 7119,
+  "expected_leaf_count": 15,
+  "only_expected_changes": true,
+  "changes": {
+    "v2/internal/bap/checkpoint.go": {
+      "before": "f9f1bf7579844b721baaca722ec83fff30ef6467e19b7253c857e9fc0d8ab9d2",
+      "after": "f554e508e59506d0ca5e345a67942b09ec8242986ec72544db9b9e0359318869"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_claim.go": {
+      "before": "68d067c8eee45a0c17bd2ae033b5b57027f6a7419ff50414aa288d80389c06e6",
+      "after": "10330f812e0ec44ba1a0ba77c887b731d668c4336a3b6366fa007ca27d06a5b5"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_claim_test.go": {
+      "before": "2b1ed5d265e8d0313b05bd2eba8a4e02b9249a999ff7b0bc4b29d01dc551f4b9",
+      "after": "c93871a3a963cd12e061e594df5eebc06dcaa83bdca5c2821e74fba11143f6cf"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_release.go": {
+      "before": "af0f0c725b3ee65ff70b53df066cfcbdc4490b82f72e67925037467f1457ca79",
+      "after": "65402daf176ef1c57bee2136915dfb2d2e009c5bd0e8374e6bc6452e81244590"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_release_test.go": {
+      "before": "0fa23e7a9891f9183d1fad015784a772adfe0bac5fde905916e6d5ac6cc8298b",
+      "after": "e787b83519e08c272e990348e75358d7a598ec1f6d4ce35eab7eb1905b61b23d"
+    },
+    "v2/internal/bap/checkpoint_player.go": {
+      "before": "f214e8bd6b8bc10c217a12a4d012440c21763595c476fa8498f1388343a27861",
+      "after": "f27ce228342cf136bd434a764d85f98eb2b9de4999a3ed22818a6346060f421c"
+    },
+    "v2/internal/bap/checkpoint_release.go": {
+      "before": "80f0241591ab4de25eba09a961034a70d370e4c881cb293a4e75b6914b431897",
+      "after": "0a2ff3c1dccc7f68fa115069400346a04fa54471898422c26e4be6019726c934"
+    },
+    "v2/internal/bap/checkpoint_session.go": {
+      "before": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+      "after": "8662d69ff61a5bd946fc160f2ca24071c96e79061b98b1431ab4d7f24821fc97"
+    },
+    "v2/internal/bap/guardian_bubble.go": {
+      "before": "72893cbcb3921d8f4998b1b8cb0339f3fd251b9abc85586eb6d991bcf2de8bcd",
+      "after": "393bdbc7ed15ad9cff2a7be9959c88e2a78f69bd5d4449056febbe9e1eb2a0fb"
+    },
+    "v2/internal/bap/mission_checkpoint_pair_envelope_test.go": {
+      "before": null,
+      "after": "e27471f2813654e0664ac5d752f807c23e598c46e9c85deb34dc75ef66c04693"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": {
+      "before": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+      "after": "f0b0a5fe450704639114bcbc792a8f36d5bc62abf624f8fdb02fab1076f4ae8c"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership_test.go": {
+      "before": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e",
+      "after": "86fe8d5836fa21ab2423e78479264396ac63078960971fbd80a47af297f6093e"
+    },
+    "v2/internal/bap/mission_checkpoint_transport.go": {
+      "before": "93cb1f216c01d3d693226ffdd0197e53df0eec6c619a6dc891632df572dc9984",
+      "after": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+    },
+    "v2/internal/bap/mission_darkness_runtime_test.go": {
+      "before": "df8cf9826dec0585ef84154b758d0de9505d312b32089ec3d79c8d6066470134",
+      "after": "a3a54158c9e1f25530673bb6b7b24aa0423041f6ba19f50e69c6706a1794f90a"
+    },
+    "v2/internal/bap/testdata/dark-within-pair14c-reset-envelopes.json": {
+      "before": null,
+      "after": "ae31eaca596703b5afce47a3bce5b0273c7ea907f062f1dddd2393b05f0ecd2d"
+    }
+  },
+  "parent_tree_digest": "57c1ac59a0c2992d6f87ac5e129edfc169df545c813b0ca64fe94b66eedd1b4d",
+  "overlay_tree_digest": "de1fa73333b26782922d75e033e2703132c1fa4aa75fab317c617ee2bf48cdbc",
+  "production_diff": [
+    "--- candidate15/v2/internal/bap/checkpoint_session.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint_session.go\n@@ -53,6 +53,7 @@\n \tbatch        *storyDeliveryBatch\n \towner        *storyDeliveryOwner\n \tresumePlayer *initialSensorRecord // Immutable owned admission used by this retry batch.\n+\tresetScene   bool                 // First publication of a new native load epoch; later scene echoes retain its fresh input.\n }\n \n type checkpointWipePublication uint8\n@@ -368,6 +369,14 @@\n \tif ctx.Err() != nil || a.retired || s.closed.Load() || a.sockets[0] != s || a.game == nil || c.state == nil || c.verifySolo == nil || !c.verifySolo() {\n \t\treturn false\n \t}\n+\tif c.admissionCore != nil {\n+\t\ts.mu.Lock()\n+\t\tcurrentAdmission := s.selectedCore == c.admissionCore && s.resourceJoinGeneration == c.admissionGeneration\n+\t\ts.mu.Unlock()\n+\t\tif !currentAdmission {\n+\t\t\treturn false\n+\t\t}\n+\t}\n \tif c.target != nil && c.state.step == 0 {\n \t\tparticipant, valid := a.checkpointParticipant()\n \t\tif !valid || participant != c.target.participant {\n@@ -468,8 +477,8 @@\n \tif c.timer != nil || c.state.step == 0 || c.state.step == 7 && req.Kind != 0x20 && req.Kind != 0x19 {\n \t\treturn false, nil\n \t}\n-\tselector, body, ok := selectedAccountSchemaBody(req)\n-\tif !ok || selector != 0 {\n+\t_, body, ok := selectedAccountSchemaBody(req)\n+\tif !ok {\n \t\treturn false, nil\n \t}\n \tif req.Kind == SAActivityClientRequestRefresh || req.Kind == SAKind06 {\n@@ -497,7 +506,9 @@\n \t\t// Preserve ordinary encounter handling for C06 after this observation.\n \t\treturn req.Kind == SAActivityClientRequestRefresh, nil\n \t}\n-\tvar report checkpointReport\n+\t// Native C08 carries a mutable sender bitmask, not a schema selector.\n+\t// The armed primary/core/operation and decoded body supply ownership.\n+\treport := checkpointReport{Released: c.releaseReady(), Purged: c.releaseReady()}\n \tvar additionalPurge *EntityAuthorityPurge\n \tswitch req.Kind {\n \tcase SAClientAuthoritativeDataUpdate:\n@@ -553,7 +564,7 @@\n \t\t\t}\n \t\t}()\n \t\tc.release = next\n-\t\treport.Released = next.Seen20\n+\t\treport.Released = c.releaseReady()\n \t\treport.Purged = report.Released\n \tdefault:\n \t\treturn false, nil\n@@ -649,7 +660,8 @@\n \tclock, worldID := core.publicationGameplayClock()\n \tb := s.restorationWire()\n \tcopyWire := *b\n-\tif copyWire.sensorEpoch != plan.Next.epoch {\n+\tresetScene := copyWire.sensorEpoch != plan.Next.epoch\n+\tif resetScene {\n \t\t// This checkpoint explicitly unloads/reconstructs the source scene.\n \t\t// Its entity slots may be reused even though Current stays in the same\n \t\t// map. Ordinary source-owner reacquisition does not end that lifetime.\n@@ -694,7 +706,7 @@\n \t\t\t\t\treturn fmt.Errorf(\"checkpoint release epoch overflow\")\n \t\t\t\t}\n \t\t\t\tcopyWire.epoch++\n-\t\t\t\tbody, err := c.release.response(copyWire.epoch)\n+\t\t\t\tbody, err := c.release.responseForRole(copyWire.epoch, c.authoredAbdicationRequired())\n \t\t\t\tif err != nil {\n \t\t\t\t\ts.mu.Unlock()\n \t\t\t\t\treturn err\n@@ -768,7 +780,7 @@\n \t}\n \t*b = copyWire\n \ts.mu.Unlock()\n-\tc.pending = &checkpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner}\n+\tc.pending = &checkpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner, resetScene: resetScene}\n \treturn c.flush(ctx, a, s)\n }\n \n@@ -812,7 +824,7 @@\n \t\t\t\t\t\tcore.Load = load\n \t\t\t\t\t}\n \t\t\t\t}\n-\t\t\t\tif action.Kind == \"scene\" {\n+\t\t\t\tif action.Kind == \"scene\" && p.resetScene {\n \t\t\t\t\tif err := c.definition.Reset(core, c.state.scene); err != nil {\n \t\t\t\t\t\ts.mu.Unlock()\n \t\t\t\t\t\treturn err\n@@ -878,9 +890,9 @@\n \t\tp.wireDone = true\n \t\ts.mu.Unlock()\n \t\tfor _, action := range p.plan.Actions {\n-\t\t\tif action.Kind == \"scene\" {\n-\t\t\t\t// Each successfully emitted reset establishes a fresh sensed\n-\t\t\t\t// lifetime. Keep independent C11, never its old/dead C06 core.\n+\t\t\tif action.Kind == \"scene\" && p.resetScene {\n+\t\t\t\t// Only a new native load epoch retires old/dead player input.\n+\t\t\t\t// A same-epoch scene echo can follow its one-shot fresh F12.\n \t\t\t\tc.player.core = nil\n \t\t\t\tc.player.sequence = 0\n \t\t\t}\n",
+    "--- candidate15/v2/internal/bap/mission_checkpoint_transport.go\n+++ candidate16-overlay/v2/internal/bap/mission_checkpoint_transport.go\n@@ -25,8 +25,9 @@\n \t\t(req.Kind != 0x19 && req.Kind != 0x20) {\n \t\treturn false\n \t}\n-\tselector, body, valid := selectedAccountSchemaBody(req)\n-\tif !valid || selector != 0 {\n+\t// UnknownHeader is an opaque native sender bitmask, not authorization.\n+\t_, body, valid := selectedAccountSchemaBody(req)\n+\tif !valid {\n \t\treturn false\n \t}\n \tmask, err := parseEntityAuthorityMask(body, req.Kind == 0x19)\n",
+    "--- candidate15/v2/internal/bap/checkpoint_release.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint_release.go\n@@ -43,8 +43,20 @@\n \tp.Seen20 = p.Seen20 || kind == 0x20\n \treturn p, nil\n }\n+\n+// Only the pre-reset simulator owes authored-source abdication (C20).\n+// Other views can independently abandon held actors (C19), or have no eligible\n+// abandonment to send. This does not infer how many native actors they hold.\n+func (p checkpointRelease) ready(authoredAbdication bool) bool {\n+\treturn !authoredAbdication || p.Seen20\n+}\n+\n func (p checkpointRelease) response(epoch byte) ([]byte, error) {\n-\tif !p.Seen20 {\n+\treturn p.responseForRole(epoch, true)\n+}\n+\n+func (p checkpointRelease) responseForRole(epoch byte, authoredAbdication bool) ([]byte, error) {\n+\tif !p.ready(authoredAbdication) {\n \t\treturn nil, fmt.Errorf(\"checkpoint release incomplete\")\n \t}\n \tvar w SchemaBitWriter\n",
+    "--- candidate15/v2/internal/bap/checkpoint.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint.go\n@@ -44,8 +44,8 @@\n \n type checkpointReport struct {\n \tAuthority *worldAuthority\n-\tReleased  bool // A validated C20 for the owned current scene.\n-\tPurged    bool // Validated owned mask permits the direct S18 purge during withdrawal; C19 is optional.\n+\tReleased  bool // The pre-reset role's authored-source abdication obligation is satisfied.\n+\tPurged    bool // Permits purging only the received owned masks during withdrawal; C19 is independent/optional.\n }\n \n type checkpointAction struct {\n",
+    "--- candidate15/v2/internal/bap/mission_checkpoint_party_ownership.go\n+++ candidate16-overlay/v2/internal/bap/mission_checkpoint_party_ownership.go\n@@ -159,7 +159,7 @@\n // remain independent requirements for completing the primary checkpoint.\n // Caller holds the activity event lock; this method owns its session locks.\n func (c *checkpointSession) primarySceneAcquired(s *Session) bool {\n-\tif c.state == nil || c.state.step < 3 || c.pending != nil || !c.release.Seen20 || s == nil {\n+\tif c.state == nil || c.state.step < 3 || c.pending != nil || !c.releaseReady() || s == nil {\n \t\treturn false\n \t}\n \ts.mu.Lock()\n@@ -301,3 +301,15 @@\n \t}\n \treturn scope\n }\n+\n+// The canonical ownership captured immediately before reset fixes which view\n+// owes C20. Ordinary revoke/grant can migrate simulation during withdrawal; it\n+// must not invent a new abdication obligation for a previously view-only peer.\n+// Synthetic historical controllers without this ownership proof stay strict.\n+func (c *checkpointSession) authoredAbdicationRequired() bool {\n+\treturn c.ownership == nil || c.ownership.simulator.owner == c.recipientOwner\n+}\n+\n+func (c *checkpointSession) releaseReady() bool {\n+\treturn c.release.ready(c.authoredAbdicationRequired())\n+}\n",
+    "--- candidate15/v2/internal/bap/checkpoint_auxiliary_claim.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint_auxiliary_claim.go\n@@ -75,9 +75,6 @@\n // continuation mutex. Match a nonempty subset of one delivered contribution;\n // a union of unrelated masks cannot borrow this old source's authority.\n func (s *Session) acknowledgeCheckpointAuxiliaryClaim(ctx context.Context, proof *checkpointAuxiliaryReload, req SelectedAccountRequest) error {\n-\tif req.UnknownHeader != 0 {\n-\t\treturn fmt.Errorf(\"checkpoint purge has a foreign selector\")\n-\t}\n \tclaim := proof.claim\n \tpurge, err := parseEntityAuthorityPurge(req.Body)\n \tif err != nil {\n",
+    "--- candidate15/v2/internal/bap/checkpoint_auxiliary_release.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint_auxiliary_release.go\n@@ -18,7 +18,7 @@\n // hold activity.mu when it enters handlePrivateBubbleLocked; never acquire\n // main/activity locks through that path.\n func (s *Session) prepareCheckpointAuxiliarySourceRelease(ctx context.Context, req SelectedAccountRequest, schema []byte) *checkpointAuxiliarySourceRelease {\n-\tif req.Kind != 0x20 || req.UnknownHeader != 0 {\n+\tif req.Kind != 0x20 {\n \t\treturn nil\n \t}\n \tmask, err := parseEntityAuthorityMask(schema, false)\n",
+    "--- candidate15/v2/internal/bap/guardian_bubble.go\n+++ candidate16-overlay/v2/internal/bap/guardian_bubble.go\n@@ -35,9 +35,6 @@\n // publication and checkpoint reconstruction share the existing lifecycle lock\n // without introducing activity.mu -> bubbleMu against admission's lock order.\n func (s *Session) handlePrivateBubbleLocked(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {\n-\tif req.UnknownHeader != 0 {\n-\t\treturn false, nil\n-\t}\n \tif req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != 0x20 && req.Kind != 0x19 && req.Kind != 0x1a && req.Kind != SAMembershipAcknowledgement {\n \t\treturn false, nil\n \t}\n",
+    "--- candidate15/v2/internal/bap/checkpoint_player.go\n+++ candidate16-overlay/v2/internal/bap/checkpoint_player.go\n@@ -195,9 +195,15 @@\n }\n \n func (p checkpointPlayerAdmission) ready() bool {\n-\treturn p.ordinal != nil && len(p.core) == 9 && p.sequence > 0 &&\n-\t\tint32(uint32(readMSBUintBits(p.core, 0, 32))^0x80000000) == *p.ordinal &&\n-\t\treadMSBUintBits(p.core, 32, 32) == EmptyDefinitionHash && readMSBUintBits(p.core, 64, 2) == 3\n+\tif p.ordinal == nil || len(p.core) != 9 || p.sequence == 0 {\n+\t\treturn false\n+\t}\n+\tr := newBubbleReader(p.core)\n+\tcore := readPlayerCore(r)\n+\t// This is the existing owned-life readiness condition. Unknown0A keeps\n+\t// its raw name; its incident-correlated meaning is not a general getter.\n+\treturn r.err == nil && core.ContentOrdinal == *p.ordinal && core.DefinitionHash == EmptyDefinitionHash &&\n+\t\tcore.Ready() && core.Started() && !core.Unknown0A\n }\n \n func checkpointResumePlayer(ctx context.Context, s *Session, p checkpointPlayerAdmission, key uint64) (initialSensorRecord, error) {\n"
+  ]
+}

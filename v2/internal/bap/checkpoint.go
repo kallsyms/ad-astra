@@ -10,8 +10,9 @@ import (
 
 // Shared unload/reconstruction handshake, grounded in the captured Blast reload.
 // The activity definition selects the scene and its reconstruction policy.
-// The caller admits only its primary connection and verified SOLO owned death;
-// a death in a party is not evidence that every participant has died.
+// The caller admits its owned primary and independently qualifies either a
+// solo death or the complete current admitted cohort. One party death is not
+// evidence that every participant has died.
 type sceneCheckpoint struct {
 	retryType                                          string
 	scene                                              string
@@ -26,24 +27,25 @@ type sceneCheckpoint struct {
 	resetUnknown01                                     byte // 80800c21+01: copied from server control byte0; meaning unresolved.
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
-	playerReadyAck                                     bool // Reset-ready Load2/phase0 delivered; fresh player may still be pending.
-	generation                                         byte
+	playerReadyAck                                     bool           // Reset-ready Load2/phase0 delivered; fresh player may still be pending.
+	generation                                         byte           // Latest accepted requested-transition version mirrored to member groups.
 	observed                                           worldAuthority // Present fields from this begun operation only; never admission state.
 }
 
 type checkpointLive struct {
-	WaitForPlayer bool            // Adapter must initialize/readmit its owned player before Load3.
-	Membership    towerMembership // Current live members, group identities and masks.
-	Group         int
-	SceneEpoch    uint64
-	SensorEpoch   byte
-	Clock         int32 // Final outgoing S05 clock domain, not Unix time.
+	WaitForPlayer        bool            // Adapter must initialize/readmit its owned player before Load3.
+	Membership           towerMembership // Current live members, group identities and masks.
+	Group                int
+	SceneEpoch           uint64
+	SensorEpoch          byte
+	Clock                int32 // Final outgoing S05 clock domain, not Unix time.
+	SharedRetryCommitted bool  // Other freshly readmitted party members share this one game retry.
 }
 
 type checkpointReport struct {
 	Authority *worldAuthority
-	Released  bool // A validated C20 for the owned current scene.
-	Purged    bool // Validated owned mask permits the direct S18 purge during withdrawal; C19 is optional.
+	Released  bool // The pre-reset role's authored-source abdication obligation is satisfied.
+	Purged    bool // Permits purging only the received owned masks during withdrawal; C19 is independent/optional.
 }
 
 type checkpointAction struct {
@@ -111,7 +113,9 @@ func (c sceneCheckpoint) validate(live checkpointLive, starting bool) error {
 	if starting {
 		expected = c.oldEpoch
 	}
-	if c.deathID == "" || live.SceneEpoch != c.expectedSceneEpoch() || live.SensorEpoch != expected || live.Clock < 0 || live.Group < 0 || live.Group >= 20 || len(live.Membership.Members) != 40 || len(live.Membership.Load) != 12 {
+	epochMatches := live.SceneEpoch == c.expectedSceneEpoch() ||
+		live.SharedRetryCommitted && c.step == 4 && live.SceneEpoch == c.sceneEpoch+1
+	if c.deathID == "" || !epochMatches || live.SensorEpoch != expected || live.Clock < 0 || live.Group < 0 || live.Group >= 20 || len(live.Membership.Members) != 40 || len(live.Membership.Load) != 12 {
 		return fmt.Errorf("stale or incomplete mission checkpoint context")
 	}
 	matches := 0
@@ -144,6 +148,7 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	p.Next.released = c.released || report.Released
 	p.Next.purged = c.purged || report.Purged
 	d := report.Authority
+	requestGenerationChanged := false
 	extra, goal := int8(-1), int8(-1)
 	if d != nil {
 		for _, ref := range []*worldReference{d.Current, d.Requested} {
@@ -190,9 +195,7 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	// seed a generation or satisfy a later sparse phase.
 	observed := c.observed
 	if d != nil && (p.Next.haveExtra || p.Next.haveGoal) {
-		if observed.Flags != nil && d.Flags != nil && *observed.Flags != *d.Flags {
-			return checkpointPlan{}, fmt.Errorf("checkpoint member generation changed")
-		}
+		requestGenerationChanged = observed.Flags != nil && d.Flags != nil && *observed.Flags != *d.Flags
 		// Extra and Goal advance independently. A later sparse or duplicate
 		// report must not erase an already witnessed reset phase while the
 		// slice transition is still pending. Phase0 is consumed only after
@@ -244,7 +247,8 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	// Phase1 is transient and need not be emitted. Admit only this observed
 	// scene-bound snapshot; State may arrive later as a separate sparse field.
 	// A conflicting State still rejects startup, and acquisition below requires
-	// the complete State2/empty-Current/Goal3 tuple. Do not accept future phases.
+	// an explicit acquisition State/empty-Current/Goal3 tuple. Do not accept
+	// future phases as an operation's initial report.
 	// Reset and transition start ticks identify separate machines. Each remains
 	// stable within its operation, but the two clocks need not be equal.
 	phaseTwo := func() bool {
@@ -271,6 +275,17 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 	}
 	if len(observed.SliceTransitionState) > 0 {
 		goal, _, _ = decodeCheckpointGoal(observed.SliceTransitionState, c.current)
+	}
+	loadingAcquiredTarget := c.step == 3 && goal == 3 && checkpointAcquisitionState(observed.State) &&
+		checkpointReference(observed.Requested, c.current) && checkpointEmptyReference(observed.Current)
+	if requestGenerationChanged {
+		// Native00353a94 can retry the same requested scene through00352138,
+		// which advances this nonzero byte independently of Extra/Goal identity.
+		// Support that retry only in the already-acquired, unloaded window.
+		if !loadingAcquiredTarget || *observed.Flags == 0 {
+			return checkpointPlan{}, fmt.Errorf("checkpoint member generation changed outside acquired request")
+		}
+		p.Next.generation = *observed.Flags
 	}
 	intermediate = phaseTwo()
 	// Goal1 and Extra2 are independent sparse fields: retail coalesced them,
@@ -306,10 +321,13 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		return checkpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
 	}
 
-	if goal == 3 && p.Next.step == 2 && p.Next.purged && observed.State != nil && *observed.State == 2 && observed.Flags != nil && checkpointReference(observed.Requested, c.current) && observed.Current != nil && observed.Current.Index == -1 && observed.Current.Ordinal == -1 {
+	if goal == 3 && p.Next.step == 2 && p.Next.purged && checkpointAcquisitionState(observed.State) && observed.Flags != nil && checkpointReference(observed.Requested, c.current) && observed.Current != nil && observed.Current.Index == -1 && observed.Current.Ordinal == -1 {
 		p.Next.generation = *observed.Flags
 		p.Actions = append(p.Actions, checkpointAction{Kind: "acquire", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
-		ready := false
+		// This is the requested world's availability bit consumed by native
+		// 00351df0/00354acc for local-world fallback, not player readiness.
+		// Acquisition may first report2,3 or4; mirror ordinary membership.
+		ready := worldMemberReadyAtStage(*observed.State)
 		if err := p.membership(live, &observed, 2, 3, true, &ready); err != nil {
 			return checkpointPlan{}, err
 		}
@@ -365,9 +383,20 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		}
 		p.Next.step = 7
 	}
-	if d != nil && len(p.Actions) == 0 && incomingExtra == -1 && incomingGoal == -1 {
+	memberChanged := false
+	if d != nil && p.Next.step == 3 && (d.State != nil && checkpointAcquisitionState(d.State) || requestGenerationChanged) {
+		for _, member := range live.Membership.Members {
+			if member.Index == c.current.Index {
+				memberChanged = requestGenerationChanged && member.GroupStates[live.Group] != p.Next.generation ||
+					d.State != nil && member.Ready != worldMemberReadyAtStage(*d.State)
+				break
+			}
+		}
+	}
+	if d != nil && len(p.Actions) == 0 && (incomingExtra == -1 && incomingGoal == -1 || memberChanged) {
 		// Ordinary sparse State4/OtherFlags reports and duplicate phase reports
-		// need no reset. Echo only during an established operation.
+		// need no reset. A phase-bearing status needs another echo only when
+		// availability or request generation differs from the target member.
 		state, phase := int8(2), int8(2)
 		if p.Next.step >= 3 {
 			phase = 3
@@ -385,7 +414,14 @@ func (c sceneCheckpoint) advance(live checkpointLive, report checkpointReport, g
 		if p.Next.haveExtra || p.Next.haveGoal {
 			ack = observed
 		}
-		if err := p.membership(live, &ack, state, phase, false, nil); err != nil {
+		var ready *bool
+		if p.Next.step == 3 && d.State != nil {
+			// A later received status can change the same acquired target's
+			// availability. Omitted status preserves it; Current and fresh
+			// player convergence still own the following reset stages.
+			ready = resourcePointer(worldMemberReadyAtStage(*d.State))
+		}
+		if err := p.membership(live, &ack, state, phase, false, ready); err != nil {
 			return checkpointPlan{}, err
 		}
 	}
@@ -432,6 +468,24 @@ func mergeCheckpointAuthority(old, delta worldAuthority) (worldAuthority, error)
 
 func checkpointReference(ref *worldReference, want worldReference) bool {
 	return ref != nil && ref.Ordinal == want.Ordinal && ref.Index == want.Index && ref.Hash == want.Hash && ref.Kind == want.Kind && ref.Mode == want.Mode
+}
+
+// Native00352138/003525f0/003536f8 derive these acquisition states from
+// independent timing/readiness checks; State2 need not be sampled. Goal3 and
+// the exact unloaded Current/request tuple remain separately required above.
+// State5 belongs to the actual current/request swap in Native003557a8.
+// Proof: progress_logs/2026-10-17-darkness-implementation/shared-re/
+// queen-checkpoint-acquisition.json and the unchanged native request fixture.
+func checkpointAcquisitionState(state *int8) bool {
+	if state == nil {
+		return false
+	}
+	switch *state {
+	case 2, 3, 4:
+		return true
+	default:
+		return false
+	}
 }
 
 // The native empty Requested tuple names no slice. Kind/Mode are retained
@@ -493,10 +547,12 @@ func (p *checkpointPlan) membership(live checkpointLive, d *worldAuthority, stat
 	} else {
 		m.Slots[live.Group].Authority = nil
 	}
-	if ready != nil {
+	if ready != nil || p.Next.step == 3 {
 		for i := range m.Members {
 			if m.Members[i].Index == p.Next.current.Index {
-				m.Members[i].Ready = *ready
+				if ready != nil {
+					m.Members[i].Ready = *ready
+				}
 				m.Members[i].GroupStates[live.Group] = p.Next.generation
 			}
 		}
@@ -572,8 +628,8 @@ func checkpointCountdownState(outgoingClock int32, duration time.Duration) (Hard
 	// choice of this wide range remains unrecovered.
 	const capturedElapsedRangeTicks = 630720000
 	return HardWipeState{
-		Unknown00: true,
-		Unknown01: true,
+		RespawnRestricted: true,
+		Unknown01:         true,
 		Timer: ActivityTimerState{
 			Running:         true,
 			MinElapsedTicks: ticks - capturedElapsedRangeTicks,

@@ -206,3 +206,42 @@ func TestPrometheanCodeFutureMineAndVaultCannotAdvanceBunker(t *testing.T) {
 		t.Fatal("unused or premature scene manufactured credit", state)
 	}
 }
+
+func TestPrometheanCodeFinalScanRetryRetainsClearsAndRefreshesChallenge(t *testing.T) {
+	for _, solo := range []bool{false, true} {
+		t.Run(fmt.Sprintf("solo=%v", solo), func(t *testing.T) {
+			trial := newPrometheanCodeTrial(t)
+			trial.enterMine()
+			trial.clearEntryAndHall()
+			trial.clearDepths()
+			before := trial.runtime.Snapshot().State
+			oldEpoch, oldRevision := before["sceneEpoch"].(float64), before["scanRevision"].(float64)
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "teamWipe": false, "checkpointWipe": false})
+			if trial.runtime.Snapshot().State["interrupted"] != false {
+				t.Fatal("ordinary solo death interrupted codes despite checkpointWipe=false")
+			}
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": true})
+			if trial.runtime.Snapshot().State["interrupted"] != false {
+				t.Fatal("new recovery phase changed an undefined-field historical death")
+			}
+			trial.send("combat.report", map[string]any{"kind": "death", "solo": solo, "teamWipe": !solo, "checkpointWipe": true})
+			if trial.runtime.Snapshot().State["interrupted"] != true {
+				t.Fatal("codes checkpoint had no matching interruption producer")
+			}
+			trial.send("strike.checkpoint.retry", map[string]any{"epoch": oldEpoch + 1})
+			state := trial.runtime.Snapshot().State
+			for _, flag := range []string{"bunkerCleared", "entryCleared", "hallCleared", "depthsCleared"} {
+				if state[flag] != true {
+					t.Fatal("retry replenished an earned encounter", flag)
+				}
+			}
+			if state["interrupted"] != false || state["codesScanned"] != false || state["scanRevision"] != oldRevision+1 {
+				t.Fatal("codes retry reused a stale scanner or invented completion", state)
+			}
+			trial.scan("codes", map[string]any{"authorityRevision": oldRevision, "restartRevision": oldRevision})
+			trial.phase("codes")
+			trial.scan("codes", nil)
+			trial.phase("mission_complete")
+		})
+	}
+}

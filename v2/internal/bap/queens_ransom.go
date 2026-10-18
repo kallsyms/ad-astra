@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -30,15 +31,17 @@ func queensRansomLifetime(phase int32) ActivityLifetimeState {
 }
 
 func queensRansomDefinition() activityDefinition {
-	adapter := queensRansomSpec().adapter()
+	spec := queensRansomSpec()
+	adapter := spec.adapter()
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: queensRansomMission,
 		ObjectiveName:     "phase_lower_tower_main.pf_enter_lower_tower._player_objective",
 		Playable:          WorldLoadReference{Unknown00: 1, Index: 224, Hash: EmptyDefinitionHash},
 		InitialPhaseHash:  queensRansomPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: queensRansomPhases[0],
 	}
-	return activityDefinition{
-		Kind: "queens-ransom", Catalog: "queens-ransom", WorldCatalog: "venus_world", Destination: "venus",
+	definition := activityDefinition{
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: queensRansomRespawnRestriction},
+		Kind:               "queens-ransom", Catalog: "queens-ransom", WorldCatalog: "venus_world", Destination: "venus",
 		MissionLevel: 24, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
@@ -49,6 +52,17 @@ func queensRansomDefinition() activityDefinition {
 			InitialInsertion: 224, InitialSpawnHash: EmptyDefinitionHash, InitialVariables: missionObjectiveVariables(),
 		},
 	}
+	// Restriction starts on the Citadel approach, independently of later
+	// lower-tower combat or lift activation. Recovery preserves earned gates.
+	definition.Checkpoints = spec.checkpointPolicy(queensRansomSelection, map[string]checkpointEncounter{
+		"citadel": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
+			Phases: []string{"approach"}},
+		"juncture": {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 0},
+			Phases: []string{"approach", "lower-clear", "lift", "ascend"}},
+		"terminus": {Scene: checkpointScenePolicy{Index: 192, Registry: storyCommonRegistry, EntryPhaseIndex: 2},
+			Phases: []string{"ascend", "chasm", "upper-clear", "boss-approach", "servitors", "damage-skolas", "capture"}},
+	}, 4*time.Second, queensRansomLifetime)
+	return definition
 }
 
 type queensRansomTrigger struct {
@@ -234,7 +248,24 @@ func queensRansomCapture(snapshot map[string]any) ([]storySensorCommand, error) 
 
 func queensRansomEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
 	if command.Type == "objective.activate" {
-		return queensRansomObjectiveCommands(command.Objective)
+		commands, err := queensRansomObjectiveCommands(command.Objective)
+		if err != nil {
+			return nil, err
+		}
+		if snapshot["scene"] == "citadel" && snapshot["phase"] == "approach" && command.Objective == "lower" {
+			// F16.MapBubble feeds native restriction/last-standing map matching
+			// (00c08078), separately from spawn override/name and the F32
+			// Juncture destination. Only this qualified current-map mismatch is
+			// corrected here; it does not preload or admit the next scene.
+			for index := range commands {
+				life, ok := commands[index].State.(ActivityLifetimeState)
+				if commands[index].Family == 16 && ok && life.Phase == ActivityLifetimePlaying {
+					life.MapBubble = 4
+					commands[index].State = life
+				}
+			}
+		}
+		return commands, nil
 	}
 	if command.Type != "encounter.activate" {
 		return nil, nil
@@ -242,22 +273,31 @@ func queensRansomEffects(command game.Command, snapshot map[string]any) ([]story
 	switch command.Objective {
 	case "approach":
 		return queensRansomTriggerCommands("lower"), nil
-	case "lower-clear", "upper-clear", "servitors":
+	case "lower-clear":
 		return queensRansomPopulation(command.Objective, snapshot)
+	case "upper-clear", "servitors":
+		commands, err := queensRansomPopulation(command.Objective, snapshot)
+		return append(commands, queensRansomTimedBlockCommands(snapshot)...), err
 	case "lift":
 		return []storySensorCommand{queensRansomLift(true), queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", 0)}, nil
 	case "ascend":
 		commands := queensRansomTriggerCommands("ascend")
 		if snapshot["scene"] == "juncture" {
 			shieldTarget := float32(0)
-			if snapshot["phase"] == "ascend" && snapshot["lowerCleared"] == true &&
-				snapshot["liftActivated"] == true && snapshot["ascended"] != true && snapshot["completed"] != true {
+			earnedAscend := snapshot["phase"] == "ascend" && snapshot["lowerCleared"] == true &&
+				snapshot["liftActivated"] == true && snapshot["ascended"] != true && snapshot["completed"] != true
+			if earnedAscend {
 				// Native A0 blocks the beam entrance; the same motion1 update
 				// used by the B1 trial permits ordinary passage and ascent.
 				shieldTarget = 1
 			}
 			// Keep the already activated console enabled for its motion
 			// consumer. A new scene must not update an old local device.
+			if earnedAscend {
+				// Reset starts this controller disabled. Earned ascent must
+				// reconstruct its entity before applying its motion target.
+				commands = append(commands, queensRansomLift(true))
+			}
 			commands = append(commands,
 				queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", shieldTarget),
 				queensRansomLiftBeam(),
@@ -269,11 +309,13 @@ func queensRansomEffects(command game.Command, snapshot map[string]any) ([]story
 		commands = append(commands, queensRansomTimedBlockCommands(snapshot)...)
 		return commands, nil
 	case "boss-approach":
-		return queensRansomTriggerCommands("boss"), nil
+		return append(queensRansomTriggerCommands("boss"), queensRansomTimedBlockCommands(snapshot)...), nil
 	case "skolas":
-		return queensRansomSkolas(false)
+		commands, err := queensRansomSkolas(false)
+		return append(commands, queensRansomTimedBlockCommands(snapshot)...), err
 	case "capture":
-		return queensRansomCapture(snapshot)
+		commands, err := queensRansomCapture(snapshot)
+		return append(commands, queensRansomTimedBlockCommands(snapshot)...), err
 	default:
 		return nil, fmt.Errorf("unknown Queen's Ransom encounter %q", command.Objective)
 	}

@@ -1,0 +1,1237 @@
+{
+  "format_version": 1,
+  "activity": "gardens-spire",
+  "catalog": "gardens-spire",
+  "normal_node": 197,
+  "scenario": "80d00058",
+  "scenario_sha256": "d5a59fcbd3b9cea4ce78f282df2a8764bcfd7cc56f97262c34c01c2c188e4e61",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80d00058",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 29,
+    "complete_scene_count": 29,
+    "scenario_sha256": "d5a59fcbd3b9cea4ce78f282df2a8764bcfd7cc56f97262c34c01c2c188e4e61",
+    "consumed_source_tag_count": 3937,
+    "consumed_source_hash_manifest_sha256": "b569b468efb0139725b383099136dbefa870f3ed49b9c3ae4dca2586af8d3e02"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 35,
+      "F2": 16,
+      "F1_classifications": {
+        "activated": 32,
+        "transport": 3
+      }
+    },
+    "shared": {
+      "F1": 380,
+      "F2": 41,
+      "F1_classifications": {
+        "unknown": 380
+      }
+    }
+  },
+  "verdict": "All 32 private ground-parent rows are represented. The three remaining private F1 rows are independently typed dropship/pilot cohorts and remain outside mandatory ground kills.",
+  "when": "Gate approach starts three ordered Iron Line waves; opening exposes exit Phalanxes; bridge stages precede activation and the final defense. Heroic/Epic additions stay separate.",
+  "unused_review": "f305afe6:F1:31/33/35 join pilot F2:32/34/36. Existing source fixture resolves member6dcfb1b9, combatant802da5c4, entity80d0bf36 and AI component/interface80d1a82f/80d1a832 in all tiers. Their transport lifecycle remains inactive.",
+  "guide_sources": {
+    "sources": [
+      "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/the-gardens-spire",
+      "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-04-mars-26/story-18-the-garden-s-spire/"
+    ],
+    "when": [
+      "Moving toward the Iron Line gate starts the ambush.",
+      "Three waves progress in order; the second includes a Centurion and the third a Colossus.",
+      "Opening the gate exposes the exit Phalanxes; crossing the bridge leads to separate resistance at successive points.",
+      "Spire activation precedes the final boss defense."
+    ],
+    "variants": [
+      "Prima distinguishes Heroic/Epic upgrades and additions."
+    ],
+    "limits": [
+      "Three unused transport cohorts and their pilots are not added as mandatory ground kills."
+    ]
+  },
+  "groups": [
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_a",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_2_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_2_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_3_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_3_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_miniboss",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_miniboss_backup",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_miniboss_backup2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_exit_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "exit"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_exit_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "exit"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_start",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_a",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_b",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_b_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_b_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_b_c",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_lastline",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_lastline_top_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_lastline_top_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_lastline_sniper",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss5",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_preboss6",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "preboss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "primus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss_intro",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "primus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss_reinforce",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "primus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss_wave_a",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "boss-wave-a"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss_wave_b",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "boss-wave-b"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "No obvious ground omission. Native ship movement/passenger lifecycle is not implemented or claimed by these counts."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "../../../v2/internal/bap/testdata/gardens-spire-source-contract.json#fixed_actors"
+      ],
+      "decision": "f305afe6:F1:31/33/35 join pilot F2:32/34/36. Existing source fixture resolves member6dcfb1b9, combatant802da5c4, entity80d0bf36 and AI component/interface80d1a82f/80d1a832 in all tiers. Their transport lifecycle remains inactive."
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship_c1",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "No obvious ground omission. Native ship movement/passenger lifecycle is not implemented or claimed by these counts."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "../../../v2/internal/bap/testdata/gardens-spire-source-contract.json#fixed_actors"
+      ],
+      "decision": "f305afe6:F1:31/33/35 join pilot F2:32/34/36. Existing source fixture resolves member6dcfb1b9, combatant802da5c4, entity80d0bf36 and AI component/interface80d1a82f/80d1a832 in all tiers. Their transport lifecycle remains inactive."
+    },
+    {
+      "key": "f305afe6",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship_c2",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "No obvious ground omission. Native ship movement/passenger lifecycle is not implemented or claimed by these counts."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#gardens-spire",
+        "../../../v2/internal/bap/testdata/gardens-spire-source-contract.json#fixed_actors"
+      ],
+      "decision": "f305afe6:F1:31/33/35 join pilot F2:32/34/36. Existing source fixture resolves member6dcfb1b9, combatant802da5c4, entity80d0bf36 and AI component/interface80d1a82f/80d1a832 in all tiers. Their transport lifecycle remains inactive."
+    },
+    {
+      "key": "db9e22b4",
+      "family": 2,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_a__psion1",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 2,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_a__psion2",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 2,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_a__leg1",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "db9e22b4",
+      "family": 2,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 9,
+      "state_index": 0,
+      "name": "sq_wave_1_a__leg2",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "ambush-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_a__leg1",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_a__leg2",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_a__leg3",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_a__leg4",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_b__leg1",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_b__leg2",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_b__leg3",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_bridge_a_b__leg4",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "bridge"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_boss__boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "primus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship__pilot",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "inherits independently reviewed source parent classification; fixed allocation remains unmeasured"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship_c1__pilot",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "inherits independently reviewed source parent classification; fixed allocation remains unmeasured"
+    },
+    {
+      "key": "f305afe6",
+      "family": 2,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 28,
+      "state_index": 0,
+      "name": "sq_dropship_c2__pilot",
+      "existing_activation": "unobserved",
+      "classification": "transport",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "inherits independently reviewed source parent classification; fixed allocation remains unmeasured"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "No obvious ground omission. Native ship movement/passenger lifecycle is not implemented or claimed by these counts."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

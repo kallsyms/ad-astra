@@ -1,0 +1,184 @@
+{
+  "schema": "d1-queen12-old-claim-final-independent-review-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "result": "PASS: scoped source, fixture privacy and validation review closed. No remaining actionable source finding. Native recovery remains unaccepted until the next real trial.",
+  "freeze": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim-source-manifest.json",
+    "sha256": "2173af7fe5f81c68a0e3ee4a2cf6a4be35c6d2387cefb1898c10a6bb836e94ca",
+    "files": {
+      "v2/internal/bap/checkpoint_auxiliary_claim.go": {
+        "sha256": "ee4117a07b17f4ab9de01014756e404a3e40e1b5ace4b1259647ee312f84a3d9",
+        "role": "production"
+      },
+      "v2/internal/bap/entity_authority.go": {
+        "sha256": "0b315c37c54c8cd27fb0c4421fd9b8d1c422b04fe355a62a400fb3c5ca54d022",
+        "role": "production"
+      },
+      "v2/internal/bap/checkpoint_auxiliary_reload.go": {
+        "sha256": "eb13e17471578fc2d13580ec0ee20928dd8d521ea05b61330fefa41d914a6fc4",
+        "role": "production"
+      },
+      "v2/internal/bap/checkpoint_auxiliary_requested.go": {
+        "sha256": "1442a3cec36b70039cc16183a8badced2f0247a6758badf1c4675c4df800b123",
+        "role": "production"
+      },
+      "v2/internal/bap/selected_account_publication.go": {
+        "sha256": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+        "role": "production"
+      },
+      "v2/internal/bap/selected_account_withdrawal.go": {
+        "sha256": "75fa575aa7a6cd35520f780ba637c09311c632cfcbfd566c9b7b7bdc0598293e",
+        "role": "production"
+      },
+      "v2/internal/bap/checkpoint_auxiliary_claim_test.go": {
+        "sha256": "6bbca1ba2f354acf3d373001dab5dc5f0d4146b8deac83db22fde85d9bdc28f6",
+        "role": "test"
+      },
+      "v2/internal/bap/testdata/queen-checkpoint-old-claim.json": {
+        "sha256": "8d1780d771caec4c11aee9800ff8189e74f7712e7c345c2a639743c02c3eca24",
+        "role": "fixture"
+      }
+    },
+    "independent_join": "All8 local files recomputed after validation. Remote read-only checks independently matched5 immutable candidate12 parent hashes and3 new-file absences, then all8 reviewed leaves in immutable candidate13/checktree. No tests were rerun by reviewer."
+  },
+  "owner_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim-validation.json",
+    "sha256": "cec358edfe618a2374372bcb9355c0babad5686a2b8b2b97b2f7c891e23f8173",
+    "artifact_checks": "All6 indexed artifact hashes and byte lengths independently recomputed; race method list exactly matches all33 top-level PASS rows, plus88 subtest PASS rows. No race warning, failed test or panic in the passing race log.",
+    "commands": {
+      "focus": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenClaim -count=1 -v",
+      "broad": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"Checkpoint|EntityAuthority|EntityPurge|PrivateBubble\" -count=1 -v",
+      "race": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpoint(QueenClaim|QueenSourceRelease|QueenUnbound|Unbound|BoundRequested)\" -count=1 -v",
+      "old_control": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenClaimOriginal12FullPrefixControl -count=1 -v"
+    },
+    "results": {
+      "focus": "PASS5.471s",
+      "broad": "PASS23.376s",
+      "race": "PASS149.546s; no race",
+      "old_control": "valid compile; expected FAIL at original source3 C1a1391 (1.905s)"
+    },
+    "counts": {
+      "focus_top_level": 10,
+      "focus_subtest_rows": 32,
+      "broad_top_level": 216,
+      "race_top_level": 33,
+      "race_subtest_rows": 88
+    },
+    "artifacts": {
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/focus.log": {
+        "sha256": "41c960667109f1febd66660dfff9931eb7c275e766ae8765dd9b142b793a038f",
+        "bytes": 14884
+      },
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/broad.log": {
+        "sha256": "2658082aee93c01190a50ad727a9f17aa72c7bf2644bb1a0f5fb08cf1616f6a5",
+        "bytes": 343469
+      },
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/race.log": {
+        "sha256": "97eb259e395af667ea5bbf2b708b48e81fa07b2d9b01d883d18cde0f5a5dd14f",
+        "bytes": 39539
+      },
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-negative.log": {
+        "sha256": "6375b3f6ef54a62cb90338a71d4a0992248711f6ed9785ec4067b38b7ceaf5dd",
+        "bytes": 535
+      },
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control.go.txt": {
+        "sha256": "8a970d0a1f33eaad73179b340e695e40e8fcdb11f3f2fe2aba5e72ec4f218391",
+        "bytes": 3088
+      },
+      "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control-verification.json": {
+        "sha256": "8ac8ffb166d982d7f611efd4387676dcb0aeb91cc6aad41d4282e47482a14c30",
+        "bytes": 595
+      }
+    }
+  },
+  "original_parent_control": {
+    "scope": "Smaller independent16-control outer-routing test on unchanged candidate12 plus sanitized fixture; not all new tests unchanged on old code.",
+    "source": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control.go.txt",
+    "source_sha256": "8a970d0a1f33eaad73179b340e695e40e8fcdb11f3f2fe2aba5e72ec4f218391",
+    "inspection": "Uses existing normal constructor and actual outer handler, references no new claim API/type, and fails at actual source3 C1a1391 with withdrawn checkpoint peer cannot change entity authority. This is a valid compile/runtime negative, not a compiler failure.",
+    "owner_parent_verification": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control-verification.json",
+    "owner_parent_file_count": 3040,
+    "production_delta": []
+  },
+  "source_contract_review": [
+    "Only the exact already admitted same-source owned checkpoint proof can retain a first whole-written S17 obligation across C0e. First mask/kind/emitted entity epoch are copied from committed detached entity state before old releases are cleared.",
+    "Source sensor epoch, current entity counter, first emitted claim epoch and primary reset epoch remain distinct. The C1a raw kind must match the biased S17 kind; only a nonempty subset with no outside bits is accepted.",
+    "The received purge fact is retained before any fallible withdrawal/preload wait. The ordinary existing continuation flushes withdrawal and old S18 before the primary-acquisition gate; claim-only facts need no Requested or repeated native incident.",
+    "S18 uses one frozen selected-account entity publication in the existing publication slot. Only the complete write commits the next entity epoch and purge completion. It publishes no map ownership, Current, initialization, player state, mission event or authored socket.",
+    "Writer validation mirrors unchanged main/source/primary leases, tokens, generation, core identities and source epoch under separate session locks, plus source occurrence. It never takes the activity lock. Operation serial changes only through c.cancel, which atomically retires claim scope before clearing the operation.",
+    "Actual post-receipt Current supersedes old obligations; cancellation, changed source/primary core, lease, source occurrence or sensor/entity epoch cannot acquire a stale receipt. Claim-only entity receipts are excluded from ordinary replacement replication recovery.",
+    "An exact coalesced Current+Requested is projected only to Requested/Flags/identity while either primary acquisition or this old claim whole receipt is outstanding. Both full references and peer scope remain checked; State/Reset/Goal/OtherFlags are excluded from the new coalesced exception. Existing bound State2 Requested-only compatibility is preserved.",
+    "Independent primary acquisition may precede either source1387 or C1a1391. Receipt-backed old-claim discrimination handles both orders without buffering or observing old Current. A genuinely later received Current after both receipts follows normal admission; no native resend is assumed.",
+    "The actual16-control prefix resumes preload after whole primary acquisition while preserving the exact durable game snapshot and leaving final primary Current/State5/freshF12/retry absent. Adjacent source2 keeps ordinary224 departure and is never promoted to source32 authority.",
+    "Ordinary entity claim/purge metadata behavior and Current/Requested handling without a withdrawn checkpoint proof remain on the original path."
+  ],
+  "resolved_review_findings": [
+    {
+      "finding": "One-shot C1a was initially stored only after prior fallible withdrawal/preload publication.",
+      "resolution": "Retain validated immutable purge first, then resume the existing slot chain; explicit failed-withdrawal, failed-preload and failed-S18 one-shot tests pass."
+    },
+    {
+      "finding": "A time-only pre/post-acquisition coalesced discriminator could either swallow later valid Current or retire an outstanding old claim when primary acquisition arrived first.",
+      "resolution": "Use both actual acquisition and whole old-claim receipt as the descriptive-context barrier; both independent source orders and later valid Current controls pass."
+    },
+    {
+      "finding": "Expanded primary1396 includes a78-byte descriptor containing a real peer security key.",
+      "resolution": "Original kept ignored; fixture zeros only descriptor78bytes and owner64bits, with explicit source hash/transformation and fresh test-owner rebind. Independent bit-level privacy join passes."
+    },
+    {
+      "finding": "Draft manual-writer setup could create two live owners and send on nil completion channels.",
+      "resolution": "Close/retire old source before real replacement C03, service optional completion channels normally, and use actual canceled-waiter then c.cancel for queued cancellation. Actual Session.writer matrix passes."
+    }
+  ],
+  "privacy_join": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen12-sanitized-fixture-review.json",
+    "sha256": "db9b405fcfbbeac9f8a6da9deddf7960c1e0d829104cbcddaf232d1b1f96861d",
+    "fixture_sha256": "8d1780d771caec4c11aee9800ff8189e74f7712e7c345c2a639743c02c3eca24",
+    "summary": "16 selected original controls:13 exact bodies,2 opaque C0e extent-only normalizations,1396 descriptor/owner-only zeroing.1398 original identity4 is alreadyzero and exact. No original peer key, endpoint, descriptor tail or auth material remains."
+  },
+  "wire_diagnosis": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen12-entity-purge-boundary.json",
+    "sha256": "aedc144c60b9542025ce62f55f929d453d92f5d61d56cf65f9e6048405c47894",
+    "primary_acquisition_frame": 1411,
+    "earlier1395": "withdrawal S18, not acquisition",
+    "native_receipt": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate12-native.json",
+    "native_receipt_sha256": "e13b0b9a6d31c4f9bdfb11e588b42567c1e66b50472852de0a788aaa9ea74d0c"
+  },
+  "root_integration": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/integration/candidate13.json",
+    "sha256": "179b2f2ba99e91007c9fe8ac7d2f1b43b6f59fc6e87acbca947832be072ead5f",
+    "archive_sha256": "cf28d7f2c9c67964ca46f0042ed5425a8571450ea4d5f31d55a282a20b876899",
+    "manifest_sha256": "98b5163d2d18bfe683e7993a5b2b4259c6e24925f62c8cf35b22e9b202ff687a",
+    "server_sha256": "56e8814de084086a48c432936b8dfd6bb637b326c23489c7b486243ab814e0c3",
+    "checks": {
+      "go-tests": {
+        "check": "go-tests",
+        "exit_code": 0,
+        "seconds": 180.552,
+        "log_sha256": "7ccbdde08d1a54fca552c048ee83566aab7b6e9b785976a1f3777304e612e6bd"
+      },
+      "staticcheck": {
+        "check": "staticcheck",
+        "exit_code": 0,
+        "seconds": 50.861,
+        "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+      },
+      "build": {
+        "check": "build",
+        "exit_code": 0,
+        "seconds": 11.974,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "server_sha256": "56e8814de084086a48c432936b8dfd6bb637b326c23489c7b486243ab814e0c3"
+      }
+    },
+    "gofmt": "PASS1717",
+    "scope": "Root executed full candidate13 Go/staticcheck/build/format validation. Reviewer independently joined the exact8 reviewed source hashes into that immutable candidate; no duplicate full run."
+  },
+  "remaining_native_gate": [
+    "The captured Queen12 tail does not contain restored primary Current32, State5 with empty Requested, fresh matching reset-epoch player Ready/Started, a checkpoint retry, restriction rearm or meaningful resumed control. Those gates remain required on the reviewed next binary.",
+    "The later-Current regression is explicitly a valid-protocol input, not a captured fresh row or assumed native resend. S18 acceptance plus preload is not a native recovery pass.",
+    "Adjacent source2 public-slot native dependency remains unproved; no ownership/current/readiness relaxation or broader peer teardown rewrite is accepted by this review."
+  ],
+  "reviewer_actions": "Read-only source/capture/database/log review and new compact evidence receipts only; no production edits, native controls, account use or redundant Go runs."
+}

@@ -22,22 +22,29 @@ const (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type checkpointSession struct {
+	target              *missionCheckpointTarget
 	definition          checkpointDefinition
 	state               *sceneCheckpoint
-	sourceOwner         uint64 // Validated current slot owner, retained across withdrawal.
+	sourceOwner         uint64 // Canonical simulator validated before this reset.
+	recipientOwner      uint64 // This manager's authenticated identity; never borrowed from the simulator.
+	ownership           *missionCheckpointOwnership
+	acquired            *missionCheckpointAcquisition
 	admissionCore       *selectedAccountCore
 	admissionGeneration uint64
 	timer               *time.Timer
 	serial              uint64
 	release             checkpointRelease
 	generate            checkpointSceneBuilder
-	verifySolo          func() bool // Called under a.mu, including countdown expiry.
+	objects             *checkpointObjectLifetime
+	verifySolo          func() bool // Historical name: verifies solo ownership or the entire admitted cohort under a.mu.
 	pending             *checkpointDelivery
 	player              checkpointPlayerAdmission
 	countdownPublished  bool
+	restrictionCleared  bool
 	respawnEvent        *game.Event
 	auxiliaryReloads    map[*Session]checkpointAuxiliaryReload
 	expiredAuxiliaries  map[int]*checkpointAuxiliaryExpiry
+	party               *missionCheckpointAttempt
 }
 type checkpointDelivery struct {
 	wipe         checkpointWipePublication
@@ -47,6 +54,7 @@ type checkpointDelivery struct {
 	batch        *storyDeliveryBatch
 	owner        *storyDeliveryOwner
 	resumePlayer *initialSensorRecord // Immutable owned admission used by this retry batch.
+	resetScene   bool                 // First publication of a new native load epoch; later scene echoes retain its fresh input.
 }
 
 type checkpointWipePublication uint8
@@ -55,23 +63,32 @@ const (
 	checkpointWipeNone checkpointWipePublication = iota
 	checkpointWipeCountdown
 	checkpointWipeClear
+	checkpointWipeResetClear
 )
 
 // cancel retires a completed respawn, launch or closed admission under a.mu.
 // A completed checkpoint can subsequently arm a new death.
 func (c *checkpointSession) cancel() {
+	c.retireCheckpointAuxiliaryRequested()
 	if c.timer != nil {
 		c.timer.Stop()
 	}
 	c.timer = nil
 	c.state = nil
+	c.target = nil
 	c.countdownPublished = false
+	c.restrictionCleared = false
 	c.respawnEvent = nil
 	c.sourceOwner = 0
+	c.recipientOwner = 0
+	c.ownership = nil
+	c.acquired = nil
+	c.objects = nil
 	c.admissionCore = nil
 	c.admissionGeneration = 0
 	c.auxiliaryReloads = nil
 	c.expiredAuxiliaries = nil
+	c.party = nil
 	if c.pending != nil && c.pending.owner != nil {
 		owner := c.pending.owner
 		owner.target.mu.Lock()
@@ -96,28 +113,49 @@ func (c *checkpointSession) cancel() {
 }
 
 // arm is called AFTER durable combat.report death dispatch/drain, with a.mu
-// held, and only when the caller independently verified this is a solo launch.
+// held, after the caller independently verifies the eligible solo/cohort wipe.
 // A party's one dead player never authorizes this policy. generate must rebuild
 // this current scene without captured player state and without resetting other
 // scenes. The activity policy supplies this scene generator.
 func (c *checkpointSession) arm(ctx context.Context, a *activityInstance, s *Session, deathID string, verifySolo func() bool, generate checkpointSceneBuilder) error {
+	prepared, err := c.prepareArm(ctx, a, s, deathID, verifySolo, generate)
+	if err != nil || prepared == nil {
+		return err
+	}
+	if !prepared.ownership.validBeforeReset() {
+		return errStoryStreamPending
+	}
+	c.installArm(prepared)
+	return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
+}
+
+func (c *checkpointSession) installArm(prepared *checkpointArmPreparation) {
+	c.cancel()
+	c.definition, c.state, c.target = prepared.definition, &prepared.next, prepared.target
+	c.ownership = prepared.ownership
+	c.sourceOwner, c.recipientOwner = prepared.ownership.simulator.owner, prepared.ownership.recipient
+	c.admissionCore, c.admissionGeneration = prepared.core, prepared.generation
+	c.generate, c.verifySolo = prepared.generate, prepared.verify
+	c.objects = prepared.objects
+}
+
+func (c *checkpointSession) prepareArm(ctx context.Context, a *activityInstance, s *Session, deathID string, verifySolo func() bool, generate checkpointSceneBuilder) (*checkpointArmPreparation, error) {
 	if verifySolo == nil || !verifySolo() {
-		return fmt.Errorf("checkpoint requires verified solo ownership")
+		return nil, fmt.Errorf("checkpoint requires verified participant ownership")
 	}
 	if a == nil || a.game == nil || a.retired || s == nil || s.closed.Load() || a.sockets[0] != s || s.restorationSocket != 1 || ctx.Err() != nil {
-		return fmt.Errorf("checkpoint primary unavailable")
+		return nil, fmt.Errorf("checkpoint primary unavailable")
 	}
 	state := a.game.Snapshot().State
-	scene, _ := state["scene"].(string)
-	epoch, _ := state["sceneEpoch"].(float64)
+	scene, epoch, target, valid := a.checkpointRecoveryScene(state, s)
 	interrupted, _ := state["interrupted"].(bool)
 	phase, _ := state["phase"].(string)
 	definition, err := a.checkpointDefinition(scene, phase)
-	if err != nil || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
-		return fmt.Errorf("unsupported checkpoint encounter")
+	if err != nil || !valid || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
+		return nil, fmt.Errorf("unsupported checkpoint encounter")
 	}
 	if c.retainsArmedCheckpoint(ctx, a, s) {
-		return nil
+		return nil, nil
 	}
 	s.mu.Lock()
 	admissionCore, admissionGeneration := s.selectedCore, s.resourceJoinGeneration
@@ -125,41 +163,51 @@ func (c *checkpointSession) arm(ctx context.Context, a *activityInstance, s *Ses
 	if b.current == nil {
 		sensorEpoch := b.sensorEpoch
 		s.mu.Unlock()
-		return fmt.Errorf("checkpoint current world reference unavailable: scene=%q sceneEpoch=%.0f sensorEpoch=%d", scene, epoch, sensorEpoch)
+		return nil, fmt.Errorf("checkpoint current world reference unavailable: scene=%q sceneEpoch=%.0f sensorEpoch=%d", scene, epoch, sensorEpoch)
 	}
 	ref := worldReference{bubbleReference: *b.current}
 	sensorEpoch := b.sensorEpoch
-	owner := uint64(0)
-	if slot, valid := sensorSlotForBubble(ref.Index); valid && b.sensorOwners[slot].enabled {
-		owner = b.sensorOwners[slot].owner
+	localOwner := bubbleSensorOwner{}
+	if slot, valid := sensorSlotForBubble(ref.Index); valid {
+		localOwner = b.sensorOwners[slot]
 	}
+	recipientOwner := b.sensorOwner
 	s.mu.Unlock()
-	if owner == 0 {
-		return fmt.Errorf("checkpoint current sensor owner unavailable")
+	ownership, ready := prepareMissionCheckpointOwnership(a, s, admissionCore, admissionGeneration, ref.bubbleReference, localOwner, recipientOwner)
+	if !ready {
+		return nil, errStoryStreamPending
 	}
 	next, err := armSceneCheckpoint(definition.Scene, definition.RetryType, scene, uint64(epoch), sensorEpoch, ref, deathID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	// Validate the scene before publishing a countdown or installing a timer.
 	body, err := generate(scene, next.epoch)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if body, err = checkpointOwnedScene(body, definition.Admission.Registry); err != nil {
-		return err
+		return nil, err
 	}
 	if _, err = definition.lifecycle(body, false); err != nil {
-		return err
+		return nil, err
 	}
-	c.cancel()
-	c.definition = definition
-	c.state = &next
-	c.sourceOwner = owner
-	c.admissionCore, c.admissionGeneration = admissionCore, admissionGeneration
-	c.generate = generate
-	c.verifySolo = verifySolo
-	return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
+	s.mu.Lock()
+	b = s.restorationWire()
+	if s.selectedCore != admissionCore || s.resourceJoinGeneration != admissionGeneration ||
+		b.sensorEpoch != sensorEpoch || b.current == nil || *b.current != ref.bubbleReference {
+		s.mu.Unlock()
+		return nil, errStoryStreamPending
+	}
+	objects, err := prepareCheckpointObjectLifetime(a, s, admissionCore, body)
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	prepared := &checkpointArmPreparation{definition: definition, next: next, target: target, ownership: ownership,
+		core: admissionCore, generation: admissionGeneration, generate: generate, objects: objects, verify: verifySolo}
+	prepared.bindObjectLifetime(scene)
+	return prepared, nil
 }
 
 // A hard wipe can itself produce a new owned death incident. That incident and
@@ -193,13 +241,27 @@ func (c *checkpointSession) publishWipe(ctx context.Context, a *activityInstance
 		return errStoryStreamPending
 	}
 	state := idleHardWipeState(true)
+	if previous, ok := core.MissionAuthority[c.definition.Wipe].(HardWipeState); ok {
+		state = previous
+		state.Timer = inactiveActivityTimer()
+	}
 	if kind == checkpointWipeCountdown {
+		restricted := state.RespawnRestricted
 		var err error
 		state, err = checkpointCountdownState(1, c.definition.Countdown)
 		if err != nil {
 			s.mu.Unlock()
 			return err
 		}
+		if c.definition.ManagedRestriction {
+			// Countdown timing is independent of restriction. A forced timeout
+			// may require reconstruction while the activity explicitly permits
+			// respawn; only the boundary publisher owns that managed Boolean.
+			state = state.withRespawnRestriction(restricted)
+		}
+	}
+	if kind == checkpointWipeResetClear {
+		state = state.withRespawnRestriction(false)
 	}
 	record, err := state.record(true)
 	if err != nil {
@@ -217,6 +279,9 @@ func (c *checkpointSession) publishWipe(ctx context.Context, a *activityInstance
 	}
 	owner := &storyDeliveryOwner{target: s, core: core, generation: s.resourceJoinGeneration}
 	receipt := &missionPublicationReceipt{core: core, generation: owner.generation, clock: clock, commitStates: changed}
+	if c.ownership != nil {
+		receipt.guards = []storyPublicationGuard{c.publicationScope(s, &wire, kind == checkpointWipeCountdown)}
+	}
 	row.missionPublication = receipt
 	rows := []SelectedAccountResponse{row}
 	core.MissionPublishing = true
@@ -247,7 +312,7 @@ func (c *checkpointSession) schedule(ctx context.Context, a *activityInstance, s
 }
 func (c *checkpointSession) beginNow(ctx context.Context, a *activityInstance, s *Session) error {
 	if !c.alive(ctx, a, s) {
-		return fmt.Errorf("checkpoint ownership or solo proof changed")
+		return fmt.Errorf("checkpoint ownership or admitted roster proof changed")
 	}
 	if c.pending != nil {
 		return c.flush(ctx, a, s)
@@ -257,6 +322,24 @@ func (c *checkpointSession) beginNow(ctx context.Context, a *activityInstance, s
 	}
 	if !c.countdownPublished {
 		return c.publishWipe(ctx, a, s, checkpointWipeCountdown)
+	}
+	if c.party != nil && !c.party.committed {
+		if err := a.armPartyCheckpoints(ctx, c.party); err != nil {
+			return err
+		}
+		if !c.party.readyToBegin() {
+			return errStoryStreamPending
+		}
+	}
+	if c.party == nil && c.state.step == 0 && c.ownership != nil {
+		proof, ready := c.prepareCurrentOwnership(a, s)
+		if !ready {
+			return errStoryStreamPending
+		}
+		c.ownership, c.sourceOwner = proof, proof.simulator.owner
+	}
+	if c.definition.ManagedRestriction && !c.restrictionCleared {
+		return c.publishWipe(ctx, a, s, checkpointWipeResetClear)
 	}
 	live, err := c.live(a, s)
 	if err != nil {
@@ -303,10 +386,24 @@ func (c *checkpointSession) alive(ctx context.Context, a *activityInstance, s *S
 	if ctx.Err() != nil || a.retired || s.closed.Load() || a.sockets[0] != s || a.game == nil || c.state == nil || c.verifySolo == nil || !c.verifySolo() {
 		return false
 	}
+	if c.admissionCore != nil {
+		s.mu.Lock()
+		currentAdmission := s.selectedCore == c.admissionCore && s.resourceJoinGeneration == c.admissionGeneration
+		s.mu.Unlock()
+		if !currentAdmission {
+			return false
+		}
+	}
+	if c.target != nil && c.state.step == 0 {
+		participant, valid := a.checkpointParticipant()
+		if !valid || participant != c.target.participant {
+			return false
+		}
+	}
 	state := a.game.Snapshot().State
 	scene, _ := state["scene"].(string)
 	epoch, _ := state["sceneEpoch"].(float64)
-	if scene != c.state.scene {
+	if scene != c.state.scene && (c.target == nil || !c.target.matchesJournal(state)) {
 		return false
 	}
 	expected := c.state.expectedSceneEpoch()
@@ -314,11 +411,15 @@ func (c *checkpointSession) alive(ctx context.Context, a *activityInstance, s *S
 	if c.pending != nil && c.pending.plan.Next.step >= 5 && epoch == float64(c.state.sceneEpoch+1) {
 		return true
 	}
-	if epoch != float64(expected) {
+	sharedRetry := c.party != nil && c.party.retried && c.state.step == 4 && epoch == float64(c.state.sceneEpoch+1)
+	if epoch != float64(expected) && !sharedRetry {
 		return false
 	}
 	if c.state.step < 5 && c.respawnEvent == nil {
 		interrupted, _ := state["interrupted"].(bool)
+		if sharedRetry {
+			return true
+		}
 		if !interrupted {
 			return false
 		}
@@ -329,6 +430,7 @@ func (c *checkpointSession) alive(ctx context.Context, a *activityInstance, s *S
 func (c *checkpointSession) live(a *activityInstance, s *Session) (checkpointLive, error) {
 	state := a.game.Snapshot().State
 	epoch, _ := state["sceneEpoch"].(float64)
+	partyReady := c.party == nil || c.party.readyToResume()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	b := s.restorationWire()
@@ -336,11 +438,21 @@ func (c *checkpointSession) live(a *activityInstance, s *Session) (checkpointLiv
 	if b.sensorSequence > math.MaxInt32 {
 		return checkpointLive{}, fmt.Errorf("checkpoint clock overflow")
 	}
-	// This adapter is explicitly SOLO group0. Absent identities and masks are
+	// Absent identities and masks are
 	// sparse "retain" operations, never zeros; member records come from the live
 	// wire tracker. No fixture account, peer, owner or recipient mask is inserted.
-	m := towerMembership{Revision: b.revision, Groups: 1, Members: append([]bubbleMember(nil), b.members...), Load: make([]byte, 12)}
-	return checkpointLive{Membership: m, Group: 0, SceneEpoch: uint64(epoch), SensorEpoch: b.sensorEpoch, Clock: int32(b.sensorSequence), WaitForPlayer: c.state.step < 4 || !c.player.ready()}, nil
+	group, generation := 0, uint32(1)
+	if s.selectedCore != nil {
+		group = s.selectedCore.MissionGroupSlot
+		generation = s.selectedCore.Membership.Groups
+	}
+	m := towerMembership{Revision: b.revision, Groups: generation, Members: append([]bubbleMember(nil), b.members...), Load: make([]byte, 12)}
+	wait := c.state.step < 4 || !c.playerReady()
+	if c.party != nil {
+		wait = wait || !partyReady
+	}
+	return checkpointLive{Membership: m, Group: group, SceneEpoch: uint64(epoch), SensorEpoch: b.sensorEpoch,
+		Clock: int32(b.sensorSequence), WaitForPlayer: wait, SharedRetryCommitted: c.party != nil && c.party.retried}, nil
 }
 
 // handle must run before the generic private-bubble handler, with a.mu held.
@@ -364,6 +476,9 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 		if err := c.flush(ctx, a, s); err != nil {
 			return true, err
 		}
+		if c.pending != nil && c.party != nil {
+			return true, nil // This member is waiting for its peers' whole writes.
+		}
 	}
 	if c.state == nil {
 		return false, nil
@@ -379,14 +494,20 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 	if c.timer != nil || c.state.step == 0 || c.state.step == 7 && req.Kind != 0x20 && req.Kind != 0x19 {
 		return false, nil
 	}
-	selector, body, ok := selectedAccountSchemaBody(req)
-	if !ok || selector != 0 {
+	_, body, ok := selectedAccountSchemaBody(req)
+	if !ok {
 		return false, nil
 	}
 	if req.Kind == SAActivityClientRequestRefresh || req.Kind == SAKind06 {
 		layout := c.definition.Admission
-		c.player.observe(StorySensorKey{layout.Registry, 12, layout.FirstPlayer}, req.Kind, body)
-		if c.state.step == 4 && c.state.playerReadyAck && c.player.ready() {
+		group := 0
+		s.mu.Lock()
+		if s.selectedCore != nil {
+			group = s.selectedCore.MissionGroupSlot
+		}
+		s.mu.Unlock()
+		c.player.observeEpoch(StorySensorKey{layout.Registry, 12, layout.FirstPlayer + group}, req.Kind, body, &c.state.epoch)
+		if c.state.step == 4 && c.state.playerReadyAck && c.playerReady() {
 			live, err := c.live(a, s)
 			if err != nil {
 				return true, err
@@ -402,7 +523,9 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 		// Preserve ordinary encounter handling for C06 after this observation.
 		return req.Kind == SAActivityClientRequestRefresh, nil
 	}
-	var report checkpointReport
+	// Native C08 carries a mutable sender bitmask, not a schema selector.
+	// The armed primary/core/operation and decoded body supply ownership.
+	report := checkpointReport{Released: c.releaseReady(), Purged: c.releaseReady()}
 	var additionalPurge *EntityAuthorityPurge
 	switch req.Kind {
 	case SAClientAuthoritativeDataUpdate:
@@ -458,7 +581,7 @@ func (c *checkpointSession) handle(ctx context.Context, a *activityInstance, s *
 			}
 		}()
 		c.release = next
-		report.Released = next.Seen20
+		report.Released = c.releaseReady()
 		report.Purged = report.Released
 	default:
 		return false, nil
@@ -483,7 +606,7 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 		return fmt.Errorf("checkpoint delivery already pending")
 	}
 	for _, action := range plan.Actions {
-		if action.Retry != nil && !c.player.ready() {
+		if action.Retry != nil && !c.playerReady() {
 			return fmt.Errorf("checkpoint resume planned before fresh player admission")
 		}
 	}
@@ -492,11 +615,8 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	var resetPlayers []orderedInitialSensorRecord
 	for _, action := range plan.Actions {
 		if action.Kind == "scene" {
-			key, stats, err := checkpointOwnedPlayerState(ctx, a, s)
-			if err != nil {
-				return err
-			}
-			resetPlayers, err = checkpointPlayerRecords(c.definition.Admission, key, stats, nil)
+			var err error
+			resetPlayers, err = checkpointCurrentPlayerRecords(ctx, a, s, c.definition.Admission, nil)
 			if err != nil {
 				return err
 			}
@@ -528,7 +648,7 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 			if err != nil {
 				return err
 			}
-			key, stats, err := checkpointOwnedPlayerState(ctx, a, s)
+			key, _, err := checkpointOwnedPlayerState(ctx, a, s)
 			if err != nil {
 				return err
 			}
@@ -537,7 +657,7 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 				return err
 			}
 			resumePlayer = &active
-			players, err := checkpointPlayerRecords(c.definition.Admission, key, stats, &active)
+			players, err := checkpointCurrentPlayerRecords(ctx, a, s, c.definition.Admission, &active)
 			if err != nil {
 				return err
 			}
@@ -557,7 +677,8 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	clock, worldID := core.publicationGameplayClock()
 	b := s.restorationWire()
 	copyWire := *b
-	if copyWire.sensorEpoch != plan.Next.epoch {
+	resetScene := copyWire.sensorEpoch != plan.Next.epoch
+	if resetScene {
 		// This checkpoint explicitly unloads/reconstructs the source scene.
 		// Its entity slots may be reused even though Current stays in the same
 		// map. Ordinary source-owner reacquisition does not end that lifetime.
@@ -582,7 +703,7 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 			m := action.Membership
 			copyWire.revision = m.Revision
 			copyWire.members = append([]bubbleMember(nil), m.Members...)
-			if d := m.Slots[0].Authority; d != nil {
+			if d := m.Slots[core.MissionGroupSlot].Authority; d != nil {
 				if d.Current != nil {
 					v := d.Current.bubbleReference
 					copyWire.current = &v
@@ -602,7 +723,7 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 					return fmt.Errorf("checkpoint release epoch overflow")
 				}
 				copyWire.epoch++
-				body, err := c.release.response(copyWire.epoch)
+				body, err := c.release.responseForRole(copyWire.epoch, c.authoredAbdicationRequired())
 				if err != nil {
 					s.mu.Unlock()
 					return err
@@ -652,9 +773,12 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 					rows = append(rows, copyWire.response(s.serviceToken, v.k, append([]byte(nil), v.b...)))
 				}
 			}
-			// Withdrawal can make observeSensorMap select an unrelated enabled
-			// slot's owner. Reacquire with the owner validated at Arm.
-			copyWire.sensorOwner = c.sourceOwner
+			// Keep this recipient's identity through projection. The room's
+			// simulator can belong to another participant and must not be
+			// copied into this manager's mutable owner identity.
+			if c.recipientOwner != 0 {
+				copyWire.sensorOwner = c.recipientOwner
+			}
 			rows = append(rows, copyWire.sensorMapResponse(s.serviceToken, action.SensorSlot, true))
 			copyWire.sensorReleased = [65]bool{}
 		}
@@ -662,6 +786,9 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	var batch *storyDeliveryBatch
 	if len(rows) != 0 {
 		receipt := &missionPublicationReceipt{core: core, generation: owner.generation, clock: clock}
+		if c.ownership != nil {
+			receipt.guards = []storyPublicationGuard{c.publicationScope(s, &copyWire, false)}
+		}
 		for i := range rows {
 			rows[i].missionPublication = receipt
 		}
@@ -670,11 +797,18 @@ func (c *checkpointSession) deliver(ctx context.Context, a *activityInstance, s 
 	}
 	*b = copyWire
 	s.mu.Unlock()
-	c.pending = &checkpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner}
+	c.pending = &checkpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer, batch: batch, owner: owner, resetScene: resetScene}
 	return c.flush(ctx, a, s)
 }
 
 func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *Session) error {
+	attempt := c.party
+	if c.retireStaleCountdown(s) {
+		if attempt != nil && attempt.cancelEvent == nil {
+			return a.armPartyCheckpoints(ctx, attempt)
+		}
+		return nil
+	}
 	p := c.pending
 	if p == nil {
 		return nil
@@ -693,6 +827,9 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 		core := p.owner.core
 		if core != nil {
 			for _, action := range p.plan.Actions {
+				if action.Kind == "acquire" {
+					c.acquired = &missionCheckpointAcquisition{serial: c.serial, core: core, generation: p.owner.generation, epoch: p.plan.Next.epoch}
+				}
 				if action.Kind == "membership" {
 					core.mergeMembership(*action.Membership)
 					if len(core.Membership.Load) > 0 {
@@ -704,7 +841,7 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 						core.Load = load
 					}
 				}
-				if action.Kind == "scene" {
+				if action.Kind == "scene" && p.resetScene {
 					if err := c.definition.Reset(core, c.state.scene); err != nil {
 						s.mu.Unlock()
 						return err
@@ -746,7 +883,12 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 						}
 					case 34:
 						if p.wipe == checkpointWipeNone {
-							core.MissionAuthority[record.Key] = idleHardWipeState(p.resumePlayer != nil)
+							state, err := readHardWipeRecord(record.initialSensorRecord)
+							if err != nil {
+								s.mu.Unlock()
+								return err
+							}
+							core.MissionAuthority[record.Key] = state
 						}
 					}
 					if record.Key.Variant == 12 {
@@ -765,13 +907,19 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 		p.wireDone = true
 		s.mu.Unlock()
 		for _, action := range p.plan.Actions {
-			if action.Kind == "scene" {
-				// Each successfully emitted reset establishes a fresh sensed
-				// lifetime. Keep independent C11, never its old/dead C06 core.
+			if action.Kind == "scene" && p.resetScene {
+				// Only a new native load epoch retires old/dead player input.
+				// A same-epoch scene echo can follow its one-shot fresh F12.
 				c.player.core = nil
 				c.player.sequence = 0
 			}
 		}
+	}
+	if c.party != nil && checkpointPlanRetries(p.plan) && !c.party.release {
+		if c.party.driving {
+			return nil
+		}
+		return c.party.resume(ctx)
 	}
 	if err := a.flushStorySnapshots(ctx, p.owner); err != nil {
 		return err
@@ -780,8 +928,13 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 		if action.Retry == nil {
 			continue
 		}
-		if err := a.game.Dispatch(ctx, *action.Retry); err != nil {
-			return err
+		if c.party == nil || !c.party.retried {
+			if err := a.game.Dispatch(ctx, *action.Retry); err != nil {
+				return err
+			}
+			if c.party != nil {
+				c.party.retried = true
+			}
 		}
 		if err := a.drain(ctx); err != nil {
 			return err
@@ -802,12 +955,26 @@ func (c *checkpointSession) flush(ctx context.Context, a *activityInstance, s *S
 	next := p.plan.Next
 	c.state = &next
 	c.pending = nil
+	if c.party != nil && next.step == 7 {
+		complete := true
+		for _, member := range c.party.currentMembers() {
+			state := member.activity.checkpoint.state
+			complete = complete && state != nil && state.step == 7
+		}
+		if complete && c.party.group.checkpointAttempt == c.party {
+			c.party.group.checkpointAttempt = nil
+		}
+	}
 	c.retireCompletedAuxiliaryExpiries(ctx, a)
 	if p.wipe == checkpointWipeCountdown {
 		c.countdownPublished = true
 		if c.respawnEvent == nil {
 			c.schedule(ctx, a, s, c.definition.Countdown, checkpointRetryInitial)
 		}
+	}
+	if p.wipe == checkpointWipeResetClear {
+		c.restrictionCleared = true
+		return c.beginNow(ctx, a, s)
 	}
 	return nil
 }
@@ -837,6 +1004,9 @@ func (c *checkpointSession) respawn(ctx context.Context, a *activityInstance, s 
 		return false, nil
 	}
 	if c.respawnEvent == nil {
+		if c.definition.ManagedRestriction {
+			event = checkpointCancelledRespawn(event)
+		}
 		c.respawnEvent = &event
 	}
 	if c.timer != nil {

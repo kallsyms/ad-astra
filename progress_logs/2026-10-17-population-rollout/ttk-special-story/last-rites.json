@@ -1,0 +1,56 @@
+{
+  "activity": "Last Rites",
+  "catalog": "last-rites",
+  "node": 265,
+  "scenario": "8108e00b",
+  "scenario_sha256": "867b61e1a53b5b14189223437e0bfe00a01a945b9ecc5f60480863302972778a",
+  "source_complete": true,
+  "roster_counts": {
+    "unique_resource_0_2_f1": 57,
+    "unique_resource_0_2_f2": 20,
+    "unique_resource_1_f1": 0,
+    "unique_resource_1_f2": 0,
+    "unique_private_scene_group1_f1": 0,
+    "unique_private_scene_group1_f2": 0,
+    "unique_public_scene_group1_f1": 0,
+    "unique_public_scene_group1_f2": 0,
+    "unique_private_scene_all_groups_f1": 57,
+    "unique_private_scene_all_groups_f2": 20,
+    "classification_counts": {
+      "unresolved_policy": 55,
+      "activated": 22
+    }
+  },
+  "groups_file": "last-rites-groups.json",
+  "guide": {
+    "url": "https://primagames.com/news/destiny-taken-king-last-rites-story-mission",
+    "published": "2015-09-23",
+    "accessed": "2026-10-17",
+    "scope": "Destiny 1 Taken King; mechanics only, no numeric wire identities"
+  },
+  "activation_order": [
+    "Stealth begins after crossing the initial bridge.",
+    "Sneak past patrolling Hive to retrieve/deposit the Husk, then pass the constructed bridge and funeral corridor.",
+    "Extracting Crota's essence breaks concealment and starts survival until Eris extracts the player."
+  ],
+  "changes": [],
+  "checks": [
+    "Independent full signed-manifest resource0/1/2 roster and candidates complete.",
+    "Exact phase stimuli passed production Effects callback and cold scene initialization; explicit request errors:0.",
+    "Changed Enemy/Dread game+BAP focused suite passed; actual serving adapter publication and snapshot regressions cover both additions."
+  ],
+  "native_needed": [],
+  "native_result": {
+    "status": "unchanged_activity_audit_only"
+  },
+  "unresolved": [
+    "Source patrol, funeral, blight and failure resources require distinct stealth/detection/extraction policies. The guide does not authorize spawning every failure or Taken cohort before the coffin scan.",
+    "All unresolved_policy rows retain their exact scoped source identity; no activation or retail denominator is inferred."
+  ],
+  "limitations": [
+    "Source completeness covers authored roster/candidates, not reconstruction of the original server script.",
+    "Positive commands identify builder capability in explicit phase stimuli; existing script regressions establish policy reachability separately.",
+    "Resource group and runtime owner are separate: private-scene group1 remains in this primary-owned mission audit, while public-scene group1 requires separate world admission and shared-policy review.",
+    "Actor counts, candidate alternatives, source controllers, native allocations and personal kills are separate quantities."
+  ]
+}

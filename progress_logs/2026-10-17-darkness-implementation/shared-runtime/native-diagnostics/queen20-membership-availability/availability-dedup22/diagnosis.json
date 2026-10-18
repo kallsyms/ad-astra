@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "candidate_with_regression": "22",
+  "root_full_go": {
+    "path": "epyc2:~/d1-darkness-integration-20261017/candidate22/go-tests.txt",
+    "sha256": "90475159f5ddf2b6ede8c0ee682d5263a0946c03e82259b90ea09a33c2836dc7",
+    "duration_seconds": 216.729,
+    "failing_top_level_methods": [
+      "TestCheckpointAxisInterleavingsWaitForOwnedReleaseAndAcquire",
+      "TestDevilsCheckpointLCoalescedWithdrawRejoin"
+    ]
+  },
+  "cause": "The new phase-bearing availability echo bypass tested only that an explicit acquisition State was present at step3. A retransmitted complete State2/3/4 tuple therefore appended another membership action after the same status and readiness had already committed. The existing phase handling correctly avoided repeating acquisition, but idempotence also requires zero repeated membership output.",
+  "fix": "For the additional phase-bearing echo, compare the explicit status-derived Ready bit against the validated unique live target member. Emit only when that bit changes. Keep the preexisting sparse no-phase echo branch unchanged.",
+  "original_assertions_preserved": true,
+  "original_negative": {
+    "path": "old-negative.log",
+    "sha256": "9ca4e738f1a4f5d3b790afa8a6582ea8512da19f3a05626f7aa7fcb4e4d0e39f",
+    "duration_seconds": 2.064,
+    "method_count": 2,
+    "axis_order_count": 420,
+    "failing_axis_orders": 204,
+    "refinery_failure": "duplicate replayed acquire (test counts any action)"
+  },
+  "new_regression_negative": {
+    "path": "expanded-old-negative-corrected.log",
+    "sha256": "261182b2cdeb634a459f682035e2b3ebbd494ef210474c19e115c29139a50e2b",
+    "duration_seconds": 1.941,
+    "method_count": 2,
+    "failures": [
+      "A coalesced duplicate State2 wrote one membership; expected zero.",
+      "After an exact whole receipt, a coalesced retransmission still appended membership output."
+    ],
+    "test_setup": "Frozen-write fixture compares committed selectedCore.Membership bytes/load/planner, not the intentionally prepared restoration wire tracker."
+  },
+  "behavior_preserved": [
+    "Validated explicit2 reports keep availability false; explicit3/4 make it true.",
+    "Coalesced2\u21923 or4 and3/4\u21922 publish exactly once; duplicate status and3\u21924 sameReady are silent.",
+    "No Current, fresh player, Extra0, source lease, acquisition or cohort gate is fabricated.",
+    "Existing checkpoint pending frozen receipt owns a failed write; retry uses the same pending object/messages and only the whole receipt commits membership/planner/load.",
+    "Metadata-only effect remains removed."
+  ]
+}

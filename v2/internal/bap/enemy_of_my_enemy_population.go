@@ -22,6 +22,36 @@ var enemyOfMyEnemyEncounters = map[string]missionEncounter{
 	}},
 }
 
+// The ordinary Echo fight has Taken support after containment is cleared.
+// These two installed Thrall cohorts are finite optional supplies. One actor
+// per category and the selected boss-fodder routes are reconstruction; the
+// third, explicitly tier-two cohort and anti-camping groups remain separate.
+var enemyOfMyEnemyEchoAdds = missionEncounter{19, enemyOfMyEnemyWall, "_obj_boss_fodder", []missionEncounterGroup{
+	{"_sq_hive_boss_fodder_taken_thrall_1", 15, 14, []int16{1}},
+	{"_sq_hive_boss_fodder_taken_thrall_2", 16, 15, []int16{1}},
+}}
+
+func enemyOfMyEnemyEchoSupport(state map[string]any, finished bool) ([]storySensorCommand, error) {
+	if state["scene"] != "mausoleum" || state["containmentCleared"] != true ||
+		!finished && (state["phase"] != "echo" || state["completed"] == true) ||
+		finished && (state["echoDead"] != true || state["completed"] != true) {
+		return nil, fmt.Errorf("enemy Echo support outside earned containment/final state")
+	}
+	cleared, _ := state["clearedOptional"].(map[string]any)
+	var commands []storySensorCommand
+	for _, group := range enemyOfMyEnemyEchoAdds.Groups {
+		encounter := enemyOfMyEnemyEchoAdds
+		encounter.Groups = []missionEncounterGroup{group}
+		batch, err := missionEncounterCommands("enemy-of-my-enemy", encounter,
+			finished || cleared["optional:"+group.Name] == true)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
+}
+
 func enemyOfMyEnemyPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
 	if encounter, found := enemyOfMyEnemyEncounters[id]; found {
 		wantScene, wantPhase := id, id
@@ -48,6 +78,8 @@ func enemyOfMyEnemyPopulation(id string, state map[string]any) ([]storySensorCom
 		return commands, nil
 	}
 	switch id {
+	case "echo-adds", "echo-finished":
+		return enemyOfMyEnemyEchoSupport(state, id == "echo-finished")
 	case "doors":
 		return enemyOfMyEnemyDoorCommands(state)
 	case "scans":

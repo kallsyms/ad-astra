@@ -1,0 +1,27 @@
+{
+  "scope": "Independent read-only follow-up review after candidate5 combined test failure; no production edit or native acceptance claim.",
+  "source_manifest": "../shared-runtime/lifecycle/source-manifest-primary-owner.json",
+  "source_manifest_sha256": "965d8f7653651684cb0a7e4174cbec525f4c2f8f61c4e6405863763efece9b6e",
+  "source_hash_join": "PASS: all seven leaves plus notes match exact manifest",
+  "parent_review": "player-lifecycle-review.json",
+  "problem": "An exact already-armed owned primary checkpoint could lose one-shot respawn retention while fresh F12 participant evidence was unavailable, preventing countdown/clear retry publication.",
+  "fix_review": [
+    "Canonical lifecycle EventSeen deduplication runs before trusted-primary armed-operation branch.",
+    "Only primary source and retainsArmedCheckpoint exact core/generation/scene/alive ownership may enter established checkpointRespawnInput continuation without a new F12 participant.",
+    "Current-world evidence still requires its exact authenticated admission and matching newer primary player-state proof.",
+    "A historical consumed respawn cannot discard a newer retained failed death/countdown operation."
+  ],
+  "behavior_evidence": [
+    "Original TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry remains unchanged.",
+    "Initialized Queen actual-admission regression deletes only retained F12 observation, retains trusted primary respawn through failed clear, resumes on ordinary traffic, and deduplicates later primary/world copies.",
+    "Historical respawn A during newer B failed countdown preserves B evidence, dead latch and pending publication.",
+    "Different core, different generation and world source cannot borrow the primary armed-operation path."
+  ],
+  "result": "No remaining actionable correctness finding on exact frozen source/test cut.",
+  "validation": {
+    "focused_reported": "PASS10.466s including unchanged failing test, new tests and compatibility suite",
+    "race": "Exact frozen source run pending; separate receipt required",
+    "combined_release": "Full exact candidate checks and coordinator release still required"
+  },
+  "native_gate": "Four paired cases remain unaccepted; stable split-map physical-current reconciliation, ordinary respawn and usable earned populations must be observed."
+}

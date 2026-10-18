@@ -1,0 +1,31 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestQueen15PrivateRequestedContentionWorkerWake$",
+    "-count=1",
+    "-v"
+  ],
+  "GOMAXPROCS": "4",
+  "parent_files": 3048,
+  "changed_parent_files": {
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": {
+      "parent": "a13fee0317ab2b5c4bd8e15968fc0d825c4f7d4e3f2b64b414c762af13882210",
+      "fixed": "c0e01b4a2ce20023ed19f02ea216d4b22e5ec3a936a03034fbc705401e307407"
+    },
+    "v2/internal/bap/selected_account_publication.go": {
+      "parent": "5b5f77d93c35ef206b33741026f88aa7a1f4658ac8e7f8d0256179e3520f7e28",
+      "fixed": "7ab143baf521c29b760ef107a71364ae21e193294be536b935bdda2d63f4be53"
+    }
+  },
+  "fixed_production_hashes": {
+    "v2/internal/bap/checkpoint_auxiliary_continuation.go": "82b795cb35e7f505eb500ad9bbee6afc6ed234e8f883e16530aeb0c9719cc2a9",
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": "c0e01b4a2ce20023ed19f02ea216d4b22e5ec3a936a03034fbc705401e307407",
+    "v2/internal/bap/selected_account_publication.go": "7ab143baf521c29b760ef107a71364ae21e193294be536b935bdda2d63f4be53"
+  },
+  "test_sha256": "4d3c27bbc6446dcc9aeb29346c289bc0769b3162c5f22c62cce6f1af8d134eee",
+  "private_fixture_sha256": "7d99a108f12cf1ea7740dfa3d1509d061da294a0caf7a85b0cf5ecbb1249e67b",
+  "test_change": "held-lock assertion moved before mutex release; original negative retained"
+}

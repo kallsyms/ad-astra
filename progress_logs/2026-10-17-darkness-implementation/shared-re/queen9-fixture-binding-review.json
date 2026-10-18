@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-17",
+  "status": "independent_fixture_auth_binding_review_PASS_before_root_released_native_boot",
+  "owner_source_receipt": "queen9-fixture-binding-source-receipt.json",
+  "owner_source_receipt_sha256": "da55fd1089d3f5def2b3b6e8ee848fbca677e3a145e58703efc82c453b0ed265",
+  "source_database": {
+    "path": "/home/nickgregory/d1-strikes-20261008/server-queens-ransom1-normal-story/server.sqlite",
+    "sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+    "qualification": "Matches tracked Queen6/preparation and first Queen preparation immutable coldsource hashes; no held-reset or earned runtimeDB used."
+  },
+  "output_database": {
+    "path": "/home/nickgregory/d1-darkness-queen9-20261017/server/server.sqlite",
+    "sha256": "62b1257c338a831e3737129565b172657f8c1c564bac03c711fd3c559011a551"
+  },
+  "independent_sql_review": {
+    "tables_compared": 49,
+    "method": "Read-only source/output SQLite rows across every table, sorted by full row values; construct exact expected one-row user_id replacement and compare every value. quick_check and foreign_key_check pass; no nonempty WAL before review.",
+    "changed_table": "rpcn_identities",
+    "changed_fields": [
+      "user_id"
+    ],
+    "rows_changed": 1,
+    "old_user_id": "397255",
+    "new_user_id": "423109",
+    "account_id_unchanged": "generated-destination",
+    "all_other_rows_unchanged": true
+  },
+  "independent_profile_auth_review": {
+    "actual_docker_run_mount": "/home/nickgregory/d1-darkness-queen9-20261017/client",
+    "actual_rpcn_source": "/home/nickgregory/d1-darkness-queen9-20261017/client/rpcn.yml",
+    "approved_source": "/home/nickgregory/d1-darkness-party-20261017/client2/rpcn.yml",
+    "exact_profile_bytes_equal": true,
+    "profile_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "username": "RPCS3_vzMFq3fIFZ",
+    "launch_copies_run_rpcn_to_actual_rpcs3_config": true,
+    "public_key_der_sha256": "7970eb6b5f7fcc4d5cc0d32ab7cb1c83c17dbeb353454f276e1cf8e9f439883b",
+    "rpcn_public_pem_sha256": "8074f65193b49264dbb19bfa910468ccbc821a7480a13449d447ce57e1705cf5",
+    "rpcn_public_key_flag_present": true,
+    "insecure_local_auth_flag_absent": true,
+    "private_credential_contents_emitted": false
+  },
+  "native_release_preconditions_checked": {
+    "both_owned_queen9_containers_stopped_pid_zero": true,
+    "candidate9_binary_sha256": "15f1bd4f01b79eb9c162a747c90cc7f9da17b6aa460f814e338f798d7cc3fae6",
+    "pair_clients_all_stopped": true,
+    "reserved_account": "vzMF temporarily assigned by root;7KC remains TTK-owned"
+  },
+  "limits": [
+    "This is a stopped fixture/auth binding audit, not a signed native admission or checkpoint recovery pass.",
+    "Root released candidate9 separately after full combined checks.",
+    "Reviewer did not boot/control a Queen client or mutate its database/profile."
+  ]
+}

@@ -72,6 +72,9 @@ var willOfCrotaPopulations = map[string][]willOfCrotaPopulation{
 }
 
 func willOfCrotaEncounter(name string) ([]storySensorCommand, error) {
+	if name == "pursuit_thralls" {
+		return willHillsideThrallCommands(true)
+	}
 	groups, ok := willOfCrotaPopulations[name]
 	if !ok {
 		return nil, fmt.Errorf("unknown Will of Crota encounter %q", name)
@@ -99,6 +102,49 @@ func willOfCrotaEncounter(name string) ([]storySensorCommand, error) {
 			return nil, err
 		}
 		commands = append(commands, boss...)
+	}
+	return commands, nil
+}
+
+// These six placed actors join separate zero-demand parent squads. The named
+// exploder1..6 routes come from obj_witch_intro; their one-shot activation at
+// pt_final_hillside after the first hill is reconstruction policy.
+func willHillsideThrallCommands(enabled bool) ([]storySensorCommand, error) {
+	scene, err := destinationPackageScene("will-of-crota", 80)
+	if err != nil {
+		return nil, err
+	}
+	groups := []struct {
+		Name                 string
+		Selector, Attachment int32
+	}{
+		{"sq_hillside_thrall01", 16, 10},
+		{"sq_hillside_thrall02", 17, 11},
+		{"sq_hillside_thrall03", 18, 12},
+		{"sq_hillside_thrall04", 19, 13},
+		{"sq_hillside_thrall05", 20, 14},
+		{"sq_hillside_thrall06", 21, 15},
+	}
+	var commands []storySensorCommand
+	for _, group := range groups {
+		members, err := missionSquadMembers("will-of-crota", scene, willJovian, group.Name)
+		if err != nil {
+			return nil, err
+		}
+		squad, err := scene.sensorNamed(fmt.Sprintf("%08x", willJovian), group.Name, 1)
+		if err != nil {
+			return nil, err
+		}
+		rows, err := missionSquadCommands(scene, missionSquadDefinition{
+			Registry: willJovian, Name: group.Name, Objective: "obj_witch_intro",
+			Selector: group.Selector, Attachment: group.Attachment, Members: members,
+			FixedActors: []missionFixedActorDefinition{{Name: group.Name + "__exploder", SquadIndex: squad.Index,
+				MemberNameHash: 0x72c51822, State: ActorSensorState{Enabled: enabled}}},
+		}, []int16{0}, enabled)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, rows...)
 	}
 	return commands, nil
 }

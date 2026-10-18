@@ -1,0 +1,68 @@
+{
+  "activity": "Siege of the Warmind",
+  "node": 206,
+  "catalog": "siege-warmind",
+  "scenario": "80cb8101",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "groups_0_2": {
+      "family1": 79,
+      "family2": 70,
+      "builder_activated_family1": 55,
+      "builder_activated_family2": 3
+    },
+    "group1_private": {
+      "family1": 89,
+      "family2": 3,
+      "builder_activated_family1": 0,
+      "builder_activated_family2": 0
+    },
+    "group1_public": {
+      "family1": 271,
+      "family2": 41,
+      "builder_activated_family1": 0,
+      "builder_activated_family2": 0
+    }
+  },
+  "groups_file": "full-roster.csv",
+  "group_filter": {
+    "catalog": "siege-warmind"
+  },
+  "classification_counts": {
+    "unknown": 495,
+    "activated": 58
+  },
+  "guide_url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/expansion-i-dark-below/missions/siege-of-the-warmind",
+  "guide_evidence_file": "guide-evidence.json",
+  "changes": [],
+  "checks": [
+    "Independent raw all-state/resource roster with fixed-actor parent joins and all candidate definitions.",
+    "Positive normal production builders inventoried; custom legacy pure builders inventoried separately.",
+    "No activation from catalog presence, candidate multiplicity, name filters or absent source."
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Unobserved source controllers retain unknown original activation/variant membership; every row is explicit in full-roster.csv.",
+    "Builder capability is not natural event reachability or a retail completeness percentage."
+  ],
+  "omitted_private_catalog_rows": 0,
+  "runtime_probe_unresolved": [
+    {
+      "catalog": "siege-warmind",
+      "effect": "capability:encounter.activate/strike.retire-cleared",
+      "reason": "unknown Siege encounter \"strike.retire-cleared\""
+    },
+    {
+      "catalog": "siege-warmind",
+      "effect": "capability:encounter.activate/strike.carry.changed",
+      "reason": "unknown Siege encounter \"strike.carry.changed\""
+    },
+    {
+      "catalog": "siege-warmind",
+      "effect": "capability:encounter.activate/strike.carry.recover",
+      "reason": "unknown Siege encounter \"strike.carry.recover\""
+    }
+  ]
+}

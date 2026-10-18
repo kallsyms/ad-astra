@@ -1,0 +1,73 @@
+{
+  "activity": "The Last Array",
+  "node": 169,
+  "catalog": "last-array",
+  "scenario": "80cb8089",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "groups_0_2": {
+      "family1": 54,
+      "family2": 9,
+      "builder_activated_family1": 15,
+      "builder_activated_family2": 0
+    },
+    "group1_private": {
+      "family1": 70,
+      "family2": 5,
+      "builder_activated_family1": 0,
+      "builder_activated_family2": 0
+    },
+    "group1_public": {
+      "family1": 271,
+      "family2": 41,
+      "builder_activated_family1": 1,
+      "builder_activated_family2": 0
+    }
+  },
+  "groups_file": "full-roster.csv",
+  "group_filter": {
+    "catalog": "last-array"
+  },
+  "classification_counts": {
+    "unknown": 434,
+    "activated": 16
+  },
+  "guide_url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/earth/the-last-array",
+  "guide_evidence_file": "guide-evidence.json",
+  "changes": [
+    "Seven optional Lunar upper controllers/eight normal categories, staged on first fresh search-phase admission; finite clears survive reentry."
+  ],
+  "checks": [
+    "Independent raw all-state/resource roster with fixed-actor parent joins and all candidate definitions.",
+    "Positive normal production builders inventoried; custom legacy pure builders inventoried separately.",
+    "No activation from catalog presence, candidate multiplicity, name filters or absent source."
+  ],
+  "native_needed": [
+    "Changed Lunar upper allocation, source-owned faction geometry and real movement/combat; prior required mission completion is retained."
+  ],
+  "unresolved": [
+    "Unobserved source controllers retain unknown original activation/variant membership; every row is explicit in full-roster.csv.",
+    "Builder capability is not natural event reachability or a retail completeness percentage.",
+    "Source group1/private side-area rows are concretely absent from the selected mission catalog. PrimaryHostsPrivateAreas/privateResourceDefinitions makes these primary-owned; world metadata presence does not serve them. Side-area availability and activation timing remain unknown, so no blanket population enable follows."
+  ],
+  "omitted_private_catalog_rows": 75,
+  "runtime_probe_unresolved": [
+    {
+      "catalog": "last-array",
+      "effect": "capability:encounter.activate/strike.retire-cleared",
+      "reason": "unknown Last Array encounter \"strike.retire-cleared\""
+    },
+    {
+      "catalog": "last-array",
+      "effect": "capability:encounter.activate/strike.carry.changed",
+      "reason": "unknown Last Array encounter \"strike.carry.changed\""
+    },
+    {
+      "catalog": "last-array",
+      "effect": "capability:encounter.activate/strike.carry.recover",
+      "reason": "unknown Last Array encounter \"strike.carry.recover\""
+    }
+  ]
+}

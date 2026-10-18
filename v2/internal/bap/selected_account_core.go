@@ -13,67 +13,75 @@ import (
 // selectedAccountCore owns one admitted activity stream. Request counters never
 // advance this lifecycle: admission, world publication and live references do.
 type selectedAccountCore struct {
-	PeerWithdrawn              bool // Authentication survives an owned peer reset; gameplay does not.
-	MissionPublishing          bool
-	PendingMissionSceneLoad    *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
-	DeferredMissionSnapshot    *missionSnapshotDemand
-	Publication                selectedAccountPublication
-	ActivityEvents             activityEventState
-	PhaseScenes                activityPhaseSceneState
-	PlayerEntry                *activityPlayerEntry
-	entryBinding               activityEntryBinding
-	Selection                  DirectorSelection
-	StoryRecovery              *storyRecoveryBaseline
-	AuxiliaryScene             *worldReference  // Copied validated admission-owned scene, independent of player membership.
-	AuxiliaryTarget            *bubbleReference // Explicit public preload target; a primary-hosted private Current is context.
-	PublicWorld                *publicWorldState
-	Story                      *storyMissionState
-	PlayerCharacterKey         uint64
-	MissionGroupSlot           int // Authenticated fireteam membership dimension, independent of stream role.
-	MissionRoomKey             string
-	MissionGroup               *missionGroup
-	MissionProjection          *activityInstance
-	MissionAdmissionEpoch      byte // Room epoch sampled before this manager's first S04.
-	ResumedScene               int32
-	MissionSeed                uint64
-	ResumedMission             bool
-	City                       *cityArrivalState
-	Guardian                   *guardianMissionState
-	MissionAuthority           map[StorySensorKey]missionSensorState
-	MissionClock               uint32
-	Startup                    *destinationStartup
-	Catalog                    string
-	Role                       SelectedAccountStreamRole
-	SensorAuthority            map[StorySensorKey]SensorInitialState
-	VisitedScenes              map[int32]bool
-	VisitedSensors             map[StorySensorKey]bool
-	Load                       MembershipLoadState
-	Join                       SelectedAccountJoin
-	combatAdmissionIdentity    [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
-	Membership                 towerMembership
-	Definition                 ActivityGlobalDefinition
-	Admission                  *ActivityAdmissionLayout
-	Globals                    GlobalActivityState
-	World                      WorldGlobalsState
-	Published                  bool
-	ClientSceneInitialized     bool
-	Senses                     map[StorySensorKey]StorySenseRecord
-	missionPlayerSequence      *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
-	shrineCoreObservation      *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
-	shrineCoreTerminal         *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
-	aKellRisingWalkerTerminal  *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
-	squadGenerationProofs      map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
-	freshSquadSenseGenerations map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
-	actorGenerationProofs      map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
-	freshActorSenseGenerations map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
-	freshObjectSenses          map[committedObjectSenseKey]time.Time               // Original receipt time of newly committed F4 records; never transferred to another core.
-	PlayerSenseOwners          map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
-	passengerSenseRetired      map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
-	InspirationRefresh         *int32
-	MembershipAcknowledged     uint32
-	MembershipWireRevision     uint32 // Successful writes on this exact manager, never a prepared high-water mark.
-	HighWater                  *SelectedAccountHighWater
-	Allocated                  [entityMaskBytes]byte
+	PeerWithdrawn               bool // Authentication survives an owned peer reset; gameplay does not.
+	MissionPublishing           bool
+	PendingMissionSceneLoad     *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
+	DeferredMissionSnapshot     *missionSnapshotDemand
+	Publication                 selectedAccountPublication
+	ActivityEvents              activityEventState
+	PhaseScenes                 activityPhaseSceneState
+	missionSceneObservation     *missionSceneObservation     // One script observation per admitted native Current occurrence.
+	missionSceneRestore         *missionSceneRestoreDemand   // Explicit Resume can reconstruct an already observed Current after fresh native readiness.
+	missionSceneReadiness       *missionScenePlayerReadiness // Native Current's own received-player floor, independent of B0 constructors.
+	PlayerEntry                 *activityPlayerEntry
+	entryBinding                activityEntryBinding
+	Selection                   DirectorSelection
+	StoryRecovery               *storyRecoveryBaseline
+	AuxiliaryScene              *worldReference                   // Copied validated admission-owned scene, independent of player membership.
+	AuxiliaryTarget             *bubbleReference                  // Explicit public preload target; a primary-hosted private Current is context.
+	checkpointAuxiliaryRelease  *checkpointAuxiliarySourceRelease // Committed own release inside one exact checkpoint operation.
+	PublicWorld                 *publicWorldState
+	Story                       *storyMissionState
+	PlayerCharacterKey          uint64
+	MissionGroupSlot            int // Authenticated fireteam membership dimension, independent of stream role.
+	MissionRoomKey              string
+	MissionGroup                *missionGroup
+	MissionProjection           *activityInstance
+	MissionAdmissionEpoch       byte // Room epoch sampled before this manager's first S04.
+	ResumedScene                int32
+	MissionSeed                 uint64
+	ResumedMission              bool
+	City                        *cityArrivalState
+	Guardian                    *guardianMissionState
+	MissionAuthority            map[StorySensorKey]missionSensorState
+	checkpointObjectGenerations map[StorySensorKey]int32 // Committed reset allocations; never copied to a new admission.
+	MissionClock                uint32
+	Startup                     *destinationStartup
+	Catalog                     string
+	Role                        SelectedAccountStreamRole
+	SensorAuthority             map[StorySensorKey]SensorInitialState
+	VisitedScenes               map[int32]bool
+	VisitedSensors              map[StorySensorKey]bool
+	Load                        MembershipLoadState
+	Join                        SelectedAccountJoin
+	combatAdmissionIdentity     [32]byte // First C03 prefix; retries may update Join for their correlation ACK.
+	Membership                  towerMembership
+	Definition                  ActivityGlobalDefinition
+	Admission                   *ActivityAdmissionLayout
+	Globals                     GlobalActivityState
+	World                       WorldGlobalsState
+	Published                   bool
+	ClientSceneInitialized      bool
+	respawnRestrictionFloor     uint32 // Readiness before this scene constructor cannot rearm its restriction.
+	respawnRestrictionReady     *missionRespawnRestrictionReady
+	respawnRestrictionArrival   *missionRespawnRestrictionArrival // Received new-map readiness may precede its actual Current.
+	Senses                      map[StorySensorKey]StorySenseRecord
+	missionPlayerSequence       *missionPlayerSequenceDomain                        // Receipt-bound native manager sequence domain; never copied into a replacement core.
+	shrineCoreObservation       *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
+	shrineCoreTerminal          *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
+	aKellRisingWalkerTerminal   *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
+	squadGenerationProofs       map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
+	freshSquadSenseGenerations  map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
+	actorGenerationProofs       map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.
+	freshActorSenseGenerations  map[committedActorSenseKey]committedActorGeneration // Identity only for newly committed owned C06 records.
+	freshObjectSenses           map[committedObjectSenseKey]time.Time               // Original receipt time of newly committed F4 records; never transferred to another core.
+	PlayerSenseOwners           map[StorySensorKey]uint64                           // Validated observation owner; not a sensed schema field.
+	passengerSenseRetired       map[StorySensorKey]bool                             // One-way within a mission controller lifetime, independent of authority rollback.
+	InspirationRefresh          *int32
+	MembershipAcknowledged      uint32
+	MembershipWireRevision      uint32 // Successful writes on this exact manager, never a prepared high-water mark.
+	HighWater                   *SelectedAccountHighWater
+	Allocated                   [entityMaskBytes]byte
 }
 
 func initialSelectedAccountMembership(join SelectedAccountJoin) towerMembership {
@@ -457,6 +465,12 @@ func (s *Session) publishSelectedAccountCoreLocked(token [8]byte) ([]SelectedAcc
 }
 
 func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAccountRequest) (bool, error) {
+	return s.handleSelectedAccountCoreWithAuthorityPublication(ctx, req, nil)
+}
+
+// The optional publisher belongs only to an already-authenticated retained
+// checkpoint Requested. Normal requests keep their existing immediate sender.
+func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.Context, req SelectedAccountRequest, publishAuthority func([]SelectedAccountResponse) error) (bool, error) {
 	if s.role != "activity" {
 		return false, nil
 	}
@@ -563,6 +577,10 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			preflightUnlock()
 			return true, fmt.Errorf("authority update has no unique admitted group")
 		}
+		if publishAuthority != nil && core.MissionPublishing {
+			preflightUnlock()
+			return true, errCheckpointAuxiliaryPublicationBusy
+		}
 		err = s.validatePublicWorldReferences(core, authority)
 		preflightUnlock()
 		if err != nil {
@@ -596,6 +614,14 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			unlock()
 			return true, fmt.Errorf("activity admission retired before authority update")
 		}
+		if publishAuthority != nil && core.MissionPublishing {
+			unlock()
+			return true, errCheckpointAuxiliaryPublicationBusy
+		}
+		// A received authority control starts its own semantic occurrence. A
+		// prior entity-release proof cannot survive Current/Requested changes,
+		// even if the source later returns to the same tuple in this core.
+		core.checkpointAuxiliaryRelease = nil
 		localGroup, ok := core.localMembershipGroup()
 		if !ok {
 			unlock()
@@ -638,6 +664,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 		if authority.Current != nil {
 			v := authority.Current.bubbleReference
 			core.observeMissionPlayerSequenceCurrent(s, v.Index)
+			core.observeRespawnRestrictionCurrent(s, v)
 			if b.current == nil || b.current.Index != v.Index {
 				// Seamless travel can replace Current without an intervening
 				// withdrawal. Globals published before their destination loads
@@ -660,6 +687,7 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			}
 			core.PhaseScenes.observeCurrent(v)
 			b.setCurrent(&v)
+			core.observeMissionSceneCurrent(s)
 			if v.Index < 0 {
 				// An explicit withdrawal retires this client's committed scene.
 				// An omitted Current in a sparse update does not. Authored
@@ -867,8 +895,14 @@ func (s *Session) handleSelectedAccountCore(ctx context.Context, req SelectedAcc
 			s.scheduleSelectedAccountPublication(ctx, core)
 		}
 		unlock()
-		if err := s.sendGeneratedAccountResponses(ctx, rows); err != nil {
-			return true, err
+		var publicationErr error
+		if publishAuthority != nil {
+			publicationErr = publishAuthority(rows)
+		} else {
+			publicationErr = s.sendGeneratedAccountResponses(ctx, rows)
+		}
+		if publicationErr != nil {
+			return true, publicationErr
 		}
 		s.bubbleMu.Unlock()
 		bubbleLocked = false

@@ -1,0 +1,26 @@
+{
+  "status": "frozen; focused, broader checkpoint/state and focused race PASS; independent source/fixture review closed",
+  "base": "immutable root candidate6 checktree",
+  "base_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+  "files": [
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "f9f1bf7579844b721baaca722ec83fff30ef6467e19b7253c857e9fc0d8ab9d2",
+      "bytes": 26368
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_acquisition_state_test.go",
+      "sha256": "954b6b190dc193c0872def815da3a1f1363c5ce0731765bcbb8c6939bb183c52",
+      "bytes": 12083
+    },
+    {
+      "path": "v2/internal/bap/testdata/queen-checkpoint-acquisition.json",
+      "sha256": "3f7ffc337679064e441a2d1f8c84a018cb40f4a698d277c8de8f9ab8b264389c",
+      "bytes": 6120
+    }
+  ],
+  "diff": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/checkpoint-acquisition-candidate6.diff",
+  "scope": "Exact acquisitionStates2/3/4 after existing begun-operation/Goal3/emptyCurrent/request/scope/release fences. Initialphase admission and auxiliary leases unchanged.",
+  "native_proof": "progress_logs/2026-10-17-darkness-implementation/shared-re/queen-checkpoint-acquisition.json",
+  "native_recovery": "Pending separately released normal native retest; no gameplay after frozen candidate6."
+}

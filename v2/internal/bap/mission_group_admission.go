@@ -77,8 +77,10 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		if lease.MissionRoomKey != "" {
 			key = lease.MissionRoomKey
 		} else {
+			// Only a live manager can offer an implicit reservation. Departed
+			// rooms retain history for their original admission lifetime.
 			for candidateKey, candidate := range g.rooms {
-				if candidate.primary || candidate.state.Counters[1] == nil || *candidate.state.Counters[1]&(1<<slot) == 0 ||
+				if candidate.primary || candidate.host == nil || candidate.host.closed.Load() || candidate.state.Counters[1] == nil || *candidate.state.Counters[1]&(1<<slot) == 0 ||
 					len(candidate.state.Slots[slot].Identity) != 40 || !bytes.Equal(candidate.state.Slots[slot].Identity[:32], core.Join.Identity.Marshal()[:32]) {
 					continue
 				}

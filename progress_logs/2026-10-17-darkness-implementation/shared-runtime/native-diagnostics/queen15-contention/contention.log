@@ -1,0 +1,14 @@
+=== RUN   TestQueen15PrivateRequestedContentionWorkerWake
+=== RUN   TestQueen15PrivateRequestedContentionWorkerWake/uncontended_control
+2026/10/17 19:35:53 INFO mission instance created instance_id=queens-ransom-4b883add0addda24fba19cb0e3fdfb8d owner=rpcn-baf38f2d977701fe6a15f6d74881843f/character-200000000ef38648
+=== RUN   TestQueen15PrivateRequestedContentionWorkerWake/pending_mutex_busy_during_actual_acquire
+2026/10/17 19:35:53 INFO mission instance created instance_id=queens-ransom-865eb5e82b3c462f54f1a807d8822885 owner=rpcn-2be53ebf6a6a98e45f3ab1aee0a4a7bb/character-200000000ef38648
+    queen15_private_contention_test.go:124: after_mutex_release_without_client_input: written=false source_publication_timer=false
+    queen15_private_contention_test.go:133: explicit_existing_resumer_written=true; no new client packet was sent
+    queen15_private_contention_test.go:134: retained Requested lost its automatic continuation when TryLock skipped actual whole acquisition
+--- FAIL: TestQueen15PrivateRequestedContentionWorkerWake (3.67s)
+    --- PASS: TestQueen15PrivateRequestedContentionWorkerWake/uncontended_control (1.57s)
+    --- FAIL: TestQueen15PrivateRequestedContentionWorkerWake/pending_mutex_busy_during_actual_acquire (2.10s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	4.056s
+FAIL

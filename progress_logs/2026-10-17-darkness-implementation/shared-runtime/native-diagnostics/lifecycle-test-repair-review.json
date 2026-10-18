@@ -1,0 +1,89 @@
+{
+  "schema": "d1-lifecycle-test-repair-independent-review-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "result": "PASS; no scoped review finding",
+  "owner_receipt": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/lifecycle-candidate11-test-repair/receipt.json",
+    "sha256": "da89f9c351b589d1670586b8b14726745e3161cb3e2cd662836e688e186668f9"
+  },
+  "source": {
+    "path": "v2/internal/bap/mission_player_lifecycle_test.go",
+    "candidate11_sha256": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "candidate12_sha256": "21b27733a9501e7010e9b4a07edcb7eefc66f0669f60885a805d5ac5af29714c",
+    "final_sha256": "0e1f8e233cd64d0e60bfee43866b80bc17b0249489f4b079a2d93d934e71488e",
+    "candidate12_to_final": "Only the error-checked five-line immutable loadPackageScenes preload at queenPlayerLifecycleTrial entry, before any main setup or per-request10s deadline."
+  },
+  "source_proof": {
+    "files": 3039,
+    "changed": [
+      "v2/internal/bap/mission_player_lifecycle_test.go"
+    ],
+    "post_test_mismatches": [],
+    "before": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/lifecycle-candidate11-test-repair/candidate11-lifecycle-final-source-proof.json.gz",
+      "sha256": "16ba24a78973a8454750d1f9d418ffd74e96e0786b3fc88e9aa8d00230fd0a52"
+    },
+    "after": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/lifecycle-candidate11-test-repair/candidate11-lifecycle-final-source-after.json.gz",
+      "sha256": "74f440a6db649b481068a7041423df96c52807a39f02cce9986b6ec0fe2f9bbc"
+    }
+  },
+  "assertion_review": [
+    "Both Queen cancellation tests now assert exact citadel/approach/32/epoch2 target before cancellation and explicit property absence afterward. All remaining state still uses exact DeepEqual; no earned-state assertion was removed.",
+    "Split world-respawn fixture uses the actual initial Current64 handler before recording the death, asserts nonzero occurrence, and requires the later dead F12 retain that exact participant. No production occurrence/reset guard is bypassed.",
+    "Catalog prewarm resolves the maintained immutable catalog with error checking before normal admission. It creates no sensors, readiness, scene observations or progress. The original runTriggerAdmissionRequest10s operation deadline is unchanged.",
+    "All16 original lifecycle top-level tests remain selected and pass in both normal and race logs; initial cold deadline failures and decoder stack remain preserved in the owner receipt."
+  ],
+  "tests": [
+    {
+      "label": "normal",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+        "-count=1",
+        "-v"
+      ],
+      "GOMAXPROCS": 4,
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/lifecycle-candidate11-test-repair/candidate11-lifecycle-final-normal.log",
+      "sha256": "05e3c8142b9e139ac6faa341e71e0f6af062dfc9c1fb0f6ba344792451d7b31c",
+      "top_level_tests": 16,
+      "result": "PASS",
+      "package_seconds": 4.326
+    },
+    {
+      "label": "race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+        "-count=1",
+        "-v"
+      ],
+      "GOMAXPROCS": 4,
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/lifecycle-candidate11-test-repair/candidate11-lifecycle-final-race.log",
+      "sha256": "691f2d963807f2b5fd09395ca2863e511fe5c0e1aae4225c98dd281b56436d95",
+      "top_level_tests": 16,
+      "result": "PASS",
+      "package_seconds": 54.089
+    }
+  ],
+  "dread_follow_up": {
+    "path": "v2/internal/game/scripts/dread_patrol.js",
+    "sha256": "00a3e4073362a2aae1d1662e35a4f65c4c2a70e9a0bf4263de50530f4a199458",
+    "already_pinned_by": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-source-manifest-final.json",
+    "manifest_sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+    "baseline": "immutable candidate10 Dread source e1859718bd003d28084c4ffc985cbe6b7cd579ee0d66d20b9eba3c8666aa923d",
+    "review": "Final hash00a3e407 matches reviewed94 freeze. Against candidate10 only checkpoint target interrupt/scene/retry/cancel helper adaptation differs, with event registration order, earned progression and absent-target historical behavior retained. Managed restriction remains explicitly OFF; this adds no retail boundary claim."
+  },
+  "limits": [
+    "No source edits or redundant test reruns by reviewer.",
+    "Production remains unchanged by this test-only repair; root owns exact final integration validation and native release."
+  ]
+}

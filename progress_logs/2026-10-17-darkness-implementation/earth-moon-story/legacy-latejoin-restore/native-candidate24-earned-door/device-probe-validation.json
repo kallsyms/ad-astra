@@ -1,0 +1,44 @@
+{
+  "status": "FROZEN read-only device diagnostic; no production/server changes. Root authorizes one solo controlled native run separately.",
+  "files": {
+    "tools/rpcs3_dark_within_door_probe.py": "85eddac66e91dbb182b2fddfdf81fa53766d8b4f6740628ea367eb5cd1aa274a",
+    "tools/tests/test_dark_within_door_probe.py": "fe08d7e2b2a0759ae64509fbafd3da88fe6e7ab13c7c9cee5192ca60126d7138",
+    "tools/README.md": "5c0f46dbacb5ebe83375c027c6fa4fe2f6e5092f9c98f60ef56d08c180f033ac"
+  },
+  "read_only_dependencies": {
+    "tools/rpcs3ctl.py": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+    "tools/rpcs3_assist_probe.py": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8",
+    "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+    "tools/rpcs3_transition_state.py": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5",
+    "tools/rpcs3_sensor_catalog.py": "7715076dfd2a4ca46ac8235b7efc1efb937a827fc29c71bfcdda60ed091d8fd7",
+    "tools/rpcs3_interaction_target.py": "3221938e85c6e638cc830ed6747eca7e004d61835786e691d3cb73842daf06e0",
+    "tools/rpcs3_memory.py": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849"
+  },
+  "checks": {
+    "command": "python3 -m unittest discover -s tools/tests -p test_dark_within_door_probe.py -v",
+    "top_level_methods": 4,
+    "declared_negative_subcases": 16,
+    "result": "PASS",
+    "CLI_help": "PASS; no native imports before argparse help exits",
+    "AST_parse": "PASS",
+    "git_diff_check": "PASS",
+    "offline_native_or_network_actions": 0
+  },
+  "source_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/reader-review.json",
+    "sha256": "932d72c8fa0f3e77691776d92b25e663c3fa7984a396aa8383763085879a9ba2"
+  },
+  "scope": "Exact object41d61614:4:0/config80cb8925 and owned device80aad787 only. Existing readonly read_target/discover_owned_component/resolve_component/player_snapshot; no guest function, input, write or automatic retry. Missing entity stays explicit with no device discovery.",
+  "native_fields": "All three current/target float32 pairs plus raw revision/immediate words; group+60, firstupdate+64, motiondirty+298, pendingdelay raw32+29c and8words+3fc..418. Wrapper presence checks only !=ffffffff at relative+c/+14/+18; high-bit handles allowed, none followed.",
+  "guards": "Exact PID/start/Unix PINE peer/executable/game/running/player owner, activity registry, known resource and sensor headers, bound entity, exact target-to-F4 entity join, known device header/owner/full resource handle and repeated catalog/resource/entity checks. State evolution may occur between two observations; identity replacement is rejected.",
+  "operator_contract": "Obtain PID/start/Guardian/registry fresh from maintained owned-process readonly tools. Bracket actual primaryCurrent64/own matching native epoch/map8 ReadyStarted/raw0Afalse/noC0e before and after. WireSIM, F4Enabled and native activity/entity-authority predicates remain distinct.",
+  "logs": {
+    "device-probe-offline-tests.txt.gz": {
+      "sha256": "7b6b9b8902bf1fb30b703b42e9d6b6f32eb5957ac64e9ff71d1094f024451405",
+      "raw_sha256": "c76d785ce52278a4f0195e8b6fe77c3d11d6ee72fb1b791ea9a9940969b02437",
+      "raw_bytes": 692
+    },
+    "help_sha256": "70673aca472438359cb08e90fc152aa4e09f22ef9ac2179f8a8fc63796e2b123"
+  },
+  "limits": "Passing offline guards qualifies safe observation only, not native applied state/root cause or a server fix. Root combines tool manifest with existing driver scripts/README additions; no full Go rebuild needed for these tool-only leaves."
+}

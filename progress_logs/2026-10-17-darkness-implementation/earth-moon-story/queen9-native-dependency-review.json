@@ -1,0 +1,215 @@
+{
+  "status": "Bounded independent static/capture analysis accepted by coordinator; no code changes, tests or native controls.",
+  "question": "Whether Queen9 conn2 source/adjacent224 requested reentry32 is required for the primary final Current32 commit.",
+  "conclusion": [
+    "Conn3 is the source-qualified Current32 simulator; conn2 owns adjacent/source224 and carries foreign Current32 context. Conn2 is not a second checkpoint32 owner.",
+    "Normal predeath primary Current32 commit already succeeds with Current32 peer owner conn3 and Requested224 peer owner conn2. Conn2 therefore does not need32 ownership for ordinary acquisition.",
+    "The reviewed map materialization/commit chain selects one activity slice and swaps one Current/Requested pair; no all-auxiliary completion predicate was found in that chain.",
+    "This does not prove conn2 teardown/reentry is optional or harmless during reset. Upstream public-target peer readiness and dynamic source/target public-session slot rebinding remain a separate unresolved dependency."
+  ],
+  "causal_cut": {
+    "grounded_fix_scope": "Exact operation/lease-bound same-source conn3 Current32 continuation and its retained one-shot request.",
+    "separate_contract": "Conn2 ordinary source224 to requested32 handoff; do not promote it into a32 simulator from a foreign Current or a zero-owner Requested alone.",
+    "preserve": "Actual post-acquisition Current32, empty Requested and State5 before final player/commit acceptance.",
+    "next_validation": "Coordinator will target native Queen after the concrete conn3 servicing fix passes and an account is released. This consult prescribes no native controls."
+  },
+  "capture": {
+    "path": ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/reset-prefix.jsonl",
+    "sha256": "efd5a8f11c887a704acc2b4e47bb6aa83558e5a1d8426edcc2bc17b909d0c959",
+    "normal_acquisition": [
+      {
+        "frame": 1326,
+        "connection": 1,
+        "observation": "Primary Current32 is peer-owned by conn3; Requested224 is peer-owned by conn2."
+      },
+      {
+        "frame": 1331,
+        "connection": 3,
+        "observation": "Carries own Current32 and foreign Requested224 context."
+      },
+      {
+        "frame": 1333,
+        "connection": 2,
+        "observation": "Carries foreign Current32 and own Requested224 context."
+      }
+    ],
+    "reset_requests": [
+      {
+        "frame": 1973,
+        "connection": 2,
+        "observation": "C0e source/adjacent manager departure."
+      },
+      {
+        "frame": 1985,
+        "connection": 3,
+        "observation": "C0e actual Current32 manager departure."
+      },
+      {
+        "frame": 1986,
+        "connection": 3,
+        "observation": "One-shot Requested32 with peer-role0, zero owner and empty peer descriptor, before primary acquisition."
+      },
+      {
+        "frame": 1989,
+        "connection": 2,
+        "observation": "One-shot Requested32 with peer-role0, zero owner and empty descriptor, before primary acquisition; alone does not qualify a new resident32 lease."
+      },
+      {
+        "frame": 2010,
+        "connection": 1,
+        "observation": "Primary target acquisition publication is revision28, groups1, target generation6; final native Current32 swap absent afterward."
+      }
+    ]
+  },
+  "native_chain": [
+    {
+      "address": "003336dc",
+      "finding": "Submits0014d738 with the one selected activity-slice index and callback00334a4c."
+    },
+    {
+      "address": "0014d738",
+      "finding": "Checks selected/current/registered target state and local instantiation0014d2f8; callback is not an iteration over network auxiliaries."
+    },
+    {
+      "address": "0014d2f8",
+      "finding": "Materializes three selected local client-bundle lists, records selected activity/map slice, notifies activity client only when all lists succeed."
+    },
+    {
+      "address": "00334a4c ->003325f4 ->00340140 ->003557a8",
+      "finding": "Overall map commit callback reaches the actual Current/Requested and member-record exchange."
+    },
+    {
+      "address": "003557a8",
+      "finding": "Active manager flag+88 gates a swap of records+90/+130 and cached members+3b8/+490; there is no direct conn2/all-world completion check in this function."
+    },
+    {
+      "address": "00354144",
+      "finding": "Upstream submission still requires selected resolver status3, transition state2/3/4, no slot2 task, no instantiation guard, global state byte1!=3 and valid active-world/player context."
+    },
+    {
+      "address": "00154f98;00155318;001553c0",
+      "finding": "00154f98 returns global byte01a1deb1.00155318 sets it and001553c0 clears it around local instantiation work; it is not a public-session readiness field."
+    },
+    {
+      "address": "003536f8;003525f0;00353a94",
+      "finding": "Public target logic reads Requested Kind+13c and peer role+141 and can retain transition wait while role0 is unresolved. Public-session handles are selected through0033502c/00335940 using a dynamic slot table; this consult does not bind those runtime slots to conn2 versus conn3 during reset."
+    }
+  ],
+  "server_model": {
+    "auxiliarySceneReference": "Owned Current preferred, then owned Requested, then retained resident AuxiliaryScene; bound AuxiliaryTarget and reference Peer.Owner prevent foreign Current from granting this stream scene authority.",
+    "sensor_ownership": "Resource membership and primary/private hosting are independent of a foreign Current carried as group context. Existing ownsSensorResource/ownsMissionGroupSensorFeedback decisions remain unchanged."
+  },
+  "c03_layout_correction": {
+    "request_outer_token_bytes": "payload[0:8]",
+    "request_variant_byte": 8,
+    "request_body_start": 21,
+    "correlation_bytes": "payload[21:25]",
+    "join_service_token_bytes": "payload[25:33]",
+    "response_outer_token_bytes": "payload[1:9] belongs to C09 responses, not C08 requests.",
+    "observations": [
+      {
+        "frame": 212,
+        "connection": 1,
+        "join_equals_request_outer": true,
+        "join_equals_response_shaped_offset": false
+      },
+      {
+        "frame": 293,
+        "connection": 2,
+        "join_equals_request_outer": true,
+        "join_equals_response_shaped_offset": false
+      },
+      {
+        "frame": 1129,
+        "connection": 3,
+        "join_equals_request_outer": true,
+        "join_equals_response_shaped_offset": false
+      }
+    ],
+    "explanation": "The earlier envelope-mismatch wording came from comparing C03 with response-shaped token offset1:9. All three Join.ServiceToken values equal their actual C08 request token. No raw token values are retained here.",
+    "durable_correction": "progress_logs/2026-10-17-darkness-implementation/shared-re/queen9-c03-token-layout-correction.json"
+  },
+  "provenance": {
+    "read_only_project": ".d1/ghidra-v124-headless/destiny_v124:/EBOOT.elf",
+    "ghidra_executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "installed_elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "installed_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "analysis_mechanism": "Existing QueenSwapDecompile.java applies temporary Ghidra-only ABI helper fixes for decompilation. Each headless invocation used-readOnly-noanalysis and discarded program changes; installed ELF and production code were not modified.",
+    "region_hashes": {
+      "00333000:2000": "b29e3b19bc2de53a9b3653e75bb9fcc1ec3d2ce7066f1c340a8fb18af4aeec71",
+      "0014d000:2000": "de3f78d29c0d2d4bcb4ee568df45a5e50deffabde9844bea35c82064cf90029f",
+      "00355000:1000": "20677ee67ef4098564767640986b9e2c53a77d23b0d3e127bed15e1b217ecd79",
+      "00154f00:200": "0e2955e392cf13e401948af9b99e00d3653c9ca6e52fbf5429a7f6421799cbf9",
+      "00333000:4000": "ea2d8da8d5b447c7a391b6ec0ab85ac68530f30ef4128cc675cfef9be76b10b9",
+      "00352000:4000": "2593f12d53047dd8bbd607b72eb855d16521f38860d5b7774020f75fe7cffe46",
+      "00155000:1000": "7f89c74075b4622ae3522a1b98997db935ab99d9638004e33b36c0eb476be57b"
+    },
+    "ignored_analysis_sha256": {
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-map-swap-submit.txt": "e9194f406ea11f7dcf2a8b6e3606c39030ce7403c8aa58e8f996c86890b057ff",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-world-switch-gate.txt": "f7f9d5953fb9391662023a15099a01edaf33466063f0a98a9f2a786eda5b61f2",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-map-commit-gate.txt": "cc254e169d5e1fb3310b23508af29b4f06d72d3262fb926a7cac1e92def7697e",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-map-commit-caller.txt": "021689983870b33a44d112de570e67caad9e98fb7f93fa263f970c55343a6786",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-initial-slice-task-gates.txt": "8e2d4454a6d89d1a68d1a4ddd637c4801b4dd8fe6bfab4fa7bf6b9afc04f6fc7",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-earth-moon-dependency-pass1.txt": "91df623f434088e6ff1dfa1e6b902a320e91b4aabe208197593fe2c04b693b82",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-earth-moon-dependency-pass2.txt": "ad762b4927fdbe8c9f6d5cb1df6d64807d0d8084edd4ad9c3b099471ca4551e0",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-earth-moon-dependency-pass3.txt": "600d7de50982d05e3994237e13d1725b4fbec893d11d219a460abcd7e05f13e5",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-earth-moon-dependency-refs.txt": "8f260a7577e4826dd0a2874cf35d4ae525b61d3813fe990963d5775fbe0422f2",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/QueenSwapDecompile.java": "b9df021ce352ead5538379736d8655b11c416767469df47b8680fee996ce7a6d",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/QueenNativeProvenance.java": "ffcfada45890dcbc6d58afe7056e5a75861f1424cc50696226478c07c3beb434",
+      ".d1/darkness-implementation-20261017/queen9-reset-diagnosis/native-earth-moon-dependency-provenance-final.txt": "f33d715dbb297967a033ee620b335729eba37e8c6d832db36ad700c13ded9647"
+    },
+    "source_sha256": {
+      "v2/internal/bap/selected_account_envelope.go": "61b16dfba2518115dd90e40dd85e2b153a1c2de7cb074b0ca8e16f403dab095a",
+      "v2/internal/bap/selected_account_join.go": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb",
+      "v2/internal/bap/public_world_state.go": "4c919e11f80795b7b8dc5f8b301cbcaecf963115ba582401bef2436f94d57f9a",
+      "v2/internal/bap/story_global_initialization.go": "45de0d0f7bb4a42a8bb3f4c93724d81d9de881283b4ad5d524d27a7073da1e1d",
+      "v2/internal/bap/mission_group_world.go": "86f6def43be1dc9c7475ed8cb5b235a903d3a74f4617b7967bc887e36a373949",
+      "tools/GhidraFindRefsOnly.java": "686b3ff5d22e01a17aa8faa8bd794403a8d2accc008ed0de22212925cdc973b4"
+    },
+    "full_file_hash_matches_project_import_hash": false,
+    "installed_region_join": {
+      "00333000:2000": {
+        "installed_sha256": "b29e3b19bc2de53a9b3653e75bb9fcc1ec3d2ce7066f1c340a8fb18af4aeec71",
+        "ghidra_sha256": "b29e3b19bc2de53a9b3653e75bb9fcc1ec3d2ce7066f1c340a8fb18af4aeec71",
+        "equal": true
+      },
+      "0014d000:2000": {
+        "installed_sha256": "de3f78d29c0d2d4bcb4ee568df45a5e50deffabde9844bea35c82064cf90029f",
+        "ghidra_sha256": "de3f78d29c0d2d4bcb4ee568df45a5e50deffabde9844bea35c82064cf90029f",
+        "equal": true
+      },
+      "00355000:1000": {
+        "installed_sha256": "20677ee67ef4098564767640986b9e2c53a77d23b0d3e127bed15e1b217ecd79",
+        "ghidra_sha256": "20677ee67ef4098564767640986b9e2c53a77d23b0d3e127bed15e1b217ecd79",
+        "equal": true
+      },
+      "00154f00:200": {
+        "installed_sha256": "0e2955e392cf13e401948af9b99e00d3653c9ca6e52fbf5429a7f6421799cbf9",
+        "ghidra_sha256": "0e2955e392cf13e401948af9b99e00d3653c9ca6e52fbf5429a7f6421799cbf9",
+        "equal": true
+      },
+      "00333000:4000": {
+        "installed_sha256": "ea2d8da8d5b447c7a391b6ec0ab85ac68530f30ef4128cc675cfef9be76b10b9",
+        "ghidra_sha256": "ea2d8da8d5b447c7a391b6ec0ab85ac68530f30ef4128cc675cfef9be76b10b9",
+        "equal": true
+      },
+      "00352000:4000": {
+        "installed_sha256": "2593f12d53047dd8bbd607b72eb855d16521f38860d5b7774020f75fe7cffe46",
+        "ghidra_sha256": "2593f12d53047dd8bbd607b72eb855d16521f38860d5b7774020f75fe7cffe46",
+        "equal": true
+      },
+      "00155000:1000": {
+        "installed_sha256": "7f89c74075b4622ae3522a1b98997db935ab99d9638004e33b36c0eb476be57b",
+        "ghidra_sha256": "7f89c74075b4622ae3522a1b98997db935ab99d9638004e33b36c0eb476be57b",
+        "equal": true
+      }
+    },
+    "full_file_hash_note": "Current local ELF whole-file hash differs from the Ghidra project import hash; code-region equivalence is checked separately below. Do not imply whole-file identity."
+  },
+  "limits": [
+    "No dynamic native call/slot trace from Queen9 identifies which public-session slot holds the precommit wait after both C0e reports.",
+    "The selected-index call chain does not establish that every upstream session or asset prerequisite was satisfied; missing direct conn2 references are not proof of optionality.",
+    "Normal acquisition is positive ownership evidence, not a controlled reset experiment that omits conn2 servicing.",
+    "No authority guard or final native acquisition guard was relaxed, and no synthetic progress or replay was performed."
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "status": "preparation only; no container/server/emulator started; awaiting candidate2 and coordinator release",
+  "host": "a3950x",
+  "trial_root": "~/d1-population-story-ttk-20261017",
+  "activity": "dread-patrol",
+  "node": 234,
+  "profile": "Preserved working private profile copied in isolation; provider bindings and credentials remain private.",
+  "network": {
+    "planned_subnet": "172.31.247.0/24",
+    "server": "172.31.247.10",
+    "stun": [
+      "172.31.247.11",
+      "172.31.247.12"
+    ],
+    "client": "172.31.247.20",
+    "host_port_publication": false,
+    "containers_created": false
+  },
+  "client": {
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "private_license_present": true,
+    "shared_runtime_mounts": "read-only",
+    "network_config": "Both private config copies point only to the planned trial namespace."
+  },
+  "superseded_candidate1": {
+    "binary_sha256": "5517b511b824291c07207438cfa5006d4ee75e8a31e1b8b5ee25b4ccdbf143fc",
+    "isolated_preflight_tree": "epyc2:~/d1-population-ttk-special-20261017/candidate1-preflight",
+    "focused_command": "GOMAXPROCS=4 go test ./v2/internal/game ./v2/internal/bap -run 'Test(EnemyOfMyEnemy|DreadPatrol)' -count=1",
+    "focused_result": "PASS; game0.754s/BAP2.117s, including actual adapter publication/cold/restored snapshot tests",
+    "native_release": false
+  },
+  "actual_auth_preflight": {
+    "issue_login": true,
+    "authenticate_login": true,
+    "identity_match": "Verified actual issuer and numeric RPCN user resolve the existing selected owned character; display_name was not used for login resolution.",
+    "selected_character": "Existing Titan40/light300/power300",
+    "prepared_fixture_auth_passed": true,
+    "quest_parent_conflicts": 0,
+    "seed": "none",
+    "tokens_or_credentials_in_durable_artifacts": false
+  },
+  "fixture": {
+    "approval": "Coordinator explicitly approved the disposable unlocked prerequisite fixture on2026-10-17.",
+    "baseline_sha256": "45a2738c426573f09b7c225552b3f520777d9a528469bcffb30cf5c3c7177619",
+    "prepared_sha256": "0fe777dca6d802b8fb517120735ed1ab86a021797cb63a62447b6bdff01ae44d",
+    "integrity_check": "ok",
+    "explicit_prerequisite": "Imported completed-TTK parent4195482834 and native668/source57=-1 are fixture state, not earned story proof.",
+    "normal_acquisition": "Actual Cayde vendor10/event44/action0/sale-1 transaction creates only owned38889, Hand637/source52=100, acquisition membership and its source completion flag.",
+    "native_values_delta": [
+      {
+        "slot": 52,
+        "before": 0,
+        "after": 100
+      },
+      {
+        "slot": 57,
+        "before": 0,
+        "after": -1
+      }
+    ],
+    "normal_acquisition_history_delta": [
+      {
+        "slot": 197,
+        "before": 1,
+        "after": 3
+      }
+    ],
+    "normal_acquisition_unlock_override": {
+      "slot": 197,
+      "before": null,
+      "after": 7
+    },
+    "dread_objectives": "One source-defined objective; all eight persisted positions remain zero.",
+    "dread_instance_created": false,
+    "level_or_xp_changed": false,
+    "activity_awards": "27 before/after, unchanged rows",
+    "game_instances": "53 before/after, unchanged rows",
+    "quest_reward_claims": "2 before/after, unchanged rows",
+    "native_activity_results": "0 before/after",
+    "table_delta": "dread-fixture-table-delta.json",
+    "all_other_tables": "Exact row-hash equality; original ambient DB and own pre-prerequisite copy preserved."
+  },
+  "route_setup": [
+    "tools/input_examples/routes/dread_patrol.md",
+    "tools/input_examples/routes/dread_patrol_hull_known_floor.json",
+    "tools/input_examples/routes/dread_patrol_scout_capsule_diagnostic.json"
+  ],
+  "native_boundary": "Real physical beacon0 interaction, then exact new F1:32/59 allocations, ownership and bounded AI behavior. No whole mission replay.",
+  "remaining": [
+    "Install and hash the coordinator's final candidate2 binary.",
+    "Repeat only checks whose source boundary changed, including candidate2 restored authentication/admission if affected.",
+    "Obtain explicit coordinator release before starting owned trial containers or RPCS3."
+  ]
+}

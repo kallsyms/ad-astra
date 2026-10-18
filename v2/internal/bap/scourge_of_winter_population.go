@@ -20,6 +20,14 @@ var scourgeActors = []scourgeFixedActor{
 // assignment, one dynamic actor per category, and finite grouping reconstruct
 // the retail route. Fixed members have independent F2 authority and zero demand.
 var scourgeCohorts = map[string]missionEncounter{
+	// The authored lower-room trigger stages this finite optional support.
+	// Categories and available AI routes are installed facts; assigning these
+	// two squads to those routes and one actor each is reconstruction. Their
+	// deaths never replace or extend the three required Kell's Guard deaths.
+	"lair-support": {23, scourgeLair, "obj_thieves_den_m06", []missionEncounterGroup{
+		{"sq_den_ledge01", 6, 4, []int16{1}},
+		{"sq_ledge_sniper01", 9, 6, []int16{1}},
+	}},
 	"kell-guard": {23, scourgeLair, "obj_thieves_den_m06", []missionEncounterGroup{
 		{"sq_den_bottom01", 2, 1, []int16{1, 1}},
 		{"sq_den_bottom02", 4, 2, []int16{1}},
@@ -97,6 +105,9 @@ func scourgeCohortCommands(id string, state map[string]any, finished bool) ([]st
 func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, error) {
 	mapBubble := scourgeSceneMap(state)
 	active := map[string]bool{}
+	if mapBubble == 23 && state["phase"] == "kell-guard" && state["guardsCleared"] != true && state["lairSupportActive"] != true {
+		active["lair-bottom"] = true
+	}
 	if mapBubble == 6 && state["guardsCleared"] == true && state["dockReached"] != true {
 		active["dock"] = true
 	}
@@ -116,13 +127,16 @@ func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, e
 		if cohort.MapBubble != mapBubble {
 			return nil, fmt.Errorf("scourge cohort %s is outside current scene", id)
 		}
+		if id == "lair-support" && (state["phase"] != "kell-guard" || state["lairSupportActive"] != true || state["guardsCleared"] == true || state["completed"] == true) {
+			return commands, nil
+		}
 		batch, err := scourgeCohortCommands(id, state, false)
 		return append(commands, batch...), err
 	}
 	if id == "finished" {
 		// Retire retained local demand on earned progression/completion;
 		// no distant allocations or cohort credit are synthesized here.
-		for _, cohortID := range []string{"kell-guard", "dock", "boarding", "interior", "draksis"} {
+		for _, cohortID := range []string{"lair-support", "kell-guard", "dock", "boarding", "interior", "draksis"} {
 			if scourgeCohorts[cohortID].MapBubble == mapBubble {
 				batch, err := scourgeCohortCommands(cohortID, state, true)
 				if err != nil {

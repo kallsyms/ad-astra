@@ -1,0 +1,89 @@
+{
+  "status": "offline-validation-complete-native-recovery-unaccepted",
+  "original_frozen_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-source-manifest.json",
+    "sha256": "56dbaad0103f92dd3448b78791ea44022f08412289f0f62ca811f1b1cd7dd01a"
+  },
+  "final_test_preload_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-final-source-manifest.json",
+    "sha256": "64651e8e9fa30ed4c31a7dad3bc6b7afa552d13d305f4843132c3705f8a94781"
+  },
+  "production": "All8production leaves identical to original candidate10 freeze; only test adds loadPackageScenes before existing request deadlines, with no timeout or assertion change.",
+  "commands": {
+    "focus": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpoint(QueenUnbound|Unbound|AuxiliaryResume) -count=1 -v",
+    "broad": "GOMAXPROCS=4 go test ./v2/internal/bap -run Checkpoint|WorldState|WorldLoad|StoryWorldDeparture|Departed -count=1",
+    "race": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run TestCheckpoint(QueenUnbound|Unbound|AuxiliaryResume) -count=1"
+  },
+  "logs": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-old-control.log",
+      "sha256": "a27f2ff5617809eb527ee21a20f8eaf0c33f202e348a91926e80ad4d3e69d7cc",
+      "bytes": 1235,
+      "result": "FAIL_EXPECTED",
+      "scope": "Original raw body pairs in the same-source32 admission reproduce retirement/tail rejection; body-shape compatibility is not nativeconn2 source ownership."
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-focused.log",
+      "sha256": "6eb5aec19e0aaa2906fdfaf4e47add665934fa55cdf3c68b00fc8360c5a22580",
+      "bytes": 16447,
+      "result": "PASS",
+      "scope": "5.682s, original frozen10tests"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-broad.log",
+      "sha256": "5620e0e44495dcdc2c9b77c145a17f176d04526f3e5a8eea197874c439f460d8",
+      "bytes": 58,
+      "result": "PASS",
+      "scope": "20.845s, Checkpoint|WorldState|WorldLoad|StoryWorldDeparture|Departed"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-queued.log",
+      "sha256": "5f657d983844311bd2e5a21bcc8f83fd34f99556f35e55fcd2f4fb7a632d1d8b",
+      "bytes": 2393,
+      "result": "PASS",
+      "scope": "2.275s, actual writer with busyactivity and retired queued ownership"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race.log",
+      "sha256": "9e74d89ca01f82acd786323a42cc06d13e642736884bc5f02d89e7949800973b",
+      "bytes": 8486,
+      "result": "FAIL_PRESERVED",
+      "scope": "69.538s, first coldcatalog admission operation10s timeout; no data race report"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-recheck.log",
+      "sha256": "c65cc338283fa037a9bfb3d4f482bb5f8641b27e40327500c612ebd53d2360f6",
+      "bytes": 517,
+      "result": "FAIL_PRESERVED",
+      "scope": "14.372s, same single coldsetup timeout"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-preload.log",
+      "sha256": "d6d7eb1a1995a9464d461fae26886468565df9f7edf7708f556697189697a910",
+      "bytes": 400,
+      "result": "PASS",
+      "scope": "17.605s, same failing case after error-checked metadata preload before unchanged deadline"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-focused-preload.log",
+      "sha256": "f6c6b00b9ae53781412c022a849f4bc5819ff3d10b671f43094c971371085394",
+      "bytes": 16447,
+      "result": "PASS",
+      "scope": "5.700s, all affected finaltests"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/queen-auxiliary-race-final.log",
+      "sha256": "f5f83c6d40fc809ab66837db267516bff7a1480686f829807ab9edcdc8d3fa3e",
+      "bytes": 58,
+      "result": "PASS",
+      "scope": "71.285s, all affected finaltests under -race"
+    }
+  ],
+  "limitations": [
+    "Native recovered primary acquisition already accepted on9; candidate10 auxiliary continuation is offline-only until released targeted Queen trial.",
+    "conn3 same-source32 continuation repaired; conn2 resident224\u2192target32 rebinding not authorized by matching Current index.",
+    "Existing authored-socket early one-shot Requested gap confirmed and assigned a separately frozen candidate11 follow-up; candidate10 preserves it.",
+    "C0e fixture values sanitized20bytes; exact original digests retained, rawprivate bodies ignored. Exact C15/C19/C20 bodies preserved."
+  ],
+  "native_state": "All owned Queen processes remain stopped, no native account held/control used during offline work."
+}

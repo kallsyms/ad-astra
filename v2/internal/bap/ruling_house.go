@@ -44,7 +44,8 @@ func rulingHouseDefinition() activityDefinition {
 		InitialPhaseHash:  rulingHousePhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: rulingHousePhases[0],
 	}
 	d := activityDefinition{
-		Kind: "ruling-house", Catalog: "ruling-house", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: rulingHouseRespawnRestriction},
+		Kind:               "ruling-house", Catalog: "ruling-house", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 20, StoryProtocol: true, Completes: true, Mission: adapter, RewardItems: []uint16{},
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Global: ActivityGlobalDefinition{
@@ -58,7 +59,7 @@ func rulingHouseDefinition() activityDefinition {
 	d.Checkpoints = spec.checkpointPolicy(rulingHouseSelection, map[string]checkpointEncounter{
 		"grottos":     {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"servitor-a"}},
 		"refinery":    {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"servitor-b"}},
-		"kings-watch": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"barons"}},
+		"kings-watch": {Scene: checkpointScenePolicy{Index: 32, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"reach-barons", "barons"}},
 	}, 4*time.Second, rulingHouseLifetime)
 	return d
 }

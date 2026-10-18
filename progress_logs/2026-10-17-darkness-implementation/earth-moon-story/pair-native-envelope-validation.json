@@ -1,0 +1,88 @@
+{
+  "source_manifest": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-native-envelope-source-manifest.json",
+    "sha256": "024cf2e607e146d0a5a7a85c1adc08f51c31ff9b6c83e20bf057d5981d573af2"
+  },
+  "status": "Focused and race validation passed; candidate16 integrated full suite failed five existing checkpoint tests, with a separately proven target-map gap under follow-up. No native release or full-suite pass claimed.",
+  "normal": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestPartyCheckpointFullNativeEnvelopes|TestPartyCheckpointViewAbandonment|TestPartyCheckpointSimulatorStillRequires|TestPartyCheckpointOneShotPhase|TestPartyCheckpointFreshPlayerCannot|TestPartyCheckpointOpaqueMask|TestCheckpointQueenClaimNativeEnvelopeMask|TestCheckpointQueenSourceReleasePreservesNativeEnvelopeMask\" -count=1 -json",
+    "top_level_pass": 8,
+    "all_pass_rows": 22,
+    "skipped": 0,
+    "failures": 0,
+    "package_seconds": 6.088,
+    "raw_sha256": "b55075c8e37d53bccc3879dd4342ce3016d6ec1c2278d59a4f38648953c9c995",
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-focus8.jsonl.gz",
+      "sha256": "8fb55a7010a1778f5980b3748e510b152dba37110caee9f37704b84b34cae173",
+      "bytes": 3472
+    }
+  },
+  "race": {
+    "command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestPartyCheckpoint|TestArmedCheckpointForeignRelease|TestLocalCheckpointTargetActualNativeReloadAndFreshRearm|TestCheckpointQueenClaim|TestCheckpointQueenSourceRelease\" -count=1 -json",
+    "top_level_pass": 32,
+    "all_pass_rows": 94,
+    "skipped": 0,
+    "failures": 0,
+    "race_reports": 0,
+    "package_seconds": 158.634,
+    "raw_sha256": "d0c0fe4b31d43d1732e3179cf9420d73b2be578c09360366c37b1aac158fb612",
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-race.jsonl.gz",
+      "sha256": "f4d4f64b8365f651c9c01c19874ee86f385e7ea7bf90a9a18859545f0d1b9363",
+      "bytes": 13206
+    }
+  },
+  "negative_controls": {
+    "summary": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-results.json",
+      "sha256": "90915666a3ac415f677125d2f3dd0d2cbdd0e0af8c4cdcc90635392c811ca5f2",
+      "bytes": 2666
+    },
+    "all_three_detected": true,
+    "mutations": [
+      "opaque-mask-as-selector restored",
+      "view C20 requirement restored",
+      "same-epoch scene F12 invalidation restored"
+    ],
+    "logs": [
+      {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-old-header-selector.jsonl.gz",
+        "sha256": "c2fffba5baa642d1858edb80d4c058e263b7bb91f76f2652ee8b75bb43d2cc66",
+        "bytes": 1136
+      },
+      {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-view-requires-c20.jsonl.gz",
+        "sha256": "9e00098a1f02f48f08ff5222f93ec85e5ae463140287250b7decf2fd120115f5",
+        "bytes": 744
+      },
+      {
+        "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-negative-same-epoch-discards-f12.jsonl.gz",
+        "sha256": "5719d8ad5df108289b5fcc520ca94f1d7cfb0c3f479ac921f6cdada73c0fb685",
+        "bytes": 1197
+      }
+    ]
+  },
+  "source_proof": {
+    "before": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-before.json",
+      "sha256": "51515b5da82e449fa7fe1350e75d8ca389824bd2165077d764ecd03108414e68",
+      "bytes": 5550
+    },
+    "after_race": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-after-race.json",
+      "sha256": "51515b5da82e449fa7fe1350e75d8ca389824bd2165077d764ecd03108414e68",
+      "bytes": 5550
+    },
+    "whole_regular_file_set": "7117 parent15 files plus two new files; exactly fifteen named hash changes, no other differences. Before/after aggregate18a9329ab8a5696b9965a13f7ec737956c9ba3439298ffc84d72bc789bea7456.",
+    "root16_join": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair-envelope-validation/pair-envelope-root16-source-join.json",
+      "sha256": "3e80830656b2067f872635905d9dd5750a5cf34d9436bd12d05a6260461cdc50",
+      "bytes": 186
+    },
+    "root16_runtime_files": 3050,
+    "root16_mismatches": 0
+  },
+  "complete_package": "Own redundant fullBAP was stopped at root request; root candidate16 go test ./... is the complete-package gate and failed, log SHA9dab2aae2c7291128a228c066d6f8ad662821e7595ec012a7e0c6abf89c7a15d. Subsequent parent16 follow-up handles failures and the independently proven matching-wrong-map guard.",
+  "native_boundary": "Original26 native envelopes have no Extra0; positive result is emitted Load4/step6 and one retry using native ownF12, not native movement/rearm or completed reset acceptance."
+}

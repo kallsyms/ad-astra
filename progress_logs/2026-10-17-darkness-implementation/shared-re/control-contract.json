@@ -1,0 +1,157 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "native_restriction_contract_proved_b1_semantic_label_unresolved",
+  "scope": "Installed Destiny PS3 1.24 shared Darkness/restricted-respawn control; no production edits or native gameplay run by this lane.",
+  "analysis_provenance": {
+    "elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "patch_scope": "Retained analysis ELF with TLS CA bundle patch; same hash as earlier native audits.",
+    "project": "destiny / EBOOT.1.24.elf",
+    "access": "Existing Ghidra project, analyzeHeadless -readOnly -noanalysis; temporary analysis normalization discarded. MCP discovery found no running instances; GUI launch rejected headless environment."
+  },
+  "fields": {
+    "family": 34,
+    "component_class": "80800680",
+    "authority_schema": "808004a4",
+    "authority_component_offset": "0x108",
+    "boolean0": {
+      "native_offset": "0x108",
+      "wire_field": "HardWipeState.Unknown00",
+      "getter": "00c07ce0",
+      "recovered_role": "Enables the map-qualified Darkness restricted-respawn predicate."
+    },
+    "boolean1": {
+      "native_offset": "0x109",
+      "wire_field": "HardWipeState.Unknown01",
+      "getter": "00c07ce8",
+      "recovered_role": "Outside-map status gate only in the recovered consumer: Boolean0 && currentMap != lifetimeMap && Boolean1. This flows into HUD model; human widget label remains unresolved."
+    },
+    "standalone_enum": {
+      "wire_field": "HardWipeState.Unknown02",
+      "recovered_role": "Unresolved; do not identify it with getter00c07c54.",
+      "native_offset": "0x10a"
+    },
+    "timer": {
+      "native_offset": "0x10c",
+      "running_getter": "00c07c54",
+      "remaining_query": "00c07c60",
+      "correction": "Retained notes incorrectly described00c07c54 as the standalone enum getter at+10a. Exact instruction is lbz r3,0x10c(r3). Native80800ab3 schema independently identifies core+0 as Boolean Running; it is not a timer phase enum."
+    }
+  },
+  "restriction_predicate": {
+    "function": "00391574",
+    "pseudocode": "F34 exists && F34.boolean0 && currentMap == lifetimeMap",
+    "current_map": "0014b560 then0014dcf4",
+    "lifetime_map": "00c08078 resolves family16 and reads component+0x114; existing ActivityLifetimeState.MapBubble field",
+    "identity_limit": "This is map/bubble equality, not the full C03 Current index(map*8+state), state index, script phase, or activity lifetime phase.",
+    "absent_authority": "Missing/invalid F34 yields false; missing lifetime map yields-1. Server must still publish explicit off during owned reset rather than depend on temporary absence."
+  },
+  "independent_consumer_proof": {
+    "minimum_respawn_function": "00395388",
+    "ordinary_key_global": "01aa947c = 1f8692de",
+    "darkness_key_global": "01aa9480 = 11fec628",
+    "constructor": "0028ee24..0028ee48 constructs11fec628 and stores it at01aa9480",
+    "conditional_lookup": "003953e8 calls00391574; only its true branch at003953f4..0039542c looks up01aa9480 via00213e58 and accepts the real-valued result",
+    "qualified_name": "minimum_seconds_to_respawn_darkness, independently named by installed strike initializer metadata",
+    "multi_member_overlay": "00395430..003954d4 can select5142597a then darkness7c28580c for the additional native membership condition. Exact party semantics still being traced.",
+    "related_consumers": [
+      "003954e8 selects additional ordinary/darkness real-valued parameters using the same predicate",
+      "003ab578 has a lifetime-Playing path that combines activity Boolean variables with00391574 before requesting or cancelling native spawn",
+      "00392930 copies00391574 into activity status+0x5d"
+    ]
+  },
+  "on_off_and_reset_rules": {
+    "off": "Publish boolean0=false. This makes the native predicate false even while currentMap equals lifetimeMap.",
+    "on": "Publish boolean0=true only for the intended live restricted interval and qualify the lifetime map against current owned scene.",
+    "map_change": "The predicate reads current map and lifetime map each time. With boolean0 retained true, unequal maps evaluate off; equality evaluates on again. There is no history latch or one-shot trigger in00391574 itself.",
+    "lifetime_initial": "00391574 does not test F16 lifetime phase. Merely setting Initial does not prove restriction cleared; explicitly clear boolean0 before reset.",
+    "rearm": "Server policy must keep boolean0 off throughout reset/readmission, then reevaluate intended restriction after fresh owned readiness/Playing. Native predicate alone does not supply these server ownership gates.",
+    "terminal": "Clear boolean0 on completion/exit/departure as appropriate; do not rely on map mismatch as permanent cleanup."
+  },
+  "migration_constraint": {
+    "existing_helper": "idleHardWipeState currently sets Unknown00=true, Unknown01=ready",
+    "consequence": "Timer idle with boolean0=true still enables restricted-respawn mode in a matching map.",
+    "required_separation": "Decouple restriction Boolean policy from timer idle/running state. Do not blindly rename every existing idleHardWipeState call unrestricted: each caller must deliberately preserve, clear, or rearm restriction while controlling its timer.",
+    "remaining_fields": "Preserve qualified existing enum/timer serialization while B1 and standalone enum meanings are still under review."
+  },
+  "pending": [
+    "Exact B1 widget label and rendered warning transitions; standalone enum meaning remains unqualified.",
+    "Original server phase/volume-to-B0 producer graphs were not recovered from placed bindings or client authoritative-copy callback. F60 declared names/placement phases are not executable restriction predicates.",
+    "Targeted native off/on/death/reset and named-spawn/travel acceptance after reviewed implementation. No new gameplay/audio observation claimed."
+  ],
+  "hud_consumers": {
+    "restriction": "00392930 status+0x5d ->00785d40 HUD model+0x2f3d ->00eebe24 Boolean getter",
+    "outside_map": "00392930 status+0x60 ->00785d40 HUD model+0x2f41 ->00eebea4 Boolean getter",
+    "timer": "00392820 output byte0=Boolean0, byte1=Timer.Running, floats=remaining/total bounded timer presentation",
+    "limits": "Field exposure is proved. Exact displayed strings/visual warning and engine notification transitions require targeted native acceptance.",
+    "read_only_observation_candidate": {
+      "pointer_global": "01acbdf4",
+      "restriction_byte": "pointer+0xb41",
+      "outside_map_byte": "pointer+0xb44",
+      "timer_presentation": "pointer+0xc10: enabled byte+0, Running byte+1, remaining float+4,total float+8",
+      "guard": "Verify loaded1.24 address mapping and nonzero valid pointer after world admission; compare native status and HUD with actual packet stage. No live observation or runtime write performed by RE lane."
+    }
+  },
+  "respawn_and_revive_parameters": {
+    "native_constructor": "0028ee18..0028eed0",
+    "names_provenance": "Exact FNV1 preimages from retained QuickTag multi-game wordlist; native hashes/branches independently verified. Installed strike metadata independently corroborates11fec628.",
+    "minimum_seconds_to_respawn": "1f8692de",
+    "minimum_seconds_to_respawn_darkness": "11fec628",
+    "minimum_seconds_to_respawn_coop": "5142597a",
+    "minimum_seconds_to_respawn_coop_darkness": "7c28580c",
+    "minimum_seconds_to_resurrect": "6a0c99d7",
+    "minimum_seconds_to_resurrect_darkness": "d0fb01b3",
+    "join_in_progress_dead": "7005ebae",
+    "join_in_progress_dead_always": "62da8b8a",
+    "native_spawn_gate": "003ab578 lifetimePlaying branch: join_in_progress_dead_always OR(join_in_progress_dead AND00391574) clears pending spawn request and invokes0071c020 instead of issuing normal native spawn request. These are separate inputs from B0."
+  },
+  "lifetime_map_correction_boundary": {
+    "map_field": "authority+0x0c / component+0x114 / existing ActivityLifetimeState.MapBubble",
+    "direct_accessor_callers": [
+      "00391574 restriction predicate",
+      "00391664 multi-participant/one-qualified-survivor status"
+    ],
+    "separate_spawn_weight_preference": "authority+0x4c4 / component+0x5cc / existing Unknown4C4; getter00c082d0 consumed by003a4d00 spawn weighting",
+    "separate_named_spawn_override": "authority+0x4c8/+0x4cc / component+0x5d0/+0x5d4 / SpawnOverrideSlice and SpawnPointName; getter00c0849c consumed by003a9718",
+    "recommendation": "Specific proven Playing publications may correct MapBubble to their current owned map while preserving phase/hash, F32 destination and all spawn fields. This avoids false restriction-off through admitted-current mismatch; targeted travel/death/readmission acceptance remains required. No blanket rewrite of all F16 states is justified by this bounded search."
+  },
+  "capture_cross_reference": "progress_logs/2026-10-17-darkness-implementation/shared-re/hardware-f34-history.json",
+  "retail_wipe_grace": "Two original July28 Ishtar resets carry F34 remaining40 at approximately10Hz and client reset begins4.107/4.319seconds later. Four-second initiation grace is supported for this ordinary story; not universal difficulty/activity timing.",
+  "already_dead_off_and_retry": {
+    "restriction_veto": "003ab8c4..003ab8d8 clears player status+0x14 bit0 and calls0071c020 when the Playing join-in-progress gate vetoes the pending spawn.",
+    "counter_initialization": "0071c04c calls00395388 and0071c058 calls003954e8;0071c138/+164/+1a4 write player-status counters+0x30/+0x2c/+0x34. The third parameter remains unqualified.",
+    "existing_retry": "The no-pending branch from003ab9ac decrements+0x30 and can dispatch native activity-client event0x52 when it reaches zero, subject to additional native status/counter gates.",
+    "off_limit": "Boolean0=false removes the recovered restriction gate for a future pending request; it does not itself recompute previously installed player counters or prove immediate resurrection of an already-dead avatar.",
+    "acceptance": "For split-room all-dead fallback, observe actual dead state, receipt-complete off, native request and owned ordinary respawn before claiming recovery. Do not synthesize F12 respawn requests from this bounded trace.",
+    "analysis_limit": "003aa8d4 inspected for adjacent spawn-allocation work.003ab020 decompile truncates at an unrecognized vector instruction, so no complete rearm proof is claimed from it."
+  },
+  "code_naming_addendum": {
+    "date": "2026-10-17",
+    "current_wire_field": "HardWipeState.RespawnRestricted",
+    "historical_wire_field": "HardWipeState.Unknown00",
+    "scope": "Go field rename only; native component+0x108 and wire schema unchanged. Existing helper still defaults this Boolean true; B1 and standalone enum retain unknown names."
+  },
+  "timer_first_byte_clarification_2026_10_17": {
+    "supersedes_descriptive_enabled_label": true,
+    "native_function": "00392820",
+    "proved": "After finding F34, copies B0 to output byte0, Timer.Running to byte1 and remaining/total floats independently; no Boolean0 conditional guards those timer reads.",
+    "not_proved": "No countdown-widget eligibility or force-reset predicate has been recovered from this copy routine. Earlier enabled wording described the raw field and must not be used as evidence of renderer behavior.",
+    "implementation_consequence": "A managed forced-timeout countdown does not gain permission to reenable respawn restriction merely to show a timer. Preserve intended/prior B0 unless a separately proved override is introduced.",
+    "probe_output": "timer_boolean0 replaces the unreleased helper output label timer_enabled. Native addresses and read-only guards are unchanged."
+  },
+  "delay_lookup_fallback_addendum_2026_10_17": {
+    "functions": [
+      "00395388",
+      "003954e8"
+    ],
+    "initial_fallback": {
+      "virtual_address": "0003bf20",
+      "qualified_elf_file_offset": "0002bf20",
+      "big_endian_word": "00000000",
+      "float": 0.0
+    },
+    "limits": "Only the initial fallback is established. Successful ordinary, Darkness and eligible co-op real-valued lookups override it. This is not proof of a particular mission delay or of immediate resurrection; player counters already installed at death can persist after off. Dark Within serving missionObjectiveVariables has no explicit Darkness delay, so Lair30seconds must not be assumed for the paired story trial."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: scoped final15-leaf source/test/race join; root21b full-package successor remains separate",
+  "source_review": "independent-source-review.json",
+  "source_review_sha256": "d804d59586cdc734caa6107dea196b2a0d61cf4f62319b8b60a45ee144b9a985",
+  "owner_validation": "validation.json",
+  "owner_validation_sha256": "0d456a03376d373f33f71aa9267ff3d69463515983f048aca970deecb561cb46",
+  "frozen14_manifest_sha256": "35f959713ad22e632c666951712445b30b4585c435f0ed37775af48ae9f1a128",
+  "separate_structural_test_manifest_sha256": "44bca8d9012d2f79db3adb5ffb472db955512a48479bb721ebc52d105ab20498",
+  "structural_test": {
+    "file": "v2/internal/bap/story_structural_input_test.go",
+    "sha256": "b9b40b4f7b08042a146fa16fa06c6f6adc220ec588c432b9e6fd098d8431d9b3",
+    "review": "Independently compared the exact test delta with immutable20b. The original prefixes0/2/512, exact array C06 body, one-record assertion and received=true assertion remain unchanged. Setup now explicitly supplies the published private72 constructor, actual destroy_array authority, matching own Ready/Started/load and normal core C06 commit before adapter input. This is a structural-header unit fixture, not a native admission claim. No production or timeout/assertion relaxation is included."
+  },
+  "independent_artifact_checks": [
+    "Recomputed all14 frozen source/test/fixture hashes plus the separate repaired test leaf, both manifest hashes, owner validation and the earlier source review hash.",
+    "Recomputed compressed and decompressed hashes for all six indexed logs, then independently parsed their RUN/PASS/FAIL/skip/race rows. The focus and race logs cover all10 test methods in the final new test leaf and exactly136 registered kind/scene constructor cases.",
+    "Recomputed and read all five full-tree proof artifacts. The frozen14 before/after proof files are byte-identical; the repaired15 before/after proof files are byte-identical. The declared7130-file overlays have exactly the reviewed additions/replacements, with no removal. The negative proof preserves all7127 immutable20b baseline files and adds only the independent old-API test and minimized native fixture.",
+    "Read the independently compiling old20b test source, whose expected generation ordering derives from the native signed comparison and actual candidate19 acknowledged object, without depending on the new allocator API.",
+    "The earlier source review independently joined all three native fixture bodies and privacy scope to the exact frozen candidate19 prefix. No native controls or duplicate Go tests were executed by this reviewer."
+  ],
+  "validation": {
+    "original20b_negative": {
+      "source_sha256": "b9c4d602f5a912ac2b44cb3134323e7a70af1f6333e2f2495112e2baedac06df",
+      "raw_log_sha256": "cb62a6269d41a6ea43533a3fc147e30ad6456bc5f188a972afc9e1cd189bce43",
+      "result": "Expected compiling FAIL1.850s: actual acknowledged generation1 is followed by reconstructed desired generation1."
+    },
+    "focus": {
+      "raw_log_sha256": "b980e0d4418049b2d9250d993998b9b0874b7cc22ae7c1a2a6d06a839d60d4c5",
+      "result": "10 methods/145 nested cases PASS3.740s; JSON package event3.741s."
+    },
+    "affected_race": {
+      "raw_log_sha256": "8bac8788213ece8ecb0056b43dc568fd6c1df7ffeac60566213dc97a4d5b7b42",
+      "result": "17 methods/158 nested cases PASS52.373s; JSON package event52.374s. No failures, omissions, skips or data-race reports."
+    },
+    "broad_original": {
+      "raw_log_sha256": "596e027276a1f32964a2cfd2f87222d322895e21d396b87593d5089222ee4719",
+      "result": "FAIL52.841s, preserved.190 top-level methods ran;189 and1383 nested cases passed. Sole failing method is the previously bare-session TestWarmindAcceptsValidSenseHeaders, repaired by the separate test-only leaf above. This broad run is not relabeled a full pass."
+    },
+    "structural_repair_normal": {
+      "raw_log_sha256": "8e4ebc201e3db2beaf665ca4771266eb68496510e0a2a817ddb9dba06a3341c3",
+      "result": "2 methods PASS1.707s: repaired Warmind headers plus unchanged Guardian mixed-batch/header control."
+    },
+    "structural_repair_race": {
+      "raw_log_sha256": "1c7794918b5970b24220f68660c011ed6d5d069252a130ba2e6fa9209bf02fb9",
+      "result": "Same2 methods PASS14.498s, no failures, skips or data-race reports."
+    }
+  },
+  "scope_limits": [
+    "Frozen14 remains unchanged; only the separately hashed structural test follows it. The owner restored the frozen14 tree after preserving the repaired15 tree, and both contexts have exact before/after aggregate proofs.",
+    "Root21 full Go failed solely on the same old structural fixture; build/static/format passed as reported by root. Root21b full BAP is still pending at this review and must not be described as passing here.",
+    "This closes source and affected offline validation. Corrected native object creation/filter application and Ghost use after reset remain gameplay acceptance gates. Broad F4 sequence-domain redesign is not included."
+  ]
+}

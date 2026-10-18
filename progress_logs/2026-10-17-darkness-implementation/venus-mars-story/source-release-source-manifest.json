@@ -1,0 +1,32 @@
+{
+  "schema": "d1-checkpoint-source-release-freeze-v1",
+  "baseline": "Reviewed candidate11 auxiliary source, original10 runtime/native reference preserved",
+  "files": [
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_release.go",
+      "sha256": "af0f0c725b3ee65ff70b53df066cfcbdc4490b82f72e67925037467f1457ca79"
+    },
+    {
+      "path": "v2/internal/bap/guardian_bubble.go",
+      "sha256": "72893cbcb3921d8f4998b1b8cb0339f3fd251b9abc85586eb6d991bcf2de8bcd"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_reload.go",
+      "sha256": "d59e3dea6066c12c0faff1fde49548d07ffaca700e2bebf18f2d2df7763a77ad"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "fe401f9ff07e6d553263c9b81cf2d5872178d7a8351742432e267863d25d664d"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_release_test.go",
+      "sha256": "0fa23e7a9891f9183d1fad015784a772adfe0bac5fde905916e6d5ac6cc8298b"
+    },
+    {
+      "path": "v2/internal/bap/testdata/queen-checkpoint-source-release.json",
+      "sha256": "8b1e91ef62d2cb06a3da5d71a4cbc2b9b1f3ea05eb38bb8230ba45cd1a9f23f5"
+    }
+  ],
+  "scope": "Four production leaves plus new actual-handler regression and scoped sanitized fixture; no checkpoint_session/party/fallback policy edits.",
+  "native_acceptance": "Not claimed: candidate10 first reset fails, new source-release proof offline only."
+}

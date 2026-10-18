@@ -1,0 +1,164 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "CANDIDATE3 OFFLINE PREFLIGHT PASS; awaiting paired-trial account release; no native start",
+  "candidate2": {
+    "archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+    "normal_server_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+    "root_full_validation": "PASS, coordinator candidate2 exact immutable tree"
+  },
+  "isolated_build": {
+    "host": "epyc2",
+    "root": "/home/nickgregory/d1-darkness-undying-20261017",
+    "earned_server_sha256": "0f3cf357a3b08d107b36fe9bdfd14523a8c55d420a5c420256aed4d3206a4806",
+    "auth_server_sha256": "b10fe093b365afa2c36e848202ec24d2b5559e42434082fc1db60a8db84ea048",
+    "overlay": "native-undying-overlay/candidate3/source-diff.json",
+    "ordinary_definition_and_global": "byte-identical; ordinary Director303 / native104 / spawn fb76ecc4",
+    "source": "/home/nickgregory/d1-darkness-undying-20261017/checktree-candidate3",
+    "runtime_signature": "native-undying-overlay/candidate3/runtime-preparation.json",
+    "parent_differences": "Five-line activity binding plus three private helper/test files only. Every other candidate3 file, including all shared ordering/control leaves and ordinary definition, is byte-identical."
+  },
+  "source_prefix": {
+    "original_db_sha256": "487426d046e199e10af4994a22c68685c5e7e80b02facb620450738414467512",
+    "instance": "undying-mind-4ae2c81251fa71846238fd6875b941c9",
+    "events_inclusive": [
+      1,
+      429
+    ],
+    "actual_lower_terminal_event": 426,
+    "delivery_receipts": [
+      427,
+      428,
+      429
+    ],
+    "excluded_first_upper_ready": 430,
+    "replayed_export_sha256": "7de66c9d1c808f1dfea57c73f542c55bd9f308a9320b8cb0bd1eadb897cd0f4d",
+    "native_provenance": "captures/rpcs3/analysis/20261009-undying-replay/trial8-lower-and-current200.json",
+    "historical_assistance": "Accepted prior prefix used bounded player vitality/ammo and actual Striker attacks, plus authorized positive 5-percent Hydra body-only health preconditioning before the real primary kill. No zero/retire/sensor injection. This run does not independently earn lower combat and will not write enemy health."
+  },
+  "deployed_clone": {
+    "main_sha256": "5735c99cbdc58d14526745faea162a214ad6e8513f7697853cb5a16dfc2072be",
+    "whole_snapshot_sha256": "bc5a2af05732f904fd913c75a6cc3d9a3457a985ee7dbba57c24703f0077cb7e",
+    "integrity": "ok",
+    "foreign_key_errors": 0,
+    "nonempty_wal_dependency": false,
+    "original_tables_including_sqlite_sequence": 49,
+    "prepared_tables_including_sqlite_sequence": 59,
+    "custom_delta": [
+      "One issuer-qualified identity row 442097 to423109, same generated-destination account. Issuer SHA256477e1a1d11c218d23662ebd7dc2c8cc0ab0e9d57e3c618ecdc664c97e630d57d.",
+      "Instance snapshot is exact production-replayed prefix; root revision429 to journal highwater2578, state.scene lower to empty only. Seen93, pending0, earned flags, cohorts, statistics and metadata retained; original journals/receipts untouched."
+    ],
+    "normal_schema_delta": {
+      "added_empty_tables": [
+        "game_participants",
+        "item_talent_upgrades",
+        "native_activity_results",
+        "quest_acquisitions",
+        "quest_fact_receipts",
+        "quest_loot_allocations",
+        "quest_loot_counters",
+        "quest_loot_pickups",
+        "quest_purchase_requests",
+        "quest_vendor_requests"
+      ],
+      "added_receipts_count": 7,
+      "added_receipts": [
+        [
+          16,
+          "quest-progression-receipts",
+          "2026-10-17T09:28:23.711163213Z"
+        ],
+        [
+          17,
+          "quest-vendor-purchase-decisions",
+          "2026-10-17T09:28:23.711370853Z"
+        ],
+        [
+          18,
+          "item-talent-upgrade-decisions",
+          "2026-10-17T09:28:23.711603685Z"
+        ],
+        [
+          19,
+          "quest-world-loot-decisions",
+          "2026-10-17T09:28:23.7121345Z"
+        ],
+        [
+          20,
+          "durable-game-participants",
+          "2026-10-17T09:28:23.712312639Z"
+        ],
+        [
+          21,
+          "equipped-container-slot-rows",
+          "2026-10-17T09:28:23.713861004Z"
+        ],
+        [
+          22,
+          "quest-combat-occurrence-receipts",
+          "2026-10-17T09:28:23.7139792Z"
+        ]
+      ],
+      "equipment_original_rows_retained": 10,
+      "equipment_added_rows": 45,
+      "equipment_added_sha256": "5ad10caf7eeff3cd8bc49d91204bacd78ba1d72637fd80bec3b84cf42fadd620",
+      "equipment_projection_exact_from_original_items": true,
+      "items_sha256_unchanged": true,
+      "source": "v2/internal/db/migrations.go:equipped-container-slot-rows"
+    },
+    "unchanged": [
+      "2578 original events and2442 delivery receipts",
+      "All original10 equipment rows and all101 items",
+      "Character, account, reward, history and every other original-column projection outside the four explicitly changed original user tables"
+    ],
+    "full_digest_receipt": "native-undying-overlay/fixture-final-audit.json",
+    "hash_correction": "Historical pre-schema hash taken with writer open is superseded by this checkpointed standalone main-file hash."
+  },
+  "guards": {
+    "complete_snapshot_sha_pinned": true,
+    "replay_receipt_corruption": {
+      "changed_only": "original delivery event427 event_id in disposable separate DB",
+      "expected_rejected": true,
+      "return_code": 1,
+      "original_source_sha256_unchanged": true,
+      "positive_prefix_export_sha256_unchanged": "7de66c9d1c808f1dfea57c73f542c55bd9f308a9320b8cb0bd1eadb897cd0f4d"
+    },
+    "fresh_admission": "C03 ordinary selection and C11/map/heartbeat give no scene credit. Actual C15lower Current104 with original spawn plus fresh C06Ready+Started are required; failed partial write cannot publish/rearm B0. Native Global and insertion not overridden.",
+    "identity_negatives": "Wrong owner/character/account, insecure auth, aliases82/312, Taken298 and Hunger297 do not bind fixture; mutated Seen/state/Pending/revision fails closed.",
+    "current_cold_test": "native-undying-overlay/candidate3/focused-tests.log",
+    "focused_test_result": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Test(EarnedUndying|DarknessUndying|PrepareUndying)",
+        "-count=1",
+        "-v"
+      ],
+      "return_code": 0,
+      "elapsed_seconds": 25.681,
+      "source": "/home/nickgregory/d1-darkness-undying-20261017/checktree-candidate3",
+      "native_started": false,
+      "candidate3_parent_files": 3010,
+      "test_fixture": "Normal persisted main ActivitySession before C03; no runtime/control/readiness override."
+    },
+    "persistence": "Normal main ActivitySession is persisted; final cold test has no resource/app persistence warnings."
+  },
+  "account_hold": "RPCS3_vzMFq3fIFZ/423109 is held for the coordinated paired trial with Queen7KC. No Undying login/boot until explicit release.",
+  "remaining_before_boot": [
+    "Recheck no network/ports/process collision and full known-working Docker environment/mount/device/profile signature.",
+    "After account release, verify actual issuer-qualified authentication mapping with original character.",
+    "Use same pinned DB/build, sample native restriction plus HUD/traffic; no manufactured upper entry/completion."
+  ],
+  "native_claim": "None; all results here are offline preparation.",
+  "candidate3": {
+    "archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+    "normal_server_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+    "parent_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+    "parent_file_count": 3010,
+    "root_full_validation": "PASS, coordinator exact immutable tree"
+  },
+  "historical_candidate2_receipt": "native-undying-overlay/candidate2-preflight.json"
+}

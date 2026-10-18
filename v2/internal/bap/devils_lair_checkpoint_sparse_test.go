@@ -115,13 +115,21 @@ func TestDevilsCheckpointReadySparseAndCoalesced(t *testing.T) {
 
 func TestDevilsCheckpointSparseAuthorityIsolation(t *testing.T) {
 	c, live := checkpointNRejoined(t)
-	for _, name := range []string{"generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "early-extra0"} {
+	// A request restart may advance its version while this exact target is
+	// acquired but unloaded. It mirrors membership without advancing reset.
+	version := byte(5)
+	update, err := c.advance(live, checkpointReport{Authority: &worldAuthority{Flags: &version}}, checkpointTestScene)
+	if err != nil || len(update.Actions) != 1 || update.Actions[0].Kind != "membership" || update.Next.step != 3 || update.Next.playerReadyAck ||
+		update.Actions[0].Membership.Members[2].Ready || update.Actions[0].Membership.Members[2].GroupStates[live.Group] != version {
+		t.Fatal("valid request version escaped membership-only acquired state", err)
+	}
+	for _, name := range []string{"zero-generation", "counter", "foreign-current", "foreign-request", "scene-epoch", "early-extra0"} {
 		t.Run(name, func(t *testing.T) {
 			d := worldAuthority{WorldPresent: true}
 			l := live
 			switch name {
-			case "generation":
-				v := byte(5)
+			case "zero-generation":
+				v := byte(0)
 				d.Flags = &v
 			case "counter":
 				d.SliceTransitionState = checkpointGoal(3, c.current, c.sliceTransitionStartTickWire+1)

@@ -1,0 +1,48 @@
+{
+  "status": "stable production; focused game and BAP pass; full11 source report pending shared final",
+  "production_files": [
+    "v2/internal/bap/enemy_of_my_enemy.go",
+    "v2/internal/bap/enemy_of_my_enemy_population.go",
+    "v2/internal/game/enemy_of_my_enemy_definition.go",
+    "v2/internal/game/scripts/enemy_of_my_enemy.js",
+    "v2/internal/bap/dread_patrol.go",
+    "v2/internal/bap/dread_patrol_population.go",
+    "v2/internal/bap/content/dread-patrol_mission_candidates.json",
+    "v2/internal/game/scripts/dread_patrol.js"
+  ],
+  "source_sha256": {
+    "v2/internal/bap/enemy_of_my_enemy.go": "08a5c920389bb734f48c44c7159ac4c15e232d69f5c0b534fc9de02bdd14b244",
+    "v2/internal/bap/enemy_of_my_enemy_population.go": "3dc44630668a036d521f9b2629b4c3afcfdb664b3b39985972e113d66ec8ff9c",
+    "v2/internal/game/enemy_of_my_enemy_definition.go": "ea34cefdb852d686ed10df9f75b6f8813169887fb083ff35612fd9638c054626",
+    "v2/internal/game/scripts/enemy_of_my_enemy.js": "8c914c9929b94c356841817abf4089590eaed280a6c0a049c1af3d874669d3b1",
+    "v2/internal/bap/dread_patrol.go": "eb39d4529c2c00d13a76ef579805e2839d612465c84598010f77fe29365bcaba",
+    "v2/internal/bap/dread_patrol_population.go": "7252340318e4769c026a234ead7c2c9d55d12442da082bfa4ab882ba8628a155",
+    "v2/internal/bap/content/dread-patrol_mission_candidates.json": "6f528be7dbaf4425c9f641ff15e4b5849e0a06596b04397863b74a975df0183a",
+    "v2/internal/game/scripts/dread_patrol.js": "b240993ac698609b851317aaea5bde1359be11566819198a09c9425a40889b7c",
+    "v2/internal/bap/enemy_of_my_enemy_population_test.go": "9f7dccd72d7b5d54063578d8b43f550c35327fac23dba064083c7e9b9a6386a6",
+    "v2/internal/bap/testdata/enemy-of-my-enemy-echo-support-source.json": "1fa5cfc9ccec478b6ee35cd4120dfdf7b247e0d4a3c2c85d87d4ecfea584c202",
+    "v2/internal/game/enemy_of_my_enemy_population_test.go": "86c826b1ac564e3a50bf84f2459ed096584b02c8373c1123a300bee08f9b060e",
+    "v2/internal/bap/dread_patrol_scout_population_test.go": "c08caf50d13ca9747192981d497179ecb39853bc5e25d4bafbe88e5c13599de2",
+    "v2/internal/bap/testdata/dread-patrol-scout-population-source.json": "ea0d15e0c6182419eaea9c593b02e7968de86e6d86e76a4a0e3bb5da42ba399c",
+    "v2/internal/game/dread_patrol_scout_population_test.go": "1ad3220d558183b71b0657b0d96b9b909465ed0bab41f367283e9c3b3d257e8b"
+  },
+  "checks": [
+    {
+      "host": "epyc2",
+      "tree": "/home/nickgregory/d1-population-ttk-special-20261017/checktree",
+      "command": "GOMAXPROCS=4 go test ./v2/internal/game ./v2/internal/bap -run \"Test(EnemyOfMyEnemy|DreadPatrol)\" -count=1",
+      "result": "PASS",
+      "game_seconds": 0.684,
+      "bap_seconds": 2.19
+    }
+  ],
+  "source_status": {
+    "enemy-of-my-enemy": "complete independent source roster and candidates",
+    "dread-patrol": "complete independent source roster and candidates"
+  },
+  "native_needed": [
+    "Dread Patrol beacon0-scoped Hull actor allocation and AI movement",
+    "Enemy Echo support allocation at earned containment boundary"
+  ],
+  "native_started": false
+}

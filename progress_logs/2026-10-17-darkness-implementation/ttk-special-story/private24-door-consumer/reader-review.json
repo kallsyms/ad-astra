@@ -1,0 +1,84 @@
+{
+  "task": "Independent source/offset/guard review of the Dark Within door applied-state reader",
+  "result": "PASS: no source blocker for the parent-authorized bounded read-only diagnostic",
+  "consumer_contract": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/receipt.json",
+  "consumer_contract_sha256": "c24e830f23b6622df7da07d1393ac49573f723c987dfde4b1e377480ccd7adf3",
+  "reviewed_source": [
+    {
+      "path": "tools/rpcs3_dark_within_door_probe.py",
+      "bytes": 10350,
+      "sha256": "85eddac66e91dbb182b2fddfdf81fa53766d8b4f6740628ea367eb5cd1aa274a"
+    },
+    {
+      "path": "tools/tests/test_dark_within_door_probe.py",
+      "bytes": 8614,
+      "sha256": "fe08d7e2b2a0759ae64509fbafd3da88fe6e7ab13c7c9cee5192ca60126d7138"
+    },
+    {
+      "path": "tools/README.md",
+      "bytes": 424157,
+      "sha256": "5c0f46dbacb5ebe83375c027c6fa4fe2f6e5092f9c98f60ef56d08c180f033ac"
+    },
+    {
+      "path": "tools/rpcs3_assist_probe.py",
+      "bytes": 10285,
+      "sha256": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8"
+    },
+    {
+      "path": "tools/rpcs3_transition_state.py",
+      "bytes": 4650,
+      "sha256": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5"
+    },
+    {
+      "path": "tools/rpcs3_sensor_catalog.py",
+      "bytes": 4469,
+      "sha256": "7715076dfd2a4ca46ac8235b7efc1efb937a827fc29c71bfcdda60ed091d8fd7"
+    },
+    {
+      "path": "tools/rpcs3_interaction_target.py",
+      "bytes": 6298,
+      "sha256": "3221938e85c6e638cc830ed6747eca7e004d61835786e691d3cb73842daf06e0"
+    },
+    {
+      "path": "tools/rpcs3_vitality_assist.py",
+      "bytes": 18987,
+      "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a"
+    },
+    {
+      "path": "tools/rpcs3ctl.py",
+      "bytes": 110712,
+      "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+    }
+  ],
+  "review": [
+    "Exact object41d61614:4:0/config80cb8925/schema808007dd and observed sensor activity8; native registry index is supplied and independently bracketed.",
+    "F4 authority generation unsigned read is constrained to signed32 nonnegative range; enabled is one byte; sense5words and both entity references are retained under resource/sensor/header scope checks.",
+    "No bound entity is a valid resource-only observation: neither discovery nor device fields are accessed.",
+    "Bound target must match the captured F4 full entity reference before component discovery. read_target then validates current entity table/generation and identity.",
+    "Device resource root header is80aad787/000004b4/808025e3;0x4b4 is the definition offset and0x460 the typed runtime extent. The full component handle is resolved before/after each observation and owner+1c must equal the bound entity.",
+    "Channel current/target values are float32 at78/80,2d8/2e0,190/198. Raw32 revision/immediate pairs are3e0/3e4,3e8/3ec,3f0/3f4. Nonfinite/out-of-range normalized state fails closed.",
+    "Group+60 is raw32; first-update+64 and dirty+298 are raw bytes; pending+29c is raw32. Wrapper8words span3fc..418. Ready applies exact !=ffffffff to word indexes3/5/6, with no pointer follow or signed-nonnegative reinterpretation.",
+    "Two current-state observations may evolve; immutable component identity words0/1/2/5/7 and resource/entity/process/player/catalog scopes remain guarded. Raw header words are retained. No atomic-native-tick claim.",
+    "PID/start tick, PINE peer, exact UUID/title/version/running, owned Guardian and current activity-registry/catalog identity are checked around observation.",
+    "The module only invokes maintained read-only primitives and prints its result; no write/input/pause/controller/helper retry path is present. CLI help exits before native imports/client construction.",
+    "README addition accurately states caller-owned Current64/fresh live F12/wire bracketing and does not infer native entity authority or activity-mask predicates."
+  ],
+  "independent_validation": {
+    "unit_command": "python3 -B -m unittest discover -s tools/tests -p test_dark_within_door_probe.py -v",
+    "unit_result": "PASS:4 methods;16 negative subcases in foreign/replaced-scope test. Positive high-bit non-sentinel handles, exact missing sentinel, evolving current and absent entity paths included.",
+    "help_command": "python3 -B tools/rpcs3_dark_within_door_probe.py --help",
+    "help_result": "PASS; no native connection or imports executed by argparse help.",
+    "ast": "Both final Python leaves parse successfully.",
+    "diff_check": "git diff --check on the tool, test, README and owned consumer directory passes."
+  },
+  "pre_freeze_findings_closed": [
+    "Renamed misleading DEVICE_SIZE4b4 to DEVICE_DEFINITION_OFFSET; separate nativeextent460 is now used for arena bounds.",
+    "Added explicit read_target owner==initial F4 entity before discover. The corresponding negative now fails at the real guard rather than an assertion inside the mock discover callback."
+  ],
+  "acceptance_limits": [
+    "No native calls, process/account controls, memory writes or live probe run were performed by this reviewer.",
+    "This approves the frozen reader source and offline guards only. Parent/driver retain trial and account release ownership.",
+    "Caller must prove actual primaryCurrent64, same own fresh live F12 and wire ownership independently. F4Enabled/wireSIM are not native authority or activity-current&&!previous predicate evidence.",
+    "Group/wrapper presence is a native binding observation, not complete map-device or collision geometry proof. Exact root cause and any stable reconstruction delta remain pending the guarded applied-state witness."
+  ]
+}

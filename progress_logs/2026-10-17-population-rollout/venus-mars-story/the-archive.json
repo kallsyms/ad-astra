@@ -1,0 +1,1197 @@
+{
+  "format_version": 1,
+  "activity": "the-archive",
+  "catalog": "the-archive",
+  "normal_node": 186,
+  "scenario": "80fe0055",
+  "scenario_sha256": "06fcc7bed50ea2f6c93c9001b9e0b073fdc7e3bfd2e830d3d296aec09986b431",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80fe0055",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 27,
+    "complete_scene_count": 27,
+    "scenario_sha256": "06fcc7bed50ea2f6c93c9001b9e0b073fdc7e3bfd2e830d3d296aec09986b431",
+    "consumed_source_tag_count": 3583,
+    "consumed_source_hash_manifest_sha256": "b07be68a5e3e3a2b291cd5e5c2a03a29d96cba00a1fbeda03e91a112f00ce7e4"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 45,
+      "F2": 4,
+      "F1_classifications": {
+        "activated": 39,
+        "unknown": 6
+      }
+    },
+    "shared": {
+      "F1": 308,
+      "F2": 46,
+      "F1_classifications": {
+        "unknown": 308
+      }
+    }
+  },
+  "verdict": "39 of 45 private squad rows have source-scoped builder capability, including fixed-parent joins. Preserve the existing Hall clear and conduit-driven four defenses.",
+  "when": "Hall combat precedes vault access; extraction starts the first attack; conduit interruptions and repairs separate later defenses.",
+  "unused_review": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership.",
+  "guide_sources": {
+    "sources": [
+      "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/the-archive",
+      "https://portforward.com/games/walkthroughs/Destiny/The-Archive.htm"
+    ],
+    "when": [
+      "Academy and Commons skirmishes precede the Hall of Whispers; the Commons fight can be passed.",
+      "The Hall Fallen clear precedes opening the vault.",
+      "Starting extraction inside the vault draws the first attack. Conduit interference then leads to repair one, repair two, and the final Fallen clear before extraction completes."
+    ],
+    "variants": [
+      "Prima states additional Fallen squads appear in each Heroic/Epic wave."
+    ],
+    "limits": [
+      "Six unused follow squads have no independently recovered normal timing or difficulty membership and stay unresolved.",
+      "Portforward names Grayliks in the final clear; this is not sufficient to override source-normal candidate selection."
+    ]
+  },
+  "groups": [
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_downstairs_shanks",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_downstairs01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_downstairs02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_back_mc",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_anchor_vault01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_anchor_vault02",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "419dfb5d",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_upper_sniper",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave0_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave0_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave1_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave1_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave1_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave1_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave2_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave2_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave2_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave2_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave3_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave3_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave3_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave3_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave3_f5",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f5",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f6",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int1_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int1_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int1_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int1_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int1_f5",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f1",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f2",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f3",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f4",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f5",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f6",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 38,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f1",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 39,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f2",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 40,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f3",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 41,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f4",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 42,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f5",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "c627cf0b",
+      "family": 1,
+      "index": 43,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_follow_f6",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#the-archive"
+      ],
+      "decision": "The six unused rows are sq_follow_f1 through sq_follow_f6 in map26. Guides place additional squads in Heroic/Epic, but do not map these six to normal defense stages or prove their difficulty membership."
+    },
+    {
+      "key": "419dfb5d",
+      "family": 2,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 0,
+      "state_index": 0,
+      "name": "sq_anchor_vault01__captain_major",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "hall"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 2,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_wave4_f1__servitor_major",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-4"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 2,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f5__vandal1",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "c627cf0b",
+      "family": 2,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 26,
+      "state_index": 0,
+      "name": "sq_int2_f5__vandal2",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Recover activation and normal-mode membership for the six follow controllers. Their omission is bounded and explicit, rather than an assumed missing final wave."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

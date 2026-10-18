@@ -1,0 +1,316 @@
+{
+  "date": "2026-10-17",
+  "status": "accepted_targeted_native_boundary",
+  "activity": "The Dark Within",
+  "ordinary_node": 165,
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "scope": "Current64 entry before Ghost; actual owned solo death, countdown, explicit off before reset, fresh readiness rearm, one retry, real control and fresh Ghost/door recovery",
+  "candidate": {
+    "name": "candidate2",
+    "source_archive_sha256": "4f40d1384154e3586a19ba3deaa81d95fb730245482b15631c9de8b16a8fd0b7",
+    "files": 3008,
+    "server_sha256": "d78ab5c93d13f59187f1c2321b423064674eee7fda04aeb2206f99ea5a7fef5e",
+    "source_manifest_sha256": "1f3fdd87762e135f82865b1eb030fc0177e6ee1fb0d51f97f547750ee8a48bf2",
+    "offline_gate": "Root exact tree: all Go packages PASS, staticcheck v0.8.1 PASS, Python576/14skip PASS, format/diff PASS; explicit native release before boot"
+  },
+  "client": {
+    "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "renderer": "Vulkan",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "respawn_probe_sha256": "348d1897651ccc299d716f59e20e4f413ace2922fbd96c62038e1fcfb30ca6b1"
+  },
+  "isolation": {
+    "host": "a3950x",
+    "root": "/home/nickgregory/d1-darkness-earth-moon-20261017/dark-within-entry-reset",
+    "network": "d1-darkness-earth-moon-20261017",
+    "subnet": "172.31.245.0/24",
+    "server_ip": "172.31.245.10",
+    "client_ip": "172.31.245.20",
+    "rpcn_username": "RPCS3_vzMFq3fIFZ",
+    "rpcn_numeric_id": 423109,
+    "account": "generated-destination",
+    "character": "generated-destination:titan-light8",
+    "fixture_provenance": "native-identity-reassignment.json",
+    "preflight": "Account/display/character/equipment primary binding PASS; source fixture stopped; assigned identity unused before this boot",
+    "unowned_clients_preserved": [
+      "RPCS3_3c8hMRy3CA",
+      "RPCS3_vuslX8mYcR",
+      "RPCS3_zW1vui6EYA"
+    ]
+  },
+  "assistance": {
+    "travel": "Guarded measured player position/view hops from checked route, with ordinary movement across native Current boundaries; all write journals retained ignored and hashed in route receipt",
+    "vitality": false,
+    "super": false,
+    "enemy_health_or_mission_sensor_or_completion_writes": false,
+    "combat": "No player attack; actual Ghost interactions and incoming combat damage; final stats0kills/1death"
+  },
+  "route": {
+    "source": "tools/input_examples/routes/dark_within_graphics_check.json",
+    "receipt": "evidence/native-dark-within-candidate2/route-floor-receipt.json",
+    "result": "five measured hops PASS67.471s; Current56\u219248\u219264",
+    "current64_entry": {
+      "primary_connection": 1,
+      "frame": 794,
+      "time": 1792229307.492494,
+      "native_map": 8,
+      "state": 0
+    },
+    "pre_ghost": "First accepted full frame shows skull, closed gate and Deploy Ghost prompt, before any Square input",
+    "death_approach": "After actual Square Ghost interaction, reused first-room-east-trigger measured floor from dark_within_first_wave_checked.json; no super step. Incoming damage killed avatar while helper waited for signal47; helper correctly stopped on nonplayable death camera. Signal47/route PASS not claimed; actual signal48/49 journaled.",
+    "reverse": "64\u219248 not attempted or qualified. The checked entrance-interior floor is still48; no reverse split proof."
+  },
+  "wire_join": {
+    "path": "evidence/native-dark-within-candidate2/wire-join.json",
+    "trace_sha256": "1e9f55f505fa3d574f24fbfe8d8c550439a143bf4f2a3e142ae1de96813dadba",
+    "parse_failures": 0,
+    "primary_sequence": [
+      {
+        "frame": 804,
+        "event": "F34 restricted=true after actual64 entry"
+      },
+      {
+        "frame": 1200,
+        "event": "Actual death countdown F34 timerRunning=true,40 ticks/4 seconds"
+      },
+      {
+        "frame": 1218,
+        "event": "Explicit F34 restricted=false published before reset"
+      },
+      {
+        "frame": 1220,
+        "event": "New S05 epoch1 streamStart with F34off and F16Initial map8"
+      },
+      {
+        "frame": 1247,
+        "event": "Actual fresh F12 prefix514/loadEpoch1 sequence1, Ready=true Started=true dead=false, ordinal8"
+      },
+      {
+        "frame": 1253,
+        "event": "F16Playing map8 with F34 still off"
+      },
+      {
+        "frame": 1266,
+        "event": "First F34on after fresh epoch/readiness; no earlier on during reset"
+      }
+    ],
+    "independent_review": "population_shared_audit independently decoded39/39 actual C06 reset-window frames with exact candidate2 maintained Go decoder,0failures; independently joined F34/F16 ordering"
+  },
+  "native_probe": {
+    "contract": "Cached map-qualified restriction and separate timer status; not widget visibility; read-only0writes/0inputs",
+    "changes": [
+      {
+        "journal": "pre-entry-respawn.jsonl",
+        "wall_timestamp": 1792229267.0942478,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0
+      },
+      {
+        "journal": "pre-entry-respawn.jsonl",
+        "wall_timestamp": 1792229307.9969249,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0
+      },
+      {
+        "journal": "death-reset-respawn.jsonl",
+        "wall_timestamp": 1792229368.886799,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0
+      },
+      {
+        "journal": "death-reset-respawn.jsonl",
+        "wall_timestamp": 1792229410.2727652,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 3.0,
+        "timer_total": 4.0
+      },
+      {
+        "journal": "death-reset-respawn.jsonl",
+        "wall_timestamp": 1792229413.8733351,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0
+      },
+      {
+        "journal": "death-reset-respawn.jsonl",
+        "wall_timestamp": 1792229418.9857292,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0
+      }
+    ]
+  },
+  "recovery": {
+    "actual_death_reports": 1,
+    "qualified_checkpoint_wipe": true,
+    "retry_events": 1,
+    "retry_scene": "lunar",
+    "retry_epoch": 4,
+    "final_revision": 28,
+    "final_state": "enter_hive; interrupted=false; sceneEpoch4; observationEpoch1; fresh ghost{2805:true,2934:true,sensed:true}",
+    "door": "Reset closed door/fresh prompt photographed; actual subsequent Square interaction accepted all three new Ghost facts and reopened gate",
+    "control": {
+      "input": "ordinary left stick forward0.2seconds",
+      "before": [
+        -548.7880859375,
+        -564.252197265625,
+        39.68387222290039
+      ],
+      "after": [
+        -548.5328369140625,
+        -564.4304809570312,
+        39.61827850341797
+      ],
+      "camera_mode": 4,
+      "same_new_actor": true
+    },
+    "state_events": "evidence/native-dark-within-candidate2/state-and-events.json",
+    "consistent_private_backup_sha256": "88ce5fe31ea277dd451f1152af665bace1081e2ec97c5e52f673bda19b532be7"
+  },
+  "harness_notes": [
+    "Initial auth sidecar command lost empty metrics argument in shell quoting; fixed owned startup to -metrics= before authentication; failed setup log retained. No production change.",
+    "Timed single-card and Director movement missed at current emulator speed. Stopped helper, used bounded screenshot-reviewed controller movement and confirmed ordinary mission title before launch. A cursor detector trial misidentified ship geometry and was stopped; no mission state changed."
+  ],
+  "teardown": {
+    "owned_rpc_s3_pid": 71,
+    "rpcs3_status": "processes[]; tracked_pid null; PINE not running",
+    "client_container_running": false,
+    "server_container_running": false,
+    "trace_mirror_stopped": true,
+    "rpcn_identity_released": true,
+    "unowned_processes_stopped": false
+  },
+  "limits": [
+    "Single-client scoped acceptance only; no party survivor/all-dead/promoted-guest/split-map native claim.",
+    "No reverse64\u219248 physical route accepted.",
+    "No full mission completion, post-reset Hive combat or Restoration refill native acceptance.",
+    "Probe timer_boolean0 is separate opaque status and is not treated as HUD visibility."
+  ],
+  "media": [
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/evidence/native-dark-within-candidate2/pre-ghost-restricted.jpg",
+      "description": "Current64 restriction skull, closed door and Deploy Ghost before any Ghost input",
+      "source_png_sha256": "f2dc951b9c64d209fcad6445979eb60f79fd360ad887ab640264f29f6fb1e7b0",
+      "preview_sha256": "3e20a29fd8c90eb76116b4648a5d8b13477232a8b0dd85a04155f8c129731b98",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/evidence/native-dark-within-candidate2/first-room-now.jpg",
+      "description": "Real incoming Hive damage after ordinary Ghost interaction; no protective assist",
+      "source_png_sha256": "dd2b45e68e4464a82281744edd2183803f9e106b6435d1fcaa7495454ab76e66",
+      "preview_sha256": "4a95c45cfd164bbc124608e83d01da237a58dd6ee1b0ea00b0462bafaf55c95d",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/evidence/native-dark-within-candidate2/death-observe-1.jpg",
+      "description": "Actual checkpoint resurrection at Lunar entrance, Unlock the Gate restored",
+      "source_png_sha256": "20f30825d746ba1b72e88b80bea7ca12dcd44c00eb5fb68245c7dbdd7d87c691",
+      "preview_sha256": "28721da5d57d5f7978142e6eec3d985b02a622105a65bcc50d87daf9d8efcb4d",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/evidence/native-dark-within-candidate2/reset-fresh-ghost-prompt.jpg",
+      "description": "Reset closed door and fresh Deploy Ghost prompt",
+      "source_png_sha256": "667ac2f974bdce8facf85e4c70ee3872838a98501e3d3b542fb6bbd07d9ad65a",
+      "preview_sha256": "c8984113c1a608555dc0c10c11668c4997543e82c92493e202c372c2fbd01218",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/evidence/native-dark-within-candidate2/reset-fresh-ghost-accepted.jpg",
+      "description": "Actual post-reset Ghost interaction accepted and gate reopening",
+      "source_png_sha256": "22c58841deebbee318b918c2cef3c6f5408aaf2a76ecc57f9498943f4cfbbda5",
+      "preview_sha256": "0f3c371aa68cc8e5859a1c929700688992bc6a7c9a00cce333e77e86592d3616",
+      "dimensions": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "durable_artifacts": [
+    {
+      "path": "evidence/native-dark-within-candidate2/death-observe-1.jpg",
+      "sha256": "28721da5d57d5f7978142e6eec3d985b02a622105a65bcc50d87daf9d8efcb4d",
+      "bytes": 111460
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/death-reset-respawn.jsonl",
+      "sha256": "6b7d37c9731c4347204a34ca3edde8fe7a4bed9900403f1841e93fb0a2f20b1b",
+      "bytes": 94115
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/first-room-now.jpg",
+      "sha256": "4a95c45cfd164bbc124608e83d01da237a58dd6ee1b0ea00b0462bafaf55c95d",
+      "bytes": 86850
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/player-readiness.json",
+      "sha256": "e812f185e310577963fa25e27d79bcfafdec25d2dc03cdb96ca6f11de0d14268",
+      "bytes": 1731
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/pre-entry-respawn.jsonl",
+      "sha256": "000e7feabda46381d96ff61b657d59a3e7de83119312f16a11bbf17cd52f3d7f",
+      "bytes": 47607
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/pre-ghost-restricted.jpg",
+      "sha256": "3e20a29fd8c90eb76116b4648a5d8b13477232a8b0dd85a04155f8c129731b98",
+      "bytes": 134112
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/reset-fresh-ghost-accepted.jpg",
+      "sha256": "0f3c371aa68cc8e5859a1c929700688992bc6a7c9a00cce333e77e86592d3616",
+      "bytes": 123498
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/reset-fresh-ghost-prompt.jpg",
+      "sha256": "c8984113c1a608555dc0c10c11668c4997543e82c92493e202c372c2fbd01218",
+      "bytes": 133058
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/route-floor-receipt.json",
+      "sha256": "795b1297788e705eb5ea04bc5de02b28e7447a1c94606be9df68172694e2cb8f",
+      "bytes": 4647
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/state-and-events.json",
+      "sha256": "b30394a59436006bc40eda22d481b8e70a4af52277ee88fc03e9ac2508be511f",
+      "bytes": 4414
+    },
+    {
+      "path": "evidence/native-dark-within-candidate2/wire-join.json",
+      "sha256": "f6816dee81d68d865e86cbb878785a5039a2225f4ba6d864a22090cef4d4456d",
+      "bytes": 9074
+    }
+  ],
+  "independent_review_addendum": {
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/earth-dark-within-wire.json",
+    "wire": "Exact candidate2 maintained Go decoder:39/39 reset-window C06 frames,0failures; F34off/reset/freshReadyStarted/Playing/rearm join independently reproduced",
+    "database": "Exact backupSHA88ce5fe31ea277dd451f1152af665bace1081e2ec97c5e52f673bda19b532be7;1 qualified solo combat.report revision20;1 retry revision21 epoch4/lunar; finalrevision28 enter_hive,sceneEpoch4,observationEpoch1,pending0"
+  }
+}

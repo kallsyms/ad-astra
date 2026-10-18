@@ -1,0 +1,79 @@
+{
+  "status": "read-only bounded native setup/liveness classification; no concrete server-publication failure established",
+  "candidate": "17, before any activity165/checkpoint attempt",
+  "frozen_remote_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate17-setup-stall",
+  "process_binding": {
+    "host": "client2 / container d1-darkness-party-client2-20261017 / original PID75",
+    "guest": "client1 / container d1-darkness-party-client1-20261017 / PID4368",
+    "cache": "Each owned clientN/cache, mounted at /root/.cache/rpcs3",
+    "controller_owner": "population_final_review; reviewer sent no input and did not stop/restart or change configuration"
+  },
+  "frozen_evidence": {
+    "setup-prefix.jsonl": {
+      "sha256": "6c8a5b7886cebe93201fa9528e44c09a8c61d9ec9d088dda56f11b92ca870f26",
+      "bytes": 1880679
+    },
+    "host-native-RPCS3.log": {
+      "sha256": "bf90bd0d0d5c5a412dafd683c5ced37d4a2e0b5f7d6201c2cdb1c38a6109b596",
+      "bytes": 33024502,
+      "reviewed_read_only": true
+    },
+    "host-native-RPCS3.log.gz": {
+      "sha256": "4b2b7742c98454294a8385f8438a2514cb02b5172530ab6f3f9b4a34856c9030",
+      "bytes": 3090090,
+      "scope": "prior log generation, not asserted to be the same stall"
+    },
+    "host-pid75-threads.txt": {
+      "durable": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/pair17-setup-stall/host-pid75-threads.txt",
+      "sha256": "6c8ac2f26ce67c824ab562832df792de474050f58370cd8e5e1ce59a10af63c2",
+      "bytes": 5383
+    }
+  },
+  "thread_snapshot": {
+    "ppu_count": 22,
+    "all_ppu_wait_futex": true,
+    "spu_count": 6,
+    "all_spu_running": true,
+    "spu_cpu_percent_range": [
+      92.9,
+      93.5
+    ],
+    "rsx": [
+      {
+        "pid": 75,
+        "tid": 141,
+        "state": "RLsl",
+        "cpu_percent": 94.1,
+        "thread": "rsx::thread",
+        "wait": "-"
+      }
+    ],
+    "limit": "One ps snapshot; CPU percentages are process-lifetime averages. No native PC/wait-object or permanent deadlock is established."
+  },
+  "log_review": {
+    "decode": "PPU LLVM / SPU LLVM, Safe SPU blocks, OS thread scheduler, Vulkan; no mode changes made.",
+    "fatal": "Only string occurrence is config Show fatal error hints:false; no actual fatal/crash, device-lost, OOM, SIGSEGV or deadlock record identified.",
+    "spu_errors": "Nine analyser/trampoline messages at boot0:00:10\u201331; no new onset-correlated SPU error established.",
+    "audio": "Repeated Cubeb/backend failures continue into frozen tail; same known headless warnings, not enough to attribute stall.",
+    "continued_io": "FIOS mediathread has package open/close records through native log0:31:04, after later job-thread logs0:29:24. Log silence is not a PPU execution-counter measurement.",
+    "wrapper_scope": "Guest stdout includes an older XCB/display startup failure among several restarts; host stdout has familiar headless audio/Qt warnings. Neither wrapper alone explains live native stall.",
+    "resource_limit": "Container inspect before restart reports OOMKilled=false and ExitCode0. No at-onset pressure/cgroup delta was captured; resource exhaustion is not fully excluded."
+  },
+  "wire_summary": {
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/pair17-setup-stall/wire-summary.json",
+    "sha256": "30a4eb38c26a7c748d5877f42e6d81ac7e1cc7d127c28aa661f5f1a456bc7626",
+    "host_last_twelve_all_replied": true,
+    "host_last_twelve_max_response_ms": 1.875639,
+    "last_host_heartbeat_response_ms": 0.087261,
+    "guest_after_host_seconds": 174.6299443244934,
+    "no_checkpoint_attempt": "Controller owner and frozen setup receipt identify only Tower/fireteam/shared Orbit/Director setup; no checkpoint acceptance exercised."
+  },
+  "comparison": {
+    "prior_receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen-candidate3-native-stall-addendum.json",
+    "same_observed_pattern": "PINE/rendering continue and bounded native input does not advance UI; PPU threads wait while six SPUs run.",
+    "limit": "Similar signature does not establish a common internal cause."
+  },
+  "assessment": "Consistent with a native game/emulator job/loading stall. Host final requests are answered quickly and guest remains live, so no specific blocked server selected-publication operation is demonstrated. Native internal cause unresolved.",
+  "next_falsifiable_diagnostic": "On recurrence, controller owner should freeze two PPU/SPU per-thread CPU/wait snapshots one second apart plus host BAP socket receive/send queues and the same final request-response table before its allowed restart. Stable blocked PPUs with advancing SPUs, queued client receive data and no missing server response supports native scheduling/consumption; an outstanding unanswered request or growing server send queue redirects diagnosis to that exact transport/publication boundary. Preserve exact PID/log generation and do not change emulator flags.",
+  "privacy": "Only thread metadata, message IDs/frame timings/latencies and hashes retained here. Original full RPCS3 log/raw BAP/DB remain private/ignored; no peer/session keys or RPCN credentials copied."
+}

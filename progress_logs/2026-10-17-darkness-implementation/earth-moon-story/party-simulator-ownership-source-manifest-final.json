@@ -1,0 +1,78 @@
+{
+  "schema": "d1-owned-source-overlay-v1",
+  "frozen_at_utc": "2026-10-17T18:14:28.247735+00:00",
+  "scope": "Pair12 asymmetric private simulator ownership: cohort preflight, recipient checkpoint acquisition, stale queued control retirement and narrow auxiliary acquired accessor adoption",
+  "parent": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate13/checktree",
+    "source_manifest_sha256": "98b5163d2d18bfe683e7993a5b2b4259c6e24925f62c8cf35b22e9b202ff687a"
+  },
+  "files": {
+    "v2/internal/bap/checkpoint_session.go": {
+      "sha256": "1c990eed1ad8ca8a9ca9fe232e6b36f0f9fef81ba555d110dcb2aa28fbab4fd4",
+      "bytes": 33783,
+      "role": "production"
+    },
+    "v2/internal/bap/mission_checkpoint_party.go": {
+      "sha256": "591894ea3aea6c56d9f40c1abeb997d5c87ded93cbcfcabfa4d79d3dd5c1585d",
+      "bytes": 18693,
+      "role": "production"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership.go": {
+      "sha256": "ccbfab6f6e1409a76ddc1154fa60468b24c3b34fd65eec504bdb9aec521bbd52",
+      "bytes": 12195,
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_requested.go": {
+      "sha256": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089",
+      "bytes": 10400,
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_expiry.go": {
+      "sha256": "6c06730ff87f3388a84331e9feb419c1a660fdb90ded5b45c3d6d252cb1195b9",
+      "bytes": 9829,
+      "role": "production"
+    },
+    "v2/internal/bap/mission_checkpoint_party_ownership_test.go": {
+      "sha256": "7e5b4d7308fd6562ebd954f3963dcbe8476c18e5074251f6293bec0d7b59b58e",
+      "bytes": 23155,
+      "role": "test"
+    },
+    "v2/internal/bap/mission_darkness_runtime_test.go": {
+      "sha256": "3c61f51e1f800f8ad1ee8c4b8df73f394cbe379696830e6e11ab16fb90045840",
+      "bytes": 31697,
+      "role": "test"
+    },
+    "v2/internal/bap/testdata/dark-within-pair12-deaths.json": {
+      "sha256": "a46230bda5ed42dc0a8f378726550e495d2f413b222069affee7dbaa873e2e50",
+      "bytes": 2961,
+      "role": "fixture"
+    },
+    "v2/internal/bap/devils_lair_checkpoint_clock_test.go": {
+      "sha256": "1384691de237163fc5d39cc76efcb7c23df783eb5dfc9bc05e1c97f2b5fa4df6",
+      "bytes": 16220,
+      "role": "test"
+    }
+  },
+  "evidence": {
+    "paired_failure_prefix_sha256": "c305146f54f0c399bc5fb8823f67d829f5cfa4b607399b731d4b87fb2d36a109",
+    "independent_producer_consult": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair12-independent-review/native-producer-consult.json",
+    "exact_native_death_prefix_old_source_negative_seconds": 1.823,
+    "new_party_suite_pass_seconds": 4.011
+  },
+  "native_acceptance": false,
+  "limits": [
+    "Native continuously nonSIM guest postarm C20 producer is not yet captured; offline server reset replay explicitly assumes an empty per-view release.",
+    "Guest C19 is conditional/optional; no received release, readiness or acquired proof is synthesized.",
+    "SourceOwner remains canonical simulator identity. Recipient identity and whole-written view acquire are distinct; ordinary room revoke/grant owns any later simulation migration."
+  ],
+  "narrow_shared_touches": {
+    "checkpoint_auxiliary_requested.go": "Delegate only checkpointAuxiliaryReload.primaryAcquired to central accessor.",
+    "checkpoint_auxiliary_expiry.go": "Delegate only replacement primary-acquired check; retain all lease/claim/authentication controls."
+  },
+  "supersedes": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/party-simulator-ownership-source-manifest.json",
+    "sha256": "aa9cf5522f582d3c1c3bbd336f34ad0daf661d25c3fcc89984f63cec594eff5b",
+    "reason": "Add exact clock-only fixture own identity already implied by its enabled simulator123; eight original hashes unchanged."
+  },
+  "fixture_delta": "checkpointWipeSession adds wire.sensorOwner=123 beside existing enabled owner123. No deadline, write failure, callback or behavior assertion changed."
+}

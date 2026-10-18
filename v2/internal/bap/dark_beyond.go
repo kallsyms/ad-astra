@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -41,7 +42,8 @@ func darkBeyondLifetime(index int32) ActivityLifetimeState {
 }
 
 func darkBeyondDefinition() activityDefinition {
-	adapter := darkBeyondSpec().adapter()
+	spec := darkBeyondSpec()
+	adapter := spec.adapter()
 	adapter.Startup = &destinationStartupDefinition{
 		CinematicRegistry: darkBeyondMission, CinematicName: "phase_intro_cin.pf_cine_109_mnr._cinematic",
 		ObjectiveRegistry: darkBeyondMission, ObjectiveName: "phase_1_accelerator.pf_gen_obj_explore._player_objective",
@@ -57,6 +59,10 @@ func darkBeyondDefinition() activityDefinition {
 		RetiredEvent: "dark-beyond.guardian-cinematic-retired", PhaseIndex: 5, PhaseHash: 0xe9c9f974,
 	}}
 	return activityDefinition{
+		RespawnRestriction: earthMoonRespawnRestriction("dark-beyond"),
+		Checkpoints: spec.checkpointPolicy(moonDarkBeyondActivity, map[string]checkpointEncounter{
+			"temple": {Scene: checkpointScenePolicy{Index: 24, Registry: storyCommonRegistry, EntryPhaseIndex: 6}, Phases: []string{"temple-hive", "temple-court", "collect-ghost"}},
+		}, 4*time.Second, darkBeyondLifetime),
 		Kind: "dark-beyond", Catalog: "moon", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 7, Mission: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},

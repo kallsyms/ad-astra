@@ -37,7 +37,8 @@ func fistOfCrotaDefinition() activityDefinition {
 		InitialPhaseHash: 0x9dbc1a85, PlayablePhaseIndex: 0, PlayablePhaseHash: 0x9dbc1a85,
 	}
 	definition := activityDefinition{
-		Kind: "fist-of-crota", Catalog: "fist-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+		RespawnRestriction: earthMoonRespawnRestriction("fist-of-crota"),
+		Kind:               "fist-of-crota", Catalog: "fist-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		MissionLevel: 10, StoryProtocol: true, Completes: true, Mission: adapter,
 		PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true, RewardItems: []uint16{},
 		Global: ActivityGlobalDefinition{
@@ -50,7 +51,7 @@ func fistOfCrotaDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(fistOfCrotaSelection, map[string]checkpointEncounter{
 		"grotto": {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 1,
-			SpawnPointName: 0xc9ca884f}, Phases: []string{"boss"}},
+			SpawnPointName: 0xc9ca884f}, Phases: []string{"approach", "boss"}},
 	}, 4*time.Second, fistOfCrotaLifetime)
 	return definition
 }

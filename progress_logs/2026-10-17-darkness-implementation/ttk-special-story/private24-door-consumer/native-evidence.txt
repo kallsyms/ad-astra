@@ -1,0 +1,956 @@
+Read-only original PS3 1.24 bounded analysis. Ghidra project is discarded/read-only.
+The range script normalizes GCC saves only in discarded analysis; NormalizeDoorMath clears one erroneous noReturn annotation for decompilation. No ELF bytes or game state were changed. Decompiled float/sign expressions require the PPC instructions for exact interpretation.
+
+
+### channel-first.log; ignored full-log SHA256 a07a376cb4a76e38bc4a9ac29e54fc4db3a1e1f4a5cc8cffb43ab7dfc5ec47ba
+INFO  GhidraDecompileRanges.java> program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005ba410 old=487de6c1 target=00d98ad0 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005ba414 old=487de711 target=00d98b24 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005ba408 END 005ba7a0 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005ba408(double param_1,uint *param_2,undefined8 param_3,char param_4)
+
+{
+  uint uVar1;
+  uint uVar2;
+  uint uVar3;
+  undefined4 uVar4;
+  ulonglong *puVar5;
+  undefined *puVar6;
+  ulonglong uVar7;
+  int iVar9;
+  uint uVar10;
+  undefined8 uVar8;
+  uint *puVar11;
+  int iVar12;
+  longlong lVar13;
+  ulonglong in_LR;
+  longlong lVar14;
+  double dVar15;
+  double dVar16;
+  double dVar17;
+  
+  uVar7 = ZEXT48(&stack0x00000000);
+  lVar13 = uVar7 - 0xd0;
+  puVar5 = (ulonglong *)lVar13;
+  *puVar5 = uVar7;
+  puVar5[0x1c] = in_LR;
+  if (param_1 < 0.0) {
+    param_1 = (double)DAT_003f86b8;
+  }
+  dVar15 = (double)(float)param_2[0x66];
+  dVar16 = (double)DAT_003f86bc;
+  if ((float)(param_1 - (double)DAT_003f86bc) < 0.0) {
+    dVar16 = param_1;
+  }
+  param_2[0x66] = (uint)(float)dVar16;
+  if (param_4 != '\0') {
+    param_2[100] = (uint)(float)dVar16;
+    iVar9 = func_0x005e4608(param_2 + 0xff);
+    if (iVar9 != 0) {
+      func_0x005e4840((double)(float)param_2[100],param_2 + 0xff);
+    }
+  }
+  dVar17 = (double)DAT_003f86c0;
+  dVar16 = ABS((double)(float)(dVar16 - dVar15));
+  if (dVar17 <= dVar16) {
+    uVar1 = *param_2;
+    uVar10 = param_2[1];
+    iVar9 = *DAT_01896d50 + (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40
+    ;
+    lVar14 = 3;
+    uVar2 = *(uint *)(iVar9 + 0x34);
+    iVar9 = *(int *)(iVar9 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar9 + 0x30);
+    uVar3 = *(uint *)(iVar9 + 8);
+    do {
+      *(undefined4 *)((int)lVar13 + 0x80) = 0;
+      lVar13 = lVar13 + 4;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
+    *(uint *)((int)puVar5 + 0x74) = uVar1;
+    *(uint *)(puVar5 + 0xf) = uVar10;
+    puVar6 = PTR_DAT_018deeec;
+    *(uint *)((int)puVar5 + 0x7c) = param_2[2];
+    FUN_0019aa20(uVar7 - 0x5c,*(undefined4 *)puVar6,(iVar9 - (uVar3 & uVar2)) + uVar10 + 0x3c,
+                 uVar7 - 0x50);
+    FUN_001fac5c(param_2,uVar7 - 0x50,*(undefined4 *)PTR_DAT_018deef0,0,1);
+  }
+  if ((param_4 == '\0') && (dVar17 <= dVar16)) {
+    uVar1 = (int)*param_2 >> 0xd;
+    iVar9 = *DAT_01896d50 + ((uVar1 >> 0x12 | 0x3ff) & uVar1) * 0x40;
+    iVar12 = *(int *)(iVar9 + 0x10) + (*param_2 & 0x1fff) * *(int *)(iVar9 + 0x30);
+    if (dVar17 < (double)*(float *)((iVar12 - (*(uint *)(iVar12 + 8) & *(uint *)(iVar9 + 0x34))) +
+                                    param_2[1] + 0x304)) {
+      uVar10 = FUN_0012fccc();
+      uVar1 = param_2[0xaf];
+      param_2[0xa7] = uVar10;
+      if (uVar1 != 0xffffffff) {
+        iVar9 = *DAT_01896d50 +
+                (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40;
+        iVar12 = *(int *)(iVar9 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar9 + 0x30);
+        _opd_FUN_001f24fc((iVar12 - (*(uint *)(iVar12 + 8) & *(uint *)(iVar9 + 0x34))) +
+                          param_2[0xb0]);
+      }
+    }
+    *(undefined1 *)(param_2 + 0xa6) = 1;
+  }
+  if (dVar17 <= dVar16) {
+    iVar9 = DAT_01a1d9e8 + (param_2[7] & 0x1fff) * DAT_01a1d9ec;
+    uVar4 = *(undefined4 *)PTR_DAT_018f2328;
+    uVar8 = FUN_0013bad0(uVar7 - 0x44,param_2[5]);
+    FUN_0013c710(uVar7 - 0x60,iVar9,uVar4,0,0,uVar8);
+    if (*(int *)(puVar5 + 0xe) != -1) {
+      puVar11 = (uint *)FUN_0013bd10();
+      *puVar11 = param_2[100];
+      uVar1 = param_2[0x66];
+      *(char *)(puVar11 + 2) = param_4;
+      puVar11[1] = uVar1;
+      FUN_0013bce4(*(undefined4 *)(puVar5 + 0xe));
+    }
+  }
+  FUN_00d98b6c();
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005ba7a4 old=487de27d target=00d98a20 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005ba7a0 END 005ba948 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005ba7a0(double param_1,uint *param_2,undefined8 param_3,char param_4)
+
+{
+  uint uVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+  uint uVar5;
+  ulonglong *puVar6;
+  undefined *puVar7;
+  ulonglong uVar8;
+  int iVar9;
+  longlong lVar10;
+  ulonglong in_LR;
+  longlong lVar11;
+  double dVar12;
+  
+  uVar8 = ZEXT48(&stack0x00000000);
+  lVar10 = uVar8 - 0xa0;
+  puVar6 = (ulonglong *)lVar10;
+  *puVar6 = uVar8;
+  puVar6[0x16] = in_LR;
+  if (param_1 < 0.0) {
+    param_1 = (double)DAT_0005e610;
+  }
+  uVar1 = param_2[1];
+  uVar2 = *param_2;
+  uVar3 = param_2[2];
+  dVar12 = (double)DAT_0005e614;
+  if ((float)(param_1 - (double)DAT_0005e614) < 0.0) {
+    dVar12 = param_1;
+  }
+  param_2[0xb8] = (uint)(float)dVar12;
+  if (param_4 != '\0') {
+    param_2[0xb6] = (uint)(float)dVar12;
+  }
+  iVar9 = *DAT_01896d50 + (((uint)((int)uVar2 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar2 >> 0xd) * 0x40;
+  lVar11 = 3;
+  uVar4 = *(uint *)(iVar9 + 0x34);
+  iVar9 = *(int *)(iVar9 + 0x10) + (uVar2 & 0x1fff) * *(int *)(iVar9 + 0x30);
+  uVar5 = *(uint *)(iVar9 + 8);
+  do {
+    *(undefined4 *)((int)lVar10 + 0x7c) = 0;
+    puVar7 = PTR_DAT_018deeec;
+    lVar10 = lVar10 + 4;
+    lVar11 = lVar11 + -1;
+  } while (lVar11 != 0);
+  *(uint *)(puVar6 + 0xe) = uVar2;
+  *(uint *)((int)puVar6 + 0x74) = uVar1;
+  *(uint *)(puVar6 + 0xf) = uVar3;
+  FUN_0019aa20(uVar8 - 0x30,*(undefined4 *)puVar7,(iVar9 - (uVar5 & uVar4)) + uVar1 + 0x3c,
+               uVar8 - 0x24);
+  FUN_001fac5c(param_2,uVar8 - 0x24,*(undefined4 *)PTR_DAT_018deef0,0,1);
+  return;
+}
+
+ (GhidraScript)  
+
+
+### channel-update.log; ignored full-log SHA256 44081a3f7ae66e5cda03f4d718d3db93ec08b68b33268d0bc47a4533ea9cfb12
+INFO  GhidraDecompileRanges.java> program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005bb080 old=487dd991 target=00d98a10 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005bb07c END 005bb578 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+undefined8 inspect_005bb07c(uint *param_1,int *param_2)
+
+{
+  undefined4 uVar1;
+  uint *puVar2;
+  int iVar3;
+  int iVar4;
+  uint uVar5;
+  undefined8 uVar6;
+  uint uVar7;
+  int iStack_60;
+  int iStack_5c;
+  undefined1 auStack_58 [20];
+  undefined1 auStack_44 [68];
+  
+  uVar6 = 0;
+  if (*(char *)(param_1 + 0x19) == '\0') {
+    if ((*(uint *)(&DAT_01a21138 + (param_1[7] >> 3 & 0x3fc)) & 1 << (param_1[7] & 0x1f)) != 0) {
+      if (param_1[0x18] != 0xffffffff) {
+        if (param_1[0xf8] == 0xffffffff) {
+          func_0x004a1c44();
+          uVar7 = 1 << (param_1[7] & 0x1f);
+          if ((*(uint *)(&DAT_01a21138 + (param_1[7] >> 3 & 0x3fc)) & uVar7) != 0) {
+            FUN_005ba948(param_1,uVar7,1);
+            param_1[0xf9] = param_1[0xf9] + 1;
+            param_1[0xf8] = param_1[0xf8] + 1;
+            if (param_1[7] != 0xffffffff) {
+              FUN_001e732c(param_1[5]);
+            }
+          }
+        }
+        if (param_1[0xfa] == 0xffffffff) {
+          func_0x004a1ca0(param_1[0x18]);
+          uVar7 = 1 << (param_1[7] & 0x1f);
+          if ((*(uint *)(&DAT_01a21138 + (param_1[7] >> 3 & 0x3fc)) & uVar7) != 0) {
+            FUN_005ba7a0(param_1,uVar7,1);
+            param_1[0xfb] = param_1[0xfb] + 1;
+            param_1[0xfa] = param_1[0xfa] + 1;
+            if (param_1[7] != 0xffffffff) {
+              FUN_001e732c(param_1[5]);
+            }
+          }
+        }
+        if (param_1[0xfc] == 0xffffffff) {
+          func_0x004a1cfc(param_1[0x18]);
+          uVar7 = 1 << (param_1[7] & 0x1f);
+          if ((*(uint *)(&DAT_01a21138 + (param_1[7] >> 3 & 0x3fc)) & uVar7) != 0) {
+            FUN_005ba408(param_1,uVar7,1);
+            param_1[0xfd] = param_1[0xfd] + 1;
+            param_1[0xfc] = param_1[0xfc] + 1;
+            if (param_1[7] != 0xffffffff) {
+              FUN_001e732c(param_1[5]);
+            }
+          }
+        }
+      }
+      if (param_1[0xf8] == 0xffffffff) {
+        param_1[0xf8] = 0;
+      }
+      if (param_1[0xfa] == 0xffffffff) {
+        param_1[0xfa] = 0;
+      }
+      if (param_1[0xfc] == 0xffffffff) {
+        param_1[0xfc] = 0;
+      }
+      if (param_1[7] != 0xffffffff) {
+        FUN_001e732c(param_1[5]);
+      }
+    }
+    *(undefined1 *)(param_1 + 0x19) = 1;
+  }
+  uVar7 = (int)*param_1 >> 0xd;
+  iVar4 = *DAT_01896d50 + ((uVar7 >> 0x12 | 0x3ff) & uVar7) * 0x40;
+  iVar3 = *(int *)(iVar4 + 0x10) + (*param_1 & 0x1fff) * *(int *)(iVar4 + 0x30);
+  iVar4 = (iVar3 - (*(uint *)(iVar3 + 8) & *(uint *)(iVar4 + 0x34))) + param_1[1];
+  if ((float)param_1[0x1e] != (float)param_1[0x20]) {
+    FUN_005baaf0(param_1 + 0x1a,iVar4 + 0x160,param_2);
+    if (param_1[7] != 0xffffffff) {
+      FUN_001e732c(param_1[5]);
+    }
+    uVar6 = 1;
+  }
+  FUN_005bade8(param_1 + 0x1a,iVar4 + 0x160);
+  if ((float)param_1[0xb6] != (float)param_1[0xb8]) {
+    FUN_005baaf0(param_1 + 0xb2,iVar4 + 0x324,param_2);
+    if (param_1[7] != 0xffffffff) {
+      FUN_001e732c(param_1[5]);
+    }
+    uVar6 = 1;
+  }
+  FUN_005bade8(param_1 + 0xb2,iVar4 + 0x324);
+  if (((float)param_1[100] != (float)param_1[0x66]) || (param_1[0xa7] != 0)) {
+    if (param_1[0xa7] == 0) {
+      if (*(char *)(param_1 + 0xa6) != '\0') {
+        iVar3 = DAT_01a1d9e8 + (param_1[7] & 0x1fff) * DAT_01a1d9ec;
+        uVar1 = *(undefined4 *)PTR_DAT_018f232c;
+        uVar6 = FUN_0013bad0(auStack_58,param_1[5]);
+        FUN_0013c710(&iStack_60,iVar3,uVar1,0,0,uVar6);
+        if (iStack_60 != -1) {
+          puVar2 = (uint *)FUN_0013bd10();
+          *puVar2 = param_1[100];
+          puVar2[1] = param_1[0x66];
+          FUN_0013bce4(iStack_60);
+        }
+        *(undefined1 *)(param_1 + 0xa6) = 0;
+      }
+      FUN_005baaf0(param_1 + 0x60,iVar4 + 0x230,param_2);
+      if (param_1[7] != 0xffffffff) {
+        FUN_001e732c(param_1[5]);
+      }
+      iVar3 = func_0x005e4608(param_1 + 0xff);
+      if (iVar3 != 0) {
+        FUN_005e4868((double)(float)param_1[100],param_1 + 0xff);
+      }
+    }
+    else {
+      uVar5 = param_1[0xa7] - *param_2;
+      uVar7 = 0;
+      if ((int)(((int)uVar5 >> 0x1f) - uVar5) < 0) {
+        uVar7 = uVar5;
+      }
+      param_1[0xa7] = uVar7;
+    }
+    if ((float)param_1[100] == (float)param_1[0x66]) {
+      iVar3 = DAT_01a1d9e8 + (param_1[7] & 0x1fff) * DAT_01a1d9ec;
+      uVar1 = *(undefined4 *)PTR_DAT_018f2330;
+      uVar6 = FUN_0013bad0(auStack_44,param_1[5]);
+      FUN_0013c710(&iStack_5c,iVar3,uVar1,0,0,uVar6);
+      if (iStack_5c != -1) {
+        puVar2 = (uint *)FUN_0013bd10();
+        *puVar2 = param_1[100];
+        FUN_0013bce4(iStack_5c);
+      }
+    }
+    uVar6 = 1;
+  }
+  FUN_005bade8(param_1 + 0x60,iVar4 + 0x230);
+  param_1 = param_1 + 0x106;
+  iVar4 = FUN_0037936c(param_1);
+  if (iVar4 != 0) {
+    iVar4 = FUN_0037a278((double)(float)param_2[1],param_1);
+    if (iVar4 == 0) {
+      FUN_00379384(param_1);
+    }
+    else {
+      uVar6 = 1;
+    }
+  }
+  return uVar6;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005bbeac old=487dcc15 target=00d98ac0 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005bbeb0 old=487dcc71 target=00d98b20 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005bbea4 END 005bc0a4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005bbea4(int param_1,int *param_2)
+
+{
+  bool bVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  double dVar7;
+  double dVar8;
+  double dVar9;
+  
+  if ((*(uint *)(&DAT_01a21138 + (*(uint *)(param_1 + 0x1c) >> 3 & 0x3fc)) &
+      1 << (*(uint *)(param_1 + 0x1c) & 0x1f)) != 0) {
+    iVar6 = 0;
+    iVar2 = *param_2;
+    if (0 < iVar2) {
+      do {
+        if (param_2[4] == *(int *)PTR_DAT_018f1e3c) {
+          iVar2 = param_2[8];
+          dVar9 = (double)(float)param_2[10];
+          iVar6 = param_2[0xb];
+          iVar3 = param_2[0xc];
+          dVar8 = (double)(float)param_2[0xd];
+          iVar4 = param_2[0xe];
+          iVar5 = param_2[0xf];
+          dVar7 = (double)(float)param_2[0x10];
+          bVar1 = *(int *)(param_1 + 0x3e4) < param_2[9];
+          if (bVar1) {
+            *(int *)(param_1 + 0x3e4) = param_2[9];
+          }
+          if (*(int *)(param_1 + 0x3e0) < iVar2) {
+            *(int *)(param_1 + 0x3e0) = iVar2;
+            FUN_005ba948(dVar9,param_1,iVar2,bVar1);
+            if (*(int *)(param_1 + 0x60) != -1) {
+              FUN_004a18d8(dVar9,*(int *)(param_1 + 0x60),*(undefined4 *)(param_1 + 0x14));
+            }
+            bVar1 = true;
+          }
+          if (*(int *)(param_1 + 0x3ec) < iVar3) {
+            bVar1 = true;
+            *(int *)(param_1 + 0x3ec) = iVar3;
+          }
+          if (*(int *)(param_1 + 1000) < iVar6) {
+            *(int *)(param_1 + 1000) = iVar6;
+            FUN_005ba7a0(dVar8,param_1);
+            if (*(int *)(param_1 + 0x60) != -1) {
+              FUN_004a19fc(dVar8,*(int *)(param_1 + 0x60),*(undefined4 *)(param_1 + 0x14));
+            }
+            bVar1 = true;
+          }
+          if (*(int *)(param_1 + 0x3f4) < iVar5) {
+            bVar1 = true;
+            *(int *)(param_1 + 0x3f4) = iVar5;
+          }
+          if (*(int *)(param_1 + 0x3f0) < iVar4) {
+            *(int *)(param_1 + 0x3f0) = iVar4;
+            FUN_005ba408(dVar7,param_1);
+            if (*(int *)(param_1 + 0x60) != -1) {
+              FUN_004a1b20(dVar7,*(int *)(param_1 + 0x60),*(undefined4 *)(param_1 + 0x14));
+            }
+          }
+          else if (!bVar1) break;
+          if (*(int *)(param_1 + 0x1c) != -1) {
+            FUN_001e732c(*(undefined4 *)(param_1 + 0x14));
+          }
+          break;
+        }
+        iVar6 = iVar6 + 1;
+        param_2 = param_2 + 0x10;
+      } while (iVar6 < iVar2);
+    }
+  }
+  FUN_00d98b5c();
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> force_dump 005ba198 005ba258 center=005ba1f8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> function <none> (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba198  lwz r3,0x70(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba19c  stw r3,0x60(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1a0  li r30,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1a4  addic r3,r31,0x3fc (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1a8  stb r30,0x64(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1ac  bl 0x005e463c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 005e463c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1b0  addic r3,r31,0x418 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1b4  bl 0x00379384 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 00379384 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1b8  lis r3,0x30 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1bc  lis r4,0x3f80 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1c0  lwz r5,0x0(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1c4  subi r3,r3,0x7ce0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1c8  li r6,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1cc  lis r7,0x189 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1d0  srawi r8,r5,0xd (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1d4  rlwinm r5,r5,0x0,0x13,0x1f (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1d8  lfs f3,0x0(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1dc  stw r4,0x78(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1e0  rlwinm r9,r8,0xe,0x12,0x1f (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1e4  stw r4,0x80(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1e8  lfs f1,0x4(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1ec  stw r30,0x2d8(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1f0  ori r3,r9,0x3ff (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1f4  stw r30,0x2e0(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> => 005ba1f8  stw r30,0x190(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba1fc  stw r30,0x198(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba200  and r3,r3,r8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba204  stw r6,0x3e0(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba208  stw r6,0x3e4(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba20c  stw r6,0x3e8(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba210  rlwinm r3,r3,0x6,0x0,0x19 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba214  stw r6,0x3ec(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba218  stw r6,0x3f0(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba21c  stw r6,0x3f4(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba220  lwz r4,0x6d50(r7) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba224  lwz r4,0x0(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba228  addc r3,r4,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba22c  lwz r4,0x4(r31) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba230  rldicl r3,r3,0x0,0x20 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba234  lwz r6,0x30(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba238  mullw r5,r5,r6 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba23c  lwz r6,0x10(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba240  lwz r3,0x34(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba244  addc r5,r6,r5 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba248  rldicl r6,r5,0x0,0x20 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba24c  lwz r6,0x8(r6) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba250  and r3,r6,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba254  subfc r3,r3,r5 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005ba258  addc r4,r3,r4 (GhidraScript)  
+
+
+### interpolation-constructor.log; ignored full-log SHA256 d051a6be1efb07ce83a078bd284e1128be86a6f6960924e3280221dd038e6139
+INFO  GhidraDecompileRanges.java> program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005baaf8 old=487ddfdd target=00d98ad4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005baafc old=487de021 target=00d98b1c (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005baaf0 END 005bade8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005baaf0(int param_1)
+
+{
+  double dVar1;
+  double dVar2;
+  
+  dVar1 = (double)(*(float *)(param_1 + 0x18) - *(float *)(param_1 + 0x10));
+  dVar2 = -dVar1;
+  if (dVar1 < 0.0) {
+    dVar2 = (double)DAT_002f8320;
+  }
+                    /* WARNING: Subroutine does not return */
+  FUN_0012e2fc(-dVar2);
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005ba0ac old=487de96d target=00d98a18 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005ba0a8 END 005ba2d8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+undefined8 inspect_005ba0a8(uint *param_1,int *param_2)
+
+{
+  uint uVar1;
+  float fVar2;
+  float fVar3;
+  int iVar4;
+  char *pcVar5;
+  int iVar6;
+  char *pcVar7;
+  uint uStack_30;
+  undefined1 auStack_2c [44];
+  
+  param_1[0x18] = 0xffffffff;
+  if (*param_2 != 0) {
+    uVar1 = param_1[5];
+    iVar4 = _opd_FUN_0001290c(auStack_2c,*(undefined4 *)PTR_DAT_018f2338);
+    if (iVar4 != 0) {
+      iVar6 = *(int *)(iVar4 + 8);
+      pcVar5 = (char *)(iVar4 + iVar6 + 8);
+      pcVar7 = (char *)0x0;
+      if (iVar6 != 0) {
+        pcVar7 = pcVar5;
+      }
+      if ((pcVar7 != (char *)0x0) && (*pcVar7 != '\0')) {
+        pcVar7 = (char *)0x0;
+        if (iVar6 != 0) {
+          pcVar7 = pcVar5;
+        }
+        if (pcVar7 == (char *)0x0) {
+          pcVar7 = "";
+        }
+        FUN_000baaec(param_1 + 8,pcVar7,0x40);
+        pcVar7 = (char *)0x0;
+        if (*(int *)(iVar4 + 8) != 0) {
+          pcVar7 = (char *)(iVar4 + *(int *)(iVar4 + 8) + 8);
+        }
+        if (pcVar7 == (char *)0x0) {
+          pcVar7 = "";
+        }
+        FUN_004a139c(&uStack_30,uVar1,pcVar7);
+        param_1[0x18] = uStack_30;
+      }
+    }
+  }
+  *(undefined1 *)(param_1 + 0x19) = 0;
+  func_0x005e463c(param_1 + 0xff);
+  FUN_00379384(param_1 + 0x106);
+  fVar2 = DAT_002f8320;
+  uVar1 = (int)*param_1 >> 0xd;
+  param_1[0x1e] = 0x3f800000;
+  param_1[0x20] = 0x3f800000;
+  fVar3 = DAT_002f8324;
+  param_1[0xb6] = 0;
+  param_1[0xb8] = 0;
+  param_1[100] = 0;
+  param_1[0x66] = 0;
+  param_1[0xf8] = 0xffffffff;
+  param_1[0xf9] = 0xffffffff;
+  param_1[0xfa] = 0xffffffff;
+  param_1[0xfb] = 0xffffffff;
+  param_1[0xfc] = 0xffffffff;
+  param_1[0xfd] = 0xffffffff;
+  iVar4 = *DAT_01896d50 + ((uVar1 >> 0x12 | 0x3ff) & uVar1) * 0x40;
+  iVar6 = *(int *)(iVar4 + 0x10) + (*param_1 & 0x1fff) * *(int *)(iVar4 + 0x30);
+  iVar4 = (iVar6 - (*(uint *)(iVar6 + 8) & *(uint *)(iVar4 + 0x34))) + param_1[1];
+  if (fVar2 <= *(float *)(iVar4 + 0x1e4)) {
+    *(undefined1 *)(param_1 + 0x49) = 0;
+  }
+  else {
+    *(undefined1 *)(param_1 + 0x49) = 1;
+  }
+  if (fVar3 <= *(float *)(iVar4 + 0x3a8)) {
+    *(undefined1 *)(param_1 + 0xe1) = 0;
+  }
+  else {
+    *(undefined1 *)(param_1 + 0xe1) = 1;
+  }
+  if (fVar3 <= *(float *)(iVar4 + 0x2b4)) {
+    *(undefined1 *)(param_1 + 0x8f) = 0;
+  }
+  else {
+    *(undefined1 *)(param_1 + 0x8f) = 1;
+  }
+  return 1;
+}
+
+ (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> force_dump 005bbf90 005bc060 center=005bbff8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> function <none> (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbf90  bl 0x005ba948 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 005ba948 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbf94  lwz r3,0x60(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbf98  cmpwi r3,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbf9c  beq 0x005bbfb0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bbfb0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfa0  fmr f1,f31 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfa4  ori r6,r27,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfa8  lwz r4,0x14(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfac  bl 0x004a18d8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 004a18d8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfb0  li r27,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfb4  lwz r3,0x3ec(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfb8  ori r26,r24,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfbc  cmpw r30,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfc0  ble 0x005bbfd0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bbfd0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfc4  li r27,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfc8  stw r30,0x3ec(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfcc  ori r26,r27,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfd0  lwz r3,0x3e8(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfd4  cmpw r31,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfd8  ble 0x005bc010 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bc010 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfdc  ori r3,r25,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfe0  stw r31,0x3e8(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfe4  fmr f1,f30 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfe8  ori r5,r26,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbfec  bl 0x005ba7a0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 005ba7a0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbff0  lwz r3,0x60(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbff4  cmpwi r3,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> => 005bbff8  beq 0x005bc00c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bc00c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bbffc  fmr f1,f30 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc000  ori r6,r26,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc004  lwz r4,0x14(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc008  bl 0x004a19fc (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 004a19fc (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc00c  li r27,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc010  lwz r3,0x3f4(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc014  cmpw r28,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc018  ble 0x005bc028 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bc028 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc01c  li r27,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc020  stw r28,0x3f4(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc024  ori r24,r27,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc028  lwz r3,0x3f0(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc02c  cmpwi cr1,r27,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc030  cmpw r29,r3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc034  ble 0x005bc06c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bc06c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc038  ori r3,r25,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc03c  stw r29,0x3f0(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc040  fmr f1,f29 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc044  ori r5,r24,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc048  bl 0x005ba408 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 005ba408 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc04c  lwz r3,0x60(r25) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc050  cmpwi r3,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc054  beq 0x005bc070 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005bc070 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc058  fmr f1,f29 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc05c  ori r6,r24,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005bc060  lwz r4,0x14(r25) (GhidraScript)  
+
+
+### interpolation-math.log; ignored full-log SHA256 3a0ee922a2dc1babc385a3a2f9aca0945196cad46902ef3bdbbb3d45251a89ed
+INFO  GhidraDecompileRanges.java> program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005baaf8 old=487ddfdd target=00d98ad4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005baafc old=487de021 target=00d98b1c (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005baaf0 END 005bade8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005baaf0(int param_1,int param_2,int param_3)
+
+{
+  uint uVar1;
+  float fVar2;
+  int iVar3;
+  int iVar4;
+  double dVar5;
+  double dVar6;
+  double dVar7;
+  double dVar8;
+  double dVar9;
+  
+  dVar7 = (double)DAT_002f8320;
+  dVar5 = (double)(*(float *)(param_1 + 0x18) - *(float *)(param_1 + 0x10));
+  dVar9 = (double)*(float *)(param_2 + 0x10);
+  dVar8 = -dVar5;
+  if (dVar5 < 0.0) {
+    dVar8 = dVar7;
+  }
+  dVar5 = -dVar8;
+  if (dVar8 < 0.0) {
+    dVar5 = dVar7;
+  }
+  dVar8 = dVar7;
+  dVar6 = (double)FUN_0012e2fc();
+  if (dVar6 <= dVar9) {
+    dVar7 = (double)(float)(dVar7 / (double)*(float *)(param_2 + 0x10));
+  }
+  dVar9 = (double)DAT_002f8324;
+  if ((double)*(float *)(param_1 + 0x14) == dVar9) {
+    if (dVar9 < dVar5) {
+      uVar1 = *(uint *)(param_1 + 0x38);
+      if (uVar1 != 0xffffffff) {
+        iVar3 = *DAT_01896d50 +
+                (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40;
+        iVar4 = *(int *)(iVar3 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar3 + 0x30);
+        _opd_FUN_001f24fc((iVar4 - (*(uint *)(iVar4 + 8) & *(uint *)(iVar3 + 0x34))) +
+                          *(int *)(param_1 + 0x3c));
+        goto LAB_005bac64;
+      }
+    }
+    if (dVar5 < dVar9) {
+      uVar1 = *(uint *)(param_1 + 0x60);
+      if (uVar1 != 0xffffffff) {
+        iVar3 = *DAT_01896d50 +
+                (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40;
+        iVar4 = *(int *)(iVar3 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar3 + 0x30);
+        _opd_FUN_001f24fc((iVar4 - (*(uint *)(iVar4 + 8) & *(uint *)(iVar3 + 0x34))) +
+                          *(int *)(param_1 + 100));
+      }
+    }
+  }
+LAB_005bac64:
+  *(float *)(param_1 + 0x14) = (float)(dVar7 * dVar5);
+  fVar2 = (float)(dVar7 * dVar5) * *(float *)(param_3 + 4) + *(float *)(param_1 + 0x10);
+  dVar6 = (double)(*(float *)(param_1 + 0x18) - fVar2);
+  *(float *)(param_1 + 0x10) = fVar2;
+  dVar7 = -dVar6;
+  if (dVar6 < 0.0) {
+    dVar7 = dVar8;
+  }
+  dVar6 = -dVar7;
+  if (dVar7 < 0.0) {
+    dVar6 = dVar8;
+  }
+  if (dVar6 != dVar5) {
+    *(float *)(param_1 + 0x10) = *(float *)(param_1 + 0x18);
+    *(undefined4 *)(param_1 + 0x14) = 0;
+    if (dVar9 < dVar5) {
+      uVar1 = *(uint *)(param_1 + 0x88);
+      if (uVar1 != 0xffffffff) {
+        iVar3 = *DAT_01896d50 +
+                (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40;
+        iVar4 = *(int *)(iVar3 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar3 + 0x30);
+        _opd_FUN_001f24fc((iVar4 - (*(uint *)(iVar4 + 8) & *(uint *)(iVar3 + 0x34))) +
+                          *(int *)(param_1 + 0x8c));
+        goto LAB_005bad9c;
+      }
+    }
+    if (dVar5 < dVar9) {
+      uVar1 = *(uint *)(param_1 + 0xb0);
+      if (uVar1 != 0xffffffff) {
+        iVar3 = *DAT_01896d50 +
+                (((uint)((int)uVar1 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar1 >> 0xd) * 0x40;
+        iVar4 = *(int *)(iVar3 + 0x10) + (uVar1 & 0x1fff) * *(int *)(iVar3 + 0x30);
+        _opd_FUN_001f24fc((iVar4 - (*(uint *)(iVar4 + 8) & *(uint *)(iVar3 + 0x34))) +
+                          *(int *)(param_1 + 0xb4));
+      }
+    }
+  }
+LAB_005bad9c:
+  FUN_00d98b70();
+  return;
+}
+
+ (GhidraScript)  
+
+
+### motion-attachment.log; ignored full-log SHA256 d7c8a4b7da2695c639dd3d2dc24dba3a6806c1013d0fb4080040ba888ef963fb
+INFO  GhidraDecompileRanges.java> program=EBOOT.elf sha256=e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 005bb57c old=487dd499 target=00d98a14 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 005bb578 END 005bb8ac (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_005bb578(uint *param_1)
+
+{
+  uint uVar1;
+  uint uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  uint uStack_40;
+  undefined1 auStack_3c [60];
+  
+  iVar4 = _opd_FUN_0001290c(auStack_3c,*(undefined4 *)PTR_DAT_018f1e70);
+  uVar3 = (int)*param_1 >> 0xd;
+  iVar5 = *DAT_01896d50 + ((uVar3 >> 0x12 | 0x3ff) & uVar3) * 0x40;
+  iVar6 = *(int *)(iVar5 + 0x10) + (*param_1 & 0x1fff) * *(int *)(iVar5 + 0x30);
+  iVar6 = (iVar6 - (*(uint *)(iVar6 + 8) & *(uint *)(iVar5 + 0x34))) + param_1[1];
+  if ((*(uint *)(&DAT_01a21138 + (param_1[7] >> 3 & 0x3fc)) & 1 << (param_1[7] & 0x1f)) == 0) {
+    if ((*(char *)(param_1 + 8) == '\0') && (*(char *)(iVar4 + 0x20) != '\0')) {
+      FUN_000baaec(param_1 + 8,iVar4 + 0x20,0x40);
+      FUN_004a139c(&uStack_40,param_1[5],param_1 + 8);
+      param_1[0x18] = uStack_40;
+    }
+    uVar3 = param_1[0xf9];
+    uVar1 = *(uint *)(iVar4 + 0x3e4);
+    if (uVar1 != uVar3) {
+      param_1[0xf9] = uVar1;
+    }
+    uVar2 = *(uint *)(iVar4 + 0x3e0);
+    if (uVar2 != param_1[0xf8]) {
+      param_1[0xf8] = uVar2;
+      if ((uVar3 == 0xffffffff) && (*(char *)(iVar6 + 0x3f4) != '\0')) {
+        FUN_005ba948((double)*(float *)(iVar4 + 0x78),param_1,uVar2,1);
+        if (param_1[0x18] != 0xffffffff) {
+          FUN_004a18d8((double)*(float *)(iVar4 + 0x78),param_1[0x18],param_1[5]);
+        }
+        FUN_005ba948((double)*(float *)(iVar4 + 0x80),param_1);
+      }
+      else {
+        FUN_005ba948((double)*(float *)(iVar4 + 0x80),param_1,uVar2,uVar1 != uVar3);
+      }
+      if (param_1[0x18] != 0xffffffff) {
+        FUN_004a18d8((double)*(float *)(iVar4 + 0x80),param_1[0x18],param_1[5]);
+      }
+    }
+    uVar3 = param_1[0xfb];
+    uVar1 = *(uint *)(iVar4 + 0x3ec);
+    if (uVar1 != uVar3) {
+      param_1[0xfb] = uVar1;
+    }
+    uVar2 = *(uint *)(iVar4 + 1000);
+    if (uVar2 != param_1[0xfa]) {
+      param_1[0xfa] = uVar2;
+      if ((uVar3 == 0xffffffff) && (*(char *)(iVar6 + 0x3f4) != '\0')) {
+        FUN_005ba7a0((double)*(float *)(iVar4 + 0x2d8),param_1,uVar2,1);
+        if (param_1[0x18] != 0xffffffff) {
+          FUN_004a19fc((double)*(float *)(iVar4 + 0x2d8),param_1[0x18],param_1[5]);
+        }
+        FUN_005ba7a0((double)*(float *)(iVar4 + 0x2e0),param_1);
+      }
+      else {
+        FUN_005ba7a0((double)*(float *)(iVar4 + 0x2e0),param_1,uVar2,uVar1 != uVar3);
+      }
+      if (param_1[0x18] != 0xffffffff) {
+        FUN_004a19fc((double)*(float *)(iVar4 + 0x2e0),param_1[0x18],param_1[5]);
+      }
+    }
+    uVar3 = param_1[0xfd];
+    uVar1 = *(uint *)(iVar4 + 0x3f4);
+    if (uVar1 != uVar3) {
+      param_1[0xfd] = uVar1;
+    }
+    uVar2 = *(uint *)(iVar4 + 0x3f0);
+    if (uVar2 != param_1[0xfc]) {
+      param_1[0xfc] = uVar2;
+      if ((uVar3 == 0xffffffff) && (*(char *)(iVar6 + 0x3f4) != '\0')) {
+        FUN_005ba408((double)*(float *)(iVar4 + 400),param_1,uVar2,1);
+        if (param_1[0x18] != 0xffffffff) {
+          FUN_004a1b20((double)*(float *)(iVar4 + 400),param_1[0x18],param_1[5]);
+        }
+        FUN_005ba408((double)*(float *)(iVar4 + 0x198),param_1);
+      }
+      else {
+        FUN_005ba408((double)*(float *)(iVar4 + 0x198),param_1,uVar2,uVar1 != uVar3);
+      }
+      if (param_1[0x18] != 0xffffffff) {
+        FUN_004a1b20((double)*(float *)(iVar4 + 0x198),param_1[0x18],param_1[5]);
+      }
+    }
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> force_dump 005e45d4 005e463c center=005e4608 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> function <none> (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45d4  stw r5,-0x4564(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref WRITE -> 01adba9c (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45d8  li r3,0x40 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45dc  cntlzw r5,r6 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45e0  lis r8,0x1ae (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45e4  rlwinm r5,r5,0x1b,0x1f,0x1f (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45e8  li r9,0x800 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45ec  stw r3,-0x4560(r7) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref WRITE -> 01adbaa0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45f0  lis r6,0x1ae (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45f4  xori r3,r5,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45f8  stw r9,-0x455c(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref WRITE -> 01adbaa4 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e45fc  stw r3,-0x4558(r8) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref WRITE -> 01adbaa8 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4600  stw r3,-0x4554(r6) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref WRITE -> 01adbaac (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4604  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> => 005e4608  lwz r5,0xc(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e460c  li r4,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4610  cmpwi r5,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4614  beq 0x005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4618  lwz r5,0x18(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e461c  cmpwi r5,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4620  beq 0x005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4624  lwz r3,0x14(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4628  cmpwi r3,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e462c  beq 0x005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref CONDITIONAL_JUMP -> 005e4634 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4630  li r4,0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4634  ori r3,r4,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4638  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e463c  li r4,-0x1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> force_dump 005e47e0 005e48a0 center=005e4840 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> function <none> (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47e0  ori r28,r6,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47e4  ori r30,r28,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47e8  lfs f1,0x0(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47ec  ori r31,r30,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47f0  stw r28,0x18(r29) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47f4  stfs f1,0x8(r29) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47f8  ori r3,r27,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e47fc  stw r30,0xc(r29) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4800  stw r31,0x10(r29) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4804  stw r6,0x14(r29) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4808  addi r1,r1,0xb0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e480c  b 0x00d98a60 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_JUMP -> 00d98a60 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4810  lfs f1,0x0(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4814  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4818  lwz r4,0x4(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e481c  extsw r4,r4 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4820  std r4,-0x10(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4824  lfs f1,0x0(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4828  lfd f2,-0x10(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e482c  fcfid f2,f2 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4830  frsp f2,f2 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4834  fmuls f1,f1,f2 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4838  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e483c  ori r0,r0,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java> => 005e4840  lis r4,0x6 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4844  subi r4,r4,0x19f0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4848  lfs f2,0x0(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e484c  lfs f3,0x4(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4850  fsel f1,f1,f1,f2 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4854  fsubs f2,f1,f3 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4858  fsel f1,f2,f3,f1 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e485c  stfs f1,0x0(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4860  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4864  blr (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4868  mfspr r0,LR (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e486c  subic r12,r1,0x10 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4870  bl 0x00d98ad4 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 00d98ad4 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4874  bl 0x00d98b24 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref UNCONDITIONAL_CALL -> 00d98b24 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4878  stdu r1,-0xb0(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e487c  std r0,0xc0(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4880  lis r4,0x6 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4884  lwz r5,0x4(r3) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4888  subi r4,r4,0x19f0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e488c  extsw r5,r5 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4890  li r31,0x0 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4894  std r5,0x18(r1) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e4898  lfs f2,0x0(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref READ -> 0005e610 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e489c  lfs f3,0x4(r4) (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>       ref READ -> 0005e614 (GhidraScript)  
+INFO  GhidraForceDisasmDump.java>    005e48a0  fsel f1,f1,f1,f2 (GhidraScript)  

@@ -1,0 +1,43 @@
+{
+  "parent": "candidate17",
+  "files": 3052,
+  "archive_sha256": "f5f04c73c9def051d9bae5804aa0be4410c1216985e40896420c9524bd460d04",
+  "manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "overlay": "venus-mars-story/continuation-source-manifest.json",
+  "overlay_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+  "native_release": true,
+  "status": "Released Queen18 after paired account teardown; native acceptance pending.",
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 210.057,
+      "log_sha256": "4d966071cb14966ac87debe95b420376317dfe8cdb7cbdb932acec1db090bf4d"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 51.199,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.846,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "ef3a7226b84ba1934f3152ca26efa1849bec6ccd6011887dff289fef45c924eb"
+    },
+    "format": {
+      "check": "format",
+      "files": 1723,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "source_review": "shared-runtime/native-diagnostics/queen15-continuation-source-review.json",
+  "source_review_sha256": "ec6e3a20a735b8fd5abbfabef6d39c30c3bb97a205b9b44ac1841ecc656f0fb9",
+  "independent_validation": "shared-runtime/native-diagnostics/queen15-continuation-validation-join.json",
+  "independent_validation_sha256": "222a997207f7c2e3f9dc98ca3a75645c5db861bc2c8af3c3ff268d33d16320cd",
+  "affected_validation": "venus-mars-story/continuation-validation.json",
+  "affected_validation_sha256": "04ea6341015d3b55e6dbd94f9ab985bbd0872700935fb7e018cbe9f92cc1f9f4"
+}

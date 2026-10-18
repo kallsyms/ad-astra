@@ -1,0 +1,118 @@
+{
+  "kind": "independent-frozen-multiple-contribution-source-review",
+  "date": "2026-10-17",
+  "status": "PASS for exact frozen source and focused validation; broad/race/root/native acceptance remain separate.",
+  "owner_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/multiple-claim-source-manifest.json",
+  "owner_manifest_sha256": "1545f47817ebff30b673d5269216057ac12c808bf95108b3673e88a87044eae3",
+  "files": {
+    "v2/internal/bap/checkpoint_auxiliary_claim.go": {
+      "sha256": "68d067c8eee45a0c17bd2ae033b5b57027f6a7419ff50414aa288d80389c06e6",
+      "bytes": 7771,
+      "parent_sha256": "ee4117a07b17f4ab9de01014756e404a3e40e1b5ace4b1259647ee312f84a3d9",
+      "role": "production"
+    },
+    "v2/internal/bap/entity_authority.go": {
+      "sha256": "487c800da2ecd311432268fec121e0757343d997e1a6944177181a28bb50fe83",
+      "bytes": 12341,
+      "parent_sha256": "0b315c37c54c8cd27fb0c4421fd9b8d1c422b04fe355a62a400fb3c5ca54d022",
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_reload.go": {
+      "sha256": "a13fee0317ab2b5c4bd8e15968fc0d825c4f7d4e3f2b64b414c762af13882210",
+      "bytes": 20480,
+      "parent_sha256": "eb13e17471578fc2d13580ec0ee20928dd8d521ea05b61330fefa41d914a6fc4",
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_requested.go": {
+      "sha256": "c0b5663f0e873ea2f040765502fc4a34444861583c0cb5d012328391b42e466d",
+      "bytes": 10398,
+      "parent_sha256": "948c55954335da8113114dd5fffc25cc49e0548f0c5213e60ae299738bfac089",
+      "role": "production"
+    },
+    "v2/internal/bap/selected_account_withdrawal.go": {
+      "sha256": "720ec71cdeffba7b35854ab77674975f0a3f1151a6757c9e2ddb5299ad85694b",
+      "bytes": 10698,
+      "parent_sha256": "75fa575aa7a6cd35520f780ba637c09311c632cfcbfd566c9b7b7bdc0598293e",
+      "role": "production"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_claim_test.go": {
+      "sha256": "2b1ed5d265e8d0313b05bd2eba8a4e02b9249a999ff7b0bc4b29d01dc551f4b9",
+      "bytes": 29830,
+      "parent_sha256": "6bbca1ba2f354acf3d373001dab5dc5f0d4146b8deac83db22fde85d9bdc28f6",
+      "role": "test"
+    },
+    "v2/internal/bap/checkpoint_auxiliary_multiple_claims_test.go": {
+      "sha256": "227e460081f81439221ac3ba1f057f3ef4fb80753847309975133a60e5d2f70f",
+      "bytes": 21773,
+      "parent_sha256": null,
+      "role": "test"
+    },
+    "v2/internal/bap/testdata/queen-checkpoint-multiple-claims.json": {
+      "sha256": "59f8754c23785be21a085db1b4d2a2403c5f0af098da1cc89b5cb55b42eaae36",
+      "bytes": 40084,
+      "parent_sha256": null,
+      "role": "fixture"
+    }
+  },
+  "native_diagnosis": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen13-second-claim-boundary.json",
+  "native_diagnosis_sha256": "d7df7f605c176da6266a85ca3348b4c7d40b1570f989eea69c59f76d393fe901",
+  "fixture_review": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen13-multiple-fixture-independent-join.json",
+  "fixture_review_sha256": "dce40814827ab271267e6565a69f1563d081db60875bb0903b7fa8a55d172cc4",
+  "source_findings": [
+    "Distinct actually emitted S17 deltas are appended in detached entity release state and become evidence only with existing whole-write commit. Slice cloning isolates tentative history; immutable purge pointers are safe to retain.",
+    "Each received retained purge must be a nonempty same-kind subset of one original contribution; a union of separate contributions cannot acquire permission. Completed exact duplicates cannot replace another pending receipt or advance the entity counter.",
+    "Each contribution owns an immutable purge and prepared S18 receipt in the existing single publication slot. Counter checks derive from captured current entity counter plus whole-written completions, independently of each S17 emitted epoch.",
+    "The original first pendingClaim barrier/classifier remains distinct. Later S17 obligations do not enlarge or reopen scene readiness. Reordered ACKs and subsets preserve that rule.",
+    "Already ordinary-completed contributions remain bounded duplicate identities. A real first S18 before C0e transfers its completed purge fact only with retained entered+withdrawn delivery history, first already satisfied and old purgeReceived true; no new S18/counter/Current is emitted.",
+    "The pre-C0e completion transfer closes the independently found path where later real Current otherwise queued a scene behind a reset purge flag despite the first obligation already complete. Actual-handler positive leaves second contribution unacknowledged; nil/pending first negatives stay gated.",
+    "All contribution receipts share the existing atomic retirement and exact source/main/primary lease, generation/core, source epoch/occurrence writer checks. Actual later Current retires every old contribution before normal admission; cancellation and queued replacement send no stale bytes.",
+    "Expanded release equality retains every prior field/pointer comparison and adds ordered delivered history, preserving frozen publication invalidation.",
+    "The Earth primarySceneAcquired delegation remains intact; current/State5/fresh load epoch/player-ready and native retry/rearm gates are not relaxed."
+  ],
+  "focus": {
+    "remote_log": "epyc2:/home/nickgregory/d1-darkness-story-venus-20261017/queen-multiple-claim-focus-final3.log",
+    "sha256": "ab867023e96a3a40bd41f825fee6144f9c87c6a55f01d321a216dcf51ed4fc21",
+    "elapsed_seconds": 7.237,
+    "top_level_names_independently_matched": [
+      "TestCheckpointQueenClaimFullOuterPrefixAndNoInventedReadiness",
+      "TestCheckpointQueenClaimFailedS18RetriesBeforeAcquisition",
+      "TestCheckpointQueenClaimRetainedBeforePriorPublicationFailure",
+      "TestCheckpointQueenClaimIndependentAcquisitionAndAckOrdering",
+      "TestCheckpointQueenClaimRejectsForeignOrChangedAcknowledgement",
+      "TestCheckpointQueenClaimCoalescedProjectionRejectsLifecycleOrForeignScope",
+      "TestCheckpointQueenClaimQueuedWriterRejectsRetiredOwnership",
+      "TestCheckpointQueenClaimRejectsStaleOperation",
+      "TestCheckpointQueenClaimOrdinaryClaimProvenanceAndPurgeRemainIndependent",
+      "TestCheckpointQueenClaimProjectionRequiresWithdrawnProof",
+      "TestCheckpointQueenMultipleClaimsFullNativePrefix",
+      "TestCheckpointQueenMultipleClaimsOrdinaryNativeOracle",
+      "TestCheckpointQueenMultipleClaimsIndependentAckOrderAndSubset",
+      "TestCheckpointQueenMultipleClaimsFailedSecondAckAndCompletedDuplicate",
+      "TestCheckpointQueenMultipleClaimsFirstAckBeforeWithdrawal",
+      "TestCheckpointQueenMultipleClaimsRejectUnbackedUnion",
+      "TestCheckpointQueenMultipleClaimsFailedContributionIsNotDelivered",
+      "TestCheckpointQueenMultipleClaimsSecondQueuedReceiptRetiresWithOperation",
+      "TestCheckpointQueenMultipleClaimsHistoryKeepsOnlyEmittedOverlapDelta",
+      "TestCheckpointQueenMultipleClaimsCompletedFirstAllowsLaterCurrentWithoutSecondPurge",
+      "TestCheckpointQueenMultipleClaimsPendingOrAbsentFirstCannotTransferPurge"
+    ],
+    "top_level_count": 21,
+    "failures": 0,
+    "reviewer_reran_tests": false
+  },
+  "isolated_tree_proof": {
+    "remote_path": "epyc2:/home/nickgregory/d1-darkness-story-venus-20261017/queen-multiple-claim-tree-verification.json",
+    "sha256": "f1f2d8dcd505190a19e46ee33848ddd94d3a48ad7d176adcd5d64ffff0a56c9d",
+    "parent_manifest_sha256": "bd8edc4e996a4348377f6aae5eecd6a8bc0e9f9d810039fa4084ba0c2ae292c6",
+    "unchanged_parent_files_verified": 3040,
+    "owned_files_joined": 8,
+    "unexpected_parent_changes": [],
+    "private_exporter_absent": true
+  },
+  "limits": [
+    "Broad and race runs are owner-running; this source receipt does not claim their outcome.",
+    "Queen13 native full recovery still failed. Exact final Current/State5/fresh F12/retry/rearm after the new second S18 remains a native acceptance gate.",
+    "The test later-Current positive is valid protocol input, explicitly not a captured Queen13 resend.",
+    "Candidate13 immutable runtime is unchanged; no client controls or account/profile/earned-state edits by this reviewer."
+  ]
+}

@@ -1,0 +1,26 @@
+--- original-b70ef07c
++++ held-lock-timing-correction
+@@ -70,7 +70,13 @@
+ 		}
+ 		err := sources[packet.Connection].handleSelectedAccount(sources[packet.Connection].lifetime, Plaintext{Payload: request.Marshal()})
+ 		if release != nil {
++			trial.world.mu.Lock()
++			unwritten := retained.prepared == nil
++			trial.world.mu.Unlock()
+ 			release()
++			if !unwritten {
++				t.Fatal("busy continuation applied while its intent mutex was held")
++			}
+ 		}
+ 		if err != nil && !(packet.Connection == 2 && (packet.Frame == 1848 || packet.Frame == 1871)) {
+ 			t.Fatal(packet.Frame, err)
+@@ -106,9 +112,6 @@
+ 	})
+ 	t.Run("pending_mutex_busy_during_actual_acquire", func(t *testing.T) {
+ 		trial, pending := queen15PrivateContentionPrefix(t, true)
+-		if queen15PrivatePreloadWritten(trial, pending) {
+-			t.Fatal("busy continuation unexpectedly applied while its mutex was held")
+-		}
+ 		// No client request is sent after the actual State3/acquire frame1890.
+ 		// Give any already-owned worker multiple ordinary publication frame periods.
+ 		deadline := time.Now().Add(2 * time.Second)

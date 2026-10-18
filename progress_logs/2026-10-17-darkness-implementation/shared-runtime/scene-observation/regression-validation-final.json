@@ -1,0 +1,23 @@
+{
+  "status": "PASS; seven source leaves remain frozen",
+  "source_manifest": "regression-source-manifest-final.json",
+  "source_manifest_sha256": "50402a36fe7d607cc9b5cf21eb8454dff451954007c139ce30755bfc27fa3a7c",
+  "focused_receipt": "regression-focused-final.json",
+  "focused_receipt_sha256": "8a8611ba334e3803674205fb6ae39dfd8751e66855027b4d4f74823d62c3a35c",
+  "full_bap_receipt": "regression-full-bap-final.json",
+  "full_bap_receipt_sha256": "9e28e6ca4a931294bfa9f0433de18a12ae47c23873303f394619ea3cc814034d",
+  "full_bap_seconds": 141.85,
+  "race_receipt": "regression-race-final.json",
+  "race_receipt_sha256": "0ad4a344e6e7b8fe0a5d878e1c1aa30fc9522753147d906397bebbfac543156c",
+  "race_log": "regression-race-final.jsonl",
+  "race_log_sha256": "6d5b9be6ce2cbc1ccc3f23c711bd9c56c95b5803be15fba3d7455b0e6af03014",
+  "race_wall_seconds": 89.328,
+  "race_go_seconds": 48.133,
+  "race_top_level_tests": 24,
+  "all_local_before_after_hashes_equal": true,
+  "formatting": "gofmt -l on all seven leaves produced no output; scoped git diff --check passed",
+  "independent_review": "Earth/Moon source review closed against exact helper641c...3f60c/tests b7bc...af41/core7dc3...de3e/inputa797...9cf2; durable review receipt maintained by that lane",
+  "design_review": "regression-design-review.json",
+  "notes_current_sha256": "638f30faa8ba91c653fedca684b6b58ac81389958990104a187827790b9bd3d7",
+  "limits": "Root owns combined-tree CI and native release. This isolated tree is immutable candidate8 plus exact seven frozen scene/Resume leaves; independent Queen checkpoint acquisition change is validated by root separately."
+}

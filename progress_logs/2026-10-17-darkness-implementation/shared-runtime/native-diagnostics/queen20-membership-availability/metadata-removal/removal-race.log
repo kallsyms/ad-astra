@@ -1,0 +1,463 @@
+=== RUN   TestCheckpointQueenAcquisitionWholeWriteRetry
+--- PASS: TestCheckpointQueenAcquisitionWholeWriteRetry (10.92s)
+=== RUN   TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition
+    checkpoint_auxiliary_bound_requested_test.go:160: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition (0.74s)
+=== RUN   TestCheckpointBoundRequestedPartialWriteRetainsOnePublication
+    checkpoint_auxiliary_bound_requested_test.go:223: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedPartialWriteRetainsOnePublication (0.68s)
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5
+    checkpoint_auxiliary_bound_requested_test.go:238: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags
+    checkpoint_auxiliary_bound_requested_test.go:238: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset
+    checkpoint_auxiliary_bound_requested_test.go:238: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal
+    checkpoint_auxiliary_bound_requested_test.go:238: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference
+    checkpoint_auxiliary_bound_requested_test.go:258: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent (3.56s)
+    --- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5 (0.75s)
+    --- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags (0.72s)
+    --- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset (0.66s)
+    --- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal (0.71s)
+    --- FAIL: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference (0.73s)
+=== RUN   TestCheckpointBoundRequestedCancellationRetiresFailedReceipt
+    checkpoint_auxiliary_bound_requested_test.go:276: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedCancellationRetiresFailedReceipt (0.83s)
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity
+    checkpoint_auxiliary_bound_requested_test.go:296: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel
+    checkpoint_auxiliary_bound_requested_test.go:296: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed
+    checkpoint_auxiliary_bound_requested_test.go:296: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced
+    checkpoint_auxiliary_bound_requested_test.go:296: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner (3.03s)
+    --- FAIL: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity (0.76s)
+    --- FAIL: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel (0.79s)
+    --- FAIL: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed (0.75s)
+    --- FAIL: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced (0.73s)
+=== RUN   TestCheckpointBoundRequestedFollowsCompletedSourcePublication
+    checkpoint_auxiliary_bound_requested_test.go:384: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedFollowsCompletedSourcePublication (0.69s)
+=== RUN   TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher
+    checkpoint_auxiliary_bound_requested_test.go:415: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher (0.83s)
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/requested_mutex
+2026/10/17 23:04:28 INFO mission instance created instance_id=queens-ransom-2dd05f2f3a87165a30118eeca5c9043e owner=rpcn-9a921e9dd7b095c0df7d83717f305a58/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/activity_mutex
+2026/10/17 23:04:32 INFO mission instance created instance_id=queens-ransom-0ec3e863d4d507a30239ce6356181ad7 owner=rpcn-2a753f9e9a07287b227d5144b578f190/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput (6.67s)
+    --- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/requested_mutex (3.75s)
+    --- PASS: TestCheckpointAuxiliaryContinuationSurvivesLockContentionWithoutInput/activity_mutex (2.92s)
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/acquire
+2026/10/17 23:04:35 INFO mission instance created instance_id=queens-ransom-cc65f1fa5f9874e85d25bde0e998f522 owner=rpcn-ac1b9298ee5a7eff428ea7694c5e70fd/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/cancel
+2026/10/17 23:04:38 INFO mission instance created instance_id=queens-ransom-ca3e1361a2bd1c290fb639f31f554042 owner=rpcn-33b7f15defbb059d511f095ce5e13204/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_core
+2026/10/17 23:04:40 INFO mission instance created instance_id=queens-ransom-51d868e3515c7696fc9a556d17c339a0 owner=rpcn-1bb0d0199fbf0740b9bb4d0be1e32cd6/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_lease
+2026/10/17 23:04:43 INFO mission instance created instance_id=queens-ransom-dc61f8e449036c2443a953e28d31835c owner=rpcn-e69f82b76941765b6b5a5f5e6a80b888/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement (11.12s)
+    --- PASS: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/acquire (2.99s)
+    --- PASS: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/cancel (2.42s)
+    --- PASS: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_core (2.86s)
+    --- PASS: TestCheckpointAuxiliaryContinuationWaitsForAcquireAndStopsAfterRetirement/source_lease (2.85s)
+=== RUN   TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt
+2026/10/17 23:04:46 INFO mission instance created instance_id=queens-ransom-6ec6056b5ebe168df50beff0110eab3e owner=rpcn-46ceceb93709c6d654715bad85441a6d/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationRetriesFrozenFailedReceipt (2.29s)
+=== RUN   TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake
+=== RUN   TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/valid_busy_activity
+2026/10/17 23:04:48 INFO mission instance created instance_id=queens-ransom-e99dbc30fcab86f8592d4caa56470800 owner=rpcn-3e5132708e9e37c56315558f8cea7bdd/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/cancel
+2026/10/17 23:04:50 INFO mission instance created instance_id=queens-ransom-5a9fff02572a33691a4f302477183c12 owner=rpcn-37da8e5e461fe838d9847e84571421c8/character-200000000ef38648
+2026/10/17 23:04:52 WARN v2 bap write failed session_id=TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/cancel-manual-claim message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/source_core
+2026/10/17 23:04:52 INFO mission instance created instance_id=queens-ransom-1ef3ec45223b8664d4998d6174296ae1 owner=rpcn-b25137419328b1771532d05c387d97f8/character-200000000ef38648
+2026/10/17 23:04:54 WARN v2 bap write failed session_id=TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/source_core-manual-claim message_count=4 err="checkpoint preload publication lost its admitted owner"
+--- PASS: TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake (5.89s)
+    --- PASS: TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/valid_busy_activity (2.04s)
+    --- PASS: TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/cancel (1.96s)
+    --- PASS: TestCheckpointAuxiliaryContinuationQueuedWriterOwnsExactWake/source_core (1.90s)
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/unapplied_wake
+2026/10/17 23:04:54 INFO mission instance created instance_id=queens-ransom-c743c403284da6b3c3471bb8103abbb6 owner=rpcn-79253db64958695456488350f2123f54/character-200000000ef38648
+=== RUN   TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/failed_prepared
+2026/10/17 23:04:56 INFO mission instance created instance_id=queens-ransom-ed0f11bc291421ac0316d5f8e1ff3552 owner=rpcn-78c48056fd85a36e506f5fdaee062351/character-200000000ef38648
+--- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication (2.81s)
+    --- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/unapplied_wake (1.50s)
+    --- PASS: TestCheckpointAuxiliaryContinuationRealCurrentPreservesOrdinaryPublication/failed_prepared (1.31s)
+=== RUN   TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate
+2026/10/17 23:04:57 INFO mission instance created instance_id=queens-ransom-e7cb572fd40d7fc5c73353f7ddf633b2 owner=rpcn-6fdb0b802ff79c0fc118d7c24c889a5c/character-200000000ef38648
+--- PASS: TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate (1.46s)
+=== RUN   TestCheckpointNativeIndependentAxes
+    checkpoint_independent_axes_test.go:96: open ../../../testdata/research/ps3/analysis/20261009-checkpoint-release/will-independent-axes.json: no such file or directory
+--- FAIL: TestCheckpointNativeIndependentAxes (0.00s)
+=== RUN   TestCheckpointMembershipAvailabilityCapturedStateThree
+2026/10/17 23:04:59 INFO mission instance created instance_id=queens-ransom-c7c5d2792347aed3bc803492ff3fad31 owner=rpcn-1660a1eafefd505f05b91fdefd61a8e4/character-200000000ef38648
+--- PASS: TestCheckpointMembershipAvailabilityCapturedStateThree (1.51s)
+=== RUN   TestCheckpointMembershipAvailabilityDirectStateFour
+2026/10/17 23:05:00 INFO mission instance created instance_id=queens-ransom-d00b0b254ba4e5226cd8b7280c26e371 owner=rpcn-a03d786a10c1eaac6bea46c2380102db/character-200000000ef38648
+--- PASS: TestCheckpointMembershipAvailabilityDirectStateFour (1.47s)
+=== RUN   TestCheckpointMembershipAvailabilityTracksOnlyReceivedStatus
+2026/10/17 23:05:02 INFO mission instance created instance_id=queens-ransom-2e1e2eab8273a3e79d1c0edb282b8bf3 owner=rpcn-9c82245c95e8219a16f776c94a98ec2a/character-200000000ef38648
+--- PASS: TestCheckpointMembershipAvailabilityTracksOnlyReceivedStatus (1.77s)
+=== RUN   TestCheckpointMembershipAvailabilityCoalescedResetStatus
+2026/10/17 23:05:03 INFO mission instance created instance_id=queens-ransom-d76cf88e3302d46c9ade4868e2ff7570 owner=rpcn-ce1c39596f093838addf319832bff4e2/character-200000000ef38648
+--- PASS: TestCheckpointMembershipAvailabilityCoalescedResetStatus (1.55s)
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/first-firewall/vault
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/founts
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/asylum
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/crypts
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/campus
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/steps
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/tracker
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/will-of-crota/terrestrial
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/will-of-crota/jovian
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/launch-tubes
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/warrens
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/ketch
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/gatehouse
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/route-5
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/pits
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/palace
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/overwatch
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/cortex
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/chamber
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/grave
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/temple
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/gardens-spire/gatehouse
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/gardens-spire/warbase
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/black-garden/upper
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/black-garden/lower
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/rising-tide/subway
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/rising-tide/lobby
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/exclusion-zone/bunker
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/exclusion-zone/checkpoint
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/buried-city/atrium
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/buried-city/penthouse
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/citadel
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/juncture
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/terminus
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/deck
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/hold
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/narthex
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/bridge
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/hall
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/council
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/finale
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/hellmouth-descent
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/abyss
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/bridge
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/hall
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/council
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/finale
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/hellmouth-descent
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/abyss
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii-taken/trenchworks
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii-taken/land-tank
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/wisdom
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/shrine
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/pits
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/wormway
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/mausoleum
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/souls
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/trench
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/hull
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/arena
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/winters_lair
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/ash_coves
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/dock
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/lower
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/upper
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/boss-room
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/coming-war/base
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-rites/abyss
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-rites/lens
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/warsat
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/bunker
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/arena
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/engineering
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/dig_site
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/ruins
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/refinery
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/blast
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/lair
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/palace
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/overwatch
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/cortex
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii/trenchworks
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii/land-tank
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/grottos
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/refinery
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/kings-watch
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/winters_lair
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/ash_coves
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/dock
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/arena
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/a-kell-rising/den
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/lower
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/upper
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/boss-room
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/warmind/terrestrial
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dark-within/lunar
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/restoration/dock13
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/siege-warmind/vault
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-array/array
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-dreadnaught/cores
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-dreadnaught/hull
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/asylum
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/trenchway
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/altar
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/a-strangers-call/academy
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ishtar-collective/cliffs
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ishtar-collective/campus
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-archive/hall
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-archive/vault
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/eye-of-a-gate-lord/steps
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/eye-of-a-gate-lord/campus
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/lair
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/cinders
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/ketch
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fist-of-crota/grotto
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/wolves-gambit/ruins
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/wolves-gambit/vault
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/chamber-night/temple
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/chamber-night/grave
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sword-crota/gatehouse
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/temple
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/grave
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/chamber
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shrine-oryx/wisdom
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shrine-oryx/shrine
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dark-beyond/temple
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/worlds-grave/circle
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/worlds-grave/grave
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-call/spire
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/hull
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/hold
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/mausoleum
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cayde-stash/spire
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/promethean-code/bunker
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/promethean-code/mine
+=== RUN   TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-silent-fang/highway
+--- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset (5.12s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/first-firewall/vault (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/founts (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/asylum (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sunless-cell/crypts (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/campus (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/steps (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/echo-chamber/tracker (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/will-of-crota/terrestrial (0.08s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/will-of-crota/jovian (0.07s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/launch-tubes (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/warrens (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-thief/ketch (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/gatehouse (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/route-5 (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/summoning-pits/pits (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/palace (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/overwatch (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace-taken/cortex (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/chamber (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/grave (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/lost-to-light/temple (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/gardens-spire/gatehouse (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/gardens-spire/warbase (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/black-garden/upper (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/black-garden/lower (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/rising-tide/subway (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/rising-tide/lobby (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/exclusion-zone/bunker (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/exclusion-zone/checkpoint (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/buried-city/atrium (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/buried-city/penthouse (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/citadel (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/juncture (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/queens-ransom/terminus (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/deck (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/hold (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shield-brothers/narthex (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/bridge (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/hall (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/council (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/finale (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/hellmouth-descent (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end/abyss (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/bridge (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/hall (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/council (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/finale (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/hellmouth-descent (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/crotas-end-hard/abyss (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii-taken/trenchworks (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii-taken/land-tank (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/wisdom (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/shrine (0.07s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/pits (0.07s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/blighted-chalice/wormway (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/mausoleum (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/souls (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/trench (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dread-patrol/hull (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/arena (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/winters_lair (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/ash_coves (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run-taken/dock (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/lower (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/upper (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind/boss-room (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/coming-war/base (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-rites/abyss (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-rites/lens (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/warsat (0.10s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/bunker (0.09s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fallen-saber/arena (0.08s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/engineering (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/dig_site (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/nexus/ruins (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/refinery (0.18s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/blast (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/devils-lair/lair (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/palace (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/overwatch (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dust-palace/cortex (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii/trenchworks (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cerberus-vae-iii/land-tank (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/grottos (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/refinery (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ruling-house/kings-watch (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/winters_lair (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/ash_coves (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/dock (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/winters-run/arena (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/a-kell-rising/den (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/lower (0.08s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/upper (0.08s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/undying-mind-taken/boss-room (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/warmind/terrestrial (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dark-within/lunar (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/restoration/dock13 (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/siege-warmind/vault (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/last-array/array (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-dreadnaught/cores (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-dreadnaught/hull (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/asylum (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/trenchway (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/regicide/altar (0.06s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/a-strangers-call/academy (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ishtar-collective/cliffs (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/ishtar-collective/campus (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-archive/hall (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-archive/vault (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/eye-of-a-gate-lord/steps (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/eye-of-a-gate-lord/campus (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/lair (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/cinders (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/scourge-of-winter/ketch (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/fist-of-crota/grotto (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/wolves-gambit/ruins (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/wolves-gambit/vault (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/chamber-night/temple (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/chamber-night/grave (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/sword-crota/gatehouse (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/temple (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/grave (0.02s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-wakening/chamber (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shrine-oryx/wisdom (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shrine-oryx/shrine (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/dark-beyond/temple (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/worlds-grave/circle (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/worlds-grave/grave (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/shadow-call/spire (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/hull (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/hold (0.05s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/enemy-of-my-enemy/mausoleum (0.07s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/cayde-stash/spire (0.04s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/promethean-code/bunker (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/promethean-code/mine (0.03s)
+    --- PASS: TestCheckpointObjectLifetimeRegisteredConstructorsAgreeWithReset/the-silent-fang/highway (0.02s)
+=== RUN   TestCheckpointObjectLifetimeDisabledAndLaterEnable
+=== RUN   TestCheckpointObjectLifetimeDisabledAndLaterEnable/disabled
+=== RUN   TestCheckpointObjectLifetimeDisabledAndLaterEnable/authority-absent
+--- PASS: TestCheckpointObjectLifetimeDisabledAndLaterEnable (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeDisabledAndLaterEnable/disabled (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeDisabledAndLaterEnable/authority-absent (0.00s)
+=== RUN   TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation
+=== RUN   TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation/-1
+=== RUN   TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation/2147483647
+--- PASS: TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation/-1 (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeRejectsSignedExhaustionWithoutMutation/2147483647 (0.00s)
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/retry
+2026/10/17 23:05:10 INFO mission instance created instance_id=dark-within-7bd4ee75963ec29327cb8c906bd38129 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:05:11 INFO mission instance created instance_id=dark-within-00d480febafa6df253d6dc7035fa12d7 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+    checkpoint_object_lifetime_test.go:377: open ../../../captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json: no such file or directory
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/cancel
+2026/10/17 23:05:11 INFO mission instance created instance_id=dark-within-e800b8ba1b3ca5c8025d310747f043ec owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:05:12 INFO mission instance created instance_id=dark-within-dabbc528ff2629503b4de74743d64bb8 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+    checkpoint_object_lifetime_test.go:377: open ../../../captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json: no such file or directory
+=== RUN   TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/replacement
+2026/10/17 23:05:12 INFO mission instance created instance_id=dark-within-8d873b4dd24b724fbb887b5a08c8d817 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:05:13 INFO mission instance created instance_id=dark-within-17cb4e86e8d8dacba85e491cc8d22902 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+    checkpoint_object_lifetime_test.go:377: open ../../../captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json: no such file or directory
+--- FAIL: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite (3.27s)
+    --- FAIL: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/retry (1.16s)
+    --- FAIL: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/cancel (1.04s)
+    --- FAIL: TestCheckpointObjectLifetimeCohortMaximumAndFrozenWrite/replacement (1.07s)
+=== RUN   TestCheckpointObjectLifetimeExhaustionPreflightsEntireCohort
+2026/10/17 23:05:13 INFO mission instance created instance_id=dark-within-b1d42cce9f41aa3054767096bbd7b387 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:05:14 INFO mission instance created instance_id=dark-within-f13fdc4d2d6d4d8869f1729e82bce3ba owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+    checkpoint_object_lifetime_test.go:465: open ../../../captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json: no such file or directory
+--- FAIL: TestCheckpointObjectLifetimeExhaustionPreflightsEntireCohort (1.17s)
+=== RUN   TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects
+=== RUN   TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects/false
+=== RUN   TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects/true
+--- PASS: TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects (0.01s)
+    --- PASS: TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects/false (0.00s)
+    --- PASS: TestCheckpointObjectLifetimeUsesDeliveredAuthorityBeforePreparedEffects/true (0.00s)
+=== RUN   TestCheckpointObjectLifetimeIncludesCommittedAnnotation
+--- PASS: TestCheckpointObjectLifetimeIncludesCommittedAnnotation (0.01s)
+=== RUN   TestCheckpointObjectLifetimeFreshGhostWorksThroughActualAdapter
+2026/10/17 23:05:15 INFO mission instance created instance_id=dark-within-d410ebbab2c6de9bdda1208870e2e643 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 23:05:15 INFO mission instance created instance_id=dark-within-756215779264e3fd0afddc1b4c6794e6 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+    checkpoint_object_lifetime_test.go:639: open ../../../captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json: no such file or directory
+--- FAIL: TestCheckpointObjectLifetimeFreshGhostWorksThroughActualAdapter (1.11s)
+=== RUN   TestCheckpointObjectLifetimeLegacyConsumerGenerations
+--- PASS: TestCheckpointObjectLifetimeLegacyConsumerGenerations (0.00s)
+=== RUN   TestDevilsCheckpointNativeRoundtrip
+    devils_lair_checkpoint_test.go:171: open ../../../progress_logs/mission-player-state-20260917-evidence/devils-lair-checkpoint.json: no such file or directory
+--- FAIL: TestDevilsCheckpointNativeRoundtrip (0.00s)
+=== RUN   TestPeerPublicationsSeparateWorldsAndCancelAdmissions
+--- PASS: TestPeerPublicationsSeparateWorldsAndCancelAdmissions (1.31s)
+=== RUN   TestAuthorityPeerPublicationUsesDecodedReferences
+--- PASS: TestAuthorityPeerPublicationUsesDecodedReferences (0.74s)
+=== RUN   TestAuthorityPublicationAcceptsLiveJoinDescriptor
+--- PASS: TestAuthorityPublicationAcceptsLiveJoinDescriptor (0.61s)
+=== RUN   TestPublicPeerCacheKeepsCurrentSparseState
+--- PASS: TestPublicPeerCacheKeepsCurrentSparseState (0.02s)
+=== RUN   TestPublicPeerDescriptorsRetainLiveReferencesWithoutHistory
+--- PASS: TestPublicPeerDescriptorsRetainLiveReferencesWithoutHistory (1.59s)
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource/target-before-preload
+=== RUN   TestPublicPeerStagingRetainsTargetAgainstLateSource/preload-before-target
+--- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource (1.67s)
+    --- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource/target-before-preload (0.79s)
+    --- PASS: TestPublicPeerStagingRetainsTargetAgainstLateSource/preload-before-target (0.88s)
+=== RUN   TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites
+--- PASS: TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites (0.00s)
+=== RUN   TestSelectedAccountPublicationTimerAndRetirement
+--- PASS: TestSelectedAccountPublicationTimerAndRetirement (0.00s)
+=== RUN   TestSelectedAccountPublicationFailedTimerWriteClosesTransport
+--- PASS: TestSelectedAccountPublicationFailedTimerWriteClosesTransport (0.00s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	76.581s
+FAIL

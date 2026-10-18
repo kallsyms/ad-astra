@@ -19,7 +19,7 @@ var blightedChaliceObjectives = []blightedChaliceObjective{
 	{"chalice-malok", "boss_reactor_phase.pf_kill_boss._player_objective", 6, 65, [3]float32{-244.512, 168.544, -40.578}},
 }
 
-func blightedChaliceObjectiveCommands(id string) ([]storySensorCommand, error) {
+func blightedChaliceObjectiveState(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	// The opening's authored objective remains escape from the Wormway; its
 	// three wave/key substeps do not have separate native objective controllers.
 	if id == "chalice-hive" || id == "chalice-husk" {
@@ -38,13 +38,24 @@ func blightedChaliceObjectiveCommands(id string) ([]storySensorCommand, error) {
 		return nil, fmt.Errorf("unknown Blighted Chalice objective %q", id)
 	}
 	life := blightedChaliceLifetime(selected.Phase)
+	waypointMap := life.MapBubble
+	if id == "chalice-hunt" && snapshot["scene"] == "pits" && snapshot["gateComplete"] == true {
+		// The ordinary footage keeps the shield skull with Enter the Circle
+		// of Bones at the opened Pits door, before the next room admission.
+		life.MapBubble = 14
+	} else if id == "chalice-shrine" && snapshot["scene"] == "wisdom" && snapshot["gateComplete"] == true {
+		// Retail explicitly presents Hall of Wisdom as a Darkness Zone while
+		// the objective already points onward to the Shrine. MapBubble feeds
+		// restriction/last-standing, independently of the spawn selectors.
+		life.MapBubble = 13
+	}
 	commands := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life}}
 	for _, objective := range blightedChaliceObjectives {
 		state := initialPlayerObjectiveState()
 		if objective.ID == id {
 			state.Phase = 3
 			state.Waypoints = objectiveWaypoints(ObjectiveWaypoint{Kind: 8, Source: nullSensorReference(),
-				Target: SensorReference{blightedChaliceMission, 44, objective.Point}, MapBubble: life.MapBubble, Position: objective.Position})
+				Target: SensorReference{blightedChaliceMission, 44, objective.Point}, MapBubble: waypointMap, Position: objective.Position})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: blightedChaliceMission, Name: objective.Name, Family: 32, State: state})
 	}

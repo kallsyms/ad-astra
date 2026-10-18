@@ -1,0 +1,41 @@
+{
+  "recorded_utc": "2026-10-17T06:02:02.077683+00:00",
+  "status": "offline ready; final integrated candidate2 and narrow native boundaries pending",
+  "source_files": {
+    "v2/internal/bap/scourge_of_winter.go": "1c910ea6f8bbd8f4378e31278965bc065deb598e1c0968a0da0053795b86a998",
+    "v2/internal/bap/scourge_of_winter_population.go": "501df9112fca4836631d15a20742b04639e7f3bafaaf6d4c8a71764bb24e8f9d",
+    "v2/internal/bap/eye_gate_lord.go": "972e6c11a4680d1e550775423fe6e34dabb30a9baad2320d0142bd9f23a1a0c4",
+    "v2/internal/bap/eye_gate_lord_population.go": "fa760057b2d60e43ae930e3a9bfc3f8782256c928f981a33c92916702214dbe6",
+    "v2/internal/game/scourge_of_winter_definition.go": "92ec1a7e0a44ca147cc16013301362165f1200f1157c6aff15fea823964a7b1a",
+    "v2/internal/game/scourge_of_winter_test.go": "0d3235c009680558f345b2a2ea310a8decdd6a6bf1b1aba4a85cf4ab21e22c09",
+    "v2/internal/game/eye_gate_lord_definition.go": "56ebea7f1f5595a442c50cebdc3ad8641e6c839ba16116658aa2e4e241138f3e",
+    "v2/internal/game/eye_gate_lord_test.go": "7f53c1a1ed80d70278defbae1b0d2d0b568ea9b7bac9cf16cd722f580fb5b52f",
+    "v2/internal/game/scripts/scourge_of_winter.js": "d28f198593fbcfedcd1fad9b01b14681cc003d9a050303c1edc45edf22f132ba",
+    "v2/internal/game/scripts/eye_gate_lord.js": "da7bc262e6a20523cbb94653c5282b25799c6303bb7112fd2e657b262abd685a",
+    "v2/internal/bap/scourge_of_winter_optional_population_test.go": "f360d09cb876d5090b6a0cc5df91d5e13b81d18acdbe865d714552dfc08850a3",
+    "v2/internal/bap/eye_gate_lord_optional_population_test.go": "a64310c8e20554cd16a58f38081b144506d9dd00bcbb5538c46cff73b56f2952",
+    "v2/internal/bap/testdata/scourge-of-winter-optional-lair-source.json": "1d352c2078e017ccb580693f3c130f7c8b5cfb120761dfa6dccd74cc0c01e47e",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-optional-steps-source.json": "e1d86a782dce2b90656f7413ccde9016f880692895b252b68eb62ec59f4a7f62"
+  },
+  "source_stable_since_root_freeze": true,
+  "checks": {
+    "focused_command": "GOMAXPROCS=4 go test ./v2/internal/bap ./v2/internal/game -run \"Test(VenusMarsStoryPopulationAuditExport|ScourgeOfWinter|EyeGateLord)\" -count=1 -v",
+    "focused_result": "passed BAP2.761s and game0.464s; focused-checks.log",
+    "negative_control": "prior Scourge script fails both new lifecycle regressions; old-script-control.log",
+    "gofmt": "passed for all changed named Go files",
+    "json_and_python": "parsed/compiled without generating bytecode",
+    "source_rosters": "all15 supported F1/F2 and candidates complete; entity/AI/template/script closure not implied",
+    "scope": "canonical normal nodes only; no alias/reachability/native inference"
+  },
+  "native": {
+    "scourge": "prepared auth/cold preflight passed; no service/emulator started; waiting root candidate2",
+    "gate_lord": "original all7124-event replay exactly reproduces final snapshot; settled prefix6740 exactly matches native witness; no migration/bootstrap applied"
+  },
+  "files_outside_source": {
+    "notes": [
+      "notes/scourge-of-winter.md",
+      "notes/eye-of-a-gate-lord.md"
+    ],
+    "reports": "this directory; review summary.json and full-reviewed-rows.json.gz"
+  }
+}

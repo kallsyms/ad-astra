@@ -1,0 +1,42 @@
+{
+  "candidate": "candidate20c",
+  "parent": "candidate20b",
+  "files": 3058,
+  "manifest_sha256": "a3d71d2f5285177de48ea8d8e7d203b608ea8744cec9697f25a1ec50a0743f4b",
+  "archive_sha256": "e938989a6a30016290724e5b1b6b6a4f2f931e55e103707f4ae9816cd0b21dae",
+  "production_identical_to": "candidate20",
+  "binary": {
+    "check": "build",
+    "exit_code": 0,
+    "seconds": 13.054,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "server_sha256": "090a503864896dbaf6d09f6849f99f6d5c9f6512ac7d1b644bf5e123a1555290"
+  },
+  "checks": {
+    "bap-tests": {
+      "check": "bap-tests",
+      "exit_code": 0,
+      "seconds": 204.358,
+      "log_sha256": "c21fd969587da34f2655a3fbdb1a337f20f3e4238a58cf27a656a065ea40dfac"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 46.801,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "format": {
+      "check": "format",
+      "files": 1727,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "other_packages": "Passed full candidate20b suite; complete manifest comparison proves only one BAP test leaf changed in20c",
+  "earlier20_to20b_delta": "Only checkpoint_public_peer_test.go; production unchanged",
+  "source_review": "shared-runtime/native-diagnostics/queen18-public-peer-routing/independent-review-final.json",
+  "test_repair_review": "shared-runtime/native-diagnostics/queen20b-unbound-context-repair/independent-review.json",
+  "departure_review": "shared-runtime/native-diagnostics/queen18-transport-lifecycle/departed-snapshot-independent-review.json",
+  "native_release": true,
+  "scope": "Queen public-target recovery trial only; fixed-object generation repair not included"
+}

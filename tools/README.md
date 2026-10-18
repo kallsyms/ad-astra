@@ -3253,6 +3253,17 @@ observation limit. Parser validation passed; the changed timing and combined
 teleport/replay remain unexecuted. Inspect each landing and native boundary receipt. The closed orange side door needs no toggle. The rejected TURN BACK
 exterior point is excluded.
 
+`tools/input_examples/routes/nexus_population_review.md` scopes the ordinary
+population review to the real Servitor gate, upper N/GEN Fallen and entrance-cave
+Goblins. Resume one visual-driver conversation for that game session. The
+supervisor independently checks native populations, damage/kill reports and earned
+re-entry; this description is not a full strike or unattended-route pass.
+`routes/nexus_ngen_upper_player_spawn.json` uses authored map7 player-spawn row0
+and passed the unchanged identity/physics/settling guards during the upper
+population review. It establishes a supported upper floor, not an exit route.
+Incoming fire can prevent subsequent posture qualification; do not bypass those
+guards or repeat an uncertain position write.
+
 `tools/input_examples/director_select_winters_run_headless.d1script` selects
 the ordinary level 14 Winter's Run card from the same centered Solar System
 map. Inspect the selected card before launching. `routes/winters_run_approach.md`
@@ -3743,6 +3754,11 @@ Replay uses automatic physics-component resolution because native pool
 compaction can move that component during the released verification frame.
 The existing readback pins the original player lifetime and revalidates its
 unique live body; it never retries a write or adopts a respawn.
+`input_examples/routes/cerberus_garage_ambient.json` reuses a measured Rubicon
+garage floor for ordinary Cerberus, Current112 only. Its October16 reuse passed
+the standard guards and supported visible native Cabal combat; it neither
+interacts with the terminal nor claims an encounter clear. See the
+[scoped ambient receipt](../captures/rpcs3/analysis/20261016-public-ambient-native/README.md).
 Each hop has source/destination bubbles, XYZ, yaw/pitch, bounded controller
 `actions`, a dwell and expected text. A normalized `text_region` enables cropped
 OCR; use `verify_bubble_only: true` explicitly for transit points without text.
@@ -4381,6 +4397,15 @@ Record the load and route with `rpcs3_recording.py`, then retain at least 40 sec
 indoors for intermittent-flash checks. See `notes/rpcs3-scene-artifacts.md` for
 the tested custom build, shader mode, before/after evidence and validation limits.
 
+For a supervised two-client Darkness recovery survey, use
+`input_examples/routes/dark_within_darkness_party.md` with
+`rpcs3_visual_drive.py --objective-survey`, the actual Dark Within selector and
+each client's own trace. It limits combat to nonterminal progress, actual
+death/revive inputs and exploratory reverse travel. The forward JSON route
+remains the qualified travel source; the new Markdown does not establish a
+reverse floor or a recovery pass. Keep one Luna fast/low conversation per
+emulator session, one controller per client and a bounded steering file.
+
 For the experimental Dark Within private-area/Ghost route, pass
 `--route tools/input_examples/routes/dark_within_ghost_door.json` to
 `rpcs3_dark_within.py`. The interior checkpoint produced real arrival and Ghost
@@ -4438,6 +4463,33 @@ and `qualified=true/coherent=false` torn-snapshot limit.
 ```sh
 python3 -m unittest discover -s tools/tests -p test_rsxfifo_probe.py
 ```
+
+### Native restricted-respawn status
+
+`rpcs3_respawn_state.py` samples the recovered Destiny1.24 restriction status,
+separate outside-map status, and raw wipe-timer fields. It reads only
+through PINE after checking the tracked Linux process, exact supported UUID,
+native opcode spans, selected user0, gameplay stage36, readable guest mappings, and agreement
+between PINE and `/proc` memory. It resolves the native status singleton for
+each sample and rejects a changed process/root or a transition during a read.
+It sends no input, pauses no process, and writes no guest memory; no actor handle
+is needed while dead. Run beside the trial's sole controller:
+
+```sh
+python3 /run/tools/rpcs3_respawn_state.py \
+  --seconds 30 --interval 0.5 --output /run/shots/new-respawn-state.jsonl
+python3 -m unittest discover -s tools/tests -p test_respawn_state.py
+```
+
+The output must be new. `restricted` is the cached native map-qualified
+restriction predicate; `timer_boolean0` is the separately copied F34 Boolean0.
+Native00392820 copies that byte, `timer_running` and both timer floats
+independently. It does not prove that Boolean0 enables a countdown widget.
+These fields are not proof of a particular skull/banner's visibility, and the
+probe does not recover original mission boundary writers. The supported UUID
+matches the existing assist/probe baseline; other images fail closed. Native
+acceptance is pending. Contract and analysis-image provenance are in
+[`shared-re/control-contract.json`](../progress_logs/2026-10-17-darkness-implementation/shared-re/control-contract.json).
 
 ### Native inactivity input feedback
 
@@ -4850,6 +4902,18 @@ For a departure/rejoin trial, pass `--join-existing` with one `--container` and
 a fresh output directory. It boots/drives only that guest; the surviving world
 host and the server stay running. If that guest is already in orbit, omit
 `--boot-path` and pass `--from-screen orbit`.
+
+For the prepared paired Dark Within trial, three small headless recipes end
+at review gates: `paired_orbit_reveals_open_director_headless.d1script`,
+`paired_tower_game_peer_join_hover_headless.d1script`, and
+`paired_solar_dark_within_hover_headless.d1script`. Their exact starting states,
+Public privacy prerequisite, Join confirmation and eight-second leader departure
+are recorded in
+[`dark_within_darkness_party.md`](input_examples/routes/dark_within_darkness_party.md).
+Use `rpcs3ctl.py script <path> --dry-run` before staging. Each batch requires the
+documented screenshot check; none creates a party or changes server state.
+On the dedicated Linux display, capture review images with `screenshot
+<new-path> --full-screen`, and pass `--full-screen` to YAML `flow` too.
 
 
 ## Authenticated server setup and database migration
@@ -6851,6 +6915,11 @@ pose before deploying Ghost; reaching the gate is not encounter completion.
 A persistent blue Level Up tutorial on the unlocked account is separate from
 loading and does not prevent normal movement.
 
+`input_examples/routes/summoning_pits_anti_camp_review.md` bounds an optional
+upper-platform survey from the measured arena rifle floor. Its October16 route
+reached lower terrain only; matching the upper monitor's horizontal bounds
+does not establish its vertical occupancy or a safe upper landing.
+
 The encounter graph's `activity_points` output decodes scoped family44 HUD
 waypoints from component `808008b0`, preserving exact names, map ordinals and
 transforms. Use it to generate objective targets; these positions do not prove
@@ -6942,6 +7011,24 @@ hop. The crossing was confirmed by native scene200 and server upper-residents.
 `input_examples/routes/undying_mind_upper_approach.json` preserves authored
 player spawn1d9e6fd1, which passed guarded landing after that crossing. It is an
 approach point, not proof of upper-garden population or completion.
+
+For the finite Darkness recovery check, use
+`input_examples/routes/undying_mind_darkness_enemy_death.md` with the usual
+Luna fast/low objective survey after actual Current200. The qualified lower
+courtyard then `undying_mind_lower_boundary_floor.json` keep each relocation
+within the existing250-unit guard; a direct default-spawn-to-boundary hop does
+not. From the measured boundary floor facing angle0, ordinary left-stick
+x=-1 for2seconds crossed104→200. After fresh ownership settles,
+`undying_mind_upper_bottom_floor.json` reaches the nearby existing attackers.
+The scoped candidate6 trial accepted one actual enemy death, native restriction
+clear/rearm and ordinary control after retry; its exact evidence and historical
+earned-prefix assistance are in
+`progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-run2/`.
+The separate `undying_mind_darkness_death.md` fall survey found enclosed walls;
+it does not establish a qualified fall-death route. Native status sampling uses
+`rpcs3_respawn_state.py`; set `RPCS3_RUNTIME_LOG` to the owned profile's actual
+log when it differs from the helper's cache default. A new Current report can
+precede actor readiness, so retain the normal actor/physics guards.
 
 `input_examples/director_select_undying_mind_headless.d1script` selects ordinary
 Undying Mind303 from the Mars map immediately after the shared Mars-selection
@@ -7564,3 +7651,83 @@ deadlocks. Historical Shadow door, Last Array progression and respawn source
 mutations prove discrimination of local fault controls. Read
 [`notes/offline-mission-exploration.md`](../notes/offline-mission-exploration.md)
 for state equality, explicit clocks, fixture scope, resource bounds and checks.
+
+`population_source_prepare.py` creates a fresh raw dependency cohort for requested
+catalogs from an already manifest-selected package view. It checks the view's
+registered filenames, verifies compressed-block SHA1 before each extraction
+batch, and follows scenarios, scene entries, resource lists, placed objects,
+direct/indirect configurations and squad candidate definitions. Its receipt and
+raw tags stay ignored. Unsupported component/template/script closure is not
+implied by a complete F1/F2 population roster.
+
+```sh
+python3 tools/population_source_prepare.py \
+  --packages /path/to/manifest-package-view \
+  --manifest-report /path/to/manifest-package-view.json \
+  --tag-meta /path/to/tag_meta --library-dir /path/to/oodle-library-directory \
+  --catalog nexus --catalog summoning-pits \
+  --output-dir .d1/population-source-new
+
+python3 tools/population_roster_audit.py extract \
+  --catalog nexus --catalog summoning-pits \
+  --tags .d1/population-source-new/tags \
+  --output .d1/population-rosters.json --summary .d1/population-rosters-summary.json
+```
+
+Both tools also accept repeated `--scenario NAME=HEX`; `--catalog` reads only the
+scenario selector from the serving catalog, then reparses every raw authored
+state independently of serving registry filters. Conflicting consumed sources,
+missing resources and unsupported placements stay explicit. `source_complete`
+covers supported scenario/resource/F1/F2/candidate-definition extraction, not
+entity-template semantics, original script reachability or native gameplay.
+
+`population_roster_audit.py probe` runs actual production scene initialization,
+authored Effects callbacks and optional shared ambient constructors offline. Its
+request selects exact installed nodes and supplies explicit command/snapshot
+stimuli; see
+[`generator-requests.json`](../progress_logs/2026-10-17-population-rollout/shared/generator-requests.json).
+It serializes checkout-local installs, creates a uniquely named temporary Go
+probe, and removes it in `finally`, including setup/write/runner failures. Existing
+paths are never overwritten. BAP/game production sources and the probe template are hashed
+before and after execution; changed or unreadable sources return failure and
+leave an explicitly unqualified diagnostic output without an exact source hash
+claim. Use an isolated checkout on a build host for
+large trees. Legacy custom projectors remain unresolved unless a scoped probe
+records their actual production builders.
+
+```sh
+GOMAXPROCS=4 python3 tools/population_roster_audit.py probe \
+  --requests /path/to/requests.json --output .d1/population-runtime.json
+python3 tools/population_roster_audit.py compare \
+  --rosters .d1/population-rosters.json --runtime .d1/population-runtime.json \
+  --catalog nexus --node 306 --output-dir .d1/population-comparison
+```
+
+Comparison retains all F1/F2 source rows, joins enabled fixed actors to their
+authored parent squads, and records catalog retention separately from positive
+activation. Mixed aliases require explicit node selection. Ambiguous scene
+matches remain unscoped positives; missing source yields no zero denominator.
+Candidate-array lengths are alternatives, not demand. A positive builder
+command does not establish that its supplied state is naturally reachable or
+that an actor appears in RPCS3. Resource-group1 in a private scene may belong to
+the primary activity, so world-catalog presence alone is not admission proof.
+
+`rpcs3_dark_within_door_probe.py` is a read-only, source-qualified diagnostic for
+Dark Within object `41d61614:4:0` / config `80cb8925` and its owned device
+`80aad787`. Run it beside the maintained RPCS3 tools with the current owned PID,
+process start ticks, Guardian handle and native activity-registry index:
+
+```sh
+python3 /run/tools/rpcs3_dark_within_door_probe.py \
+  --pid <owned-pid> --start-ticks <current-start-ticks> \
+  --guardian <current-full-handle> --activity-registry <current-index>
+```
+
+It brackets the executable, player, object and component identities while reading
+all three current/target/revision channels and the proven group/wrapper fields.
+It sends no input, follows no group/wrapper handles, and performs no memory write
+or automatic retry. A missing bound entity is reported without component
+discovery. The caller must separately bracket actual primary Current64, own
+fresh live F12 and wire ownership; neither F4 Enabled nor wire SIM establishes
+the unmeasured native entity-path authority or activity-mask predicate. See the
+[consumer/source contract](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/receipt.json).

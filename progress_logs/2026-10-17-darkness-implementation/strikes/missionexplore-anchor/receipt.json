@@ -1,0 +1,45 @@
+{
+  "schema": "d1-missionexplore-recovery-anchor-fix-v1",
+  "date": "2026-10-17",
+  "scope": "Only v2/internal/missionexplore/explore_test.go changed; no production/native edits. Preserves existing owner changes already in candidate11.",
+  "parent": {
+    "tree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate11/checktree",
+    "file_sha256": "8cd9f4197d8ae235c3c76d5723a180ca76f9620129daa43e27288bda382423c0"
+  },
+  "file": {
+    "path": "v2/internal/missionexplore/explore_test.go",
+    "sha256": "928521b05fbb7830a31a2dd0747ed8e9090eb95286e72c43857f972728075889"
+  },
+  "change": "Use the unique actual player.respawned handler registration as mutation anchor and inject immediate return inside it. The test no longer depends on scene-guard spelling. Existing modern=false/true controls, earned pickups, terminal predicate, action set, exploration limits and trapped/complete-model assertions remain unchanged.",
+  "patch": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/strikes/missionexplore-anchor/candidate11.patch",
+    "sha256": "54f950f2bf616ad76a658fcc987f1e1cdf9226795f6fb2e3c053483c075c9f20"
+  },
+  "validation": {
+    "command": "GOMAXPROCS=4 go test ./v2/internal/missionexplore -count=1 -v",
+    "cwd": "epyc2:/home/nickgregory/d1-darkness-missionexplore-anchor-20261017/checktree",
+    "tree": "Copy of immutable candidate11 with only the named test overlaid.",
+    "result": "PASS",
+    "package_elapsed_seconds": 0.996,
+    "log": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/strikes/missionexplore-anchor/tests.log",
+      "sha256": "d2da6c22a14977267b0b90c771cbb095903b27d48ef35d4217c1b1f07de8994b"
+    },
+    "controls_each_modern_flag": {
+      "states": 4,
+      "transitions": 3,
+      "goals": 2,
+      "trapped": 0,
+      "complete_finite_model": true
+    },
+    "mutants_each_modern_flag": {
+      "states": 5,
+      "transitions": 7,
+      "goals": 0,
+      "trapped": 5,
+      "complete_finite_model": true
+    },
+    "formatting": "gofmt and git diff --check PASS",
+    "setup_failure": "First remote invocation omitted checkout cwd and found no go.mod; no tests ran. Corrected explicit cwd invocation passed."
+  }
+}

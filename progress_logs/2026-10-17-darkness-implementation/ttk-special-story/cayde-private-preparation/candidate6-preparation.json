@@ -1,0 +1,123 @@
+{
+  "format_version": 1,
+  "status": "Candidate6 independent offline rebase PASS; reviewed binary selected in stopped harness; final race/account release pending",
+  "parent": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate6/checktree",
+  "parent_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+  "isolated_tree": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-cayde-private-candidate6",
+  "historical_review": "captures/ps3/analysis/20261011-cayde-stash-earned-climb-continuation/setup/exact-clone-preparation.json",
+  "private_overlay": "candidate6-overlay.patch",
+  "private_source_sha256": {
+    "v2/internal/bap/activity.go": "a2d42f8ead4ab757979d9dc325cac1e29da1354549efdeb58818e0ed8cb68ff9",
+    "v2/internal/bap/earned_cayde_stash_restore.go": "eb59fa035e420321780388c92cc6a25101e90479858f4a8159b9097288c20888",
+    "v2/internal/bap/earned_cayde_stash_restore_test.go": "8acf1bc70226cd969954341d5bb66dedab1af9ea61909f98bf75a7cb0516f4bf",
+    "v2/internal/bap/generated_mission_binding.go": "1669505f320da23f26731a303264a3c920dab21a859797b01a99f640007896bb",
+    "v2/internal/bap/mission_adapter.go": "4312765ed708ecf4c5d697929842e08e4c4e9eb259da160c9a289c447b746afe",
+    "v2/internal/bap/selected_account_core.go": "f53de10e6137d96c7be2e5ef09970f0fbc8d2bc3ec74a52a77b3fc443b514b1f"
+  },
+  "fixture": "epyc2:/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate2-policy.sqlite",
+  "fixture_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "snapshot_sha256": "f206d944de1fbc406537f0dcf26e371b7f57992b11d6e8b17232b17f1f92e8c0",
+  "independent_database_audit": "candidate2-database-audit.json; exact unchanged standalone candidate2-policy.sqlite reused",
+  "earned_state_migration": {
+    "revision": 461,
+    "changed_tables": [
+      "rpcn_identities",
+      "game_instances"
+    ],
+    "changed_fields": [
+      "one exact issuer/account user_id",
+      "root snapshot script_hash"
+    ],
+    "definition_hash_changed": false,
+    "other_tables_schema_row_counts_earned_state_seen_pending_events_receipts_quest_items_awards": "unchanged"
+  },
+  "tests": {
+    "command": "GOMAXPROCS=4 D1_EARNED_CAYDE_STASH_FIXTURE=/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate2-policy.sqlite go test ./v2/internal/bap -run '^(TestEarnedCaydeStashRestoration|TestCaydeStashBossCheckpoint|TestCaydeStashCheckpointObjective|TestRespawnRestrictionCapturedQueenStartedBeforeCurrent|TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent|TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry|TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)' -count=1 -v",
+    "result": "PASS;7.445s",
+    "negative_subtests": [
+      "owner",
+      "character",
+      "alias",
+      "snapshot",
+      "created_receipt",
+      "receipt_history",
+      "prior_award",
+      "capability",
+      "environment",
+      "strict_auth"
+    ],
+    "positive_boundaries": [
+      "Saved state and all tables unchanged by exact authenticated selection",
+      "Fresh leased C03, no inherited authority, actual Current before Ready/Started",
+      "Saved earned lift/power, statistics and original ordered history preserved",
+      "Disabled private mechanism follows normal intro",
+      "Partial baseline write fails without advancing earned state; exact frozen retry",
+      "Actual restored cold and fresh climb F34 states remain unrestricted; production Cayde checkpoint regressions pass",
+      "Captured Queen and scripted-load Started-before-Current regressions pass with private selected_core overlay",
+      "All16 current shared primary/current-world lifecycle tests pass, including one-shot failure continuation, ordinary respawn, slot ownership, lease/map/epoch negatives and shared-scene advance",
+      "Original retained-respawn-before-countdown-retry fixture and both trusted-primary compatibility/scope guard tests pass without private test amendment"
+    ],
+    "log": "candidate6-focused-tests.log",
+    "lifecycle_tests": [
+      "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+      "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+      "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+      "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+      "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+      "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+      "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+      "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+      "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+      "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+      "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+      "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+      "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+      "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+      "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+      "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+    ],
+    "original_compatibility_test": "TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry"
+  },
+  "production_source_changed": false,
+  "server_binary_built": true,
+  "profile_configured": true,
+  "login_or_boot": false,
+  "remaining": [
+    "Coordinator final isolated race/source release",
+    "Sequential7KC account release after pair and Queen recovery retest",
+    "Actual authenticated preflight and bounded native boundary only after explicit root authorization"
+  ],
+  "artifacts": {
+    "candidate6-build.json": "5e232ec524ce7c2f8835067383af89629c689fb9add10aa5d4397e19fc1198a8",
+    "candidate6-overlay.json": "f948b47ca4a93ebb36339f50361b42105b43671e6d1e6da6942ebda5ba9898c0",
+    "candidate6-focused-tests.log": "354771c3f6991f40ca6c8c9fb6bdc55c71c634d9febf5f44b8ef52c728c1837b",
+    "candidate6-overlay.patch": "f2fc69e099efc5171e188361b3a4b656f27c690887aceb0d8f599567d3142db6",
+    "candidate6-test-request.json": "8d06c38ef9923826ca1e7d572a468453d3b2c398f983fac043765865ec99d576",
+    "candidate6-inverse.json": "a3471d74528df90e680e217234d8bf9e6ec9bf807849a1ad3934a620148c2b79"
+  },
+  "parent_archive_sha256": "721cbb885a83b6e0d070fb63fac68c2a77305ce0d0877774450ca04b13f173fb",
+  "independent_review": {
+    "owner": "population_shared_audit",
+    "result": "PASS; all3013 parent files independently hashed; stripped/gofmt all4 hooks reconstructed exact parent; only expected2 new private leaves",
+    "unchanged": "Private helper/test and original pre-open fixture/snapshot/integrity/noWAL verified",
+    "binary": "Privatefba0a085...81e2e independently read back",
+    "receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/cayde-candidate6.json",
+    "receipt_sha256": "8c1c7abdecaa78904be7801be723dcc3328586bccb3602442e0bc22248cc1ef4",
+    "scope": "Independent offline source/database/build review only; native release remains coordinator-owned"
+  },
+  "normal_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+  "private_binary_sha256": "fba0a085fb0e94bd4e8ddd8fbc88b8d33525f821e14506fa1478235262781e2e",
+  "build_receipt": "candidate6-build.json",
+  "native_harness": "../cayde-native-preparation-candidate6.json",
+  "preopen_database_proof": "Both staged files remain4951e6b2...bcd02; historical revision461 rawsnapshotf206d944...e8c0. No native db.Open has run.",
+  "ordinary_startup_migrations": "The49-table equality proof is pre-open only. Normal historical15->current22 schema migration and existing-item container backfill will be separately recorded before gameplay; no new custom database change.",
+  "all_four_inverse_proof": "candidate6-inverse.json",
+  "shared_lifecycle_primary_fix": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/lifecycle/source-manifest-primary-owner.json",
+    "sha256": "965d8f7653651684cb0a7e4174cbec525f4c2f8f61c4e6405863763efece9b6e"
+  },
+  "shared_lifecycle_base_before_primary_fix": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/lifecycle/source-manifest-final.json",
+    "sha256": "c7fa1e0004d7f43fec135ba0fd5cb4168d11205e7b0ae852bcf4fc8174f32bb5"
+  }
+}

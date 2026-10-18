@@ -1,0 +1,43 @@
+{
+  "parent": "candidate21",
+  "files": 3061,
+  "manifest_sha256": "e32c1076305b40f1337604ee21ea8ae26be50fbbda2addd0ca5b25972727fedb",
+  "archive_sha256": "6f1a9cd912516a706432b5ee99c9d8d7b0b19f1e31ed380f03394b48ba32de06",
+  "production_identical_to": "candidate21",
+  "binary_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4",
+  "status": "Offline checks passed; paired native trial released and active",
+  "native_release": true,
+  "source_manifest": "earth-moon-story/object-lifetime-generation/source-manifest.json",
+  "test_repair_manifest": "earth-moon-story/object-lifetime-generation/structural-test-repair-manifest.json",
+  "validation": "earth-moon-story/object-lifetime-generation/validation.json",
+  "validation_sha256": "0d456a03376d373f33f71aa9267ff3d69463515983f048aca970deecb561cb46",
+  "checks": {
+    "bap-tests": {
+      "check": "bap-tests",
+      "exit_code": 0,
+      "seconds": 213.651,
+      "log_sha256": "b0c5fe9345c0e344078ba0ebc04bc04dc9322d74e8030538c09edb3711b9f726"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 56.82,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "format": {
+      "check": "format",
+      "files": 1729,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "build": {
+    "check": "build",
+    "exit_code": 0,
+    "seconds": 13.206,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "server_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4"
+  },
+  "other_packages": "Passed candidate21; complete manifests prove candidate21b only changes story_structural_input_test.go.",
+  "independent_final_review": "earth-moon-story/object-lifetime-generation/independent-validation-review.json"
+}

@@ -1,0 +1,19 @@
+--- candidate11/v2/internal/bap/mission_player_lifecycle_test.go
++++ diagnostic-only/v2/internal/bap/mission_player_lifecycle_test.go
+@@ -622,13 +622,16 @@
+ 	runTriggerAdmissionRequest(t, world, NewSelectedAccountRequest(world.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+ 	missionSequenceCurrent(t, world, 64)
+ 	trial := playerLifecycleTrial{main: main, primary: host.session, world: world, activity: host.activity, fixture: capturedPlayerLifecycle(t)}
++	t.Logf("before death occurrence=%d lifeOccurrence=%d dead=%v current=%+v scene=%v", host.session.selectedCore.PhaseScenes.occurrence, host.activity.checkpointLife.participant.occurrence, host.activity.checkpointLife.dead, host.session.restorationWire().current, host.activity.game.Snapshot().State["scene"])
+ 	host.activity.mu.Lock()
+ 	solo, team, wipe := host.activity.checkpointDeathQualification(host.session, "split-native-death")
+ 	host.activity.mu.Unlock()
+ 	if solo || team || wipe || !host.activity.checkpointLife.dead || guest.activity.checkpointLife.dead {
+ 		t.Fatal("fixture needs one dead admitted player and a live survivor")
+ 	}
++	t.Logf("after death occurrence=%d lifeOccurrence=%d dead=%v", host.session.selectedCore.PhaseScenes.occurrence, host.activity.checkpointLife.participant.occurrence, host.activity.checkpointLife.dead)
+ 	trial.player(t, 2, true)
++	t.Logf("after actual F12 occurrence=%d lifeOccurrence=%d dead=%v", host.session.selectedCore.PhaseScenes.occurrence, host.activity.checkpointLife.participant.occurrence, host.activity.checkpointLife.dead)
+ 	runTriggerAdmissionRequest(t, world, trial.respawnRequest(t, world))
+ 	if host.activity.playerLifecycle == nil {
+ 		t.Fatal("C12-first world respawn did not wait for primary live proof")

@@ -1,0 +1,37 @@
+{
+  "status": "Focused green; frozen for independent review and focused race",
+  "parent_candidate": 7,
+  "parent_manifest_sha256": "e890a826d9137a5d12b954949388ae50063bb55993b4b40c0d223ef40acee387",
+  "files": {
+    "v2/internal/bap/selected_account_core.go": "40396c8f5ce3693f2983f9d345feca343900c357e4dad913fa34542d6c5af28a",
+    "v2/internal/bap/authored_strike_input.go": "63dd391de969da21193a72fc8f5cf1f2b854c75b8f7d4df47a45655f22cadfa7",
+    "v2/internal/bap/mission_scene_observation.go": "63fb1ab0737943360deb7cf27088139b726dd3dbf72f3e6857013ec7295ee087",
+    "v2/internal/bap/mission_scene_observation_test.go": "821245ae0974c05a8cf3069693390dfe6ded9d25c70d8d03ca0927f1a04e8345",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358"
+  },
+  "parent_files": {
+    "v2/internal/bap/selected_account_core.go": "79abc84a286fb2e0b17806028fec56a6fd3c8443f869d34663320f592abce81f",
+    "v2/internal/bap/authored_strike_input.go": "534e5412ff814848f12266a3f1581ac3fcbc2b6b8116634e5c5fe00d6d9aae36",
+    "v2/internal/bap/mission_scene_observation.go": null,
+    "v2/internal/bap/mission_scene_observation_test.go": null,
+    "v2/internal/bap/mission_player_lifecycle_test.go": "11a5686c9f0e9c62af75b4dca291292c86a8ab26f76f2d2e70a2322073a202dc"
+  },
+  "supersedes": "source-manifest.json (initial four-leaf development cut)",
+  "semantics": [
+    "One observation per qualified actual primary Current occurrence and native reset epoch, scoped to the exact admitted core/session; unchanged peers never replay prior arrivals.",
+    "A matching shared scene consumes the occurrence without emitting commands. A\u2192B\u2192A and fresh admitted managers remain new occurrences.",
+    "Scene readiness is a pure check; it neither consumes the early-Started constructor floor nor waits for a later idle-load acknowledgement after actual target Current and Started.",
+    "Interrupted or explicitly-not-ready scripts defer rather than consume the occurrence. Durable Dispatch consumes independently of failed effect publication.",
+    "Personal resurrection without a new actual Current preserves shared scene, sceneEpoch and earned state exactly. A later real Current still advances once."
+  ],
+  "focused_command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^Test(SceneObservation|PartyDeathRequires|PartyReadmission|WorldRespawnSurvivesShared|RespawnRestrictionCapturedQueen|RespawnRestrictionEarlyStarted|RespawnRestrictionScriptedLoad)",
+    "-count=1"
+  ],
+  "focused_result": "PASS3.295s; original scripted-load sparse Started test unchanged",
+  "root_native_gate": "No native acceptance claimed by offline tests; original blocked prefix remains separate from idle-disconnected live traffic."
+}

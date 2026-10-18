@@ -1,0 +1,14 @@
+--- candidate3/v2/internal/bap/activity.go
++++ native-overlay/v2/internal/bap/activity.go
+@@ -87,6 +87,11 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		var restorationErr error
++		id, restorationErr = s.darknessUndyingLaunch(ctx, selection, owner, id)
++		if restorationErr != nil {
++			return restorationErr
++		}
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash

@@ -81,12 +81,20 @@ func (p EntityAuthorityPurge) acknowledgement(epoch uint8) []byte {
 // is replaced. Reacquiring sensor ownership during departure is not a new visit.
 // Ordered transport cannot distinguish an application replay from an old visit
 // after that boundary; it does reject repeated transport deliveries separately.
+type deliveredEntityAuthorityClaim struct {
+	claim           EntityAuthorityClaim
+	acknowledgement *EntityAuthorityPurge // Received ordinary purge; valid later C0e follows its successful S18 write.
+}
+
 type entityAuthorityRelease struct {
 	membershipWithdrawn bool
 	entered             bool
 	claimed             [entityMaskBytes]byte
 	withdrawn           bool
 	pendingClaim        *[entityMaskBytes]byte
+	pendingClaimEpoch   uint8                           // Emitted first S17, independent of later entity-counter advances.
+	pendingClaimKind    int8                            // Typed biased enum used by that same whole-written first claim.
+	deliveredClaims     []deliveredEntityAuthorityClaim // Separate S17 contributions, not a larger readiness barrier.
 }
 
 func (b *towerBubbleState) setCurrent(next *bubbleReference) {
@@ -169,11 +177,15 @@ func (b *towerBubbleState) entityAuthorityResponses(token [8]byte, value EntityA
 		}
 		// A purge may have advanced the epoch since an earlier contribution.
 		// Never replay the old epoch stored at the beginning of a crossing.
-		body, _ := (EntityAuthorityClaim{Epoch: b.epoch, Entities: delta, UnknownKind: 4}).marshal()
+		claim := EntityAuthorityClaim{Epoch: b.epoch, Entities: delta, UnknownKind: 4}
+		body, _ := claim.marshal()
 		responses = append(responses, b.response(token, 0x17, body))
+		release.deliveredClaims = append(release.deliveredClaims, deliveredEntityAuthorityClaim{claim: claim})
 		if firstClaim {
 			first := delta
 			release.pendingClaim = &first
+			release.pendingClaimEpoch = b.epoch
+			release.pendingClaimKind = 4
 		}
 	}
 	b.refreshEntityPurgeReadiness()
@@ -185,9 +197,25 @@ func cloneEntityReleases(source map[byte]*entityAuthorityRelease) map[byte]*enti
 	result := make(map[byte]*entityAuthorityRelease, len(source))
 	for slot, release := range source {
 		copy := *release
+		copy.deliveredClaims = append([]deliveredEntityAuthorityClaim(nil), release.deliveredClaims...)
 		result[slot] = &copy
 	}
 	return result
+}
+
+func sameEntityAuthorityRelease(left, right *entityAuthorityRelease) bool {
+	if left.membershipWithdrawn != right.membershipWithdrawn || left.entered != right.entered ||
+		left.claimed != right.claimed || left.withdrawn != right.withdrawn || left.pendingClaim != right.pendingClaim ||
+		left.pendingClaimEpoch != right.pendingClaimEpoch || left.pendingClaimKind != right.pendingClaimKind ||
+		len(left.deliveredClaims) != len(right.deliveredClaims) {
+		return false
+	}
+	for index, delivery := range left.deliveredClaims {
+		if delivery != right.deliveredClaims[index] {
+			return false
+		}
+	}
+	return true
 }
 
 // prepareEntityAuthority reserves counters while Session.mu is held. The
@@ -254,6 +282,13 @@ func (b *towerBubbleState) commitEntityAuthority(next towerBubbleState) {
 // Later contributions do not enlarge or reopen this scene-readiness barrier.
 func (b *towerBubbleState) acknowledgeEntityPurge(purge EntityAuthorityPurge) {
 	for _, release := range b.entityReleases {
+		for index := range release.deliveredClaims {
+			delivery := &release.deliveredClaims[index]
+			if delivery.acknowledgement == nil && entityPurgeMatchesClaim(purge, delivery.claim) {
+				value := purge
+				delivery.acknowledgement = &value
+			}
+		}
 		if release.pendingClaim == nil {
 			continue
 		}
@@ -265,6 +300,22 @@ func (b *towerBubbleState) acknowledgeEntityPurge(purge EntityAuthorityPurge) {
 		}
 	}
 	b.refreshEntityPurgeReadiness()
+}
+
+// A received purge can acknowledge a locally selected subset, but it cannot
+// combine unrelated contributions into new retained checkpoint authority.
+func entityPurgeMatchesClaim(purge EntityAuthorityPurge, claim EntityAuthorityClaim) bool {
+	if purge.UnknownKind != uint8(claim.UnknownKind+1) {
+		return false
+	}
+	intersects := false
+	for index, bits := range purge.Entities {
+		if bits & ^claim.Entities[index] != 0 {
+			return false
+		}
+		intersects = intersects || bits&claim.Entities[index] != 0
+	}
+	return intersects
 }
 
 func (b *towerBubbleState) refreshEntityPurgeReadiness() {

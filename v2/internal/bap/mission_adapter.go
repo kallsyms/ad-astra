@@ -96,6 +96,13 @@ func devilsLairMissionAdapter() *missionAdapter {
 		Project: func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
 			return a.projectDevilsLairState(ctx, command, state)
 		},
+		Resume: func(ctx context.Context, a *activityInstance, transportID string) error {
+			if a == nil || a.game == nil {
+				return nil
+			}
+			return a.game.Dispatch(ctx, game.Event{ID: "devils-lair/observation/" + transportID,
+				Type: "strike.observation.restarted"})
+		},
 		PrepareResults: true, CompletionRewards: investment.DevilsLairRewards,
 		SceneGlobals: devilsLairSceneWithGlobals, InitializeScene: (*selectedAccountCore).initializeDevilsLairScene,
 	}

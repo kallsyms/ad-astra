@@ -1,0 +1,59 @@
+package bap
+
+// Ignored, disclosed native-trial binding only. It preserves ordinary node303's
+// initializer, insertion, spawn, readiness, controls and checkpoint policies.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const darknessUndyingInstance = "undying-mind-4ae2c81251fa71846238fd6875b941c9"
+const darknessUndyingOwner = "generated-destination/generated-destination:titan-light8"
+const darknessUndyingSnapshotSHA = "bc5a2af05732f904fd913c75a6cc3d9a3457a985ee7dbba57c24703f0077cb7e"
+
+func (s *Session) darknessUndyingLaunch(ctx context.Context, selection DirectorSelection, owner, ordinary string) (string, error) {
+	if selection != installedStrikeActivities[303].Selection {
+		return ordinary, nil
+	}
+	if owner != darknessUndyingOwner || s.server == nil || s.server.Store == nil ||
+		!s.server.RequireAuthentication || s.authenticatedAccountID != "generated-destination" {
+		return "", fmt.Errorf("disposable Undying fixture authenticated owner mismatch")
+	}
+	raw, err := s.server.Store.LoadGameState(ctx, darknessUndyingInstance)
+	if err != nil {
+		return "", err
+	}
+	if err := validateDarknessUndyingDocument(raw, selection, owner); err != nil {
+		return "", err
+	}
+	return darknessUndyingInstance, nil
+}
+
+func validateDarknessUndyingDocument(raw []byte, selection DirectorSelection, owner string) error {
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != darknessUndyingSnapshotSHA {
+		return fmt.Errorf("complete reviewed Undying snapshot differs")
+	}
+	var snapshot game.Snapshot
+	if err := json.Unmarshal(raw, &snapshot); err != nil {
+		return err
+	}
+	return validateDarknessUndyingPrefix(snapshot, selection, owner)
+}
+
+func validateDarknessUndyingPrefix(snapshot game.Snapshot, selection DirectorSelection, owner string) error {
+	state := snapshot.State
+	stats, ok := state["stats"].(map[string]any)
+	if snapshot.ID != darknessUndyingInstance || snapshot.Owner != owner || snapshot.Activity != "undying-mind" ||
+		snapshot.ActivityHash != selection.ActivityHash || snapshot.Revision != 2578 || len(snapshot.Pending) != 0 ||
+		state["phase"] != "travel" || state["scene"] != "" || state["sceneEpoch"] != float64(1) ||
+		state["completed"] != false || state["lowerCleared"] != true || state["upperCleared"] != false || !ok ||
+		stats["kills"] != float64(53) || stats["deaths"] != float64(0) ||
+		stats["primary"] != float64(42) || stats["precision"] != float64(1) {
+		return fmt.Errorf("reviewed earned Undying lower prefix differs")
+	}
+	return nil
+}

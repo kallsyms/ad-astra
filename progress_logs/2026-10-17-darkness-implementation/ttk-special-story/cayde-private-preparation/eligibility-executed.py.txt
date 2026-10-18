@@ -1,0 +1,21 @@
+import sqlite3,pathlib,json,hashlib,base64,datetime,subprocess,shutil
+r=pathlib.Path.home()/"d1-darkness-ttk-special-20261017";o=r/"native-candidate6";p=r/"server/server.sqlite";bak=o/"pre-eligibility.sqlite"
+for n in ["d1-darkness-ttk-special-client-20261017","d1-darkness-ttk-special-server-20261017"]:assert not json.loads(subprocess.check_output(["docker","inspect",n]))[0]["State"]["Running"]
+assert not bak.exists();shutil.copy2(p,bak)
+def inventory(path):
+ c=sqlite3.connect("file:"+str(path)+"?mode=ro",uri=True);out={}
+ for name,sql in c.execute("select name,sql from sqlite_master where type=? order by name",("table",)):
+  rows=c.execute("select * from \""+name+"\"").fetchall();encoded=sorted(json.dumps(row,default=lambda x:{"blob":x.hex()},ensure_ascii=True,separators=(",",":")) for row in rows)
+  out[name]={"schema":sql,"count":len(rows),"sha256":hashlib.sha256(json.dumps(encoded,separators=(",",":")).encode()).hexdigest()}
+ c.close();return out
+before=inventory(bak);c=sqlite3.connect(p)
+old=c.execute("select progression_json from characters where id=?",("generated-destination:titan-light8",)).fetchone()[0];profile=json.loads(old);h=base64.b64decode(profile["native_history"]);flags=profile["unlock_flags"]
+assert h[876]==1 and h[877]==1 and "876" not in flags and "877" not in flags
+state_before=c.execute("select revision,state_json from game_instances where id=?",("cayde-stash-8131638d9dc4ec237c3981863afcc82f",)).fetchone();assert state_before[0]==461
+snapshot=json.loads(state_before[1]);assert snapshot["state"]["phase"]=="climb" and snapshot["state"]["stats"]=={"deaths":5,"kills":7,"precision":0,"primary":0}
+flags["876"]=7;flags["877"]=7;new=json.dumps(profile,separators=(",",":"));c.execute("update characters set progression_json=? where id=?",(new,"generated-destination:titan-light8"));c.commit()
+state_after=c.execute("select revision,state_json from game_instances where id=?",("cayde-stash-8131638d9dc4ec237c3981863afcc82f",)).fetchone();assert state_before==state_after
+check=json.loads(new);del check["unlock_flags"]["876"];del check["unlock_flags"]["877"];assert check==json.loads(old);c.close();after=inventory(p)
+changed=[k for k in before if before[k]!=after[k]];assert changed==["characters"]
+receipt={"scope":"Root-authorized disposable Director eligibility only; no gameplay/quest/reward progress","at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"node":238,"public_hash":"f3a68342","source_node_sha256":"9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48","source_map_sha256":"c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95","delta":[{"source_slot":876,"runtime":"0ecc","selector":"12e7bbcc","old_native":1,"old_override":None,"new_override":7,"new_native":3},{"source_slot":877,"runtime":"0ecd","selector":"8b3c8d8a","old_native":1,"old_override":None,"new_override":7,"new_native":3}],"changed_tables":changed,"only_changed_column":"characters.progression_json for generated-destination:titan-light8; all other JSON keys equal after removing exact two overrides","tables":len(before),"snapshot_identical":True,"snapshot_sha256":hashlib.sha256(state_before[1].encode()).hexdigest(),"before_database_sha256":hashlib.sha256(bak.read_bytes()).hexdigest(),"after_database_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"before_tables":before,"after_tables":after}
+(o/"eligibility-delta.json").write_text(json.dumps(receipt,indent=2)+"\n");print(json.dumps({k:v for k,v in receipt.items() if k not in ["before_tables","after_tables"]}))

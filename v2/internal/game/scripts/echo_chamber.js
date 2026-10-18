@@ -360,9 +360,10 @@
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (!ctx.state.ready || ctx.state.completed || event.scene !== ctx.state.scene ||
+        if (!ctx.state.ready || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1 ||
             ["campus", "steps", "tracker"].indexOf(event.scene) < 0) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         common.refreshCarryAuthorization(ctx);
         if (ctx.state.scene === "campus") {
@@ -400,17 +401,25 @@
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
-        if (event.kind === "death" && event.solo === true &&
-            ["campus", "steps", "tracker"].indexOf(ctx.state.scene) >= 0) {
-            if (!ctx.state.interrupted) retireBossWalls();
-            ctx.state.interrupted = true;
-            closeBossWindow();
+        if (MissionCommon.isCheckpointWipe(event) &&
+            ["campus", "steps", "tracker"].indexOf(MissionCommon.checkpointScene(ctx.state, event)) >= 0) {
+            if (event.checkpointWipe !== true && !ctx.state.interrupted) retireBossWalls();
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            if (event.checkpointWipe !== true) closeBossWindow();
         }
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
             common.refreshCarryAuthorization(ctx);

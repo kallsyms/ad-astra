@@ -50,7 +50,8 @@ func buriedCityDefinition() activityDefinition {
 		PlayablePhaseIndex: 0, PlayablePhaseHash: authoredNameHash(buriedCityPhases[0]),
 	}
 	definition := activityDefinition{
-		Kind: "buried-city", Catalog: "buried-city", Destination: "mars", WorldCatalog: "mars_world",
+		RespawnRestriction: &missionRespawnRestrictionPolicy{Evaluate: buriedCityRespawnRestriction},
+		Kind:               "buried-city", Catalog: "buried-city", Destination: "mars", WorldCatalog: "mars_world",
 		MissionLevel: 17, Mission: adapter, StoryProtocol: true, Completes: true, RewardItems: []uint16{},
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{
@@ -63,9 +64,9 @@ func buriedCityDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(marsBuriedCityActivity, map[string]checkpointEncounter{
 		"atrium": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
-			Phases: []string{"office", "atrium"}},
+			Phases: []string{"enter-atrium", "office", "atrium", "reach-overwatch"}},
 		"penthouse": {Scene: checkpointScenePolicy{Index: 136, Registry: storyCommonRegistry, EntryPhaseIndex: 6},
-			Phases: []string{"room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major"}},
+			Phases: []string{"reach-overwatch", "recon", "room-1", "reach-room-2", "room-2", "reach-room-3", "wave-1", "wave-2", "wave-3", "await-major", "machine"}},
 	}, 4*time.Second, buriedCityLifetime)
 	return definition
 }

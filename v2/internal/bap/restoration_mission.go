@@ -22,6 +22,7 @@ var restorationBindings = sync.OnceValues(func() (map[string]StorySensorKey, err
 		{"dock_5", "d3ee6535", "7556a7bb", "sq_amb_fallen_north_2", 1},
 		{"dock_6", "d3ee6535", "7556a7bb", "sq_amb_fallen_south_1", 1},
 		{"archon_2", "d3ee6535", "b41e2f1d", "sq_amb_fallen_ultra", 1},
+		{"riksis", "d3ee6535", "b41e2f1d", "sq_amb_fallen_ultra__ultra", 2},
 		{"archon_4", "d3ee6535", "b41e2f1d", "sq_amb_fallen_vandal_1", 1},
 		{"archon_6", "d3ee6535", "b41e2f1d", "sq_amb_fallen_vandal_2", 1},
 		{"archon_8", "d3ee6535", "b41e2f1d", "sq_amb_fallen_vandal_3", 1},
@@ -47,6 +48,9 @@ var restorationBindings = sync.OnceValues(func() (map[string]StorySensorKey, err
 // checks and do not yet validate2805's authored target token (see StoryIncident).
 // Resource names are local to Restoration's package.
 func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
+	if err := a.reconcileLegacyEarthCheckpoint(ctx, s); err != nil {
+		return err
+	}
 	bindings, err := restorationBindings()
 	if err != nil {
 		return err
@@ -88,7 +92,18 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		if err != nil {
 			return nil
 		}
-		for _, r := range x.Records {
+		if phase == "archon_combat" {
+			archonEvents, err := a.restorationArchonSenseEvents(ctx, s, x, bindings)
+			if err != nil {
+				return err
+			}
+			events = append(events, archonEvents...)
+		}
+		var dockSenses map[committedSquadSenseKey]StorySenseRecord
+		if phase == "dock_combat" {
+			dockSenses = a.legacyEarthCommittedSquads(s, x, 104)
+		}
+		for recordIndex, r := range x.Records {
 			if s.restorationSocket == 2 {
 				ghost := r
 				if phase == "access_cosmodrome_network" && r.Sensor == bindings["network"] {
@@ -108,6 +123,19 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 					break
 				}
 			}
+			// Archon observations use the shared committed-generation fence.
+			// A delayed clear from a previous support refill cannot clear its
+			// replacement. The older Dock encounter contract stays unchanged.
+			if phase == "archon_combat" && strings.HasPrefix(name, "archon_") {
+				continue
+			}
+			if strings.HasPrefix(name, "dock_") {
+				accepted, fresh := dockSenses[committedSquadSenseKey{r.Sensor, r.Sequence, recordIndex}]
+				if !fresh {
+					continue
+				}
+				r = accepted
+			}
 			state, ok := r.NativeFields[7]
 			if name != "" && ok {
 				events = append(events, game.Event{ID: fmt.Sprintf("group/%s/%d", name, r.Sequence), Type: "encounter.state", Data: map[string]any{"group": name, "state": state, "sequence": r.Sequence}})
@@ -115,6 +143,7 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		}
 	}
 	for _, event := range events {
+		event.ID = legacyEarthEventScope(a.game.Snapshot().State) + event.ID
 		if event.Type == "interaction.evidence" {
 			event.Data["atUnixMilli"] = time.Now().UnixMilli()
 		}

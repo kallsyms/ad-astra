@@ -1,0 +1,1874 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "scope": "Shared protocol/native/package/implementation audit for dialogue/VO/subtitle sequence scheduling and Darkness Zone/respawn restriction. Analysis only; activity-specific guide tables and source denominator belong to sibling lanes.",
+  "status": "complete_static_analysis",
+  "coverage": {
+    "gameplay_kind_denominator": 53,
+    "basis": "36 primary story kinds +3 special gameplay kinds +14 ordinary strike kinds; exclude quest/Taken policy duplicates, standalone cinematic/raid appendices.",
+    "explicit_f5_activity_kinds": [
+      "dark-within",
+      "warmind",
+      "restoration",
+      "guardian-intro",
+      "devils-lair"
+    ],
+    "explicit_f5_activity_count": 5,
+    "remaining_kinds_without_direct_activity_projector_f5_start_sites": 48,
+    "explicit_command_builder_files": 4,
+    "active_command_declaration_sites": 94,
+    "stop_declaration_sites": 20,
+    "all_declaration_sites": 114,
+    "active_name_categories": {
+      "dialogue_name_candidate": 51,
+      "music_name_candidate": 22,
+      "native_sequence_unspecified": 21
+    },
+    "limitations": [
+      "Declaration sites include same-marker argument updates; not dynamic playback counts or spoken-line counts.",
+      "No complete dialogue-line or Darkness Zone denominator recovered.",
+      "No direct F5 command in a mission projector does not prove missing native sound, movie audio or subtitles.",
+      "Shared Ishtar world music/public events/native AI action sequences and F6 movies are separate pathways."
+    ]
+  },
+  "protocol_paths": [
+    {
+      "id": "f5_sequence",
+      "family": 5,
+      "component_class": "808026b9",
+      "authority_schema": "808029a1",
+      "sense_schema": null,
+      "wire_fields": [
+        "StartTick signed32",
+        "Marker byte",
+        "argument count2/capacity3 uint32 values",
+        "SensorReference808004b1"
+      ],
+      "wire_extent_bits": "99+32*argumentCount including reset/authority framing",
+      "native_consumers": {
+        "00c8e164": "copies authority and considers starting only on marker change and non255; clock-only rewrite does not retrigger an already-applied marker",
+        "00c8dff0": "checks component+44 sequence, duration+48 expiry, mode+54 and reference availability",
+        "00c8d988": "creates native sequence with elapsed seek offset from activity clock minus StartTick divided by owning frequency",
+        "0020fb58/001da668": "owning activity clock",
+        "0020fc00": "frequency derived from activity millisecond tick interval, fallback30"
+      },
+      "current_helpers": [
+        "v2/internal/bap/sensor_commands.go:12",
+        "v2/internal/bap/mission_world_publication.go:116",
+        "v2/internal/bap/story_projection.go:243",
+        "v2/internal/bap/guardian_projection.go:143"
+      ],
+      "evidence": [
+        "progress_logs/2026-09-17-sequence-clock-consumer.md",
+        "progress_logs/restoration-20260917-evidence/live-l-sequence-metadata.json",
+        "progress_logs/mission-sequence-20260917-evidence/warmind-method-registry.json",
+        "captures/ps3/analysis/authored-initialization-20261002/evidence.json"
+      ],
+      "unknown": [
+        "Exact argument semantics per asset",
+        "Subtitle/VO payload and speaker IDs for each sequence",
+        "Cross-speaker audio queue priority and preemption",
+        "How a repeated same-marker explicit server Restart interacts with native live playback beyond resampling"
+      ]
+    },
+    {
+      "id": "f6_cinematic",
+      "family": 6,
+      "authority_schema": "8080254d",
+      "current_helpers": [
+        "v2/internal/bap/activity_admission_state.go:36",
+        "v2/internal/bap/mission_cinematic.go:134",
+        "v2/internal/bap/mission_world_publication.go:25"
+      ],
+      "established": "Separate movie/playback admission; Idle1 Playing2 Stopping3 Retired4 with participant arrays and explicit loads/return when declared. Movie can contain embedded dialogue/audio/subtitles without per-line F5 commands.",
+      "unknown": "No movie-to-entire-transcript or cross-activity epilogue equivalence inferred."
+    },
+    {
+      "id": "f34_hard_wipe",
+      "family": 34,
+      "component_class": "80800680",
+      "authority_schema": "808004a4",
+      "wire_fields": [
+        "Unknown00 boolean",
+        "Unknown01 boolean",
+        "Unknown02 enum(-1..2)",
+        "ActivityTimerState core80800ab3"
+      ],
+      "native_authority_offset": "108",
+      "native_consumers": {
+        "00c07bdc": "initializes authority",
+        "00c07c04": "copies decoded32 bytes to component+108",
+        "00c07ce0": "Boolean0 getter",
+        "00c07ce8": "Boolean1 getter",
+        "00c07c54": "enum getter",
+        "00c07c60": "timer query through00c15654/00c153e0",
+        "00391574": "Boolean0 plus current/controller slice relationship",
+        "00391980": "Boolean0/Boolean1 plus inverse00391574 predicate",
+        "00392820": "enabled/enum/remaining-duration presentation",
+        "00392930": "copies predicates to broader activity-status output"
+      },
+      "current_helpers": [
+        "v2/internal/bap/mission_control_sensors.go:204",
+        "v2/internal/bap/devils_lair_scene_generation.go:92",
+        "v2/internal/bap/checkpoint.go:565",
+        "v2/internal/bap/checkpoint_session.go:185"
+      ],
+      "evidence": [
+        "captures/ps3/analysis/20261007-encounter-workflow/council-song-bindings.json",
+        "notes/crotas-end.md:893",
+        "progress_logs/2026-10-07-crota-completion.md:231"
+      ],
+      "established": "Published lifecycle/status/countdown mechanism, used by existing mission effects and checkpoint recovery.",
+      "unknown": [
+        "Exact Darkness Zone HUD entry/exit mapping of opaque booleans/enum",
+        "Native solo/team respawn restriction predicate and per-mode overlays",
+        "No living-player lethal effect established by these consumers"
+      ]
+    },
+    {
+      "id": "f16_lifetime",
+      "family": 16,
+      "authority_schema": "808008a3",
+      "current_helpers": [
+        "v2/internal/bap/activity_admission_state.go:178",
+        "v2/internal/bap/activity_phase_scene.go:46"
+      ],
+      "established": "Activity lifecycle, phase/hash/map, parameters and authored spawn override. F34 consumers use current/controller slice relationship, so lifetime/map context matters.",
+      "unknown": "Individual opaque fields are not renamed to Darkness or respawn flags; a lifetime phase update does not prove zone UI or physical loading."
+    },
+    {
+      "id": "darkness_respawn_minimum",
+      "variable_hash": "11fec628",
+      "value_schema": "8080000f",
+      "value": 30,
+      "package_initializers": [
+        "80a585aa",
+        "80a585cf"
+      ],
+      "name": "minimum_seconds_to_respawn_darkness",
+      "evidence": [
+        "notes/global-activity-state.md:251",
+        "v2/internal/bap/installed_strikes_generated.go:452",
+        "v2/internal/bap/installed_strikes_generated.go:466",
+        "v2/internal/bap/installed_strikes.go:15"
+      ],
+      "established": "Installed strike initializer lists provide real32 minimum delay; selected-node overlays retained independently.",
+      "unknown": "Not a zone entry command, checkpoint eligibility table or universal hard-wipe countdown duration."
+    },
+    {
+      "id": "trigger_and_client_action_routes",
+      "families": [
+        4,
+        24,
+        28,
+        29,
+        30,
+        40,
+        55,
+        58,
+        60,
+        61
+      ],
+      "established": [
+        "F29 owned incident2665 reports discrete authored player trigger, commonly linked to F58 volume; JS may choose a command after validated current ownership/phase.",
+        "F28 reports filtered occupancy; AllMatched alone may be true for empty participants.",
+        "F30 recovered volume operations create/remove/nochange, not universal Darkness enable.",
+        "F4/F24/F40 can instantiate entities or drive actor/native event/performance graphs which in turn execute authored sequences/effects.",
+        "55/58/60/61 names alone may be nonwire references; do not send every named slot as a controller."
+      ],
+      "evidence": [
+        "notes/static-encounter-reconstruction.md:74",
+        "notes/encounter-native-semantics.md:157",
+        "notes/echo-shield-ai-scheduling.md:100",
+        "tools/package_event_graph.py:1"
+      ],
+      "unknown": "An alternative native execution capability is not proof any particular missing transcript line automatically plays."
+    }
+  ],
+  "explicit_activity_sequence_summary": {
+    "dark-within": {
+      "active_command_sites": 16,
+      "stop_sites": 8,
+      "active_categories": {
+        "dialogue_name_candidate": 10,
+        "music_name_candidate": 5,
+        "native_sequence_unspecified": 1
+      },
+      "unique_active_controllers": 14,
+      "active_effect_cases": 10
+    },
+    "warmind": {
+      "active_command_sites": 23,
+      "stop_sites": 3,
+      "active_categories": {
+        "dialogue_name_candidate": 18,
+        "music_name_candidate": 3,
+        "native_sequence_unspecified": 2
+      },
+      "unique_active_controllers": 23,
+      "active_effect_cases": 11
+    },
+    "restoration": {
+      "active_command_sites": 13,
+      "stop_sites": 4,
+      "active_categories": {
+        "music_name_candidate": 5,
+        "dialogue_name_candidate": 8
+      },
+      "unique_active_controllers": 11,
+      "active_effect_cases": 8
+    },
+    "guardian-intro": {
+      "active_command_sites": 33,
+      "stop_sites": 3,
+      "active_categories": {
+        "music_name_candidate": 7,
+        "dialogue_name_candidate": 15,
+        "native_sequence_unspecified": 11
+      },
+      "unique_active_controllers": 29,
+      "active_effect_cases": 24
+    },
+    "devils-lair": {
+      "active_command_sites": 9,
+      "stop_sites": 2,
+      "active_categories": {
+        "music_name_candidate": 2,
+        "native_sequence_unspecified": 7
+      },
+      "unique_active_controllers": 8,
+      "active_effect_cases": 8
+    }
+  },
+  "explicit_sequence_command_sites": [
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 40,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_d_o1_s018",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 47,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_d_o1_s02",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 54,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_d_o2_s015",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 61,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_d_o2_s04",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 68,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_m_intro",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 75,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/dark-within\"",
+      "name": "seq_m_cue1",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 124,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/warmind\"",
+      "name": "seq_d_o1_s011",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 131,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/warmind\"",
+      "name": "seq_d_o1_s014",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 138,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/warmind\"",
+      "name": "seq_m_intro",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 200,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.player-ready/restoration\"",
+      "name": "seq_m_intro",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 229,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.opening-objective/dark-within\"",
+      "name": "seq_d_o1_s015",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 244,
+      "function": "storyEffectCommands",
+      "effect_case": "\"activity.opening-objective/warmind\"",
+      "name": "seq_d_o1_s01",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 327,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/crash_site\"",
+      "name": "seq_d_o1_s02",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 368,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/restoration_ship_scan_return\"",
+      "name": "seq_d_o2_s02",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 375,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/restoration_ship_scan_return\"",
+      "name": "seq_d_o2_s04",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 458,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/restoration_network\"",
+      "name": "seq_d_o2_s04",
+      "registry": "0x0de80b0d",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 465,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/restoration_network\"",
+      "name": "seq_d_o2_s05",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 532,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/restoration_warp_drive\"",
+      "name": "seq_d_o4_s01",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 539,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/restoration_warp_drive\"",
+      "name": "seq_d_o4_s02",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 546,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/restoration_warp_drive\"",
+      "name": "seq_m_cue1",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 650,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/restoration_dock_entry\"",
+      "name": "seq_m_cue1",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 718,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/restoration_archon\"",
+      "name": "seq_d_o4_s03",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 725,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/restoration_archon\"",
+      "name": "seq_m_cue1",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 875,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/restoration_fallen\"",
+      "name": "seq_m_cue1",
+      "registry": "0x0de80b0d",
+      "marker": "255",
+      "operation": "stop",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 921,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/restoration_fallen\"",
+      "name": "seq_d_o4_s01",
+      "registry": "0x0de80b0d",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 928,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/restoration_fallen\"",
+      "name": "seq_d_o4_s02",
+      "registry": "0x0de80b0d",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 938,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/restoration\"",
+      "name": "seq_m_ascent",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1004,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/restoration\"",
+      "name": "seq_d_o4_s05",
+      "registry": "0x0de80b0d",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "restoration"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1073,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_deploy_ghost\"",
+      "name": "seq_d_o2_s02",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1095,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_deploy_ghost\"",
+      "name": "seq_d_o1_s018",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1102,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_deploy_ghost\"",
+      "name": "seq_d_o1_s02",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1109,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_deploy_ghost\"",
+      "name": "seq_d_o2_s015",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1156,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_enter_hive\"",
+      "name": "seq_d_o2_s02",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1163,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_enter_hive\"",
+      "name": "seq_d_o2_s03",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1506,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/dark_lunar_48\"",
+      "name": "seq_hive_wave_announce",
+      "registry": "0x41d61614",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1515,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/dark_lunar_48\"",
+      "name": "seq_m_cue1",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1543,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/dark_lunar_49\"",
+      "name": "seq_d_o3_s01",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1571,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/dark_lunar_51\"",
+      "name": "seq_d_o3_s01",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1578,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/dark_lunar_51\"",
+      "name": "seq_d_o3_s012",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1632,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/dark_clear_hive\"",
+      "name": "seq_m_cue1",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1803,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/dark_hive\"",
+      "name": "seq_d_o3_s012",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1810,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/dark_hive\"",
+      "name": "seq_d_o3_s016",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1817,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/dark_hive\"",
+      "name": "seq_m_cue1",
+      "registry": "0x8bd80dbe",
+      "marker": "255",
+      "operation": "stop",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1858,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.complete/dark_hive\"",
+      "name": "seq_m_outro",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1927,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/dark_within\"",
+      "name": "seq_d_o3_s05",
+      "registry": "0x8bd80dbe",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "dark-within"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1991,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_reach_shore\"",
+      "name": "seq_d_o1_s014",
+      "registry": "0x82945a01",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2039,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_reach_shore\"",
+      "name": "seq_d_o1_s016",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2046,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_reach_shore\"",
+      "name": "seq_d_o1_s017",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2116,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_scan_amplifiers\"",
+      "name": "seq_d_o1_s02",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2194,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_ship\"",
+      "name": "seq_d_o1_s032a",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2201,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_ship\"",
+      "name": "seq_d_o1_s032b",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2208,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_ship\"",
+      "name": "seq_d_o1_s036a",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2215,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_ship\"",
+      "name": "seq_d_o1_s036b",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2374,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_coast\"",
+      "name": "seq_d_o1_s02",
+      "registry": "0x82945a01",
+      "marker": "255",
+      "operation": "stop",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2381,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_coast\"",
+      "name": "seq_d_o1_s04a",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2388,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_amplifier_coast\"",
+      "name": "seq_d_o1_s04b",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2452,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_infiltrate_skywatch\"",
+      "name": "seq_d_o1_s05",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2474,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_infiltrate_skywatch\"",
+      "name": "seq_d_o2_s005",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2846,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_defend_ghost\"",
+      "name": "seq_d_o2_s01",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2879,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/warmind_wave_1\"",
+      "name": "seq_fallen_wave_announce",
+      "registry": "0x85639451",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2906,
+      "function": "storyEffectCommands",
+      "effect_case": "\"encounter.activate/warmind_wave_1\"",
+      "name": "seq_m_cue2",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3020,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_destroy_array\"",
+      "name": "seq_m_cue2",
+      "registry": "0x82945a01",
+      "marker": "255",
+      "operation": "stop",
+      "category": "music_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3034,
+      "function": "storyEffectCommands",
+      "effect_case": "\"objective.activate/warmind_destroy_array\"",
+      "name": "seq_d_o2_s03",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3197,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/warmind\"",
+      "name": "seq_m_outro",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3263,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/warmind\"",
+      "name": "seq_d_o2_s034",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3270,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/warmind\"",
+      "name": "seq_cosmo2_rasputin",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 3279,
+      "function": "storyEffectCommands",
+      "effect_case": "\"results.prepare/warmind\"",
+      "name": "seq_d_o2_s04",
+      "registry": "0x82945a01",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "warmind"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 13,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"outside\"",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 27,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"outside\"",
+      "name": "seq_d_o1_10",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 55,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"inside\"",
+      "name": "seq_d_o2_10",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 56,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"inside\"",
+      "name": "seq_drone_2",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 57,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"inside\"",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 366,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"weapon-approach\"",
+      "name": "seq_d_o2_40",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 381,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"weapon-objective\"",
+      "name": "seq_d_o2_50",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 441,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ghost-response\"",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 462,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ghost-release\"",
+      "name": "seq_fallen_scramble",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 467,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ghost-release\"",
+      "name": "seq_drone_2",
+      "registry": "0x3c2f5ed5",
+      "marker": "SequenceStoppedMarker",
+      "operation": "stop",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 468,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ghost-release\"",
+      "name": "seq_drone_3",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 517,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"lights-4\"",
+      "name": "seq_fallen_scamper_amb",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 648,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"weapon-scene-5\"",
+      "name": "seq_d_o2_80",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 766,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"weapon-acquired\"",
+      "name": "seq_d_o2_90",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 767,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"weapon-acquired\"",
+      "name": "seq_d_o3_30",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 784,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-approach\"",
+      "name": "seq_d_o2_95",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 788,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-first-enemies\"",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 811,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-first-enemies\"",
+      "name": "seq_fallen_intro_vandal_drop",
+      "registry": "0xfc0e45a3",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 841,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-second-enemies\"",
+      "name": "seq_fallen_vault_right",
+      "registry": "0xfc0e45a3",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 883,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-third-enemies\"",
+      "name": "seq_breach_fallen_drop",
+      "registry": "0xfc0e45a3",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 907,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"corridor-fourth-enemies\"",
+      "name": "seq_ambush_garage",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1022,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"tripmine-encounter\"",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1073,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"tripmine-encounter\"",
+      "name": "seq_breach_fallen_grate_intro",
+      "registry": "0xfc0e45a3",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1156,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"tripmine-encounter\"",
+      "name": "seq_fallen_vault_left",
+      "registry": "0xfc0e45a3",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1246,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"breach-exit-enemies\"",
+      "name": "seq_ambush_finalroom",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1333,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"breach-exit\"",
+      "name": "seq_d_o3_20",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1342,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"divide-objective\"",
+      "name": "seq_d_o4_30",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1383,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"divide-entry\"",
+      "name": "seq_d_o4_40",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1446,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"divide-enemies\"",
+      "name": "seq_d_o4_45",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1898,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"dock-objective\"",
+      "name": "seq_d_o5_10",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1985,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ship-objective\"",
+      "name": "seq_d_o5_20",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1986,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ship-objective\"",
+      "name": "seq_m_cue2",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 2054,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ship-ready\"",
+      "name": "seq_m_cue2",
+      "registry": "0x3c2f5ed5",
+      "marker": "SequenceStoppedMarker",
+      "operation": "stop",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 2055,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ship-ready\"",
+      "name": "seq_d_o5_30",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "dialogue_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 2162,
+      "function": "guardianEffectCommands",
+      "effect_case": "\"ship-results\"",
+      "name": "seq_m_ascent",
+      "registry": "0x3c2f5ed5",
+      "marker": "0",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "line": 687,
+      "function": "guardianSceneEntryCommands",
+      "effect_case": "96",
+      "name": "seq_m_cue1",
+      "registry": "0x3c2f5ed5",
+      "marker": "SequenceStoppedMarker",
+      "operation": "stop",
+      "category": "music_name_candidate",
+      "activity_kind": "guardian-intro"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 42,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"activity.player-ready/devils-lair\"",
+      "name": "music_intro01",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 78,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.activate/devils_lair_reach_refinery\"",
+      "name": "music_intro01",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "music_name_candidate",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 236,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"encounter.activate/devils_lair_refinery_trash\"",
+      "name": "s01_xx40",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 944,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.activate/devils_lair_defend_barrier\"",
+      "name": "cue1",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 1039,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.activate/devils_lair_defend_barrier\"",
+      "name": "s01_xx50",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 1231,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.complete/devils_lair_refinery_wave_1\"",
+      "name": "s01_xx60",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 1379,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.complete/devils_lair_refinery_wave_2\"",
+      "name": "s01_xx80",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 1763,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.complete/devils_lair_refinery_wave_3\"",
+      "name": "s01_xx90",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 1989,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.complete/devils_lair_refinery_wave_3\"",
+      "name": "m02_alarm",
+      "registry": "0xc65adeef",
+      "marker": "255",
+      "operation": "stop",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 2258,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"objective.activate/devils_lair_reach_blast\"",
+      "name": "cue1",
+      "registry": "0xc65adeef",
+      "marker": "255",
+      "operation": "stop",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "line": 2789,
+      "function": "devilsLairEffectCommands",
+      "effect_case": "\"encounter.activate/devils_lair_walker\"",
+      "name": "s01_x100",
+      "registry": "0xc65adeef",
+      "marker": "0 (implicit)",
+      "operation": "active_command_site",
+      "category": "native_sequence_unspecified",
+      "activity_kind": "devils-lair"
+    }
+  ],
+  "guardian_serving_path_review": {
+    "active_effect_cases": 24,
+    "all_cases_have_non_test_callers": true,
+    "callers": [
+      "v2/internal/bap/guardian.go:60 owned trigger/interaction dispatch",
+      "v2/internal/bap/guardian_combat.go:38 combat trigger map",
+      "v2/internal/bap/guardian_scene.go:23 Ghost/light due cue tables",
+      "v2/internal/game/scripts/guardian.js:44,58 -> v2/internal/bap/activity.go:209 guardian.effect"
+    ],
+    "sink": "v2/internal/bap/guardian_projection.go:34 -> guardianEffectCommands at55 -> prepareGuardianPublication -> whole-write delivery",
+    "limit": "Presence in current serving path is not per-cue audio/subtitle native acceptance."
+  },
+  "baseline_distinctions": [
+    {
+      "case": "selected_registry_f5",
+      "state": "Explicit StartTick-1 Marker255 nullSource",
+      "evidence": "v2/internal/bap/authored_strike_initial.go:16,33",
+      "limit": "Registry selection is local policy; does not cover every global F5 in a package."
+    },
+    {
+      "case": "unselected_unannotated_declared_f5",
+      "state": "Generic reset bit plus authority-present=false if registered/owned; may instead be omitted by placement/ownership filtering",
+      "evidence": [
+        "v2/internal/bap/sensor_initialization.go:126",
+        "v2/internal/bap/destination_sensors.go:205"
+      ],
+      "examples": [
+        "a-strangers-call529d4bdc",
+        "ishtar-collective7e8804eb",
+        "the-archivea7fdba00",
+        "scourge-of-winter9ed3bc2b",
+        "eye-of-a-gate-lord3854b365",
+        "exclusion-zone11b7a83e"
+      ],
+      "limit": "Not equivalent to explicit255; no autoplay inference."
+    },
+    {
+      "case": "coming_war_selected_dialogue_registry",
+      "registry": "1702136e",
+      "state": "Selected by comingWarInitial, so F5 baseline stopped",
+      "evidence": "v2/internal/bap/coming_war.go:151",
+      "package_example": {
+        "sensor": "1702136e:5:0",
+        "name": "phm_dks_990_020_dialogue_sequence",
+        "config": "812a767c",
+        "component_offset": "194",
+        "sequence_resource": "812a7693",
+        "duration_seconds_approx": 5.457,
+        "mode": 0
+      },
+      "limit": "Source inventory owner independently re-extracts binding; original trigger/schedule unresolved."
+    },
+    {
+      "case": "world_music",
+      "state": "venus_world map28 state0 seq_ambient_music starts at world origin0/marker0 including preload; other Venus/Mars placements remain stopped",
+      "evidence": [
+        "v2/internal/bap/public_world_entry.go:34",
+        "captures/ps3/analysis/authored-initialization-20261002/evidence.json"
+      ],
+      "limit": "Named area music initialization, not mission dialogue parity or audible native acceptance."
+    }
+  ],
+  "delivery_and_queue_boundaries": {
+    "server_proven": [
+      "Runtime stores JSON mission state, seen events and pending outbox transactionally; ordered command delivery retries frozen publications.",
+      "projectStoryCommands tracks applied/pending command IDs; whole writes and exact admission receipts protect retained controller authority.",
+      "Guardian delivered effect latch is set after completion; its due timers are driven by serialized client traffic.",
+      "Same-marker F5 updates retain prior StartTick; new activation samples final publication-1; stopped255 gives-1.",
+      "Refresh/replacement baselines preserve retained marker/arguments/source/sample; new/reset scene recovery is distinct from native heard-history."
+    ],
+    "client_proven": [
+      "Marker-change admission, stop sentinel, age seek, optional expiry gate and authored-reference availability checks.",
+      "AI/action native queues exist: Echo actor hash-command sequence path00583810 mode1e enqueues80802568, then00584fb8/00539c70/0058357c starts; active/persistent bits and duplicate handling are documented for that combat graph."
+    ],
+    "unknown": [
+      "Dialogue-specific FIFO or priority structure",
+      "Interruption on entering combat/other speaker/death/loading",
+      "Subtitle display/finish callback and audio/subtitle synchronization",
+      "Once-per-character/heard-variant history",
+      "Fireteam listener/late-join replay policy",
+      "Whether explicit server Restart of same live marker restarts playback under every reset condition"
+    ],
+    "evidence": [
+      "v2/internal/game/runtime.go",
+      "v2/internal/bap/story_projection.go:35",
+      "v2/internal/bap/story_delivery.go",
+      "v2/internal/bap/guardian_projection.go:107",
+      "v2/internal/bap/mission_world_publication.go:116",
+      "progress_logs/2026-09-17-sequence-clock-consumer.md",
+      "notes/echo-shield-ai-scheduling.md:119"
+    ]
+  },
+  "darkness_lifecycle_review": [
+    {
+      "boundary": "entry/exit while alive",
+      "current": "Legacy projectors have explicit F34 transitions; authored baseline generally idleHardWipeState(false); lifetime phase/map advances separately.",
+      "classification": "current emissions exist; exact retail HUD/restriction mapping unresolved",
+      "evidence": [
+        "v2/internal/bap/story_effect_commands.go",
+        "v2/internal/bap/guardian_effect_commands.go",
+        "v2/internal/bap/devils_lair_effect_commands.go",
+        "v2/internal/bap/authored_strike_initial.go:42"
+      ]
+    },
+    {
+      "boundary": "eligible solo death",
+      "current": "checkpointSession.arm requires verifiedSolo and interrupted current scene/phase policy, then publishWipe emits true/true running timer. Complete write starts countdown.",
+      "classification": "implemented solo recovery policy; not proof of preceding zone-entry correctness",
+      "evidence": [
+        "v2/internal/bap/checkpoint_session.go:103",
+        "v2/internal/bap/checkpoint_session.go:185",
+        "v2/internal/bap/checkpoint.go:565"
+      ]
+    },
+    {
+      "boundary": "respawn before reset",
+      "current": "Cancels pending wipe and clears UI timer; frozen reload after begin owns subsequent respawn.",
+      "classification": "implemented cancellation/lifecycle behavior",
+      "evidence": "v2/internal/bap/checkpoint_session.go:815"
+    },
+    {
+      "boundary": "reset/reentry",
+      "current": "Current scene is withdrawn/reconstructed, epoch advances, script retry invoked, Initial then Playing readiness readmitted, exact owned spawn override optional.",
+      "classification": "implemented checkpoint reconstruction; retail location/presentation evaluated per activity",
+      "evidence": [
+        "v2/internal/bap/checkpoint.go:81",
+        "v2/internal/bap/checkpoint_control.go:15",
+        "v2/internal/bap/checkpoint_definition.go:143"
+      ]
+    },
+    {
+      "boundary": "transport replacement after restricted respawn",
+      "current": "Explicit fresh slice admission/readiness needed; copying idle load can skip native local avatar spawn request.",
+      "classification": "known distinct reconnect mechanism",
+      "evidence": [
+        "notes/combat-checkpoint-protocol.md:205",
+        "v2/internal/bap/generated_mission_binding.go:185",
+        "v2/internal/bap/activity_service_reconnect_test.go:243"
+      ]
+    },
+    {
+      "boundary": "party wipe",
+      "current": "Shared scene checkpoint arm is gated by separately verified solo; one party member death cannot authorize this reset.",
+      "classification": "do not claim general cooperative wipe parity",
+      "evidence": "v2/internal/bap/checkpoint_session.go:99"
+    },
+    {
+      "boundary": "Nightfall/TTK",
+      "current": "Installed difficulty/quest overlays and per-node policy are separate; contemporary Bungie says no Orbit on wipe and30-second death timeout.",
+      "classification": "version-specific retail rule, not proof server implements every node",
+      "retail_reference": "https://www.bungie.net/7/en/News/article/13430/7_Bungie-Weekly-Update---08272015"
+    }
+  ],
+  "crota_appendix": {
+    "scope": "Known consumer/mechanic reference only, no raid implementation work.",
+    "distinctions": [
+      "Weight of Darkness holder/pattern owns stack/movement mechanics; unrelated to generic respawn-restriction warning.",
+      "Deathsong lethal effects and Oversoul meteor damage have separate entity/event/impulse chains; F34 countdown alone is not lethal proof.",
+      "Normal/hard revive/respawn differences must not be inferred from shared checkpoint countdown."
+    ],
+    "evidence": [
+      "notes/crotas-end.md:245",
+      "notes/crotas-end.md:871",
+      "captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json",
+      "captures/ps3/analysis/20261007-encounter-workflow/council-song-bindings.json"
+    ]
+  },
+  "classification_rules": {
+    "provably_missing_supported_cue": "Require independent exact cue/controller identity plus earned trigger/timing witness and actual serving path showing omission, or a recovered required native producer left uninitialized; transcript/name absence alone insufficient.",
+    "current_explicit_cue": "Identify emitter and current call path, distinguish activation vs same-marker update/stop; native playback acceptance separate.",
+    "client_automatic_candidate": "Require typed component/event/AI path; mere sequence asset or readable name is not automatic execution proof.",
+    "unresolved": "Retail line order known but controller/asset/trigger/variant/queue producer missing."
+  },
+  "focused_followups": [
+    {
+      "priority": 1,
+      "question": "Join a bounded later-mission transcript beat to F5 component+44 asset and exact server or native automatic producer.",
+      "goal": "Resolve missing-supported versus missing-explicit for an independently chosen beat; preserve registry/scene/group ownership."
+    },
+    {
+      "priority": 1,
+      "question": "Trace F34 status outputs through native HUD/respawn consumers and current/lifetime slice relationship.",
+      "goal": "Recover entry/exit restriction predicates independently of checkpoint policy; retain opaque labels until proven."
+    },
+    {
+      "priority": 2,
+      "question": "Map sequence asset speaker/subtitle/audio events and native priority/interruption arbitration.",
+      "goal": "Recover queue semantics without treating TCP/outbox ordering as audio FIFO."
+    },
+    {
+      "priority": 2,
+      "question": "Audit refresh/marker/reset semantics with retained source evidence before requiring dialogue replay on reconnect or wipe.",
+      "goal": "Separate same-marker updates, explicit stop/start and heard-history."
+    },
+    {
+      "priority": 2,
+      "question": "Compare selected difficulty/quest initializer and per-activity zone boundaries to TTK-era references.",
+      "goal": "Avoid Year1 Nightfall or later D2/remaster rules."
+    }
+  ],
+  "retail_references": [
+    {
+      "url": "https://www.bungie.net/7/en/News/article/13430/7_Bungie-Weekly-Update---08272015",
+      "title": "Bungie Weekly Update -08/27/2015",
+      "type": "contemporary_primary",
+      "paraphrase": "TTK Nightfall fireteam wipe no longer sends players to Orbit; death timeout30 seconds matches normal raids.",
+      "retrieved": "2026-10-17",
+      "use": "Version caveat, not a numeric packet binding."
+    }
+  ],
+  "source_inventory_cross_reference": "progress_logs/2026-10-17-dialogue-darkness-audit/source-inventory/README.md",
+  "source_files_sha256": {
+    "v2/internal/bap/activity.go": "77cd0a20e203b9d1c8e898e179a3f4d8700b8c2cfd63f3de637cec15b6ab016a",
+    "v2/internal/bap/activity_admission_state.go": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+    "v2/internal/bap/authored_strike_initial.go": "18829563fcfbf5f6e7af16171cd1c812022488502d573a68fe13be56f03f7a08",
+    "v2/internal/bap/checkpoint.go": "1e71de9a52362208098021de3e499f34a7ecc6bd723bf0bb89a1cbee6e1f9e06",
+    "v2/internal/bap/checkpoint_control.go": "ad52c91df0627d4cec3d8ded06e3cae3c8b4d5227e76644295d142266ebfbe17",
+    "v2/internal/bap/checkpoint_definition.go": "4e49f1fb6d2a65f2cb638e441b7d6eeb4b8e22dc163b0164979c1fa366203e26",
+    "v2/internal/bap/checkpoint_session.go": "2510c836d23dbb4d1f03baabb298d4d58e401871545a7f946a36117bbaaf2a2c",
+    "v2/internal/bap/devils_lair_effect_commands.go": "5a5347bc60fc0ac658a24b6121e356d3ad5bdd1b89d2e8f4641403c9c617e769",
+    "v2/internal/bap/global_activity_state.go": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+    "v2/internal/bap/guardian.go": "186541e51d4bc1974520a4f02d1b0f035577d08214b484131bab1671bfe2b772",
+    "v2/internal/bap/guardian_combat.go": "3e1a2b7aede2f3bcb15f0d4b4ced7750bf1c779d4fab17b91b413f5a1ab5e9d8",
+    "v2/internal/bap/guardian_effect_commands.go": "ccd6d62e2d377d12a151801ca8e5bfd7a0408c3f13e00b3bb142f6edae06fc95",
+    "v2/internal/bap/guardian_projection.go": "40bbf2e8d2e93754fe28b21925f7ebd2ce2031a70c796ef58c3d2b40af083257",
+    "v2/internal/bap/guardian_scene.go": "cf2ac0688c9cfd7dde987828d6886a5aa6592bf11c4f6a796b5655af6fa90a29",
+    "v2/internal/bap/guardian_scene_commands.go": "7a14e15c6928909ad5b7297c09133d450dbeb04fc81d7ac8029914a95f415514",
+    "v2/internal/bap/installed_strikes.go": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556",
+    "v2/internal/bap/installed_strikes_generated.go": "c0ca6864d7095be614caed0185843ce6f25d4096acece9cedda3838fb17a9373",
+    "v2/internal/bap/mission_adapter.go": "d0b089c9c5814837db3647fd8b25660ece502cf4e702485cd75fb591307f44b4",
+    "v2/internal/bap/mission_cinematic.go": "95787a30e846db0b945dd52da7a00ccbdfaee6f3bfc967633addc911c394ae59",
+    "v2/internal/bap/mission_control_sensors.go": "93ede4660d1513c8fbd729ec6d75250674d0ffb402c461cf3d59b13e5a3e39d6",
+    "v2/internal/bap/mission_world_publication.go": "f296839377efa9cebfc06982fdf60127d54902137e5efbd9611dcbf5096d97c8",
+    "v2/internal/bap/public_events.go": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f",
+    "v2/internal/bap/public_world_entry.go": "6289eea1efcc5c2901e9598473477fb6446584babd5fb843d09d3a8ca312bd2c",
+    "v2/internal/bap/sensor_commands.go": "95e24a94020c0c02968807bbb24e088bcd169e902180374b3deedf0cbc88168d",
+    "v2/internal/bap/sensor_initialization.go": "fc7606981e300f70a55fcdaaa11c3ec50de6a2be09205fca10a01e7c1aefda66",
+    "v2/internal/bap/story_delivery.go": "93850b14b41320953a3725b317110245c54d1b72a161ad12ea46ffa2195ffb4c",
+    "v2/internal/bap/story_effect_commands.go": "e2626b31b89cc8c6ef354d50d9b6571d98cf41a8fe974158cb42deccd11c61b3",
+    "v2/internal/bap/story_projection.go": "b31e1dc98f84e31850ea3e9554367753f6d8186b14e551bb2fbb6a1d15f67d40",
+    "v2/internal/game/runtime.go": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40"
+  },
+  "native_evidence_provenance": {
+    "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "capture_examples": [
+      "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "progress_logs/mission-player-state-20260917-evidence/warmind-piperoom-terminal.json",
+      "captures/ps3/analysis/authored-initialization-20261002/evidence.json"
+    ]
+  },
+  "validation": {
+    "activity_projector_source_scan": "All non-test SequenceSensorState references enumerated; exact command literals in four serving builder files preserved. Shared constructors/clock codec and public-event/world paths handled separately.",
+    "guardian_reachability": "All24 active cases checked against non-test literal normal callers.",
+    "package_source": "Existing verified retained evidence plus independent source-inventory lane; no new package/ELF mutation.",
+    "ghidra_discovery": "No running instances returned by list_instances.",
+    "new_native_runs": false,
+    "new_go_tests": false,
+    "production_edits": false,
+    "report_json_validation": "Python json generation/parse; local link and diff review required before handoff."
+  }
+}

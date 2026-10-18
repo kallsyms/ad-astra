@@ -1,0 +1,190 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func queen23NativeFrames(t *testing.T) []traceFrame {
+	t.Helper()
+	raw, err := os.ReadFile(os.Getenv("D1_QUEEN23_PREFIX"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "6f0bf1beabfa62540a4f045795963867127836492f616f886c2f8b1751c3a0c4" {
+		t.Fatal("frozen native23 prefix changed")
+	}
+	var frames []traceFrame
+	scanner := bufio.NewScanner(bytes.NewReader(raw))
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	for scanner.Scan() {
+		var frame traceFrame
+		if err := json.Unmarshal(scanner.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Kind == "bap_frame" {
+			frames = append(frames, frame)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return frames
+}
+
+func TestQueen23NativePrimaryDeltaDiagnostic(t *testing.T) {
+	for _, frame := range queen23NativeFrames(t) {
+		if frame.FrameOrder != 1727 && frame.FrameOrder != 1743 && frame.FrameOrder != 1754 && frame.FrameOrder != 1756 && frame.FrameOrder != 1764 {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req, err := ParseSelectedAccountRequest(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, ok := decodeWorldAuthority(req.Body)
+		if !ok {
+			t.Fatal("actual C15 did not decode", frame.FrameOrder)
+		}
+		ref := func(r *worldReference) any {
+			if r == nil {
+				return nil
+			}
+			value := map[string]any{"ordinal": r.Ordinal, "index": r.Index, "hash": fmt.Sprintf("%08x", r.Hash), "kind": r.Kind, "mode": r.Mode}
+			if r.Peer != nil {
+				value["peer_role"], value["peer_owner_nonzero"], value["peer_record_bytes"] = r.Peer.Role, r.Peer.Owner != 0, len(r.Peer.Record)
+			}
+			return value
+		}
+		b, _ := json.Marshal(map[string]any{"frame": frame.FrameOrder, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(req.Body)), "state": d.State, "flags": d.Flags, "other_flags": d.OtherFlags, "current": ref(d.Current), "requested": ref(d.Requested), "reset_bytes": len(d.ResetState), "goal_bytes": len(d.SliceTransitionState)})
+		t.Log(string(b))
+	}
+}
+
+func TestQueen23NativeReadyEnvelopeDiagnostic(t *testing.T) {
+	found := false
+	for _, frame := range queen23NativeFrames(t) {
+		if frame.FrameOrder != 1747 {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row, err := ParseSelectedAccountResponse(payload)
+		if err != nil || row.RowKind != SAReplicateMembership {
+			t.Fatal("actual response is not membership", err)
+		}
+		m, ok := decodeTowerMembership(row.Body)
+		if !ok {
+			t.Fatal("actual membership did not decode")
+		}
+		load, err := ParseMembershipLoadState(m.Load)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, member := range m.Members {
+			if member.Index == 32 {
+				b, _ := json.Marshal(map[string]any{"frame": frame.FrameOrder, "body_sha256": fmt.Sprintf("%x", sha256.Sum256(row.Body)), "target_index": member.Index, "ready": member.Ready, "owner": member.Owner, "count": member.Count, "group_version": member.GroupStates[0], "load_phase": load.Phase, "goal_phase": load.GoalPhase, "load_epoch": load.Epoch, "goal_index": load.Goal.Index, "descriptor_bytes": len(member.Name)})
+				t.Log(string(b))
+				if !member.Ready || member.GroupStates[0] != 6 {
+					t.Fatal("actual acquired member did not receive expected availability/version")
+				}
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatal("actual acquisition member absent")
+	}
+}
+
+func TestQueen23NativeFreshWorldAdmissionDiagnostic(t *testing.T) {
+	var service ServiceSelectRequest
+	var native SelectedAccountJoin
+	var template SelectedAccountRequest
+	serviceFound, joinFound := false, false
+	for _, frame := range queen23NativeFrames(t) {
+		if frame.ConnIndex != 4 || frame.Direction != "client_to_server" {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if frame.ID == int(MsgServiceSelectRequest) {
+			service, err = ParseServiceSelectRequest(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			serviceFound = true
+		}
+		if frame.FrameOrder == 1761 {
+			template, native, err = ParseSelectedAccountJoinRequest(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			joinFound = true
+		}
+	}
+	if !serviceFound || !joinFound {
+		t.Fatal("actual conn4 service selection or C03 missing", serviceFound, joinFound)
+	}
+	for _, departed := range []bool{false, true} {
+		t.Run(fmt.Sprintf("departed=%t", departed), func(t *testing.T) {
+			var trial playerLifecycleTrial
+			var identity SelectedAccountJoinIdentity
+			if departed {
+				reset := newCheckpointAvailabilityTrial(t)
+				reset.status(t, 3)
+				trial = reset.playerLifecycleTrial
+				identity = reset.sources[2].selectedDeparture.core.Join.Identity
+			} else {
+				var contextSource *Session
+				trial, contextSource = departedSnapshotTrial(t, false)
+				identity = contextSource.selectedCore.Join.Identity
+			}
+			s := &Session{id: t.Name() + "-fresh", role: "activity", server: trial.main.server,
+				authenticatedAccountID: trial.main.authenticatedAccountID, lifetime: t.Context(), outbound: make(chan outboundBatch, 8)}
+			startTriggerAdmissionWriter(t, s)
+			trial.main.server.Registry.register(s)
+			t.Cleanup(func() { retireSnapshotTransport(s) })
+			if err := s.issueActivityServiceLease(&service); err != nil {
+				t.Fatal(err)
+			}
+			if s.resourceJoinRole != SelectedAccountCurrentWorldStream {
+				t.Fatal("actual fresh service did not receive auxiliary role")
+			}
+			join := native
+			join.Identity = identity
+			join.ServiceToken = binary.BigEndian.Uint64(s.serviceToken[:])
+			if join.Profile.ConnectionIdentity != nil {
+				join.Profile.ConnectionIdentity = resourcePointer(identity.ConnectionIdentity)
+			}
+			if join.Profile.HardwareID != nil {
+				join.Profile.HardwareID = resourcePointer(identity.HardwareID)
+			}
+			body, err := join.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			request := NewSelectedAccountRequest(s.serviceToken, SAJoinRequest, body, template.UnknownHeader)
+			if err := s.handleSelectedAccount(t.Context(), Plaintext{Payload: request.Marshal()}); err != nil {
+				t.Fatalf("actual fresh C03 rejected before core=%t: %v", s.selectedCore != nil, err)
+			}
+			if s.selectedCore == nil || s.selectedCore.Role != SelectedAccountCurrentWorldStream || s.activity != nil || trial.activity.sockets[0] != trial.primary {
+				t.Fatal("fresh world service replaced primary or lacked auxiliary admission")
+			}
+		})
+	}
+}

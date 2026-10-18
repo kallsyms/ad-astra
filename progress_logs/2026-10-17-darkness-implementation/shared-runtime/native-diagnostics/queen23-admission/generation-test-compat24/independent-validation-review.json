@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: exact two-test compatibility successor and composed offline gate",
+  "owner_validation": {
+    "path": "validation.json",
+    "sha256": "2099d7db25d75ec5989cfe5245cfca4a288edbb7defcec0a3dd7f824c1ad46d4"
+  },
+  "implementation_manifest": {
+    "path": "implementation-manifest.json",
+    "sha256": "4b48fd75689c4f7b3e0a11832b9451659ddda8f0949cc7040e15b511d8371a8e"
+  },
+  "independent_source_review": {
+    "path": "independent-source-review.json",
+    "sha256": "1e27d885701c38914839aa2942ca582f6a4559ba94cbb38bda35753d12a23474"
+  },
+  "production_review": {
+    "path": "../independent-validation-review.json",
+    "sha256": "d1e448518d1407d9c109edc58ffede0c1c07f22d800073516f906c0b284af6bf",
+    "owner_validation_sha256": "5b458efb57aaae0bdc489d36c07c32b8d5db32b79491c2b82b9d4dd360f48029",
+    "result": "Frozen five-leaf production/regression tranche independently closed. Normal and race selections contain the same 23 methods and 854 RUN/PASS rows; original native and standalone negatives remain separately recorded."
+  },
+  "archive_verification": {
+    "method": "Independently recomputed each manifest/archive digest and every regular tar member hash for both combined candidates, then compared the complete maps.",
+    "candidate24": {
+      "manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+      "archive_sha256": "6bfc2dabc62e5fe4a7340de257027898aa89fb2621575f815f14a1f8b7f5c6cc",
+      "files": 3065
+    },
+    "candidate24b": {
+      "manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+      "archive_sha256": "9549f1becfc8c76f48a17d9b9c6319da0d8fdbec656cfc0cd4857ec81acacfb6",
+      "files": 3065
+    },
+    "exact_delta": {
+      "v2/internal/bap/checkpoint_sparse_initial_state_test.go": "29f21508bdaa512653158e5789ee1af2fb1e7dad3427528fcbd1bdf497e07755",
+      "v2/internal/bap/devils_lair_checkpoint_sparse_test.go": "f33908072c181dea118db5fb76217d8d5f2dedfba3bee8811bff08e42673c7f2"
+    },
+    "production_and_other_files_unchanged": true,
+    "shared_final_two_hashes_match": true
+  },
+  "logs_independently_verified": [
+    {
+      "path": "sparse-generation-compat-negative.log",
+      "sha256": "894eeab55c6d32158fab2bffe447da34b0263a4bc64dab0fec86465fb3984f44",
+      "result": "Expected FAIL, original obsolete rejection assertion",
+      "seconds": 0.363,
+      "top_level_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 0,
+      "fail_rows": 1
+    },
+    {
+      "path": "generation-compat-normal.log",
+      "sha256": "3732730925dec54cd5de1857a9d2b7ccfdd1fe73e81e3e95283e3b9c63293ec3",
+      "result": "PASS",
+      "seconds": 1.924,
+      "top_level_methods": 9,
+      "run_rows": 39,
+      "pass_rows": 39,
+      "fail_rows": 0
+    },
+    {
+      "path": "generation-compat-race.log",
+      "sha256": "64a3895712c31fd85fa1bc7cb3c23981279f70c72fd4316891cd302a3c7fff87",
+      "result": "PASS",
+      "seconds": 17.53,
+      "top_level_methods": 9,
+      "run_rows": 39,
+      "pass_rows": 39,
+      "fail_rows": 0
+    }
+  ],
+  "log_set_review": "Parsed every RUN/PASS/FAIL row and independently matched the owner's exact arrays. Normal/race method and nested-case sets are identical; no omissions, skips or data races. Commands and complete selections remain in the hash-pinned owner validation.",
+  "owner_scoped_source_proof": {
+    "path": "generation-compat-source-state.json",
+    "sha256": "db7c7fc67dd18511ab482f3e0c979514ca6142b1cc21925aaa3ecafbd9be96e2",
+    "scope": "Owner isolated source is candidate23 plus Queen frozen5 and compatibility2, 3063 runtime leaves. Read and hash-joined this proof; the independent combined archive verification above separately covers Earth's late-join overlay in candidate24/24b."
+  },
+  "full24_failure_preserved": {
+    "path": "epyc2:~/d1-darkness-integration-20261017/candidate24/bap-tests.txt",
+    "sha256": "2fc4a7190b1e282a68e289d1776b8cf232e164bef9d52aa62e9fd8a0944f0cad",
+    "root_wall_seconds": 207.252,
+    "log_package_seconds": 185.06,
+    "independently_observed_failed_rows": [
+      "TestCheckpointSparseStartStillRequiresCompleteAcquireTuple",
+      "TestDevilsCheckpointSparseAuthorityIsolation",
+      "TestDevilsCheckpointSparseAuthorityIsolation/generation"
+    ],
+    "classification": "Two top-level failures, with the Devils parent also reporting its failed generation subcase. Both obsolete expectations are after an already-acquired exact loading tuple and reject a permitted changed nonzero request-generation byte. Original output remains FAIL; this review does not relabel it as a successful full-suite invocation."
+  },
+  "combined24b_checks": {
+    "staticcheck": {
+      "path": "root24b-staticcheck-receipt.json",
+      "sha256": "34c51ec9460501ba2fa88de6f665b67e882a39f8e5bceb2a48c0d90a3607a544",
+      "exit_code": 0,
+      "seconds": 48.19,
+      "remote_log_sha256_independently_recomputed": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "format": {
+      "path": "root24b-format-receipt.json",
+      "sha256": "8577878b573d77ab8d6a32ad5806ab86307a8168f79b9da64106b77fb6911917",
+      "exit_code": 0,
+      "files": 1732,
+      "unformatted": []
+    },
+    "build": "Root candidate24 build passed. Independently verified candidate24b changes only the two test bodies, so production source and resulting production build scope are unchanged."
+  },
+  "assertion_contract_retained": [
+    "Both corrected methods require exactly one membership update for a valid nonzero version change, unchanged step3 and Readyfalse, the exact mirrored group version, and no player convergence.",
+    "Sparse tuple order/incompleteness, reset identity, zero generation, counter, foreign Current/Requested, scene/sensor epoch, early Extra0 and fresh-arm controls remain. The separate new matrix covers actual whole-write, frozen retry, cancellation and replacement.",
+    "No timeout, fixture, production, policy or ownership guard changed in this successor."
+  ],
+  "composed_gate": {
+    "decision": "Accepted offline evidence composition: preserved full24 BAP result plus exact two-test successor normal/race and combined24b static/format. There is no concrete integration finding requiring an identical full BAP rerun.",
+    "authority": "Root explicitly approved this composition after exact two-test-only source equality. This supersedes the preliminary source-review remaining-gate wording that requested a full BAP rerun.",
+    "native_release_owner": "root",
+    "new_full_suite_success_claim": false,
+    "native_checkpoint_acceptance_claim": false,
+    "push_or_ci_claim": false
+  },
+  "remaining_scoped_findings": [],
+  "reviewer_actions": "Read-only source/archive/log/receipt review, copied two small root check receipts, and wrote this append-only review. No test rerun, production edit, native control or account use."
+}

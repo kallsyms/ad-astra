@@ -1,0 +1,29 @@
+{
+  "parent": "root candidate16",
+  "parent_manifest_sha256": "c197c01fb06286c27c696b32f38c0f53423e5a1d27d947702de51e8f51de1758",
+  "base_checktree": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate16/checktree",
+  "test_checktree": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/pair-native-map-c17-checktree",
+  "scope": "Checkpoint player readiness must match the armed target resource-map, not merely agree across C11/F12. Three production leaves change only target-qualified readiness and four test leaves preserve original door/receipt/clock/stale-lifetime invariants with explicit epoch and policy-map setup. No lost-wake auxiliary changes included.",
+  "files": {
+    "v2/internal/bap/checkpoint_player.go": "dfbcd6b29cc7c70d0c6c6eadd8d49de12698343200fc13a627088e3cce5b0015",
+    "v2/internal/bap/checkpoint_session.go": "44677459ea7254320e7c0c5f8c6106273d9ab23ed9cec75196b5edb4c28b89c5",
+    "v2/internal/bap/mission_checkpoint_party.go": "a3ae4bc35565d89621166dc0c931e8909932fdbd943d08dd169b4b2058afaeaa",
+    "v2/internal/bap/checkpoint_recovery_state_test.go": "241ba57256bc269dc4e5206e4c20257da7ed1f5306eef997b45d86f57e0f30cd",
+    "v2/internal/bap/devils_lair_checkpoint_clock_test.go": "e6ab6255f245d099a80771d9266557a9dfa3271ad80b574ac13b35d410ca5cee",
+    "v2/internal/bap/devils_lair_checkpoint_session_test.go": "b51cab0f1fc781716adc8a55569d865a30dfe8035709a8deb029fe6d97f9d663",
+    "v2/internal/bap/mission_checkpoint_pair_envelope_test.go": "5a1abc17cda87df8c2c05aef7590cc931d752b8496bb94438fec1d45658d9933"
+  },
+  "negative": {
+    "parent_production": "byte-identical candidate16",
+    "test": "TestPartyCheckpointMatchingPlayerAndRefreshCannotBorrowWrongMap",
+    "case": "Original native full envelopes retain Current/Goal64; change host C11/F12 map together to9. Candidate16 incorrectly dispatches retry.",
+    "log_remote": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/pair-envelope-matching-map-negative.jsonl",
+    "log_sha256": "01252e27ecad7858cc726e0adc8a776ec3bcf197ea45f8cdda0f0c89628bd54d",
+    "elapsed_seconds": 2.022
+  },
+  "compatibility_repairs": [
+    "Explicit first-new-epoch delivery metadata in direct door-publication unit; unchanged byte-equal door state across two refreshes.",
+    "Replacement core safely delegates after retiring stale operation: no receipt/timer/authority/clock/output mutation.",
+    "Old-lifetime negative now explicitly epoch0 instead of actual newepoch1; C11/F12 map and own player binding normalized to the tested policy, with every other captured field retained. Expected resumed map follows independently declared policy slot."
+  ]
+}

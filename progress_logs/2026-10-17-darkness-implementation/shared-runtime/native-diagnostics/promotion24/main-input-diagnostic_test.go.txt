@@ -1,0 +1,98 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+func TestProduction24PromotionMainInputDiagnostic(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("D1_PROMOTION24_PREFIX"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "5b8ce3e0e0da0b5e228372e22fc7232039b4512d979dcbe7b3e53abac3a962e6" {
+		t.Fatal("frozen prefix changed")
+	}
+	var frames []traceFrame
+	scanner := bufio.NewScanner(bytes.NewReader(raw))
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	for scanner.Scan() {
+		var frame traceFrame
+		if err := json.Unmarshal(scanner.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if frame.Kind == "bap_frame" {
+			frames = append(frames, frame)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	identities := make(map[int]SelectedAccountJoinIdentity)
+	for _, f := range frames {
+		if f.Direction != "client_to_server" || f.ID != 8 || f.ConnIndex != 19 && f.ConnIndex != 20 {
+			continue
+		}
+		payload, _ := hex.DecodeString(f.PayloadHex)
+		req, err := ParseSelectedAccountRequest(payload)
+		if err == nil && req.Kind == SAJoinRequest {
+			_, join, err := ParseSelectedAccountJoinRequest(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			identities[f.ConnIndex] = join.Identity
+		}
+	}
+	if len(identities) != 2 {
+		t.Fatal("missing exact native primary joins")
+	}
+	rosters := make(map[int]bapwire.ParticipationRoster)
+	for _, f := range frames {
+		if f.Direction != "client_to_server" || f.ID != int(MsgGeneratedRequest) || f.ConnIndex > 1 {
+			continue
+		}
+		payload, _ := hex.DecodeString(f.PayloadHex)
+		token, ok := GeneratedRequestToken(payload)
+		if !ok {
+			t.Fatal("generated envelope did not parse", f.FrameOrder)
+		}
+		fields := map[string]any{"frame": f.FrameOrder, "at": f.FrameTS, "connection": f.ConnIndex, "token": fmt.Sprintf("%04x", token), "payload_sha256": fmt.Sprintf("%x", sha256.Sum256(payload)), "context": f.Context}
+		switch token {
+		case GeneratedTokenActivityParticipation:
+			roster, err := decodeParticipationRoster(payload[2:], rosters[f.ConnIndex])
+			if err != nil {
+				t.Fatal(f.FrameOrder, err)
+			}
+			rosters[f.ConnIndex] = roster
+			var members []map[string]any
+			if roster.Members != nil {
+				for slot, member := range roster.Members {
+					if member.AccountKey != nil && *member.AccountKey != 0 {
+						members = append(members, map[string]any{"slot": slot, "is_host": *member.AccountKey == identities[19].AccountKey, "is_guest": *member.AccountKey == identities[20].AccountKey})
+					}
+				}
+			}
+			fields["members"] = members
+		case GeneratedTokenChangeCharacter:
+			req, valid := ParseChangeCharacterRequest(payload)
+			fields["valid"], fields["tail"], fields["payload_hex"] = valid, req.Tail, hex.EncodeToString(payload)
+		case GeneratedTokenSelectCharacter:
+			req, valid := ParseSelectCharacterRequest(payload)
+			fields["valid"], fields["host_character"], fields["guest_character"] = valid, req.CharacterKey == identities[19].CharacterKey, req.CharacterKey == identities[20].CharacterKey
+		default:
+			continue
+		}
+		if f.FrameOrder >= 20000 {
+			encoded, _ := json.Marshal(fields)
+			t.Log(string(encoded))
+		}
+	}
+}

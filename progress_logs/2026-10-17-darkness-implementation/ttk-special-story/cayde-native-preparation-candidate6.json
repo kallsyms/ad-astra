@@ -1,0 +1,130 @@
+{
+  "status": "candidate6 reviewed and selected; ready/stopped; race/account native release pending",
+  "host": "a3950x",
+  "root": "/home/nickgregory/d1-darkness-ttk-special-20261017",
+  "assigned_identity": "RPCS3_7KCJ0UIUcU",
+  "account_release": "Pending Queen and paired wave, then explicit coordinator release",
+  "network": "d1-darkness-ttk-special-20261017",
+  "subnet": "172.29.133.0/24",
+  "containers": {
+    "server": "d1-darkness-ttk-special-server-20261017",
+    "client": "d1-darkness-ttk-special-client-20261017"
+  },
+  "known_working_template": "a7950x:/home/nickgregory/d1-population-story-venus-20261017; both source containers stopped",
+  "normal_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+  "private_binary_sha256": "fba0a085fb0e94bd4e8ddd8fbc88b8d33525f821e14506fa1478235262781e2e",
+  "database_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "rpcn_public_issuer_matches_fixture": true,
+  "PPU": "LLVM",
+  "SPU": "LLVM",
+  "profile_change": "Root config network118->133 only; private RPCN identity and prior saved profile copied; transient work/shots/RPCS3 logs not reused",
+  "known_working_invocation_comparison": {
+    "server": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "7580e98fd9ffa15e92a997525c29debc0a767caca2692413e9b49d3513f5ab12",
+      "HostConfig_matches_after_isolation": true,
+      "mounts_match_after_isolation": true,
+      "entrypoint": [
+        "/bin/sh"
+      ],
+      "cmd": [
+        "/run/server/start.sh"
+      ],
+      "stopped": true
+    },
+    "client": {
+      "env_keys": [
+        "CLANGXX_BINARY",
+        "CLANG_BINARY",
+        "CMAKEVER",
+        "DISPLAY",
+        "FFMPEGVER",
+        "FFMPEG_NV_CODEC_VER",
+        "GCCVER",
+        "GCC_BINARY",
+        "GXX_BINARY",
+        "LLD_BINARY",
+        "LLVMVER",
+        "NINJAVER",
+        "NVIDIA_DRIVER_CAPABILITIES",
+        "OPENAL_VER",
+        "OPENCV_VER",
+        "PATH",
+        "PIPEWIRE_VER",
+        "QTVER",
+        "QT_QPA_PLATFORM_PLUGIN_PATH",
+        "RPCS3_BIN",
+        "SDLVER",
+        "SHELLCHECKVER",
+        "STATIC_LLVM_VER",
+        "VULKAN_HEADER_VER",
+        "VULKAN_LOADER_VER"
+      ],
+      "env_values_sha256": "8c07184999dbdf742ad3e308ab87b29cf2b5d19cde297ee808cb4a297a3e8b4b",
+      "HostConfig_matches_after_isolation": true,
+      "mounts_match_after_isolation": true,
+      "entrypoint": [
+        "/bin/bash"
+      ],
+      "cmd": [
+        "/run/launch.sh"
+      ],
+      "stopped": true
+    }
+  },
+  "native_probe_sha256": "348d1897651ccc299d716f59e20e4f413ace2922fbd96c62038e1fcfb30ca6b1",
+  "route_sha256": "194830241ea7b77170eae423bf623f9c377efe025e7fabe079961d13fb42f1ae",
+  "boot_or_login": false,
+  "parent_archive_sha256": "721cbb885a83b6e0d070fb63fac68c2a77305ce0d0877774450ca04b13f173fb",
+  "parent_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+  "candidate2_binaries_retained": "bin/d1-v2-server.candidate2.{normal,private}",
+  "selected_binary": "bin/d1-v2-server -> d1-v2-server.private -> d1-v2-server.candidate6.private",
+  "private_review": "cayde-private-preparation/candidate6-preparation.json",
+  "database_scope": "Exact pre-open49-table audit reused; normal db.Open migration/backfill will be separately classified only after native release",
+  "final_container_state": {
+    "/d1-darkness-ttk-special-server-20261017": {
+      "status": "created",
+      "running": false,
+      "pid": 0
+    },
+    "/d1-darkness-ttk-special-client-20261017": {
+      "status": "created",
+      "running": false,
+      "pid": 0
+    }
+  },
+  "prior_binaries_retained": "candidate2, candidate3 and candidate5 versioned normal/private files remain unchanged",
+  "runtime_image_sha256": "31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+  "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "client_game": {
+    "boot_path": "/root/.config/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "same_as_a795_template_EBOOT_BIN": true,
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "explicit_path_required": "a395 shared lower keeps the qualified ELF under its descriptive filename; no EBOOT.BIN alias was added"
+  },
+  "setup_only_correction": "First AST preflight referenced nonexistent rpcs3_player_state.py; corrected to current rpcs3_memory_drive.py before container/network creation. No server or emulator ran.",
+  "independent_review_receipt": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/private-continuation-review/cayde-candidate6.json"
+}

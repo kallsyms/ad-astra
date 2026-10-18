@@ -1,0 +1,11 @@
+{
+  "status": "FAIL: unchanged first clock fixture deadline; not accepted as a race pass",
+  "source_manifest": "source-manifest-primary-owner.json",
+  "source_manifest_sha256": "965d8f7653651684cb0a7e4174cbec525f4c2f8f61c4e6405863763efece9b6e",
+  "package_seconds": 80.064,
+  "failure": "TestCheckpointCountdownFailureRetriesTypedOwnedPublication: mission publication did not arrive at line166 after10s, before first c.arm batch",
+  "data_race_reports": 0,
+  "log": "primary-owner-race-first-attempt.log",
+  "log_sha256": "4b2bed766967c4efb47109ba407cda0e99e5e1ab0f59b41a661779fc0676f75a",
+  "context": "Root candidate6 full Go/staticcheck/build and private continuation focused suites/builds overlapped on epyc2. Unchanged direct c.arm test creates its10s context before package-scene setup. New lifecycle/original StoryHandler cases passed. Source and assertions remain frozen; root requested isolated exact rerun after Go loads clear."
+}

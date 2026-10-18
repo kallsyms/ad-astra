@@ -1,0 +1,45 @@
+{
+  "owner_validation_sha256": "04ea6341015d3b55e6dbd94f9ab985bbd0872700935fb7e018cbe9f92cc1f9f4",
+  "owner_source_manifest_sha256": "6d36146011677949fe66f676692fef229b626afe7e55e2fa811278463af5ca03",
+  "candidate18_source_manifest_sha256": "4a57a30b3dd13fff701fa17e0d775b81faabbfea2ef817b201495f2e54a082fa",
+  "candidate18_archive_sha256": "f5f04c73c9def051d9bae5804aa0be4410c1216985e40896420c9524bd460d04",
+  "all_archive_members_verified": 3052,
+  "parent17_changed_existing": [
+    "v2/internal/bap/checkpoint_auxiliary_reload.go",
+    "v2/internal/bap/checkpoint_auxiliary_unbound_test.go",
+    "v2/internal/bap/selected_account_publication.go"
+  ],
+  "parent17_new": [
+    "v2/internal/bap/checkpoint_auxiliary_continuation.go",
+    "v2/internal/bap/checkpoint_auxiliary_continuation_test.go"
+  ],
+  "untouched_parent": 3047,
+  "all_five_overlay_hashes_match": true,
+  "all_six_dependency_hashes_match": true,
+  "all_owner_artifacts_verified": 10,
+  "independently_parsed_test_checks": {
+    "affected_race": {
+      "top_level_run_pass": 67,
+      "subtest_pass_rows": 151,
+      "package_summary": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t252.943s"
+    },
+    "final_race": {
+      "top_level_run_pass": 5,
+      "subtest_pass_rows": 11,
+      "package_summary": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t45.332s"
+    },
+    "focus": {
+      "top_level_run_pass": 5,
+      "subtest_pass_rows": 11,
+      "package_summary": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t14.247s"
+    },
+    "publication_controls": {
+      "top_level_run_pass": 4,
+      "subtest_pass_rows": 0,
+      "package_summary": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.955s"
+    }
+  },
+  "affected_race_exact_source_selected_methods_join": true,
+  "full_go_status": "pending root integration receipt; not represented by affected validation",
+  "native_cause_established": false
+}

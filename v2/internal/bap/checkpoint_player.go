@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 )
 
@@ -21,6 +20,16 @@ func checkpointResetPlayer(key uint64) initialSensorRecord {
 }
 
 func checkpointPlayerRecords(layout ActivityAdmissionLayout, key uint64, stats missionStats, resume *initialSensorRecord) ([]orderedInitialSensorRecord, error) {
+	var characters [20]uint64
+	characters[0] = key
+	return checkpointPlayerRecordsForGroup(layout, characters, 0, stats, resume)
+}
+
+func checkpointPlayerRecordsForGroup(layout ActivityAdmissionLayout, characters [20]uint64, slot int, stats missionStats, resume *initialSensorRecord) ([]orderedInitialSensorRecord, error) {
+	if slot < 0 || slot >= layout.PlayerSlots || slot >= len(characters) {
+		return nil, fmt.Errorf("invalid checkpoint player slot")
+	}
+	key := characters[slot]
 	if key == 0 {
 		return nil, fmt.Errorf("missing checkpoint character key")
 	}
@@ -39,9 +48,18 @@ func checkpointPlayerRecords(layout ActivityAdmissionLayout, key uint64, stats m
 		data, bits := emptyAdmittedPlayerRecord()
 		empty = initialSensorRecord{data, bits}
 	}
-	add(12, layout.FirstPlayer, active)
-	for index := layout.FirstPlayer + 1; index < layout.FirstPlayer+layout.PlayerSlots; index++ {
-		add(12, index, empty)
+	party := false
+	for index, character := range characters {
+		party = party || index != slot && character != 0
+	}
+	for index := range layout.PlayerSlots {
+		if index == slot {
+			add(12, layout.FirstPlayer+index, active)
+		} else if resume == nil {
+			add(12, layout.FirstPlayer+index, checkpointResetPlayer(characters[index]))
+		} else if !party {
+			add(12, layout.FirstPlayer+index, empty)
+		}
 	}
 	if resume == nil {
 		common, bits, err := initialMissionScoreboardRecord(key, stats)
@@ -96,14 +114,42 @@ func checkpointOwnedPlayerState(ctx context.Context, a *activityInstance, s *Ses
 	if err != nil || key == 0 {
 		return 0, stats, fmt.Errorf("invalid checkpoint character key")
 	}
-	b, err := json.Marshal(a.game.Snapshot().State["stats"])
+	stats, err = a.participantMissionStats(a.game.Snapshot().State, len(a.missionParticipants()) > 1)
 	if err != nil {
 		return 0, stats, err
 	}
-	if err = json.Unmarshal(b, &stats); err != nil {
-		return 0, stats, err
-	}
 	return key, stats, nil
+}
+
+func checkpointCurrentPlayerRecords(ctx context.Context, a *activityInstance, s *Session, layout ActivityAdmissionLayout, resume *initialSensorRecord) ([]orderedInitialSensorRecord, error) {
+	key, stats, err := checkpointOwnedPlayerState(ctx, a, s)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	core := s.selectedCore
+	if core == nil {
+		s.mu.Unlock()
+		return nil, errStoryStreamPending
+	}
+	characters, slot := core.missionPlayerCharacters(), core.MissionGroupSlot
+	board, haveBoard := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+	s.mu.Unlock()
+	if slot < 0 || slot >= len(characters) || characters[slot] != key {
+		return nil, fmt.Errorf("checkpoint local player binding changed")
+	}
+	records, err := checkpointPlayerRecordsForGroup(layout, characters, slot, stats, resume)
+	if err != nil || resume != nil || a.checkpoint.party == nil || !haveBoard {
+		return records, err
+	}
+	// Shared resets retain all participants' earned statistics, not another
+	// participant's aggregate copied into this account's own scoreboard slot.
+	for index := range records {
+		if records[index].Key.Variant == 15 {
+			records[index].initialSensorRecord, err = board.marshal(true)
+		}
+	}
+	return records, err
 }
 
 // These inputs belong only to one armed operation. C11 unload invalidates its
@@ -115,6 +161,10 @@ type checkpointPlayerAdmission struct {
 }
 
 func (p *checkpointPlayerAdmission) observe(playerKey StorySensorKey, kind SelectedAccountKind, body []byte) {
+	p.observeEpoch(playerKey, kind, body, nil)
+}
+
+func (p *checkpointPlayerAdmission) observeEpoch(playerKey StorySensorKey, kind SelectedAccountKind, body []byte, epoch *byte) {
 	switch kind {
 	case SAActivityClientRequestRefresh:
 		refresh, err := ParseActivityClientRefresh(body)
@@ -131,7 +181,7 @@ func (p *checkpointPlayerAdmission) observe(playerKey StorySensorKey, kind Selec
 		p.ordinal = &ordinal
 	case SAKind06:
 		sense, err := DecodeStorySense(body)
-		if err != nil {
+		if err != nil || epoch != nil && byte(sense.Prefix>>1) != *epoch {
 			return
 		}
 		for _, r := range sense.Records {
@@ -145,9 +195,21 @@ func (p *checkpointPlayerAdmission) observe(playerKey StorySensorKey, kind Selec
 }
 
 func (p checkpointPlayerAdmission) ready() bool {
-	return p.ordinal != nil && len(p.core) == 9 && p.sequence > 0 &&
-		int32(uint32(readMSBUintBits(p.core, 0, 32))^0x80000000) == *p.ordinal &&
-		readMSBUintBits(p.core, 32, 32) == EmptyDefinitionHash && readMSBUintBits(p.core, 64, 2) == 3
+	if p.ordinal == nil || len(p.core) != 9 || p.sequence == 0 {
+		return false
+	}
+	r := newBubbleReader(p.core)
+	core := readPlayerCore(r)
+	// This is the existing owned-life readiness condition. Unknown0A keeps
+	// its raw name; its incident-correlated meaning is not a general getter.
+	return r.err == nil && core.ContentOrdinal == *p.ordinal && core.DefinitionHash == EmptyDefinitionHash &&
+		core.Ready() && core.Started() && !core.Unknown0A
+}
+
+// C11 and F12 agreement is necessary but cannot borrow a different loaded map.
+// The armed Current is the immutable target for this checkpoint operation.
+func (c *checkpointSession) playerReady() bool {
+	return c.state != nil && c.player.ready() && *c.player.ordinal == c.state.current.Index>>3
 }
 
 func checkpointResumePlayer(ctx context.Context, s *Session, p checkpointPlayerAdmission, key uint64) (initialSensorRecord, error) {

@@ -37,7 +37,7 @@ func shrineOryxFixed(id string, retire bool) ([]storySensorCommand, error) {
 }
 
 // Source AI sets ground routing, not retail counts or health thresholds. These
-// finite quantities and simultaneous minions are explicit reconstruction. The
+// finite quantities and the quantized health cutoffs are reconstruction. The
 // final core diagnostic neither requires all minions to die nor grants personal
 // kill attribution from a category quota.
 var shrineOryxEncounters = map[string]missionEncounter{
@@ -49,25 +49,36 @@ var shrineOryxEncounters = map[string]missionEncounter{
 		{"sq_chamber_trooper_a", 12, 9, []int16{1, 1, 1}},
 		{"sq_chamber_trooper_b", 13, 10, []int16{1, 1, 1}},
 	}},
-	"minions": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
+	"minions-initial": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
 		{"sq_minions_a_trooper_a", 16, 12, []int16{2}},
 		{"sq_minions_a_thrall_a", 16, 12, []int16{2}},
+	}},
+	"reinforcements-1": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
 		{"sq_minions_b_trooper_a", 20, 15, []int16{2}},
+	}},
+	"reinforcements-2": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
 		{"sq_minions_c_trooper_a", 24, 18, []int16{2}},
 	}},
 }
 
 func shrineOryxCohort(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	return shrineOryxCohortState(id, snapshot, false)
+}
+
+func shrineOryxCohortState(id string, snapshot map[string]any, retire bool) ([]storySensorCommand, error) {
 	encounter, exists := shrineOryxEncounters[id]
 	if !exists {
 		return nil, fmt.Errorf("unknown Shrine of Oryx cohort %q", id)
 	}
 	cleared, _ := snapshot["clearedGroups"].(map[string]any)
+	if id == "minions-initial" || id == "reinforcements-1" || id == "reinforcements-2" {
+		retire = retire || snapshot["legacyMinionsUnobserved"] == true
+	}
 	var commands []storySensorCommand
 	for _, group := range encounter.Groups {
 		one := encounter
 		one.Groups = []missionEncounterGroup{group}
-		batch, err := missionEncounterCommands("shrine-oryx", one, cleared[group.Name] == true)
+		batch, err := missionEncounterCommands("shrine-oryx", one, retire || cleared[group.Name] == true)
 		if err != nil {
 			return nil, err
 		}

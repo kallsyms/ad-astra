@@ -1,0 +1,131 @@
+{
+  "guest": [
+    {
+      "path": "/home/nickgregory/d1-darkness-party-20261017/client1/shots/c14c-route-first-reset-native.jsonl",
+      "sha256": "647913a5d7bedfa6e0d139cae5e11707f000cf5311bf25de7c88d25189b48086",
+      "count": 932,
+      "start": 1792262997.3842607,
+      "end": 1792263237.3929114,
+      "edges": [
+        {
+          "wall_timestamp": 1792262997.3842607,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0,
+          "memory_writes": 0,
+          "inputs_sent": 0,
+          "stage": 36
+        }
+      ]
+    },
+    {
+      "path": "/home/nickgregory/d1-darkness-party-20261017/client1/shots/c14c-both-dead-recovery-native.jsonl",
+      "sha256": "6fd41a776eb21ed1ba671fed33d398dee7aef027c1e43920f9b1a55f330abbc3",
+      "count": 700,
+      "start": 1792263140.2586036,
+      "end": 1792263320.2668412,
+      "edges": [
+        {
+          "wall_timestamp": 1792263140.2586036,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0,
+          "memory_writes": 0,
+          "inputs_sent": 0,
+          "stage": 36
+        }
+      ]
+    }
+  ],
+  "host": [
+    {
+      "path": "/home/nickgregory/d1-darkness-party-20261017/client2/shots/c14c-route-first-reset-native.jsonl",
+      "sha256": "d66920ab89e0e2488448b4da70f552676ac6684162941cff143e70e5b094769e",
+      "count": 938,
+      "start": 1792262997.3846996,
+      "end": 1792263237.390999,
+      "edges": [
+        {
+          "wall_timestamp": 1792262997.3846996,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0,
+          "memory_writes": 0,
+          "inputs_sent": 0,
+          "stage": 36
+        }
+      ]
+    },
+    {
+      "path": "/home/nickgregory/d1-darkness-party-20261017/client2/shots/c14c-both-dead-recovery-native.jsonl",
+      "sha256": "89c701e494cd88ee392db1cbdf9b8cdbe6b2265fea90a0524672c005b60e2034",
+      "count": 700,
+      "start": 1792263140.2554436,
+      "end": 1792263320.2638958,
+      "edges": [
+        {
+          "wall_timestamp": 1792263140.2554436,
+          "restricted": true,
+          "outside_map_status": false,
+          "timer_boolean0": true,
+          "timer_running": false,
+          "timer_remaining": 0.0,
+          "timer_total": 4.0,
+          "memory_writes": 0,
+          "inputs_sent": 0,
+          "stage": 36
+        }
+      ]
+    }
+  ],
+  "post_reset_edges": [
+    {
+      "time": 1792263365.735923,
+      "event": "native_status_edge",
+      "client": "guest",
+      "sample": {
+        "wall_timestamp": 1792263365.7330172,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "stage": 36,
+        "restricted": false,
+        "outside_map_status": false,
+        "timer_boolean0": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "evidence": "cached_native_status_not_widget_visibility",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      }
+    },
+    {
+      "time": 1792263366.059385,
+      "event": "native_status_edge",
+      "client": "host",
+      "sample": {
+        "wall_timestamp": 1792263366.0582187,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "stage": 36,
+        "restricted": false,
+        "outside_map_status": false,
+        "timer_boolean0": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "evidence": "cached_native_status_not_widget_visibility",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      }
+    }
+  ],
+  "sampling_limit": "Continuous probes ended at1792263320.26 before the first observed dead F12 at1792263324.82. They establish pre-death ON; continuation probes establish later OFF. No direct countdown or exact OFF-edge sample is claimed."
+}

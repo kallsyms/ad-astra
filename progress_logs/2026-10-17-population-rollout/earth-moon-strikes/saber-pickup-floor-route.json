@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mission": "Fallen S.A.B.E.R. earned Mine charge pickup floor",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "selector_hex": "08bc94af101087ba8ba80f",
+  "notes": [
+    "Use only after actual fresh Current128/Map16/Ready/Started in earned carry phase and no positive arcHall demand.",
+    "Supporting floor measured during accepted ordinary Oct10 pickup and revalidated with guarded physics during Oct17 finite population trial.",
+    "One guarded relocation; no allow-unverified-position. Genuine Pick Up Relic prompt and actual Square remain separate."
+  ],
+  "evidence": [
+    "captures/rpcs3/analysis/20261010-saber-carry-native/carry-pickup-player.json",
+    "progress_logs/2026-10-17-population-rollout/earth-moon-strikes/native-saber-pickup.json"
+  ],
+  "hops": [
+    {
+      "id": "earned_pickup_prompt",
+      "position": [
+        60.5154914855957,
+        -158.79168701171875,
+        -38.979583740234375
+      ],
+      "angles": [
+        3.9647228717803955,
+        0
+      ],
+      "from_bubble": 128,
+      "to_bubble": 128,
+      "required_loaded_bubble": 128,
+      "preserve_view": true,
+      "expect_text": "Pick Up Relic",
+      "dwell_seconds": 1,
+      "actions": []
+    }
+  ]
+}

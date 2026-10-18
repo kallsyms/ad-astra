@@ -1,0 +1,5341 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "status": "independent_source_review_with_explicit_open_limits_not_native_acceptance",
+  "scope": {
+    "registered_gameplay_kinds": 53,
+    "story_kinds": 39,
+    "ordinary_strike_kinds": 14,
+    "strike_nodes": 70,
+    "additional_managed_cinemas": [
+      "awoken",
+      "speaker",
+      "key-awaits",
+      "heroes-return",
+      "hangar-stakes",
+      "city-arrival"
+    ],
+    "unmanaged_reference": "Crotas End retains nil restriction policy and historical solo qualification; not raid implementation."
+  },
+  "method": "Inventory begins at actual registered definitions, including inline Lair. Named callback intervals were compared with concrete checkpoint maps and actual script death/cancel/retry paths. Variant phase unions are explicitly not reachable-state claims. Guide/retail producer limits and native map gating remain separate. Tests were reviewed, not run by this lane.",
+  "candidate1_manifest_sha256": "417522e726ebdc56325e39a4536f64404eae5c216eab736853a6951a886b26fe",
+  "activities": [
+    {
+      "kind": "a-kell-rising",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 35,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "aKellRisingSelection",
+        "factory_expression": "aKellRisingDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/a_kell_rising.go",
+        "line": 38,
+        "sha256": "6d78df2e807541b1961eded835b6e3d6940ac1149ed255a48c6b19ba0affca55"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/a_kell_rising.js",
+        "line": 1,
+        "sha256": "77b97c123703f9702720d9dc93547e6234a71a29275c58f2389c7b215248b9ca"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "den",
+          "phases": [
+            "den-approach",
+            "den-intro",
+            "den-captains",
+            "defense-1",
+            "defense-2",
+            "defense-3"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "den",
+          "phases": [
+            "den-approach",
+            "den-intro",
+            "den-captains",
+            "defense-1",
+            "defense-2",
+            "defense-3"
+          ],
+          "source": {
+            "path": "v2/internal/bap/a_kell_rising.go",
+            "line": 64,
+            "sha256": "6d78df2e807541b1961eded835b6e3d6940ac1149ed255a48c6b19ba0affca55"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          210
+        ],
+        "player.respawned": [
+          227
+        ],
+        "strike.checkpoint.retry": [
+          221
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "a-strangers-call",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 13,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "DirectorSelection{ActivityHash: 0xcaa57e48, ActivityType: directorActivityTypeStory}",
+        "factory_expression": "aStrangersCallDefinitionFor(181, 10)"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/a_strangers_call.go",
+        "line": 16,
+        "sha256": "e262c4a2e460a513ca7920512978abadfd818d6c88a0781a034b80b3190cb31c"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/a_strangers_call.js",
+        "line": 1,
+        "sha256": "a51ef17539d47f2b1d970b127ba1cac79d457b09106a4d39e944648956eff3e9"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "academy",
+          "phases": [
+            "defense"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "academy",
+          "phases": [
+            "entry_clear",
+            "defense"
+          ],
+          "source": {
+            "path": "v2/internal/bap/a_strangers_call.go",
+            "line": 49,
+            "sha256": "e262c4a2e460a513ca7920512978abadfd818d6c88a0781a034b80b3190cb31c"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          118
+        ],
+        "player.respawned": [
+          131
+        ],
+        "strike.checkpoint.retry": [
+          125
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "black-garden",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 34,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "marsBlackGardenActivity",
+        "factory_expression": "blackGardenDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/black_garden.go",
+        "line": 52,
+        "sha256": "a60d19894e14d504ef03268e5aef0d35c5e990f3a523ab7900951efdab89b55f"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/black_garden.js",
+        "line": 1,
+        "sha256": "eb0d1179e0fb5fd3dbe162cf7f1690df8aa25553eb310ffa03a66432cfd5bd10"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "upper",
+          "phases": [
+            "upper",
+            "cyclops",
+            "reach-pit",
+            "hydra"
+          ]
+        },
+        {
+          "scene": "lower",
+          "phases": [
+            "clusters",
+            "conflux",
+            "heart",
+            "worshippers",
+            "reach-boss",
+            "progeny-a",
+            "progeny-b",
+            "progeny-c"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "upper",
+          "phases": [
+            "upper",
+            "cyclops",
+            "reach-pit",
+            "hydra",
+            "reach-lower"
+          ],
+          "source": {
+            "path": "v2/internal/bap/black_garden.go",
+            "line": 82,
+            "sha256": "a60d19894e14d504ef03268e5aef0d35c5e990f3a523ab7900951efdab89b55f"
+          }
+        },
+        {
+          "scene": "lower",
+          "phases": [
+            "clusters",
+            "conflux",
+            "heart",
+            "heart-cinematic",
+            "worshippers",
+            "reach-boss",
+            "progeny-a",
+            "progeny-b",
+            "progeny-c"
+          ],
+          "source": {
+            "path": "v2/internal/bap/black_garden.go",
+            "line": 84,
+            "sha256": "a60d19894e14d504ef03268e5aef0d35c5e990f3a523ab7900951efdab89b55f"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          265
+        ],
+        "player.respawned": [
+          275
+        ],
+        "strike.checkpoint.retry": [
+          270
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "blighted-chalice",
+      "registration": {
+        "node": 87,
+        "factory_expression": "blightedChaliceDefinition(87, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 51,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 87,
+          "factory_expression": "blightedChaliceDefinition(87, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 51,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 327,
+          "factory_expression": "blightedChaliceDefinition(327, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 100,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 335,
+          "factory_expression": "blightedChaliceDefinition(335, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 102,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 336,
+          "factory_expression": "blightedChaliceDefinition(336, 40)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 103,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/blighted_chalice.go",
+        "line": 14,
+        "sha256": "240e593e56c2ea788ae3b2da6b87c94cbd1f88eca32ec9209598efb7eb17916c"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/blighted_chalice.js",
+        "line": 1,
+        "sha256": "197fb60e02f83738f0507301a562d3a1c19a2da6b592b985edbe755c436eccc3"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "pits",
+          "phases": [
+            "opening-taken",
+            "hive-wave",
+            "husk-deposit",
+            "hunt"
+          ]
+        },
+        {
+          "scene": "wormway",
+          "phases": [
+            "hunt"
+          ]
+        },
+        {
+          "scene": "wisdom",
+          "phases": [
+            "hunt"
+          ]
+        },
+        {
+          "scene": "shrine",
+          "phases": [
+            "outer-blight",
+            "acolytes",
+            "malok"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "pits",
+          "phases": [
+            "opening-taken",
+            "hive-wave",
+            "husk-deposit",
+            "hunt"
+          ],
+          "source": {
+            "path": "v2/internal/bap/blighted_chalice.go",
+            "line": 22,
+            "sha256": "240e593e56c2ea788ae3b2da6b87c94cbd1f88eca32ec9209598efb7eb17916c"
+          }
+        },
+        {
+          "scene": "wormway",
+          "phases": [
+            "hunt"
+          ],
+          "source": {
+            "path": "v2/internal/bap/blighted_chalice.go",
+            "line": 24,
+            "sha256": "240e593e56c2ea788ae3b2da6b87c94cbd1f88eca32ec9209598efb7eb17916c"
+          }
+        },
+        {
+          "scene": "wisdom",
+          "phases": [
+            "hunt"
+          ],
+          "source": {
+            "path": "v2/internal/bap/blighted_chalice.go",
+            "line": 25,
+            "sha256": "240e593e56c2ea788ae3b2da6b87c94cbd1f88eca32ec9209598efb7eb17916c"
+          }
+        },
+        {
+          "scene": "shrine",
+          "phases": [
+            "outer-blight",
+            "acolytes",
+            "malok"
+          ],
+          "source": {
+            "path": "v2/internal/bap/blighted_chalice.go",
+            "line": 26,
+            "sha256": "240e593e56c2ea788ae3b2da6b87c94cbd1f88eca32ec9209598efb7eb17916c"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          244
+        ],
+        "player.respawned": [
+          256
+        ],
+        "strike.checkpoint.retry": [
+          235
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "buried-city",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 31,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "marsBuriedCityActivity",
+        "factory_expression": "buriedCityDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/buried_city.go",
+        "line": 42,
+        "sha256": "e5debbb730dbc95bc097bf399f4a4b0a970b9f8725ea3eda7046eb45281d95d0"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/buried_city.js",
+        "line": 1,
+        "sha256": "46b6bcc6ae6b98057ed4f602ba250342dc91b9937c5df5723a9d7c940ff25145"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "atrium",
+          "phases": [
+            "enter-atrium",
+            "office",
+            "atrium"
+          ]
+        },
+        {
+          "scene": "penthouse",
+          "phases": [
+            "reach-overwatch",
+            "recon",
+            "room-1",
+            "reach-room-2",
+            "room-2",
+            "reach-room-3",
+            "wave-1",
+            "wave-2",
+            "await-major",
+            "wave-3",
+            "machine"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "atrium",
+          "phases": [
+            "enter-atrium",
+            "office",
+            "atrium",
+            "reach-overwatch"
+          ],
+          "source": {
+            "path": "v2/internal/bap/buried_city.go",
+            "line": 66,
+            "sha256": "e5debbb730dbc95bc097bf399f4a4b0a970b9f8725ea3eda7046eb45281d95d0"
+          }
+        },
+        {
+          "scene": "penthouse",
+          "phases": [
+            "reach-overwatch",
+            "recon",
+            "room-1",
+            "reach-room-2",
+            "room-2",
+            "reach-room-3",
+            "wave-1",
+            "wave-2",
+            "wave-3",
+            "await-major",
+            "machine"
+          ],
+          "source": {
+            "path": "v2/internal/bap/buried_city.go",
+            "line": 68,
+            "sha256": "e5debbb730dbc95bc097bf399f4a4b0a970b9f8725ea3eda7046eb45281d95d0"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          184
+        ],
+        "player.respawned": [
+          197
+        ],
+        "strike.checkpoint.retry": [
+          192
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "cayde-stash",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 16,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "caydeStashSelection",
+        "factory_expression": "caydeStashDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/cayde_stash.go",
+        "line": 18,
+        "sha256": "008f940477f2781bd566b7f4b8f7b7ba9cf33fb7c496b217ee4017708a787cd8"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/cayde_stash.js",
+        "line": 1,
+        "sha256": "edbf69588d833bcf5e74b8ef2dfc252a813d2a95fc1a5c53582c6c6710225276"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "spire",
+          "phases": [
+            "boss"
+          ],
+          "earned_conditions": "bridgePowered=true; bossDead!=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "spire",
+          "phases": [
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/cayde_stash.go",
+            "line": 48,
+            "sha256": "008f940477f2781bd566b7f4b8f7b7ba9cf33fb7c496b217ee4017708a787cd8"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          182
+        ],
+        "player.respawned": [
+          189
+        ],
+        "strike.checkpoint.retry": [
+          176
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "registration": {
+        "node": 76,
+        "factory_expression": "cerberusVaeIIITakenDefinition(76, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 40,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 76,
+          "factory_expression": "cerberusVaeIIITakenDefinition(76, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 40,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 81,
+          "factory_expression": "cerberusVaeIIIDefinitionFor(81, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 45,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 296,
+          "factory_expression": "cerberusVaeIIITakenDefinition(296, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 71,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 302,
+          "factory_expression": "cerberusVaeIIIDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 76,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 311,
+          "factory_expression": "cerberusVaeIIIDefinitionFor(311, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 85,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 324,
+          "factory_expression": "cerberusVaeIIITakenDefinition(324, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 97,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/cerberus_vae_iii.go",
+        "line": 23,
+        "sha256": "04a8fdb5881f85c5c42ecb65990c068ebc58171a92a2005e83757af4432970d9"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+        "line": 1,
+        "sha256": "9dd18ffeb50bd0a35bcfb01d71f276a087faa0399af9eee11663f28e1f6216c9"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "trenchworks",
+          "phases": [
+            "guards",
+            "goliath",
+            "outpost-wave-1",
+            "outpost-wave-2",
+            "outpost-console",
+            "arena-lure-1",
+            "arena-wave-1",
+            "arena-lure-2",
+            "arena-wave-2",
+            "arena-lure-3",
+            "arena-wave-3",
+            "gate-lord",
+            "travel"
+          ]
+        },
+        {
+          "scene": "land-tank",
+          "phases": [
+            "taken-corridor",
+            "clear-arena",
+            "valus"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "trenchworks",
+          "phases": [
+            "guards",
+            "goliath",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/cerberus_vae_iii.go",
+            "line": 35,
+            "sha256": "04a8fdb5881f85c5c42ecb65990c068ebc58171a92a2005e83757af4432970d9"
+          }
+        },
+        {
+          "scene": "land-tank",
+          "phases": [
+            "clear-arena",
+            "valus"
+          ],
+          "source": {
+            "path": "v2/internal/bap/cerberus_vae_iii.go",
+            "line": 36,
+            "sha256": "04a8fdb5881f85c5c42ecb65990c068ebc58171a92a2005e83757af4432970d9"
+          }
+        },
+        {
+          "scene": "trenchworks",
+          "phases": [
+            "outpost-wave-1",
+            "outpost-wave-2",
+            "outpost-console",
+            "arena-lure-1",
+            "arena-wave-1",
+            "arena-lure-2",
+            "arena-wave-2",
+            "arena-lure-3",
+            "arena-wave-3",
+            "gate-lord",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/cerberus_vae_iii_taken.go",
+            "line": 30,
+            "sha256": "f36c47097fa057b0e1da2ee3edbac0feb27e60db13415fce2a693b1dc7c7a90c"
+          }
+        },
+        {
+          "scene": "land-tank",
+          "phases": [
+            "taken-corridor",
+            "clear-arena",
+            "valus"
+          ],
+          "source": {
+            "path": "v2/internal/bap/cerberus_vae_iii_taken.go",
+            "line": 32,
+            "sha256": "f36c47097fa057b0e1da2ee3edbac0feb27e60db13415fce2a693b1dc7c7a90c"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          136
+        ],
+        "player.respawned": [
+          145
+        ],
+        "strike.checkpoint.retry": [
+          130
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "chamber-night",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 22,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "chamberNightSelection",
+        "factory_expression": "chamberNightDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/chamber_night.go",
+        "line": 40,
+        "sha256": "22d2b91cf75a124b54df1e88b43129e5aa90e2966d27787e0242435cfaf7647a"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/chamber_night.js",
+        "line": 1,
+        "sha256": "07eb3a10ab386184c6605109087859fe82cac2080955eb9df4d99ec2a0e9e4cb"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "temple",
+          "phases": [
+            "reach-grave"
+          ]
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "find-ritual",
+            "kill-witches",
+            "destroy-hive",
+            "investigate-shard"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "temple",
+          "phases": [
+            "reach-grave"
+          ],
+          "source": {
+            "path": "v2/internal/bap/chamber_night.go",
+            "line": 60,
+            "sha256": "22d2b91cf75a124b54df1e88b43129e5aa90e2966d27787e0242435cfaf7647a"
+          }
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "find-ritual",
+            "kill-witches",
+            "destroy-hive",
+            "investigate-shard"
+          ],
+          "source": {
+            "path": "v2/internal/bap/chamber_night.go",
+            "line": 61,
+            "sha256": "22d2b91cf75a124b54df1e88b43129e5aa90e2966d27787e0242435cfaf7647a"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          195
+        ],
+        "player.respawned": [
+          219
+        ],
+        "strike.checkpoint.retry": [
+          203
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "coming-war",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 14,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "comingWarSelection",
+        "factory_expression": "comingWarDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/coming_war.go",
+        "line": 22,
+        "sha256": "78621b1b4d016836f5f78aae514e27f99f574a26acacebc67f8707bde4174ad8"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/coming_war.js",
+        "line": 1,
+        "sha256": "681764751fd51fa8e405630dcfdaaf6072dd836ed3c3e1b32522a4911c98293b"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "base",
+          "phases": [
+            "investigate"
+          ],
+          "earned_conditions": "Current admitted Base; incomplete"
+        },
+        {
+          "scene": "base",
+          "phases": [
+            "survive"
+          ],
+          "earned_conditions": "investigated=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "base",
+          "phases": [
+            "investigate",
+            "survive"
+          ],
+          "source": {
+            "path": "v2/internal/bap/coming_war.go",
+            "line": 58,
+            "sha256": "78621b1b4d016836f5f78aae514e27f99f574a26acacebc67f8707bde4174ad8"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          117
+        ],
+        "player.respawned": [
+          126
+        ],
+        "strike.checkpoint.retry": [
+          108
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "dark-beyond",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 12,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "moonDarkBeyondActivity",
+        "factory_expression": "darkBeyondDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/dark_beyond.go",
+        "line": 44,
+        "sha256": "d254269de43dc0c47a7753cdc506479b80ac58ae4d78163b10cee9d1b0fa44ee"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/dark_beyond.js",
+        "line": 1,
+        "sha256": "e3cd250e6753420513d48a7a3cf59f6367090a955c17200315331d9a9c1ad4b4"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "temple",
+          "phases": [
+            "temple-hive",
+            "temple-court",
+            "collect-ghost"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "temple",
+          "phases": [
+            "temple-hive",
+            "temple-court",
+            "collect-ghost"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dark_beyond.go",
+            "line": 64,
+            "sha256": "d254269de43dc0c47a7753cdc506479b80ac58ae4d78163b10cee9d1b0fa44ee"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          172
+        ],
+        "player.respawned": [
+          191
+        ],
+        "strike.checkpoint.retry": [
+          181
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "dark-within",
+      "registration": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 235,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95",
+        "selection_expression": "darkWithinActivity",
+        "factory_expression": "inline builtin definition"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 235,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/dark_within.js",
+        "line": 1,
+        "sha256": "426e4ad1678d43108fb3825deca441d7cc2264864e9cae263c395a8bdff0dfe9"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "lunar",
+          "phases": [
+            "reach_skywatch",
+            "deploy_ghost",
+            "enter_hive",
+            "combat"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "lunar",
+          "phases": [
+            "reach_skywatch",
+            "deploy_ghost",
+            "enter_hive",
+            "combat"
+          ],
+          "source": {
+            "path": "v2/internal/bap/legacy_earth_checkpoint.go",
+            "line": 108,
+            "sha256": "ce9d8d89151279bec7e2552692cf1790848cb57d6138323acb6f62c4aeb673b7"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          42
+        ],
+        "player.respawned": [
+          63
+        ],
+        "strike.checkpoint.retry": [
+          26
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "devils-lair",
+      "registration": {
+        "node": 299,
+        "factory_expression": "inline builtin devilsLairActivity",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 380,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 299,
+          "factory_expression": "inline builtin devilsLairActivity",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 380,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 78,
+          "factory_expression": "devilsLairDefinitionFor(78, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 42,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 308,
+          "factory_expression": "devilsLairDefinitionFor(308, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 82,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 380,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/devils_lair.js",
+        "line": 1,
+        "sha256": "b4f1b0e96152febdd5c8297c17a2b4423922a01618f166d6d6311e71a1838916"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "refinery",
+          "phases": [
+            "barrier",
+            "refinery_wave_1",
+            "refinery_wave_2",
+            "refinery_wave_3",
+            "reach_blast"
+          ]
+        },
+        {
+          "scene": "blast",
+          "phases": [
+            "walker",
+            "reach_lair"
+          ]
+        },
+        {
+          "scene": "lair",
+          "phases": [
+            "sepiks_guards",
+            "sepiks"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "refinery",
+          "phases": [
+            "barrier",
+            "refinery_wave_1",
+            "refinery_wave_2",
+            "refinery_wave_3"
+          ],
+          "source": {
+            "path": "v2/internal/bap/activity_definitions.go",
+            "line": 388,
+            "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+          }
+        },
+        {
+          "scene": "blast",
+          "phases": [
+            "walker"
+          ],
+          "source": {
+            "path": "v2/internal/bap/activity_definitions.go",
+            "line": 389,
+            "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+          }
+        },
+        {
+          "scene": "lair",
+          "phases": [
+            "sepiks_guards",
+            "sepiks"
+          ],
+          "source": {
+            "path": "v2/internal/bap/activity_definitions.go",
+            "line": 390,
+            "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [
+        {
+          "scene": "refinery",
+          "phase": "reach_blast"
+        },
+        {
+          "scene": "blast",
+          "phase": "reach_lair"
+        }
+      ],
+      "actual_handler_anchors": {
+        "combat.report": [
+          245
+        ],
+        "player.respawned": [
+          259
+        ],
+        "strike.checkpoint.retry": [
+          280
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "dread-patrol",
+      "registration": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 117,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95",
+        "selection_expression": "dreadPatrolSelection",
+        "factory_expression": "dreadPatrolDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/dread_patrol.go",
+        "line": 35,
+        "sha256": "427c594fccdad44c005ca3a45d21bfd0806d9f245c0ca33b155c12c43a729772"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/dread_patrol.js",
+        "line": 1,
+        "sha256": "e1859718bd003d28084c4ffc985cbe6b7cd579ee0d66d20b9eba3c8666aa923d"
+      },
+      "intended_on_intervals": [],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "hull",
+          "phases": [
+            "plant0",
+            "scout"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dread_patrol.go",
+            "line": 70,
+            "sha256": "427c594fccdad44c005ca3a45d21bfd0806d9f245c0ca33b155c12c43a729772"
+          }
+        },
+        {
+          "scene": "mausoleum",
+          "phases": [
+            "plant1",
+            "race"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dread_patrol.go",
+            "line": 72,
+            "sha256": "427c594fccdad44c005ca3a45d21bfd0806d9f245c0ca33b155c12c43a729772"
+          }
+        },
+        {
+          "scene": "souls",
+          "phases": [
+            "plant2"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dread_patrol.go",
+            "line": 74,
+            "sha256": "427c594fccdad44c005ca3a45d21bfd0806d9f245c0ca33b155c12c43a729772"
+          }
+        },
+        {
+          "scene": "trench",
+          "phases": [
+            "hunt"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dread_patrol.go",
+            "line": 76,
+            "sha256": "427c594fccdad44c005ca3a45d21bfd0806d9f245c0ca33b155c12c43a729772"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          246
+        ],
+        "player.respawned": [
+          264
+        ],
+        "strike.checkpoint.retry": [
+          257
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "dust-palace",
+      "registration": {
+        "node": 75,
+        "factory_expression": "dustPalaceTakenDefinition(75, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 39,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 75,
+          "factory_expression": "dustPalaceTakenDefinition(75, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 39,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 80,
+          "factory_expression": "dustPalaceDefinitionFor(80, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 44,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 295,
+          "factory_expression": "dustPalaceTakenDefinition(295, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 70,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 301,
+          "factory_expression": "dustPalaceDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 75,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 310,
+          "factory_expression": "dustPalaceDefinitionFor(310, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 84,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 323,
+          "factory_expression": "dustPalaceTakenDefinition(323, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 96,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/dust_palace.go",
+        "line": 36,
+        "sha256": "63c7d1a900739f721d1650d7eab48f248dc92ff2d03e7387655502395ce2a56a"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/dust_palace.js",
+        "line": 1,
+        "sha256": "19b0f581b1d01cbe99a91c646a569257fb5e21ab6c31ec6bf9aac4877a701841"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "palace",
+          "phases": [
+            "deploy-ghost",
+            "defend-gate",
+            "clear-approach",
+            "travel"
+          ]
+        },
+        {
+          "scene": "overwatch",
+          "phases": [
+            "deploy-ghost",
+            "defend-gate",
+            "clear-approach",
+            "travel"
+          ]
+        },
+        {
+          "scene": "cortex",
+          "phases": [
+            "deploy-ghost",
+            "clear-approach",
+            "flayers"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "palace",
+          "phases": [
+            "deploy-ghost",
+            "defend-gate",
+            "clear-approach",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dust_palace.go",
+            "line": 80,
+            "sha256": "63c7d1a900739f721d1650d7eab48f248dc92ff2d03e7387655502395ce2a56a"
+          }
+        },
+        {
+          "scene": "overwatch",
+          "phases": [
+            "deploy-ghost",
+            "defend-gate",
+            "clear-approach",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dust_palace.go",
+            "line": 81,
+            "sha256": "63c7d1a900739f721d1650d7eab48f248dc92ff2d03e7387655502395ce2a56a"
+          }
+        },
+        {
+          "scene": "cortex",
+          "phases": [
+            "deploy-ghost",
+            "clear-approach",
+            "flayers"
+          ],
+          "source": {
+            "path": "v2/internal/bap/dust_palace.go",
+            "line": 82,
+            "sha256": "63c7d1a900739f721d1650d7eab48f248dc92ff2d03e7387655502395ce2a56a"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          179
+        ],
+        "player.respawned": [
+          189
+        ],
+        "strike.checkpoint.retry": [
+          173
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "echo-chamber",
+      "registration": {
+        "node": 89,
+        "factory_expression": "echoChamberActivityDefinition(89, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 53,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 89,
+          "factory_expression": "echoChamberActivityDefinition(89, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 53,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 283,
+          "factory_expression": "echoChamberActivityDefinition(283, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 58,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 294,
+          "factory_expression": "echoChamberDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 69,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 322,
+          "factory_expression": "echoChamberActivityDefinition(322, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 95,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/echo_chamber.go",
+        "line": 22,
+        "sha256": "39fdf01645a843664b9eedc2e28443bdf744c8b31bf11ce38bd595e51fd884cb"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/echo_chamber.js",
+        "line": 1,
+        "sha256": "21176cc7060fa01e1ccb26a61708e7003242f9351ba94735beab7d78b6b12fcc"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "campus",
+          "phases": [
+            "guards",
+            "southern_charge",
+            "travel"
+          ]
+        },
+        {
+          "scene": "steps",
+          "phases": [
+            "north_charge",
+            "travel"
+          ]
+        },
+        {
+          "scene": "tracker",
+          "phases": [
+            "arena",
+            "initial_charge",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "campus",
+          "phases": [
+            "guards",
+            "southern_charge",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/echo_chamber.go",
+            "line": 39,
+            "sha256": "39fdf01645a843664b9eedc2e28443bdf744c8b31bf11ce38bd595e51fd884cb"
+          }
+        },
+        {
+          "scene": "steps",
+          "phases": [
+            "north_charge",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/echo_chamber.go",
+            "line": 40,
+            "sha256": "39fdf01645a843664b9eedc2e28443bdf744c8b31bf11ce38bd595e51fd884cb"
+          }
+        },
+        {
+          "scene": "tracker",
+          "phases": [
+            "arena",
+            "initial_charge",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/echo_chamber.go",
+            "line": 41,
+            "sha256": "39fdf01645a843664b9eedc2e28443bdf744c8b31bf11ce38bd595e51fd884cb"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          401
+        ],
+        "player.respawned": [
+          412
+        ],
+        "strike.checkpoint.retry": [
+          362
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "enemy-of-my-enemy",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 41,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "enemyOfMyEnemySelection",
+        "factory_expression": "enemyOfMyEnemyDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/enemy_of_my_enemy.go",
+        "line": 19,
+        "sha256": "c95d1f971361536c25e4a5700fffc01825215476fc11493c8118fc3baad026f4"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/enemy_of_my_enemy.js",
+        "line": 1,
+        "sha256": "910020a0e714d6ee23e67a4045622006e52afcdc4e981142bfc5f9bba1f36149"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "hull",
+          "phases": [
+            "weaken"
+          ],
+          "earned_conditions": "incomplete"
+        },
+        {
+          "scene": "hull",
+          "phases": [
+            "enter-hold"
+          ],
+          "earned_conditions": "hullCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "phases": [
+            "hold"
+          ],
+          "earned_conditions": "hullCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "phases": [
+            "terminal"
+          ],
+          "earned_conditions": "hullCleared=true; holdCleared=true; incomplete"
+        },
+        {
+          "scene": "hold",
+          "phases": [
+            "wall"
+          ],
+          "earned_conditions": "hullCleared=true; terminalScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "phases": [
+            "wall",
+            "rupture",
+            "first-statue"
+          ],
+          "earned_conditions": "terminalScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "phases": [
+            "other-statues",
+            "approach",
+            "contain"
+          ],
+          "earned_conditions": "terminalScanned=true; firstStatueScanned=true; incomplete"
+        },
+        {
+          "scene": "mausoleum",
+          "phases": [
+            "echo"
+          ],
+          "earned_conditions": "terminalScanned=true; containmentCleared=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "hull",
+          "phases": [
+            "weaken",
+            "enter-hold"
+          ],
+          "source": {
+            "path": "v2/internal/bap/enemy_of_my_enemy.go",
+            "line": 44,
+            "sha256": "c95d1f971361536c25e4a5700fffc01825215476fc11493c8118fc3baad026f4"
+          }
+        },
+        {
+          "scene": "hold",
+          "phases": [
+            "hold",
+            "terminal",
+            "wall"
+          ],
+          "source": {
+            "path": "v2/internal/bap/enemy_of_my_enemy.go",
+            "line": 45,
+            "sha256": "c95d1f971361536c25e4a5700fffc01825215476fc11493c8118fc3baad026f4"
+          }
+        },
+        {
+          "scene": "mausoleum",
+          "phases": [
+            "wall",
+            "rupture",
+            "first-statue",
+            "other-statues",
+            "approach",
+            "contain",
+            "echo"
+          ],
+          "source": {
+            "path": "v2/internal/bap/enemy_of_my_enemy.go",
+            "line": 46,
+            "sha256": "c95d1f971361536c25e4a5700fffc01825215476fc11493c8118fc3baad026f4"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          187
+        ],
+        "player.respawned": [
+          199
+        ],
+        "strike.checkpoint.retry": [
+          182
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "exclusion-zone",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 30,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "marsExclusionZoneActivity",
+        "factory_expression": "exclusionZoneDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/exclusion_zone.go",
+        "line": 40,
+        "sha256": "cad703101be64b337c933af011cadd5cf580a53ed63f892dc778a5e131532b29"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/exclusion_zone.js",
+        "line": 1,
+        "sha256": "554d24aa967c423d881ff073944c6bf81046a5cd7a422ecfebf088e89091b4f9"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "bunker",
+          "phases": [
+            "vent",
+            "control",
+            "assault"
+          ]
+        },
+        {
+          "scene": "checkpoint",
+          "phases": [
+            "console",
+            "bracus"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "bunker",
+          "phases": [
+            "vent",
+            "control",
+            "assault",
+            "reach-checkpoint"
+          ],
+          "source": {
+            "path": "v2/internal/bap/exclusion_zone.go",
+            "line": 65,
+            "sha256": "cad703101be64b337c933af011cadd5cf580a53ed63f892dc778a5e131532b29"
+          }
+        },
+        {
+          "scene": "checkpoint",
+          "phases": [
+            "console",
+            "bracus",
+            "reach-valley"
+          ],
+          "source": {
+            "path": "v2/internal/bap/exclusion_zone.go",
+            "line": 66,
+            "sha256": "cad703101be64b337c933af011cadd5cf580a53ed63f892dc778a5e131532b29"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          166
+        ],
+        "player.respawned": [
+          179
+        ],
+        "strike.checkpoint.retry": [
+          173
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "eye-of-a-gate-lord",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 26,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "eyeGateLordSelection",
+        "factory_expression": "eyeGateLordDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/eye_gate_lord.go",
+        "line": 41,
+        "sha256": "2020d9e7524032bbdd2b803c483d8bc09ee17ae85e739867831c8efa22d72751"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/eye_gate_lord.js",
+        "line": 1,
+        "sha256": "27aafc0c5ef7f4f0fa8128c61c8a760ad530aabc5f9f1604d6eb0f440fbcbfc5"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "campus",
+          "phases": [
+            "clear-campus",
+            "find-steps"
+          ]
+        },
+        {
+          "scene": "steps",
+          "phases": [
+            "ascend-steps",
+            "summon",
+            "kill-gate-lord"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "campus",
+          "phases": [
+            "clear-campus",
+            "find-steps"
+          ],
+          "source": {
+            "path": "v2/internal/bap/eye_gate_lord.go",
+            "line": 63,
+            "sha256": "2020d9e7524032bbdd2b803c483d8bc09ee17ae85e739867831c8efa22d72751"
+          }
+        },
+        {
+          "scene": "steps",
+          "phases": [
+            "ascend-steps",
+            "summon",
+            "kill-gate-lord"
+          ],
+          "source": {
+            "path": "v2/internal/bap/eye_gate_lord.go",
+            "line": 64,
+            "sha256": "2020d9e7524032bbdd2b803c483d8bc09ee17ae85e739867831c8efa22d72751"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          173
+        ],
+        "player.respawned": [
+          184
+        ],
+        "strike.checkpoint.retry": [
+          178
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "fallen-saber",
+      "registration": {
+        "node": 72,
+        "factory_expression": "fallenSaberDefinitionFor(72, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 36,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 72,
+          "factory_expression": "fallenSaberDefinitionFor(72, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 36,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 280,
+          "factory_expression": "fallenSaberDefinitionFor(280, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 55,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 285,
+          "factory_expression": "fallenSaberDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 60,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 286,
+          "factory_expression": "fallenSaberSleeperQuestDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 61,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 287,
+          "factory_expression": "fallenSaberDefinitionFor(287, 40)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 62,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 319,
+          "factory_expression": "fallenSaberDefinitionFor(319, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 92,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/fallen_saber.go",
+        "line": 20,
+        "sha256": "6bb7e8d54865c554b94ff8974f23989de5bb146e31e2feff61b339b15ccd8d55"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/fallen_saber.js",
+        "line": 1,
+        "sha256": "93fd987ba6c4bc77864ad7b9123ab8a8cb108614325e79c32b41d004a10253dd"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "warsat",
+          "phases": [
+            "warsat_await_ghost",
+            "warsat",
+            "shore_scan",
+            "reach_bunker"
+          ]
+        },
+        {
+          "scene": "bunker",
+          "phases": [
+            "bunker_defense",
+            "coolant",
+            "carry",
+            "reach_arena"
+          ]
+        },
+        {
+          "scene": "arena",
+          "phases": [
+            "arena_guards",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "warsat",
+          "phases": [
+            "warsat_await_ghost",
+            "warsat",
+            "shore_scan",
+            "reach_bunker"
+          ],
+          "source": {
+            "path": "v2/internal/bap/fallen_saber.go",
+            "line": 43,
+            "sha256": "6bb7e8d54865c554b94ff8974f23989de5bb146e31e2feff61b339b15ccd8d55"
+          }
+        },
+        {
+          "scene": "bunker",
+          "phases": [
+            "bunker_defense",
+            "coolant",
+            "carry",
+            "reach_arena"
+          ],
+          "source": {
+            "path": "v2/internal/bap/fallen_saber.go",
+            "line": 45,
+            "sha256": "6bb7e8d54865c554b94ff8974f23989de5bb146e31e2feff61b339b15ccd8d55"
+          }
+        },
+        {
+          "scene": "arena",
+          "phases": [
+            "arena_guards",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/fallen_saber.go",
+            "line": 47,
+            "sha256": "6bb7e8d54865c554b94ff8974f23989de5bb146e31e2feff61b339b15ccd8d55"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          335
+        ],
+        "player.respawned": [
+          347
+        ],
+        "strike.checkpoint.retry": [
+          364
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "first-firewall",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 17,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "firstFirewallSelection",
+        "factory_expression": "firstFirewallDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/first_firewall.go",
+        "line": 38,
+        "sha256": "a4cc8eb870f55fe473359b26bf577595ca0e6ac407f6e1d096cd7ce8adb86e6b"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/first_firewall.js",
+        "line": 1,
+        "sha256": "bebb8d656e862f76fadcf66f19e3ca79e0d0af8eac1f44e950f1d195b3accfa5"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "vault",
+          "phases": [
+            "console",
+            "waves",
+            "boss"
+          ],
+          "earned_conditions": "actual admitted Vault after earned bunker trigger; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "vault",
+          "phases": [
+            "console",
+            "waves",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/first_firewall.go",
+            "line": 61,
+            "sha256": "a4cc8eb870f55fe473359b26bf577595ca0e6ac407f6e1d096cd7ce8adb86e6b"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          106
+        ],
+        "player.respawned": [
+          113
+        ],
+        "strike.checkpoint.retry": [
+          95
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "fist-of-crota",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 27,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "fistOfCrotaSelection",
+        "factory_expression": "fistOfCrotaDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/fist_of_crota.go",
+        "line": 31,
+        "sha256": "14e0b606c83eb4323c297369adb35cf772417f7226212fa1b1c0e9a641c57e9a"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/fist_of_crota.js",
+        "line": 1,
+        "sha256": "72854e004c59cc53050d2d6f55d9632c58a203940bf64015306ff29dfba5ad86"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "grotto",
+          "phases": [
+            "approach",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "grotto",
+          "phases": [
+            "approach",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/fist_of_crota.go",
+            "line": 53,
+            "sha256": "14e0b606c83eb4323c297369adb35cf772417f7226212fa1b1c0e9a641c57e9a"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          112
+        ],
+        "player.respawned": [
+          129
+        ],
+        "strike.checkpoint.retry": [
+          120
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "gardens-spire",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 32,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "marsGardensSpireActivity",
+        "factory_expression": "gardensSpireDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/gardens_spire.go",
+        "line": 43,
+        "sha256": "da35ac82506f9ff3bbc9ef238fb7754e8e0ff65711723b6671e85e8e65429fc4"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/gardens_spire.js",
+        "line": 1,
+        "sha256": "9ec562a3d53314a7ee82fdc8d52574629eb4db759268c594b59b8fa82dea0e80"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "gatehouse",
+            "wall",
+            "ambush-1",
+            "ambush-2",
+            "ambush-3",
+            "gate"
+          ]
+        },
+        {
+          "scene": "warbase",
+          "phases": [
+            "warbase",
+            "preboss",
+            "ascend",
+            "wake",
+            "primus",
+            "claim"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "gatehouse",
+            "wall",
+            "ambush-1",
+            "ambush-2",
+            "ambush-3",
+            "gate",
+            "reach-warbase",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/gardens_spire.go",
+            "line": 67,
+            "sha256": "da35ac82506f9ff3bbc9ef238fb7754e8e0ff65711723b6671e85e8e65429fc4"
+          }
+        },
+        {
+          "scene": "warbase",
+          "phases": [
+            "warbase",
+            "preboss",
+            "ascend",
+            "wake",
+            "primus",
+            "claim"
+          ],
+          "source": {
+            "path": "v2/internal/bap/gardens_spire.go",
+            "line": 69,
+            "sha256": "da35ac82506f9ff3bbc9ef238fb7754e8e0ff65711723b6671e85e8e65429fc4"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          204
+        ],
+        "player.respawned": [
+          214
+        ],
+        "strike.checkpoint.retry": [
+          209
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "guardian-intro",
+      "registration": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 160,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95",
+        "selection_expression": "guardianActivity",
+        "factory_expression": "inline builtin definition"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 160,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/guardian.js",
+        "line": 1,
+        "sha256": "37260bf4c0dd64be8c1ad32be5fdfa715a6ff25ee241e794abdb17e7c21b383e"
+      },
+      "intended_on_intervals": [],
+      "registered_checkpoint_rows": [],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          17
+        ],
+        "player.respawned": [
+          31
+        ],
+        "strike.checkpoint.retry": []
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "ishtar-collective",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 19,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "ishtarCollectiveSelection",
+        "factory_expression": "ishtarCollectiveDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/ishtar_collective.go",
+        "line": 23,
+        "sha256": "3241d043a0cecdb4ff455db20421055fe195023859e399a1d3b797af969a6b6e"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/ishtar_collective.js",
+        "line": 1,
+        "sha256": "b63cf47c982441381982b79e01aa6b1c005e35d25d26d6bf2fbd7af1c487cb89"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "campus",
+          "phases": [
+            "clear_site",
+            "analyze",
+            "defense",
+            "return_ghost"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "cliffs",
+          "phases": [
+            "cyclops"
+          ],
+          "source": {
+            "path": "v2/internal/bap/ishtar_collective.go",
+            "line": 49,
+            "sha256": "3241d043a0cecdb4ff455db20421055fe195023859e399a1d3b797af969a6b6e"
+          }
+        },
+        {
+          "scene": "campus",
+          "phases": [
+            "clear_site",
+            "analyze",
+            "defense",
+            "return_ghost"
+          ],
+          "source": {
+            "path": "v2/internal/bap/ishtar_collective.go",
+            "line": 51,
+            "sha256": "3241d043a0cecdb4ff455db20421055fe195023859e399a1d3b797af969a6b6e"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          130
+        ],
+        "player.respawned": [
+          145
+        ],
+        "strike.checkpoint.retry": [
+          139
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "last-array",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 15,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "lastArraySelection",
+        "factory_expression": "lastArrayDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/last_array.go",
+        "line": 21,
+        "sha256": "cc4fc2457ad27f81f40e90f7668a8857863b443c83b21538b177e474859b0f08"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/last_array.js",
+        "line": 1,
+        "sha256": "1a65846fa82b7bfae55ca6db4a03af902a96fb6e0d90d2d64685f26748aff2ef"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "array",
+          "phases": [
+            "station",
+            "terminal",
+            "defense"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "array",
+          "phases": [
+            "station",
+            "terminal",
+            "defense"
+          ],
+          "source": {
+            "path": "v2/internal/bap/last_array.go",
+            "line": 46,
+            "sha256": "cc4fc2457ad27f81f40e90f7668a8857863b443c83b21538b177e474859b0f08"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          160
+        ],
+        "player.respawned": [
+          181
+        ],
+        "strike.checkpoint.retry": [
+          175
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "last-rites",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 43,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "lastRitesSelection",
+        "factory_expression": "lastRitesDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/last_rites.go",
+        "line": 39,
+        "sha256": "20ab8cf3d36418bd00f33490004c59c41daaf557d335eb06f5efe66829fe5f15"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/last_rites.js",
+        "line": 1,
+        "sha256": "ce6a1bf4859fcee88dbf303db22e0f16fd5ab0443cc5c4153b4c0ac319c78cbf"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "lens",
+          "phases": [
+            "key",
+            "deposit",
+            "bridge",
+            "hallway",
+            "funeral",
+            "survive",
+            "extract"
+          ],
+          "earned_conditions": "lensEntered=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "abyss",
+          "phases": [
+            "abyss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/last_rites.go",
+            "line": 81,
+            "sha256": "20ab8cf3d36418bd00f33490004c59c41daaf557d335eb06f5efe66829fe5f15"
+          }
+        },
+        {
+          "scene": "lens",
+          "phases": [
+            "key",
+            "deposit",
+            "bridge",
+            "hallway",
+            "funeral",
+            "survive",
+            "extract"
+          ],
+          "source": {
+            "path": "v2/internal/bap/last_rites.go",
+            "line": 82,
+            "sha256": "20ab8cf3d36418bd00f33490004c59c41daaf557d335eb06f5efe66829fe5f15"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          173
+        ],
+        "player.respawned": [
+          197
+        ],
+        "strike.checkpoint.retry": [
+          190
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "lost-to-light",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 45,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "lostToLightSelection",
+        "factory_expression": "lostToLightDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/lost_to_light.go",
+        "line": 45,
+        "sha256": "25c49212783eb885b15b4bac5ed4f907549a131f5eb6ba45c9fdcb9f529740be"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/lost_to_light.js",
+        "line": 1,
+        "sha256": "6a9d79536daf3db2bc45239f3eb67b85d686231184f5cb7188e439c7aebc574e"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "grave",
+          "phases": [
+            "travel"
+          ],
+          "earned_conditions": "ready=true; crystalCollected!=true; incomplete"
+        },
+        {
+          "scene": "chamber",
+          "phases": [
+            "boss-approach",
+            "weaken"
+          ],
+          "earned_conditions": "ready=true; incomplete"
+        },
+        {
+          "scene": "chamber",
+          "phases": [
+            "escape-chamber"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "approach-1",
+            "door-1",
+            "approach-2",
+            "door-2",
+            "escape-grave"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        },
+        {
+          "scene": "temple",
+          "phases": [
+            "return-grave",
+            "approach-3",
+            "door-3",
+            "exit"
+          ],
+          "earned_conditions": "ready=true; crystalCollected=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "chamber",
+          "phases": [
+            "boss-approach",
+            "weaken",
+            "crystal",
+            "escape-chamber"
+          ],
+          "source": {
+            "path": "v2/internal/bap/lost_to_light.go",
+            "line": 67,
+            "sha256": "25c49212783eb885b15b4bac5ed4f907549a131f5eb6ba45c9fdcb9f529740be"
+          }
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "travel",
+            "approach-1",
+            "door-1",
+            "approach-2",
+            "door-2",
+            "escape-grave"
+          ],
+          "source": {
+            "path": "v2/internal/bap/lost_to_light.go",
+            "line": 69,
+            "sha256": "25c49212783eb885b15b4bac5ed4f907549a131f5eb6ba45c9fdcb9f529740be"
+          }
+        },
+        {
+          "scene": "temple",
+          "phases": [
+            "return-grave",
+            "approach-3",
+            "door-3",
+            "exit"
+          ],
+          "source": {
+            "path": "v2/internal/bap/lost_to_light.go",
+            "line": 71,
+            "sha256": "25c49212783eb885b15b4bac5ed4f907549a131f5eb6ba45c9fdcb9f529740be"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          171
+        ],
+        "player.respawned": [
+          183
+        ],
+        "strike.checkpoint.retry": [
+          177
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "nexus",
+      "registration": {
+        "node": 85,
+        "factory_expression": "nexusActivityDefinition(85, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 49,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 85,
+          "factory_expression": "nexusActivityDefinition(85, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 49,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 306,
+          "factory_expression": "nexusDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 80,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 315,
+          "factory_expression": "nexusActivityDefinition(315, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 89,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/nexus.go",
+        "line": 22,
+        "sha256": "4cb62b3a6ce8731df517af0f29965f9c70d7d6932ad281f49367a581cb2306cc"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/nexus.js",
+        "line": 1,
+        "sha256": "120508b1cccf8f100ea7ab26fb25d0ec9a5008923ee7eba09ea0d4f23b861270"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "engineering",
+          "phases": [
+            "servitors",
+            "travel"
+          ]
+        },
+        {
+          "scene": "dig_site",
+          "phases": [
+            "travel"
+          ]
+        },
+        {
+          "scene": "ruins",
+          "phases": [
+            "guards",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "engineering",
+          "phases": [
+            "servitors",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/nexus.go",
+            "line": 44,
+            "sha256": "4cb62b3a6ce8731df517af0f29965f9c70d7d6932ad281f49367a581cb2306cc"
+          }
+        },
+        {
+          "scene": "dig_site",
+          "phases": [
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/nexus.go",
+            "line": 45,
+            "sha256": "4cb62b3a6ce8731df517af0f29965f9c70d7d6932ad281f49367a581cb2306cc"
+          }
+        },
+        {
+          "scene": "ruins",
+          "phases": [
+            "guards",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/nexus.go",
+            "line": 46,
+            "sha256": "4cb62b3a6ce8731df517af0f29965f9c70d7d6932ad281f49367a581cb2306cc"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          170
+        ],
+        "player.respawned": [
+          179
+        ],
+        "strike.checkpoint.retry": [
+          154
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "promethean-code",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 42,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "prometheanCodeSelection",
+        "factory_expression": "prometheanCodeDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/promethean_code.go",
+        "line": 18,
+        "sha256": "1d9be421ab18d81a81c1725b7d7199fc6ba80b983365349a8ad696266665d320"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/promethean_code.js",
+        "line": 1,
+        "sha256": "c41b38c8b1c1303796eb0cfee37b7903e7fbbb805f9a805400bc61f0516919d7"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "mine",
+          "phases": [
+            "entry",
+            "hall",
+            "depths"
+          ],
+          "earned_conditions": "bunkerCleared=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "bunker",
+          "phases": [
+            "bunker"
+          ],
+          "source": {
+            "path": "v2/internal/bap/promethean_code.go",
+            "line": 42,
+            "sha256": "1d9be421ab18d81a81c1725b7d7199fc6ba80b983365349a8ad696266665d320"
+          }
+        },
+        {
+          "scene": "mine",
+          "phases": [
+            "entry",
+            "hall",
+            "depths",
+            "codes"
+          ],
+          "source": {
+            "path": "v2/internal/bap/promethean_code.go",
+            "line": 43,
+            "sha256": "1d9be421ab18d81a81c1725b7d7199fc6ba80b983365349a8ad696266665d320"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          118
+        ],
+        "player.respawned": [
+          128
+        ],
+        "strike.checkpoint.retry": [
+          113
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "queens-ransom",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 38,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "queensRansomSelection",
+        "factory_expression": "queensRansomDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/queens_ransom.go",
+        "line": 33,
+        "sha256": "9c7547f411545e5e43d690c0fe00fc991a0dd0c2b826d06dab2c4a6bce9f555b"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/queens_ransom.js",
+        "line": 1,
+        "sha256": "c8cdeb478bc6818662086268a84307d1e4fea667d7235ac22b36b9e174a9ebdd"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "citadel",
+          "phases": [
+            "approach"
+          ]
+        },
+        {
+          "scene": "juncture",
+          "phases": [
+            "approach",
+            "lower-clear",
+            "lift"
+          ]
+        },
+        {
+          "scene": "terminus",
+          "phases": [
+            "ascend",
+            "chasm",
+            "upper-clear",
+            "boss-approach",
+            "servitors",
+            "damage-skolas",
+            "capture"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "citadel",
+          "phases": [
+            "approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/queens_ransom.go",
+            "line": 58,
+            "sha256": "9c7547f411545e5e43d690c0fe00fc991a0dd0c2b826d06dab2c4a6bce9f555b"
+          }
+        },
+        {
+          "scene": "juncture",
+          "phases": [
+            "approach",
+            "lower-clear",
+            "lift",
+            "ascend"
+          ],
+          "source": {
+            "path": "v2/internal/bap/queens_ransom.go",
+            "line": 60,
+            "sha256": "9c7547f411545e5e43d690c0fe00fc991a0dd0c2b826d06dab2c4a6bce9f555b"
+          }
+        },
+        {
+          "scene": "terminus",
+          "phases": [
+            "ascend",
+            "chasm",
+            "upper-clear",
+            "boss-approach",
+            "servitors",
+            "damage-skolas",
+            "capture"
+          ],
+          "source": {
+            "path": "v2/internal/bap/queens_ransom.go",
+            "line": 62,
+            "sha256": "9c7547f411545e5e43d690c0fe00fc991a0dd0c2b826d06dab2c4a6bce9f555b"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          135
+        ],
+        "player.respawned": [
+          154
+        ],
+        "strike.checkpoint.retry": [
+          148
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "regicide",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 44,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "regicideSelection",
+        "factory_expression": "regicideDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/regicide.go",
+        "line": 50,
+        "sha256": "2ff0b95dc8d96d498f9a630f4cc34a0ece5b0a404fc85cfacbfd63c00630d811"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/regicide.js",
+        "line": 1,
+        "sha256": "fbba994c21154c40b25003c8fb0699b45c9bcadc7d3699ce18442985a088566a"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "asylum",
+          "phases": [
+            "asylum"
+          ],
+          "earned_conditions": "ready=true; wallPortalEntered=true; incomplete"
+        },
+        {
+          "scene": "asylum",
+          "phases": [
+            "henchmen-approach",
+            "henchmen"
+          ],
+          "earned_conditions": "ready=true; wallPortalEntered=true; asylumCleared=true; incomplete"
+        },
+        {
+          "scene": "trenchway",
+          "phases": [
+            "orb-approach",
+            "oryx-approach"
+          ],
+          "earned_conditions": "ready=true; towerPortalEntered=true; incomplete"
+        },
+        {
+          "scene": "altar",
+          "phases": [
+            "oryx-approach",
+            "oryx"
+          ],
+          "earned_conditions": "ready=true; orbReached=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "asylum",
+          "phases": [
+            "asylum",
+            "henchmen-approach",
+            "henchmen"
+          ],
+          "source": {
+            "path": "v2/internal/bap/regicide.go",
+            "line": 103,
+            "sha256": "2ff0b95dc8d96d498f9a630f4cc34a0ece5b0a404fc85cfacbfd63c00630d811"
+          }
+        },
+        {
+          "scene": "trenchway",
+          "phases": [
+            "orb-approach",
+            "oryx-approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/regicide.go",
+            "line": 105,
+            "sha256": "2ff0b95dc8d96d498f9a630f4cc34a0ece5b0a404fc85cfacbfd63c00630d811"
+          }
+        },
+        {
+          "scene": "altar",
+          "phases": [
+            "oryx-approach",
+            "oryx"
+          ],
+          "source": {
+            "path": "v2/internal/bap/regicide.go",
+            "line": 107,
+            "sha256": "2ff0b95dc8d96d498f9a630f4cc34a0ece5b0a404fc85cfacbfd63c00630d811"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          175
+        ],
+        "player.respawned": [
+          184
+        ],
+        "strike.checkpoint.retry": [
+          168
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "restoration",
+      "registration": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 211,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95",
+        "selection_expression": "restorationActivity",
+        "factory_expression": "inline builtin definition"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 211,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/restoration.js",
+        "line": 1,
+        "sha256": "9075c565b5e50d35a20ac6096fb35ec35c59648dc9b072ff9f53bdf3e700e685"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "dock13",
+          "phases": [
+            "find_warp_drive",
+            "dock_combat",
+            "archon_combat"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "dock13",
+          "phases": [
+            "find_warp_drive",
+            "dock_combat",
+            "archon_combat"
+          ],
+          "source": {
+            "path": "v2/internal/bap/legacy_earth_checkpoint.go",
+            "line": 108,
+            "sha256": "ce9d8d89151279bec7e2552692cf1790848cb57d6138323acb6f62c4aeb673b7"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          254
+        ],
+        "player.respawned": [
+          283
+        ],
+        "strike.checkpoint.retry": [
+          135
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "rising-tide",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 33,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "marsRisingTideActivity",
+        "factory_expression": "risingTideDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/rising_tide.go",
+        "line": 42,
+        "sha256": "616fa6c8aa05f99ba18eca219e7999a8e6c8e1f2224e97e9b27fe8cd30598225"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/rising_tide.js",
+        "line": 1,
+        "sha256": "98db985bc842729eb7c6fc8f52b00262248f3d323902cc16c65b334aa0557195"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "lobby",
+          "phases": [
+            "lobby",
+            "reach-south",
+            "south",
+            "north",
+            "reach-subway"
+          ]
+        },
+        {
+          "scene": "subway",
+          "phases": [
+            "reach-subway",
+            "subway",
+            "clear-vex",
+            "claim"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "lobby",
+          "phases": [
+            "lobby",
+            "reach-south",
+            "south",
+            "north",
+            "reach-subway"
+          ],
+          "source": {
+            "path": "v2/internal/bap/rising_tide.go",
+            "line": 64,
+            "sha256": "616fa6c8aa05f99ba18eca219e7999a8e6c8e1f2224e97e9b27fe8cd30598225"
+          }
+        },
+        {
+          "scene": "subway",
+          "phases": [
+            "reach-subway",
+            "subway",
+            "clear-vex",
+            "claim"
+          ],
+          "source": {
+            "path": "v2/internal/bap/rising_tide.go",
+            "line": 66,
+            "sha256": "616fa6c8aa05f99ba18eca219e7999a8e6c8e1f2224e97e9b27fe8cd30598225"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          173
+        ],
+        "player.respawned": [
+          185
+        ],
+        "strike.checkpoint.retry": [
+          180
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "ruling-house",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 37,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "rulingHouseSelection",
+        "factory_expression": "rulingHouseDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/ruling_house.go",
+        "line": 37,
+        "sha256": "5c9eb1b7f63bff979f4a867846507973d5da6f8ad30744b08f0ce7b922a015fe"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/ruling_house.js",
+        "line": 1,
+        "sha256": "95e8fd167d11a6228352733969bae4b64d21644d39e9d90a85cce716702e44a4"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "kings-watch",
+          "phases": [
+            "reach-barons",
+            "barons"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "grottos",
+          "phases": [
+            "servitor-a"
+          ],
+          "source": {
+            "path": "v2/internal/bap/ruling_house.go",
+            "line": 60,
+            "sha256": "5c9eb1b7f63bff979f4a867846507973d5da6f8ad30744b08f0ce7b922a015fe"
+          }
+        },
+        {
+          "scene": "refinery",
+          "phases": [
+            "servitor-b"
+          ],
+          "source": {
+            "path": "v2/internal/bap/ruling_house.go",
+            "line": 61,
+            "sha256": "5c9eb1b7f63bff979f4a867846507973d5da6f8ad30744b08f0ce7b922a015fe"
+          }
+        },
+        {
+          "scene": "kings-watch",
+          "phases": [
+            "reach-barons",
+            "barons"
+          ],
+          "source": {
+            "path": "v2/internal/bap/ruling_house.go",
+            "line": 62,
+            "sha256": "5c9eb1b7f63bff979f4a867846507973d5da6f8ad30744b08f0ce7b922a015fe"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          105
+        ],
+        "player.respawned": [
+          117
+        ],
+        "strike.checkpoint.retry": [
+          111
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "scourge-of-winter",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 25,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "scourgeOfWinterSelection",
+        "factory_expression": "scourgeOfWinterDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/scourge_of_winter.go",
+        "line": 39,
+        "sha256": "96fb49308607b013688c5d4a73a9eb37efab4c40e3da65611cfde019e39090ad"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/scourge_of_winter.js",
+        "line": 1,
+        "sha256": "51d43acbff597cc80bb3ca52d34310c5ff42c3b5cb646edce51b72796bdd1042"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "cinders",
+          "phases": [
+            "find-draksis",
+            "storm-ketch",
+            "assault-throne"
+          ]
+        },
+        {
+          "scene": "ketch",
+          "phases": [
+            "assault-throne",
+            "kill-draksis"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "lair",
+          "phases": [
+            "kell-guard"
+          ],
+          "source": {
+            "path": "v2/internal/bap/scourge_of_winter.go",
+            "line": 61,
+            "sha256": "96fb49308607b013688c5d4a73a9eb37efab4c40e3da65611cfde019e39090ad"
+          }
+        },
+        {
+          "scene": "cinders",
+          "phases": [
+            "find-draksis",
+            "storm-ketch",
+            "assault-throne"
+          ],
+          "source": {
+            "path": "v2/internal/bap/scourge_of_winter.go",
+            "line": 62,
+            "sha256": "96fb49308607b013688c5d4a73a9eb37efab4c40e3da65611cfde019e39090ad"
+          }
+        },
+        {
+          "scene": "ketch",
+          "phases": [
+            "assault-throne",
+            "kill-draksis"
+          ],
+          "source": {
+            "path": "v2/internal/bap/scourge_of_winter.go",
+            "line": 63,
+            "sha256": "96fb49308607b013688c5d4a73a9eb37efab4c40e3da65611cfde019e39090ad"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          160
+        ],
+        "player.respawned": [
+          171
+        ],
+        "strike.checkpoint.retry": [
+          166
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "shadow-call",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 18,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "shadowCallSelection",
+        "factory_expression": "shadowCallDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/shadow_call.go",
+        "line": 30,
+        "sha256": "26dc76b2c60f7e781d0e4e5a984b46d0e7b479cd1b09ce90742a16e09e448bc6"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/shadow_call.js",
+        "line": 1,
+        "sha256": "b35b8802813dde0b8252218af3f968e6c6eaa8b716fdc0bf622f01181e5d7104"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "spire",
+          "phases": [
+            "ascent",
+            "wizards"
+          ],
+          "earned_conditions": "valid positive finite safe-integer deadline; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "spire",
+          "phases": [
+            "ascent",
+            "wizards",
+            "failed"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shadow_call.go",
+            "line": 47,
+            "sha256": "26dc76b2c60f7e781d0e4e5a984b46d0e7b479cd1b09ce90742a16e09e448bc6"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          108
+        ],
+        "player.respawned": [
+          123
+        ],
+        "strike.checkpoint.retry": [
+          114
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "shadow-thief",
+      "registration": {
+        "node": 84,
+        "factory_expression": "shadowThiefDefinitionFor(84, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 48,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 84,
+          "factory_expression": "shadowThiefDefinitionFor(84, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 48,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 284,
+          "factory_expression": "shadowThiefDefinitionFor(284, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 59,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 305,
+          "factory_expression": "shadowThiefDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 79,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 314,
+          "factory_expression": "shadowThiefDefinitionFor(314, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 88,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 326,
+          "factory_expression": "shadowThiefDefinitionFor(326, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 99,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/shadow_thief.go",
+        "line": 26,
+        "sha256": "75f589d1d911ec064192627b43c65178d4c83c5344e92746123b92c281ff2518"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/shadow_thief.js",
+        "line": 1,
+        "sha256": "533afc83666ed960a6e82c8f6d902b6c2791ff8c11e6d92c5a2a94339d65280c"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "launch-tubes",
+          "phases": [
+            "approach"
+          ]
+        },
+        {
+          "scene": "warrens",
+          "phases": [
+            "warrens",
+            "warrens-taniks",
+            "board"
+          ]
+        },
+        {
+          "scene": "ketch",
+          "phases": [
+            "eye",
+            "walker",
+            "chase",
+            "final"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "launch-tubes",
+          "phases": [
+            "approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shadow_thief.go",
+            "line": 42,
+            "sha256": "75f589d1d911ec064192627b43c65178d4c83c5344e92746123b92c281ff2518"
+          }
+        },
+        {
+          "scene": "warrens",
+          "phases": [
+            "warrens",
+            "warrens-taniks",
+            "board"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shadow_thief.go",
+            "line": 43,
+            "sha256": "75f589d1d911ec064192627b43c65178d4c83c5344e92746123b92c281ff2518"
+          }
+        },
+        {
+          "scene": "ketch",
+          "phases": [
+            "eye",
+            "walker",
+            "chase",
+            "final"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shadow_thief.go",
+            "line": 44,
+            "sha256": "75f589d1d911ec064192627b43c65178d4c83c5344e92746123b92c281ff2518"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          200
+        ],
+        "player.respawned": [
+          209
+        ],
+        "strike.checkpoint.retry": [
+          192
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "shield-brothers",
+      "registration": {
+        "node": 74,
+        "factory_expression": "shieldBrothersOrdinaryDefinition(74, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 38,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 74,
+          "factory_expression": "shieldBrothersOrdinaryDefinition(74, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 38,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 282,
+          "factory_expression": "shieldBrothersOrdinaryDefinition(282, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 57,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 291,
+          "factory_expression": "shieldBrothersDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 66,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 292,
+          "factory_expression": "shieldBrothersShotgunQuestDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 67,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 293,
+          "factory_expression": "shieldBrothersLevel40Definition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 68,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 321,
+          "factory_expression": "shieldBrothersOrdinaryDefinition(321, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 94,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/shield_brothers.go",
+        "line": 26,
+        "sha256": "76b9007424d082fcf22093de72823537a9d2d27477efe710560422dbeb4eba58"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/shield_brothers.js",
+        "line": 1,
+        "sha256": "f40934ef15b5ea48c687f37766d5074642c5e32c2b738efac84bdb318c0ec318"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "hold",
+          "phases": [
+            "tank",
+            "travel"
+          ]
+        },
+        {
+          "scene": "deck",
+          "phases": [
+            "travel"
+          ]
+        },
+        {
+          "scene": "narthex",
+          "phases": [
+            "arena",
+            "scan",
+            "melee",
+            "intermission_1",
+            "mortar",
+            "intermission_2",
+            "joint"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "deck",
+          "phases": [
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shield_brothers.go",
+            "line": 53,
+            "sha256": "76b9007424d082fcf22093de72823537a9d2d27477efe710560422dbeb4eba58"
+          }
+        },
+        {
+          "scene": "hold",
+          "phases": [
+            "tank",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shield_brothers.go",
+            "line": 54,
+            "sha256": "76b9007424d082fcf22093de72823537a9d2d27477efe710560422dbeb4eba58"
+          }
+        },
+        {
+          "scene": "narthex",
+          "phases": [
+            "arena",
+            "scan",
+            "melee",
+            "intermission_1",
+            "mortar",
+            "intermission_2",
+            "joint"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shield_brothers.go",
+            "line": 55,
+            "sha256": "76b9007424d082fcf22093de72823537a9d2d27477efe710560422dbeb4eba58"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          213
+        ],
+        "player.respawned": [
+          221
+        ],
+        "strike.checkpoint.retry": [
+          192
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "shrine-oryx",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 23,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "shrineOryxSelection",
+        "factory_expression": "shrineOryxDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/shrine_oryx.go",
+        "line": 40,
+        "sha256": "905754a6449aafa3f29ab51b8a9251c6c6129508dc47a65b3f9eabf8eb5cdf59"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/shrine_oryx.js",
+        "line": 1,
+        "sha256": "c837df2f7f15741f8c405adedc6b80618c697ab315a5fcb45dedf7e001c942cc"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "wisdom",
+          "phases": [
+            "find-shrine"
+          ]
+        },
+        {
+          "scene": "shrine",
+          "phases": [
+            "find-shrine",
+            "take-out-hive",
+            "weaken-shrine",
+            "kill-sardok",
+            "destroy-shrine"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "wisdom",
+          "phases": [
+            "find-shrine"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shrine_oryx.go",
+            "line": 52,
+            "sha256": "905754a6449aafa3f29ab51b8a9251c6c6129508dc47a65b3f9eabf8eb5cdf59"
+          }
+        },
+        {
+          "scene": "shrine",
+          "phases": [
+            "find-shrine",
+            "take-out-hive",
+            "weaken-shrine",
+            "kill-sardok",
+            "destroy-shrine"
+          ],
+          "source": {
+            "path": "v2/internal/bap/shrine_oryx.go",
+            "line": 53,
+            "sha256": "905754a6449aafa3f29ab51b8a9251c6c6129508dc47a65b3f9eabf8eb5cdf59"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          223
+        ],
+        "player.respawned": [
+          249
+        ],
+        "strike.checkpoint.retry": [
+          231
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "siege-warmind",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 28,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "siegeOfTheWarmindSelection",
+        "factory_expression": "siegeOfTheWarmindDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/siege_of_the_warmind.go",
+        "line": 34,
+        "sha256": "c28f9e33b92b3cc1f67451b1b640b372e74ab96b30446e076720295bfb5f4c88"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+        "line": 1,
+        "sha256": "7739791035c1309abe6d16f6dc97efd4e238a5388a917f71605ef76556f9b822"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "vault",
+          "phases": [
+            "hall",
+            "control",
+            "console",
+            "intro",
+            "wave-1",
+            "wave-2",
+            "wave-3",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "vault",
+          "phases": [
+            "hall",
+            "control",
+            "console",
+            "intro",
+            "wave-1",
+            "wave-2",
+            "wave-3",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/siege_of_the_warmind.go",
+            "line": 56,
+            "sha256": "c28f9e33b92b3cc1f67451b1b640b372e74ab96b30446e076720295bfb5f4c88"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          147
+        ],
+        "player.respawned": [
+          158
+        ],
+        "strike.checkpoint.retry": [
+          153
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "summoning-pits",
+      "registration": {
+        "node": 83,
+        "factory_expression": "summoningPitsDefinitionFor(83, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 47,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 83,
+          "factory_expression": "summoningPitsDefinitionFor(83, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 47,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 304,
+          "factory_expression": "summoningPitsDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 78,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 313,
+          "factory_expression": "summoningPitsDefinitionFor(313, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 87,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/summoning_pits.go",
+        "line": 22,
+        "sha256": "bd792287b43f2acb6614247f3917f4fadad88f64b617bd8eb81be9ea42a1db3f"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/summoning_pits.js",
+        "line": 1,
+        "sha256": "7f0e2360f49ab27e5666bb0c0627613405033ac7d01ce7bdbde0ea25452d311a"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "deploy-ghost",
+            "gate-defense",
+            "reach-phogoth"
+          ]
+        },
+        {
+          "scene": "route-5",
+          "phases": [
+            "reach-phogoth"
+          ]
+        },
+        {
+          "scene": "pits",
+          "phases": [
+            "phogoth-chained",
+            "phogoth"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "deploy-ghost",
+            "gate-defense",
+            "reach-phogoth"
+          ],
+          "source": {
+            "path": "v2/internal/bap/summoning_pits.go",
+            "line": 35,
+            "sha256": "bd792287b43f2acb6614247f3917f4fadad88f64b617bd8eb81be9ea42a1db3f"
+          }
+        },
+        {
+          "scene": "route-5",
+          "phases": [
+            "reach-phogoth"
+          ],
+          "source": {
+            "path": "v2/internal/bap/summoning_pits.go",
+            "line": 36,
+            "sha256": "bd792287b43f2acb6614247f3917f4fadad88f64b617bd8eb81be9ea42a1db3f"
+          }
+        },
+        {
+          "scene": "pits",
+          "phases": [
+            "phogoth-chained",
+            "phogoth"
+          ],
+          "source": {
+            "path": "v2/internal/bap/summoning_pits.go",
+            "line": 37,
+            "sha256": "bd792287b43f2acb6614247f3917f4fadad88f64b617bd8eb81be9ea42a1db3f"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          239
+        ],
+        "player.respawned": [
+          252
+        ],
+        "strike.checkpoint.retry": [
+          227
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "sunless-cell",
+      "registration": {
+        "node": 73,
+        "factory_expression": "sunlessCellOrdinaryDefinition(73, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 37,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 73,
+          "factory_expression": "sunlessCellOrdinaryDefinition(73, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 37,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 281,
+          "factory_expression": "sunlessCellOrdinaryDefinition(281, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 56,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 288,
+          "factory_expression": "sunlessCellDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 63,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 289,
+          "factory_expression": "sunlessCellSwordQuestDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 64,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 290,
+          "factory_expression": "sunlessCellLevel40Definition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 65,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 320,
+          "factory_expression": "sunlessCellOrdinaryDefinition(320, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 93,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/sunless_cell.go",
+        "line": 23,
+        "sha256": "39ec727511a62fba2bf6eaabf13f1d7be3f31c8414b11c2c472363f4d65985a5"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/sunless_cell.js",
+        "line": 1,
+        "sha256": "4c73e3b83baae96af5e91cb4c7694de11921cae4a6f92993f49af112e132b568"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "founts",
+          "phases": [
+            "founts",
+            "approach"
+          ]
+        },
+        {
+          "scene": "asylum",
+          "phases": [
+            "runes",
+            "defense",
+            "travel"
+          ]
+        },
+        {
+          "scene": "crypts",
+          "phases": [
+            "cell_intro",
+            "darkblade"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "founts",
+          "phases": [
+            "founts",
+            "approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/sunless_cell.go",
+            "line": 50,
+            "sha256": "39ec727511a62fba2bf6eaabf13f1d7be3f31c8414b11c2c472363f4d65985a5"
+          }
+        },
+        {
+          "scene": "asylum",
+          "phases": [
+            "runes",
+            "defense",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/sunless_cell.go",
+            "line": 51,
+            "sha256": "39ec727511a62fba2bf6eaabf13f1d7be3f31c8414b11c2c472363f4d65985a5"
+          }
+        },
+        {
+          "scene": "crypts",
+          "phases": [
+            "cell_intro",
+            "darkblade"
+          ],
+          "source": {
+            "path": "v2/internal/bap/sunless_cell.go",
+            "line": 52,
+            "sha256": "39ec727511a62fba2bf6eaabf13f1d7be3f31c8414b11c2c472363f4d65985a5"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          311
+        ],
+        "player.respawned": [
+          319
+        ],
+        "strike.checkpoint.retry": [
+          293
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "sword-crota",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 21,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "swordCrotaSelection",
+        "factory_expression": "swordCrotaDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/sword_crota.go",
+        "line": 36,
+        "sha256": "149b78d7c406e9b309617d7297706d9c009f6527ccb499f3aeac78ca0a2e6b80"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/sword_crota.js",
+        "line": 1,
+        "sha256": "b3dccc46d3c6bc08d2378edced68c55e09e04445a397ec85b5a65e4b737f4fe3"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "clear-gatehouse",
+            "claim-sword",
+            "princes"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "gatehouse",
+          "phases": [
+            "clear-gatehouse",
+            "claim-sword",
+            "princes"
+          ],
+          "source": {
+            "path": "v2/internal/bap/sword_crota.go",
+            "line": 48,
+            "sha256": "149b78d7c406e9b309617d7297706d9c009f6527ccb499f3aeac78ca0a2e6b80"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          148
+        ],
+        "player.respawned": [
+          166
+        ],
+        "strike.checkpoint.retry": [
+          156
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "the-archive",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 24,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "theArchiveSelection",
+        "factory_expression": "theArchiveDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/the_archive.go",
+        "line": 38,
+        "sha256": "8e3cbce02559ff4aea8ff89e472c0de18117756f92fe63c5353f39d71d3049ea"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/the_archive.js",
+        "line": 1,
+        "sha256": "829f87723181df7b061203c2a21141a65ecbc2ce5439240011885e969d477cab"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "hall",
+          "phases": [
+            "clear-hall",
+            "access"
+          ]
+        },
+        {
+          "scene": "vault",
+          "phases": [
+            "core",
+            "defend",
+            "repair-1",
+            "repair-2",
+            "extract"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "hall",
+          "phases": [
+            "clear-hall",
+            "access",
+            "reach-vault"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_archive.go",
+            "line": 60,
+            "sha256": "8e3cbce02559ff4aea8ff89e472c0de18117756f92fe63c5353f39d71d3049ea"
+          }
+        },
+        {
+          "scene": "vault",
+          "phases": [
+            "core",
+            "defend",
+            "repair-1",
+            "repair-2",
+            "extract"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_archive.go",
+            "line": 61,
+            "sha256": "8e3cbce02559ff4aea8ff89e472c0de18117756f92fe63c5353f39d71d3049ea"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          141
+        ],
+        "player.respawned": [
+          153
+        ],
+        "strike.checkpoint.retry": [
+          148
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "the-dreadnaught",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 40,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "theDreadnaughtSelection",
+        "factory_expression": "theDreadnaughtDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/the_dreadnaught.go",
+        "line": 21,
+        "sha256": "861deb1ca5509eaa0dd2581eba5f150efad3b5f3c0eda8e2e9033aed77613941"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/the_dreadnaught.js",
+        "line": 1,
+        "sha256": "d76aa7651627d6e30b0292af08cd20a4f122e133214afecdc2429a22808cf9c0"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "hull",
+          "phases": [
+            "tank"
+          ],
+          "earned_conditions": "all three cores dead; beaconPlaced=true; tankDead!=true; incomplete"
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "cores",
+          "phases": [
+            "cores"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_dreadnaught.go",
+            "line": 58,
+            "sha256": "861deb1ca5509eaa0dd2581eba5f150efad3b5f3c0eda8e2e9033aed77613941"
+          }
+        },
+        {
+          "scene": "hull",
+          "phases": [
+            "tank"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_dreadnaught.go",
+            "line": 59,
+            "sha256": "861deb1ca5509eaa0dd2581eba5f150efad3b5f3c0eda8e2e9033aed77613941"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          238
+        ],
+        "player.respawned": [
+          245
+        ],
+        "strike.checkpoint.retry": [
+          230
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/ttk_special_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/validation.json"
+      ]
+    },
+    {
+      "kind": "the-silent-fang",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 36,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "silentFangSelection",
+        "factory_expression": "silentFangDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/silent_fang.go",
+        "line": 36,
+        "sha256": "c857219a7d00ff9b3a1bda71c5f7162963c0cb070850933c91bcab0203dc0a52"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/silent_fang.js",
+        "line": 1,
+        "sha256": "b3a58cb272eb6033955882998babf595cbb2d7cabdaa0d9b6178f3e695cf5584"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "highway",
+          "phases": [
+            "reach-highway",
+            "captain",
+            "wave-1",
+            "wave-2",
+            "wave-3"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "highway",
+          "phases": [
+            "reach-highway",
+            "captain",
+            "wave-1",
+            "wave-2",
+            "wave-3"
+          ],
+          "source": {
+            "path": "v2/internal/bap/silent_fang.go",
+            "line": 59,
+            "sha256": "c857219a7d00ff9b3a1bda71c5f7162963c0cb070850933c91bcab0203dc0a52"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          93
+        ],
+        "player.respawned": [
+          105
+        ],
+        "strike.checkpoint.retry": [
+          99
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "the-wakening",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 29,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "theWakeningSelection",
+        "factory_expression": "theWakeningDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/the_wakening.go",
+        "line": 42,
+        "sha256": "90a2261719920b6c171cd9a50e880873132030da1a51ffd9353d075eafa754c0"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/the_wakening.js",
+        "line": 1,
+        "sha256": "6697fffce45cba627c6438045274cc2c66f9adf209daa976dc91179fff297158"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "chamber",
+          "phases": [
+            "twist",
+            "cave",
+            "hall",
+            "ogre",
+            "wakers",
+            "soul"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "temple",
+          "phases": [
+            "temple"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_wakening.go",
+            "line": 64,
+            "sha256": "90a2261719920b6c171cd9a50e880873132030da1a51ffd9353d075eafa754c0"
+          }
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "grave",
+            "grave-open"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_wakening.go",
+            "line": 65,
+            "sha256": "90a2261719920b6c171cd9a50e880873132030da1a51ffd9353d075eafa754c0"
+          }
+        },
+        {
+          "scene": "chamber",
+          "phases": [
+            "twist",
+            "cave",
+            "hall",
+            "ogre",
+            "wakers",
+            "soul"
+          ],
+          "source": {
+            "path": "v2/internal/bap/the_wakening.go",
+            "line": 66,
+            "sha256": "90a2261719920b6c171cd9a50e880873132030da1a51ffd9353d075eafa754c0"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          119
+        ],
+        "player.respawned": [
+          132
+        ],
+        "strike.checkpoint.retry": [
+          126
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "undying-mind",
+      "registration": {
+        "node": 77,
+        "factory_expression": "undyingMindTakenDefinition(77, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 41,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 77,
+          "factory_expression": "undyingMindTakenDefinition(77, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 41,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 82,
+          "factory_expression": "ordinaryUndyingMindPolicy().definition(82, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 46,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 297,
+          "factory_expression": "undyingMindHungerPangsDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 72,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 298,
+          "factory_expression": "undyingMindTakenDefinition(298, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 73,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 303,
+          "factory_expression": "undyingMindDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 77,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 312,
+          "factory_expression": "ordinaryUndyingMindPolicy().definition(312, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 86,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 325,
+          "factory_expression": "undyingMindTakenDefinition(325, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 98,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/undying_mind.go",
+        "line": 31,
+        "sha256": "24c8a6d8804963bb9fcb39b569324fbfd16495d130fe20cf0f27b64d53648aea"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/undying_mind.js",
+        "line": 1,
+        "sha256": "ca05fe24a7621c033f534ce2ab67c95a5e3c5ee02fb69a7f67c9ba666adf0ace"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "lower",
+          "phases": [
+            "lower-initial",
+            "lower-wave-1",
+            "lower-wave-2",
+            "lower-wave-3",
+            "lower-polyps",
+            "lower-taken-boss",
+            "travel"
+          ]
+        },
+        {
+          "scene": "upper",
+          "phases": [
+            "upper-residents",
+            "upper-polyps",
+            "upper-necro",
+            "cyclops"
+          ]
+        },
+        {
+          "scene": "boss-room",
+          "phases": [
+            "boss-entry",
+            "boss"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "lower",
+          "phases": [
+            "lower-initial",
+            "lower-wave-1",
+            "lower-wave-2",
+            "lower-wave-3",
+            "lower-polyps",
+            "lower-taken-boss",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/undying_mind.go",
+            "line": 52,
+            "sha256": "24c8a6d8804963bb9fcb39b569324fbfd16495d130fe20cf0f27b64d53648aea"
+          }
+        },
+        {
+          "scene": "upper",
+          "phases": [
+            "upper-residents",
+            "upper-polyps",
+            "upper-necro",
+            "cyclops"
+          ],
+          "source": {
+            "path": "v2/internal/bap/undying_mind.go",
+            "line": 54,
+            "sha256": "24c8a6d8804963bb9fcb39b569324fbfd16495d130fe20cf0f27b64d53648aea"
+          }
+        },
+        {
+          "scene": "boss-room",
+          "phases": [
+            "boss-entry",
+            "boss"
+          ],
+          "source": {
+            "path": "v2/internal/bap/undying_mind.go",
+            "line": 56,
+            "sha256": "24c8a6d8804963bb9fcb39b569324fbfd16495d130fe20cf0f27b64d53648aea"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          208
+        ],
+        "player.respawned": [
+          217
+        ],
+        "strike.checkpoint.retry": [
+          226
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "warmind",
+      "registration": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 259,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95",
+        "selection_expression": "warmindActivity",
+        "factory_expression": "inline builtin definition"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 259,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/warmind.js",
+        "line": 1,
+        "sha256": "a1b914b76c140f33dd48109557be3dd914304dd02b1c482f7f4f2803da9a67f0"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "terrestrial",
+          "phases": [
+            "infiltrate_skywatch",
+            "defend_wave_1",
+            "defend_wave_2",
+            "defend_wave_3"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "terrestrial",
+          "phases": [
+            "infiltrate_skywatch",
+            "defend_wave_1",
+            "defend_wave_2",
+            "defend_wave_3"
+          ],
+          "source": {
+            "path": "v2/internal/bap/legacy_earth_checkpoint.go",
+            "line": 108,
+            "sha256": "ce9d8d89151279bec7e2552692cf1790848cb57d6138323acb6f62c4aeb673b7"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          66
+        ],
+        "player.respawned": [
+          101
+        ],
+        "strike.checkpoint.retry": [
+          47
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    },
+    {
+      "kind": "will-of-crota",
+      "registration": {
+        "node": 79,
+        "factory_expression": "willOfCrotaDefinitionFor(79, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 43,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 79,
+          "factory_expression": "willOfCrotaDefinitionFor(79, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 43,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 279,
+          "factory_expression": "willOfCrotaDefinitionFor(279, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 54,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 300,
+          "factory_expression": "willOfCrotaDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 74,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 309,
+          "factory_expression": "willOfCrotaDefinitionFor(309, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 83,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 318,
+          "factory_expression": "willOfCrotaDefinitionFor(318, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 91,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/will_of_crota.go",
+        "line": 21,
+        "sha256": "5a1adb59478e15ccf37378819b78c9699d0a97357f07730cc3c5d648dfd97e1f"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/will_of_crota.js",
+        "line": 1,
+        "sha256": "840ca69954b573726f448bcfe15500b0e343a30f0aad32d3ab2ab7fc1a900109"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "terrestrial",
+          "phases": [
+            "indoor",
+            "outdoor",
+            "reach_jovian"
+          ]
+        },
+        {
+          "scene": "jovian",
+          "phases": [
+            "jovian_door",
+            "pursuit",
+            "omnigul"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "terrestrial",
+          "phases": [
+            "indoor",
+            "outdoor",
+            "reach_jovian"
+          ],
+          "source": {
+            "path": "v2/internal/bap/will_of_crota.go",
+            "line": 33,
+            "sha256": "5a1adb59478e15ccf37378819b78c9699d0a97357f07730cc3c5d648dfd97e1f"
+          }
+        },
+        {
+          "scene": "jovian",
+          "phases": [
+            "jovian_door",
+            "pursuit",
+            "omnigul"
+          ],
+          "source": {
+            "path": "v2/internal/bap/will_of_crota.go",
+            "line": 34,
+            "sha256": "5a1adb59478e15ccf37378819b78c9699d0a97357f07730cc3c5d648dfd97e1f"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          133
+        ],
+        "player.respawned": [
+          138
+        ],
+        "strike.checkpoint.retry": [
+          147
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "winters-run",
+      "registration": {
+        "node": 86,
+        "factory_expression": "wintersRunActivityDefinition(86, 42)",
+        "path": "v2/internal/bap/activity_definitions.go",
+        "line": 50,
+        "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+      },
+      "installed_node_registrations": [
+        {
+          "node": 86,
+          "factory_expression": "wintersRunActivityDefinition(86, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 50,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 88,
+          "factory_expression": "wintersRunTakenDefinition(88, 42)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 52,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 307,
+          "factory_expression": "wintersRunDefinition()",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 81,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 316,
+          "factory_expression": "wintersRunActivityDefinition(316, 20)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 90,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 328,
+          "factory_expression": "wintersRunTakenDefinition(328, 41)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 101,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        },
+        {
+          "node": 337,
+          "factory_expression": "wintersRunTakenDefinition(337, 36)",
+          "path": "v2/internal/bap/activity_definitions.go",
+          "line": 104,
+          "sha256": "4a4202c3f45ce2cc1a5d40ea491b2ed08c5b9d9c7592f8eeee8a143e53525b95"
+        }
+      ],
+      "definition": {
+        "path": "v2/internal/bap/winters_run.go",
+        "line": 23,
+        "sha256": "9e90876daa4742f0b3e56765ad63ecea03b5f3abdca68156b27ccd121b3efa07"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/winters_run.js",
+        "line": 1,
+        "sha256": "b37f80e9bb27902f09cafbd256fa1ac2a06444823189662b5ac7a4aeae66dabb"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "winters_lair",
+          "phases": [
+            "approach"
+          ]
+        },
+        {
+          "scene": "dock",
+          "phases": [
+            "dock_clear",
+            "terminal",
+            "defense",
+            "travel"
+          ]
+        },
+        {
+          "scene": "ash_coves",
+          "phases": [
+            "travel"
+          ]
+        },
+        {
+          "scene": "arena",
+          "phases": [
+            "arena_clear",
+            "arena_taken",
+            "arena_reinforcements",
+            "summon",
+            "aksor",
+            "nixis"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "winters_lair",
+          "phases": [
+            "approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run.go",
+            "line": 38,
+            "sha256": "9e90876daa4742f0b3e56765ad63ecea03b5f3abdca68156b27ccd121b3efa07"
+          }
+        },
+        {
+          "scene": "ash_coves",
+          "phases": [
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run.go",
+            "line": 39,
+            "sha256": "9e90876daa4742f0b3e56765ad63ecea03b5f3abdca68156b27ccd121b3efa07"
+          }
+        },
+        {
+          "scene": "dock",
+          "phases": [
+            "dock_clear",
+            "terminal",
+            "defense",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run.go",
+            "line": 40,
+            "sha256": "9e90876daa4742f0b3e56765ad63ecea03b5f3abdca68156b27ccd121b3efa07"
+          }
+        },
+        {
+          "scene": "arena",
+          "phases": [
+            "arena_clear",
+            "arena_reinforcements",
+            "summon",
+            "aksor"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run.go",
+            "line": 41,
+            "sha256": "9e90876daa4742f0b3e56765ad63ecea03b5f3abdca68156b27ccd121b3efa07"
+          }
+        },
+        {
+          "scene": "winters_lair",
+          "phases": [
+            "approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run_taken.go",
+            "line": 33,
+            "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434"
+          }
+        },
+        {
+          "scene": "ash_coves",
+          "phases": [
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run_taken.go",
+            "line": 34,
+            "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434"
+          }
+        },
+        {
+          "scene": "dock",
+          "phases": [
+            "dock_clear",
+            "terminal",
+            "defense",
+            "travel"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run_taken.go",
+            "line": 35,
+            "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434"
+          }
+        },
+        {
+          "scene": "arena",
+          "phases": [
+            "arena_clear",
+            "arena_taken",
+            "arena_reinforcements",
+            "summon",
+            "nixis"
+          ],
+          "source": {
+            "path": "v2/internal/bap/winters_run_taken.go",
+            "line": 36,
+            "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          156
+        ],
+        "player.respawned": [
+          165
+        ],
+        "strike.checkpoint.retry": [
+          137
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/strike_respawn_restriction_test.go",
+        "v2/internal/bap/strike_travel_recovery_test.go",
+        "v2/internal/game/strike_checkpoint_wipe_test.go"
+      ]
+    },
+    {
+      "kind": "wolves-gambit",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 39,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "wolvesGambitSelection",
+        "factory_expression": "wolvesGambitDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/wolves_gambit.go",
+        "line": 34,
+        "sha256": "ef54030cc358b2c8dc10e349042ed64854b230b2bd1981e17d8b930f34afde2c"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/wolves_gambit.js",
+        "line": 1,
+        "sha256": "9584647ab52b7534cbdb250e5b24823575d9883861879fb005d0de7b8c3ac04e"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "vault",
+          "phases": [
+            "opening-approach",
+            "opening",
+            "oracle-approach",
+            "oracles",
+            "finale"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "ruins",
+          "phases": [
+            "ruins-approach",
+            "vault-approach"
+          ],
+          "source": {
+            "path": "v2/internal/bap/wolves_gambit.go",
+            "line": 57,
+            "sha256": "ef54030cc358b2c8dc10e349042ed64854b230b2bd1981e17d8b930f34afde2c"
+          }
+        },
+        {
+          "scene": "vault",
+          "phases": [
+            "vault-approach",
+            "opening-approach",
+            "opening",
+            "oracle-approach",
+            "oracles",
+            "finale"
+          ],
+          "source": {
+            "path": "v2/internal/bap/wolves_gambit.go",
+            "line": 58,
+            "sha256": "ef54030cc358b2c8dc10e349042ed64854b230b2bd1981e17d8b930f34afde2c"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          182
+        ],
+        "player.respawned": [
+          201
+        ],
+        "strike.checkpoint.retry": [
+          194
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/venus_mars_story_respawn_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/retail-boundaries.json",
+        "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/offline-overlay.json"
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "registration": {
+        "path": "v2/internal/bap/main_story_registration.go",
+        "line": 20,
+        "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+        "selection_expression": "worldsGraveSelection",
+        "factory_expression": "worldsGraveDefinition()"
+      },
+      "installed_node_registrations": [],
+      "definition": {
+        "path": "v2/internal/bap/worlds_grave.go",
+        "line": 42,
+        "sha256": "99b224b53356344d7e0fe5f211b148ce8ad109580238334420e95fae908eaa6f"
+      },
+      "script": {
+        "path": "v2/internal/game/scripts/worlds_grave.js",
+        "line": 1,
+        "sha256": "4f96ea493fae452aabeb39dd594ef1eec6c549c1fdf0c51f0005635c094e3911"
+      },
+      "intended_on_intervals": [
+        {
+          "scene": "circle",
+          "phases": [
+            "kranox",
+            "reach-grave"
+          ]
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "console",
+            "defend"
+          ]
+        }
+      ],
+      "registered_checkpoint_rows": [
+        {
+          "scene": "circle",
+          "phases": [
+            "kranox",
+            "reach-grave"
+          ],
+          "source": {
+            "path": "v2/internal/bap/worlds_grave.go",
+            "line": 53,
+            "sha256": "99b224b53356344d7e0fe5f211b148ce8ad109580238334420e95fae908eaa6f"
+          }
+        },
+        {
+          "scene": "grave",
+          "phases": [
+            "console",
+            "defend"
+          ],
+          "source": {
+            "path": "v2/internal/bap/worlds_grave.go",
+            "line": 54,
+            "sha256": "99b224b53356344d7e0fe5f211b148ce8ad109580238334420e95fae908eaa6f"
+          }
+        }
+      ],
+      "intended_phase_without_registered_retry": [],
+      "actual_handler_anchors": {
+        "combat.report": [
+          133
+        ],
+        "player.respawned": [
+          163
+        ],
+        "strike.checkpoint.retry": [
+          142
+        ]
+      },
+      "source_review": "Read actual death/cancellation/retry handlers and checkpoint constructors; this row is an index into that review, not a substitute for behavior tests or a native pass.",
+      "native_acceptance": "pending; no emulator actions performed by this reviewer",
+      "transition_evidence": [
+        "v2/internal/bap/earth_moon_darkness_test.go",
+        "v2/internal/game/earth_moon_checkpoint_test.go",
+        "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/cancellation-addendum.json"
+      ]
+    }
+  ],
+  "registered_phase_gaps": [
+    {
+      "kind": "devils-lair",
+      "missing": [
+        {
+          "scene": "refinery",
+          "phase": "reach_blast"
+        },
+        {
+          "scene": "blast",
+          "phase": "reach_lair"
+        }
+      ]
+    }
+  ],
+  "known_serving_limits": {
+    "devils-lair": "reach_blast/reach_lair remain callback-on but unsupported for retry and suppressed by existing future-map F16. Retail on/off and earned restore remain unresolved; not a successful intended-on interval.",
+    "summoning-pits": "deploy-ghost lifetime phase0 map2 differs from actual Gatehouse map12; B0 remains effectively off until defense. Exact original entry producer unresolved.",
+    "other_masked_earned_travel": [
+      "Nexus Engineering",
+      "Dust Palace prior-door travel",
+      "Cerberus completed Trenchworks",
+      "Shield Brothers deck"
+    ],
+    "native_map_rule": "Callback-on plus checkpoint support does not prove native restriction. Native00391574 additionally requires actual Current map equals F16.MapBubble; shared publisher safely refuses mismatches."
+  },
+  "shared_findings": {
+    "promoted_guest_nonzero_slot": "P1 fixed in current source after candidate1; exact slot mask/identity plus actual departure/C0d release/next-death arm regression reviewed. Race receipt pending at this review cut.",
+    "fallen_saber_ordinary_respawn": "Matching ordinary respawn restarts shared mechanics despite no interruption; owner notified. Current strike admission is solo, so false-party fixture is a script invariant rather than evidence of reachable 2-client strike play.",
+    "already_dead_split_map": "Explicit off is source-supported but installed previous respawn delay can persist. Actual native request/ordinary resurrection/regained input remains a required paired observation."
+  },
+  "limits": [
+    "No source graph from original mission phase/volume producers to F34 B0 has been recovered.",
+    "No blanket claim of complete retail parity or every retained strike boundary understood.",
+    "No local Go test, remote host, provisioning, native emulator or account action performed by this reviewer."
+  ]
+}

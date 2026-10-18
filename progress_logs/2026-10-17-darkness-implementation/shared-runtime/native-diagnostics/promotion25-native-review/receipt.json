@@ -1,0 +1,340 @@
+{
+  "status": "PASS: independently reviewed first actual promoted remaining-player checkpoint recovery on normal production25.",
+  "scope": "One fresh two-client Dark Within launch, confirmed Change Character by initial leader, real native release retaining guest slot1, first new Thrall-caused remaining-player death, one complete reset/rearm and ordinary movement. No full mission or all aliases claim.",
+  "runtime": {
+    "binary_sha256": "d14c3ab71e4dd760d3a4e4273d62a3e44bf6a66078100011c75c27c22dcac5a4",
+    "candidate25_manifest_sha256": "946eff89d6f464f40b81f8bb1e1ed65ccca8ef3156bdd400032cba6466ac6953",
+    "candidate25b_manifest_sha256": "a933cae94860f3d40dab69b0366d39423e77bbfd63ad0b0dc23a2ee43e6f4838",
+    "25b_difference": "Reviewed existing test compatibility leaf only; production binary unchanged.",
+    "private_id_binder": false,
+    "assists": [],
+    "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "immutable_sources": {
+    "prefix_sha256": "ac9222552bb4340e063aabfe4ac2c8dbcf7d43bf1b3cead9899d2af1deb33e16",
+    "prefix_bytes": 7183792,
+    "database_sha256": "c5deb1c5776e758978461cc66da3820404b5176aee6b9ba902cefd174af01fb6",
+    "native_probe_sha256": "60949884044225ce18468aa2a3122cabba39793a2c00b878cd5ee055f280137c",
+    "private_remote_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/production25-promotion/first-recovery",
+    "handling": "Raw prefix remote\u2192private epyc2 only. No raw tokens/identities/descriptors exported. Small independent typed output retains equality relations and frame/body hashes."
+  },
+  "typed_decode": {
+    "packets": 848,
+    "records": 1919,
+    "decode_errors": 0,
+    "safe_events": 85,
+    "checks": {
+      "C0d_targets_departed_host": true,
+      "current64_state5_after_death": true,
+      "extra0_after_death": true,
+      "own_F12_authority_binding": true,
+      "owned_epoch1_map8_fresh_live": true,
+      "owned_map8_death": true,
+      "survivor_slot1_masks222": true
+    },
+    "main_bindings": {
+      "0": "guest",
+      "1": "host"
+    },
+    "admission": "Actual primary5/6 C03 identities matched their own S05F12 authority characters at key4786c0e0 indices5/6. Full merged S0b identifies their logical slots0/1, and guest retains slot1 through reset."
+  },
+  "release": {
+    "request": {
+      "at": 1792300847.9967864,
+      "body_sha256": "6f48d22b4c55c14c9d2f1f97fc3e1e4232481a7a72011f9ed6938467f4968454",
+      "connection": 6,
+      "frame": 5540,
+      "generation": 2,
+      "header": 1,
+      "kind": "C0d",
+      "revision": 93,
+      "targets_host": true
+    },
+    "next_written_membership": {
+      "at": 1792300847.9997797,
+      "body_sha256": "12bd10a76f92509a0802e21ce1af485f84138832a0bcbd3e92c345ce9b53a28b",
+      "connected": 2,
+      "connection": 6,
+      "frame": 5541,
+      "generation": 2,
+      "goal_phase": 0,
+      "kind": "S0b",
+      "load_epoch": 0,
+      "load_phase": 0,
+      "own_slot": 1,
+      "recipients": 2,
+      "reserved": 2,
+      "revision": 94
+    },
+    "meaning": "Received C0dgen2/rev93 exactly targets former host hardware; next S0bgen2/rev94 clears only bit0, preserving guest ownslot1 and masks2/2/2."
+  },
+  "first_cycle": {
+    "actual_owned_death": {
+      "at": 1792300891.04167,
+      "connection": 6,
+      "epoch": 0,
+      "frame": 5919,
+      "index": 6,
+      "kind": "F12",
+      "map": 8,
+      "raw0a": true,
+      "ready": true,
+      "record_ordinal": 0,
+      "records_in_packet": 2,
+      "registry": "4786c0e0",
+      "sequence": 5,
+      "started": true
+    },
+    "current64_state5": {
+      "at": 1792300896.0543444,
+      "body_sha256": "c492f0ecf1c3e7a4642caaee4a25b1e161ec752da5c8be2205b11829963d340c",
+      "connection": 6,
+      "current": {
+        "hash": "f6b24ff4",
+        "index": 64,
+        "kind": 0,
+        "mode": 0
+      },
+      "flags": null,
+      "frame": 5963,
+      "goal": 0,
+      "goal_index": 64,
+      "kind": "C15",
+      "requested": {
+        "hash": "811c9dc5",
+        "index": -1,
+        "kind": 0,
+        "mode": 0
+      },
+      "state": 5
+    },
+    "fresh_own_epoch1": {
+      "at": 1792300896.3662527,
+      "connection": 6,
+      "epoch": 1,
+      "frame": 5973,
+      "index": 6,
+      "kind": "F12",
+      "map": 8,
+      "raw0a": false,
+      "ready": true,
+      "record_ordinal": 0,
+      "records_in_packet": 1,
+      "registry": "4786c0e0",
+      "sequence": 1,
+      "started": true
+    },
+    "actual_extra0": {
+      "at": 1792300899.084028,
+      "body_sha256": "27784bbc2f0dfcdc63499d5796d5ff9b05ee974ee1e08b86ad780089d86fadb3",
+      "connection": 6,
+      "current": null,
+      "extra": 0,
+      "extra_tick": 9584,
+      "flags": null,
+      "frame": 5987,
+      "kind": "C15",
+      "requested": null,
+      "state": null
+    },
+    "native_status_edges": [
+      {
+        "at": 1792300838.3178666,
+        "restricted": true,
+        "timer_running": false
+      },
+      {
+        "at": 1792300891.4937174,
+        "restricted": true,
+        "timer_running": true
+      },
+      {
+        "at": 1792300895.5420318,
+        "restricted": false,
+        "timer_running": false
+      },
+      {
+        "at": 1792300899.5882127,
+        "restricted": true,
+        "timer_running": false
+      }
+    ],
+    "database_independent_read": {
+      "read_mode": "SQLite file:...state.sqlite?mode=ro; exact file SHA rehashed on a7950x. SELECT revision,state_json FROM game_instances and ordered revision,event_json FROM game_events for exact instance.",
+      "instance": "dark-within-893f50109300dd4202ef74d8fc72f4d6",
+      "revision": 25,
+      "death_statistics_journal": 21,
+      "combat_report_journal": 23,
+      "combat_report": {
+        "solo": true,
+        "checkpointWipe": true,
+        "teamWipe": false,
+        "statisticsRecorded": true,
+        "checkpointTarget": {
+          "epoch": 3,
+          "index": 64,
+          "phase": "enter_hive",
+          "scene": "lunar"
+        }
+      },
+      "checkpoint_retry_journal": 24,
+      "checkpoint_retries": 1,
+      "last_delivered_journal": 25,
+      "death_reports": 1,
+      "respawn_events": 0,
+      "scene": "lunar",
+      "sceneEpoch": 4,
+      "phase": "deploy_ghost",
+      "interrupted": false,
+      "needsRestore_field": "absent",
+      "pending_commands": 0,
+      "stats_deaths": 1,
+      "stats_kills": 0
+    },
+    "post_recovery_control": {
+      "input_start": 1792300939.479558,
+      "distance_metres": 1.1627660450820778,
+      "physics_owner_stable": true,
+      "input": "Triangle then bounded ordinary leftstick; no relocation during measurement.",
+      "after_input_traffic": {
+        "frame": 6097,
+        "at": 1792300939.7474856,
+        "kind": "C0f activity-client keepalive",
+        "qualification": "Driver last-client timestamps are keepalives. Continued BAP traffic is not claimed as a new C06 gameplay update. Measured player/physics movement and live UI independently establish control response."
+      }
+    }
+  },
+  "natural_main_report_limit": {
+    "first_sole_guest_report": {
+      "at": 1792300849.1844172,
+      "binding": "guest",
+      "body_sha256": "fb6468c146f6d463928fa157946cba82d16aa12dd6cfbacf02c852678097fe9c",
+      "connection": 0,
+      "frame": 5578,
+      "kind": "main_roster",
+      "members": [
+        {
+          "guest": true,
+          "host": false,
+          "slot": 0
+        }
+      ]
+    },
+    "seconds_before_death": 41.85725283622742,
+    "previous_two_account_reports": [
+      {
+        "at": 1792300845.5802417,
+        "binding": "guest",
+        "body_sha256": "d6c276d193c8c55892e153a7cc24eaf0fb2e87317011a0bce854936774c08461",
+        "connection": 0,
+        "frame": 5484,
+        "kind": "main_roster",
+        "members": [
+          {
+            "guest": true,
+            "host": false,
+            "slot": 0
+          },
+          {
+            "guest": false,
+            "host": true,
+            "slot": 1
+          }
+        ]
+      },
+      {
+        "at": 1792300847.4317694,
+        "binding": "guest",
+        "body_sha256": "eacb859af6330348e883ca25cdedccd8127fff936deb989a8999076fd091c76c",
+        "connection": 0,
+        "frame": 5527,
+        "kind": "main_roster",
+        "members": [
+          {
+            "guest": true,
+            "host": false,
+            "slot": 0
+          },
+          {
+            "guest": false,
+            "host": true,
+            "slot": 1
+          }
+        ]
+      }
+    ],
+    "conclusion": "Guest main naturally reported sole membership41.857s before death. This native pass proves actual release and promoted recovery; it does not independently isolate the stale-two-account-at-death exception, which remains directly covered offline by the actual24 ordering regression. No main-sole forcing was used."
+  },
+  "visual_and_lifecycle_review": [
+    "Reviewed recovered-control JPEG: live first-person weapon/crosshair/health HUD, rather than GuardianDown or Restarting. Position/physics changed1.162766m under ordinary input.",
+    "Reviewed former-host departure JPEG: black/loading transition. It is not evidence of a settled character-select menu. Actual ChangeCharacter request5479 and release/membership prove the requested departure; formerhost Main/emulator were kept running until freeze.",
+    "Indexed stopped-release confirms both owned emulator processes absent/PINEoff and all three owned containers exited/PID0; no extra native actions performed by reviewer."
+  ],
+  "limits": [
+    "No native all-dead incompatible-map fallback or precommit shared-countdown cancellation claim; those retain offline coverage.",
+    "No fresh participant physical-door parity, full mission completion, rewards, all mission aliases or repeated-reset endurance claim.",
+    "No attribution of every successful behavior to one changed helper. The actual native departure request clock and completed recovery are joined; the known-stale report exception did not remain active at this death."
+  ],
+  "diagnostic_provenance": {
+    "source": "diagnostic_test.go.txt",
+    "source_sha256": "6e88ff316e94264bafcd2578c8de05a1369debd51e74fd3477ad5a513e3e5e7d",
+    "passed_log": "promotion25-typed-final.log",
+    "passed_log_sha256": "f6f0113c415e391858367e0852dcdb87dddec74bf1445592b420b8aefc6c57ae",
+    "result": "PASS1.853s; no packet replay into sessions or writes/input.",
+    "setup_failure_log": "diagnostic-setup.log",
+    "setup_failure_qualification": "Initial invocation used a relative prefix path, but Go runs tests from package directory. Corrected environment to immutable absolute path; no native/source behavior involved. A preceding unaddressable map-array slice compile error was fixed only in the private diagnostic.",
+    "cleanup": "Temporary diagnostic Go file removed from private checktree; shared/runtime source unchanged."
+  },
+  "references": {
+    "receipt.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/receipt.json",
+      "sha256": "761cdc06c6ae0e9f0118f6d45ed13e836b3834c4f01ce2d299ed833e84399432"
+    },
+    "manifest.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/manifest.json",
+      "sha256": "f4f683d0bced20c0cc4423eb7e20395f66f5ca17e3a8a718032179561932a60d"
+    },
+    "private-freeze-index.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/private-freeze-index.json",
+      "sha256": "683b3b45538a7cdab67d7662796664f37d9334266e7014dabbb5a261acd8d547"
+    },
+    "membership-release.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/membership-release.json",
+      "sha256": "40f0de15781cbf55bd26ad9f7d55dd0c9a699dd0c5e429b58c7c7e602c6a9d23"
+    },
+    "state-summary.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/state-summary.json",
+      "sha256": "e1ce46877f8d3c2370f33b72d72b135bf1e425dbaf8b080fc5b1a316b307a22e"
+    },
+    "native-status-summary.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/native-status-summary.json",
+      "sha256": "1933110608795812cda617eedeba6d5c176789dffa620e9ae5349ce0b028320f"
+    },
+    "ordinary-control.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/ordinary-control.json",
+      "sha256": "d6611783c0b9b188ea51e10142e0b5078f391ab056b41c103f7475348c76e031"
+    },
+    "stopped-release.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/stopped-release.json",
+      "sha256": "084c4609c53bb902ed497e5af044ccadbeb309ffa41bfdf814c0da7e4052317f"
+    },
+    "input-chronology.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/input-chronology.json",
+      "sha256": "f4db038b4f7baba2ca2efcc75d109ae35a8016a03cc52d2080c786cd31388371"
+    },
+    "c25promotion-client1-promoted-reset-ordinary-control.jpg": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/c25promotion-client1-promoted-reset-ordinary-control.jpg",
+      "sha256": "6082c5e729c1f1ec84bdef3cf969f4ff7e659c9df61a98b6c195903403b363c9"
+    },
+    "c25promotion-client2-actual-character-select-departure.jpg": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-party/native-production25-promotion/c25promotion-client2-actual-character-select-departure.jpg",
+      "sha256": "bb58664cf622962a03a2902f32a6726edd9c0ead7f19f102970636b146457295"
+    }
+  },
+  "artifacts": {
+    "promotion25-typed-final.log": "f6f0113c415e391858367e0852dcdb87dddec74bf1445592b420b8aefc6c57ae",
+    "promotion25-typed.json": "82fe35fc74d6e3fa74ae498697de4038ad39383e0a1e27f411ee25f6d2d837c1",
+    "diagnostic-setup.log": "2844be89d9e4294dd0cfcb5952f0d6ff45117ae05562f624c00dab25d45ea358",
+    "diagnostic_test.go.txt": "6e88ff316e94264bafcd2578c8de05a1369debd51e74fd3477ad5a513e3e5e7d"
+  }
+}

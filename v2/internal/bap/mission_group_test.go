@@ -367,10 +367,19 @@ func TestMissionGroupFollowerDepartureKeepsLeaderAndReleasesOnlyItsSlot(t *testi
 	room := g.rooms["primary"]
 	connected, reserved := *room.state.Counters[0], *room.state.Counters[1]
 	_, stillBound := room.cores[guest]
-	revision, generation := room.state.Revision, room.state.Groups
+	snapshot := cloneMembershipDelta(room.state)
 	g.mu.Unlock()
 	if connected != 1 || reserved != 3 || stillBound {
 		t.Fatal("departed player retained authority or prematurely lost its native reservation", connected, reserved)
+	}
+	if err := g.publishMissionMembership(t.Context(), room, snapshot, nil); err != nil {
+		t.Fatal("publish actual host departure view", err)
+	}
+	host.mu.Lock()
+	generation, revision := host.selectedCore.Membership.Groups, host.selectedCore.MembershipWireRevision
+	host.mu.Unlock()
+	if revision == 0 {
+		t.Fatal("release has no successfully written native membership")
 	}
 	release := make([]byte, 16)
 	binary.BigEndian.PutUint32(release, generation)

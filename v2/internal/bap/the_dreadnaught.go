@@ -53,11 +53,26 @@ func theDreadnaughtDefinition() activityDefinition {
 				ActivityVariable{Key: 0x91d94faa, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: 2}},
 				ActivityVariable{Key: 0x0dfed454, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: -4}}),
 		},
+		RespawnRestriction: theDreadnaughtRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(theDreadnaughtSelection, map[string]checkpointEncounter{
 			"cores": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"cores"}},
 			"hull":  {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"tank"}},
 		}, 4*time.Second, theDreadnaughtLifetime),
 	}
+}
+
+// Retail TKlBlBl3S4Y shows ordinary Hall/core travel, then Darkness Zone at
+// the earned landing beacon's Goliath encounter; the770s death wipes and the
+// 785s retry identifies restricted Hull Breach. Post-tank930s is ordinary again.
+func theDreadnaughtRespawnRestriction() *missionRespawnRestrictionPolicy {
+	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
+		state := view.State
+		if state["completed"] != true && view.SceneIndex == 8 && state["phase"] == "tank" &&
+			state["beaconPlaced"] == true && state["tankDead"] != true && theDreadnaughtAllCoresDead(state) {
+			return 8, true
+		}
+		return -1, false
+	}}
 }
 
 func theDreadnaughtSpec() authoredStrikeSpec {

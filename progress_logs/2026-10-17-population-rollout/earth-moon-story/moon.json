@@ -1,0 +1,68 @@
+{
+  "activity": "The Dark Beyond",
+  "node": 171,
+  "catalog": "moon",
+  "scenario": "80d4c00b",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "groups_0_2": {
+      "family1": 53,
+      "family2": 21,
+      "builder_activated_family1": 9,
+      "builder_activated_family2": 16
+    },
+    "group1_private": {
+      "family1": 56,
+      "family2": 7,
+      "builder_activated_family1": 0,
+      "builder_activated_family2": 0
+    },
+    "group1_public": {
+      "family1": 90,
+      "family2": 19,
+      "builder_activated_family1": 0,
+      "builder_activated_family2": 0
+    }
+  },
+  "groups_file": "full-roster.csv",
+  "group_filter": {
+    "catalog": "moon"
+  },
+  "classification_counts": {
+    "activated": 25,
+    "unknown": 221
+  },
+  "guide_url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/moon/the-dark-beyond",
+  "guide_evidence_file": "guide-evidence.json",
+  "changes": [],
+  "checks": [
+    "Independent raw all-state/resource roster with fixed-actor parent joins and all candidate definitions.",
+    "Positive normal production builders inventoried; custom legacy pure builders inventoried separately.",
+    "No activation from catalog presence, candidate multiplicity, name filters or absent source."
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Unobserved source controllers retain unknown original activation/variant membership; every row is explicit in full-roster.csv.",
+    "Builder capability is not natural event reachability or a retail completeness percentage."
+  ],
+  "omitted_private_catalog_rows": 0,
+  "runtime_probe_unresolved": [
+    {
+      "catalog": "moon",
+      "effect": "capability:encounter.activate/strike.retire-cleared",
+      "reason": "unknown Dark Beyond encounter strike.retire-cleared"
+    },
+    {
+      "catalog": "moon",
+      "effect": "capability:encounter.activate/strike.carry.changed",
+      "reason": "unknown Dark Beyond encounter strike.carry.changed"
+    },
+    {
+      "catalog": "moon",
+      "effect": "capability:encounter.activate/strike.carry.recover",
+      "reason": "unknown Dark Beyond encounter strike.carry.recover"
+    }
+  ]
+}

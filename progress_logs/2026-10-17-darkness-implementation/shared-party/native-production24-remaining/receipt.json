@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-17",
+  "activity": "The Dark Within, normal Director165",
+  "status": "partial; new promoted-member recovery defect frozen; all native processes stopped",
+  "runtime": {
+    "source": "normal production candidate24; composed24b checks differ only in tests",
+    "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+    "source_manifest_sha256": "6cc0198c018614c0f902f5d1694f8fd8f71881a1996e0ebb3f68c1b9f8af6db4",
+    "private_id_binder": false,
+    "custom_elf_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "host": "a7950x",
+    "network": "172.29.129.0/24"
+  },
+  "fixture": {
+    "source": "reviewed distinct-account paired topology; external follower RPCN binding replacement only",
+    "prepared_database_sha256": "3bf2fa74300ccc242443a50f1f7ea9d0cfd90999240346af8cbbc4014448475a",
+    "earned_history_claim": false,
+    "fresh_normal_instances": true
+  },
+  "controller_owner": "population_final_review; no overlapping controllers on an emulator; visual routes use maintained Luna fast/low controller and standard rpcs3ctl",
+  "cases": {
+    "revive": {
+      "result": "PASS native death, living survivor, actual held revive and ordinary control; independent wire review pending",
+      "instance": "dark-within-3bf3d93af8206750b11f267b7d2f936c",
+      "host_primary": 13,
+      "guest_primary": 14,
+      "own_F12_key": "4786c0e0",
+      "host_own_F12_index": 5,
+      "guest_own_F12_index": 6,
+      "native_actions": "Actual guest Thrall death; actual host L2+R2 super clears immediate Thralls; ordinary stair approach; actual Square6. Both native feeds show host revived guest.",
+      "guest_sparse_first_F12": "epoch0/map8 seq4 alive -> seq5 dead -> seq6 alive; host remained alive seq4",
+      "ordinary_control_metres": 1.0055055962033423,
+      "db_revision": 50,
+      "db_deaths": 1,
+      "db_kills": 10,
+      "checkpoint_retries": 0,
+      "assists": "Only survivor: supported scale100 and bounded120s combined refresh, verified before target death. Supported super refill verified1.0 then actual controller cast. Guest normal limits. All original survivor limits65/65/85/85 restored with readback before next case.",
+      "negative_attempts_preserved": "Earlier failed held revive with Thrall knockback; later target inactivity exit. Separate immutable revive-first-interrupted freeze. Successful revised case prearranged death\u2192super\u2192revive; center-only OCR halt did not end healthy session."
+    },
+    "split": {
+      "result": "PARTIAL: native per-player ON/OFF, actual inside enemy death/ordinary respawn/control and forward regroup; no all-dead/OFF-transition acceptance",
+      "instance": "dark-within-12129b7a9805b16730dc1fe9c11e11e9",
+      "host_primary": 19,
+      "guest_primary": 20,
+      "own_F12_key": "4786c0e0",
+      "host_own_F12_index": 5,
+      "guest_own_F12_index": 6,
+      "initial_scope": "Host actual64/map8 native restricted=true; guest actual48/map6 native restricted=false, both initially alive.",
+      "actual_recovery": "Host real Thrall/Melee death; native Square Respawn used; new native owner335249417\u21921710981878; playable Lunar spawn and1.1896212301318456m ordinary control. DB player.respawned revision23, one death, zero checkpoint retry.",
+      "native_OFF_limit": "Host sampled restriction remainedON; no receipt-complete OFF transition or incompatible-bubble all-dead fallback claimed.",
+      "outside_death_limit": "Guest did not die during bounded outdoor exposure. No repeated contrived death attempts.",
+      "regroup": "Guest forward qualified48\u219264 route passed; own matching-map live F12 and earned physical door visibly open.",
+      "route_negative": "Guest second-wreck hop failed post-write settle tolerance (~0.49m displacement); no blind retry. Independent actor read was stationary, visible normal outside gameplay. Later forward continuation used a different qualified floor with fresh guards."
+    },
+    "promotion": {
+      "result": "FAILURE frozen for offline diagnosis",
+      "same_instance_as_split": true,
+      "host_action": "Native Settings\u2192Log Out\u2192Change Character\u2192Confirm; settled Titan character selection. Guest receives actual departed message and sole Fireteam/Game native roster.",
+      "classification_limit": "Actual server logical slot/mask/retirement join pending independent typed review. Expected retained nonzero slot is not inferred from account label or sole UI roster.",
+      "actual_new_death": "Guest actual Thrall/Melee death after native departure/solo roster. No manual guest Respawn input. The attempted later passage helper failed initial actor read because guest was already dead; no relocation write occurred.",
+      "native_probe": "restricted=true, timer_running=false throughout frozen promotion probe; no countdown/off/retry",
+      "db_revision": 27,
+      "db_deaths": 2,
+      "guest_death_report_revision": 27,
+      "guest_death_flags": {
+        "solo": false,
+        "teamWipe": false,
+        "checkpointWipe": false
+      },
+      "checkpoint_retries": 0,
+      "source_owner": "checkpoint_native_review",
+      "independent_reviewer": "population_story_earth_moon"
+    }
+  },
+  "evidence": {
+    "private_remote_root": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/production24-remaining",
+    "immutable_freezes": [
+      "revive-first-interrupted",
+      "revive-success",
+      "split-ordinary",
+      "promotion-first-death"
+    ],
+    "small_artifacts": [
+      "state-summaries.json",
+      "native-probe-summaries.json",
+      "input-chronology.json"
+    ],
+    "full_trace_and_database": "Retained private remote, exact byte sizes/SHA256 in state-summaries; full raw identity/auth traffic is not copied into tracked artifacts."
+  },
+  "teardown": {
+    "confirmed_at_unix": 1792296652.6052547,
+    "host_pid_stopped": 3675,
+    "guest_pid_stopped": 3700,
+    "standard_ctl_after_stop": {
+      "processes": [],
+      "tracked_pid": null,
+      "pine_error": "RPCS3 is not running."
+    },
+    "containers": {
+      "d1-darkness-party-client1-20261017": {
+        "Running": false,
+        "Pid": 0,
+        "Status": "exited"
+      },
+      "d1-darkness-party-client2-20261017": {
+        "Running": false,
+        "Pid": 0,
+        "Status": "exited"
+      },
+      "d1-darkness-party-server-20261017": {
+        "Running": false,
+        "Pid": 0,
+        "Status": "exited"
+      }
+    },
+    "helpers": "All ended with owned containers; pad cleared; local append-only mirror stop file set.",
+    "account_release": "Both7KC397255 and vzMF423109 explicitly returned to parent; no new login authorized."
+  },
+  "limitations": [
+    "No all-dead split fallback pass.",
+    "Promoted next-life checkpoint recovery failed and requires diagnosis/retest.",
+    "No full mission completion or results/reward acceptance claim.",
+    "Prior pair21 shared wipe+Ghost+physical passage and Queen24 recovery acceptances remain separate."
+  ]
+}

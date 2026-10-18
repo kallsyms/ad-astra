@@ -1,0 +1,1773 @@
+{
+  "format_version": 1,
+  "activity": "eye-of-a-gate-lord",
+  "catalog": "eye-of-a-gate-lord",
+  "normal_node": 190,
+  "scenario": "80fe009c",
+  "scenario_sha256": "6fa75cb9ddbf639b38094b8c481a6d2ddf5b228b5d30d7b6b52cab6f15ff1f81",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80fe009c",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 27,
+    "complete_scene_count": 27,
+    "scenario_sha256": "6fa75cb9ddbf639b38094b8c481a6d2ddf5b228b5d30d7b6b52cab6f15ff1f81",
+    "consumed_source_tag_count": 3567,
+    "consumed_source_hash_manifest_sha256": "b30bfe132ca1eb3ad83c6da81a75c15f91aef028283922a363340874a20a98a7"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 61,
+      "F2": 14,
+      "F1_classifications": {
+        "activated": 15,
+        "unknown": 44,
+        "activated_optional": 2
+      }
+    },
+    "shared": {
+      "F1": 301,
+      "F2": 45,
+      "F1_classifications": {
+        "unknown": 300,
+        "activated": 1
+      }
+    }
+  },
+  "verdict": "Add two optional ascent cohorts, independently earned by source mid-stairs and top-hill volumes. Keep them through the summit objective transition, then retire them at actual boss summon.",
+  "when": "Guides describe more Vex ahead during the ascent and standing in the summit ring to summon Zydron. Prima also describes periodic gate support until gates die and faster Heroic/Epic adds; exact controller clocks are not recovered. Overlapping ascent volumes are latched independently, including top-before-mid delivery.",
+  "unused_review": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes.",
+  "guide_sources": {
+    "sources": [
+      "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/eye-of-a-gate-lord",
+      "https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-03-venus-26/story-16-eye-of-a-gate-lord/",
+      "https://www.gamerguides.com/destiny/guide/walkthrough/venus/scourge-of-winter/the-cinders"
+    ],
+    "when": [
+      "Conflux approach guards are present before scanning the Vex network.",
+      "Campus gate combat follows scanning. After the Hydra, the ordinary stream/stair approach contains Goblins and Hobgoblins, and further Vex spawn ahead while climbing.",
+      "Standing in the summit ring summons Zydron. Boss support belongs after that summon, rather than the initial steps approach."
+    ],
+    "limits": [
+      "Campus gates and boss adds have guide-supported continuing support, but exact source controller clocks and ordinary alternative membership remain unresolved.",
+      "The GamerGuides search result has a Scourge/Cinders URL but contains the Gate Lord section; this URL anomaly is retained explicitly."
+    ],
+    "changes": [
+      "Two optional local-route squads now activate independently on their own authored mid-stairs/top-hill entry. Exact identities and volume bounds are recovered; assignment and finite counts are reconstructed.",
+      "Keep approach cohorts through the summit objective transition and retire them only on the actual pillar summon."
+    ],
+    "variants": [
+      "Prima assigns faster boss-add refresh and two extra Hobgoblins to Heroic/Epic; these are not ordinary approach cohorts."
+    ]
+  },
+  "groups": [
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:zydron"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_goblins01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "boss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_goblins02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_goblins03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_goblins04",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_goblins_snipers",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_harpies01",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "boss"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_harpies02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_harpies03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_harpies04",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_harpies_snipers",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_hobgoblin_left",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_hobgoblin_right01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss_hobgoblin_right02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_left_hobgoblin",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_right_hobgoblin01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_right_hobgoblin02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_adds",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_mid_hill",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_top_hill",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_transition_front",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_transition_back",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_btm_hill",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "steps"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_mid_hill01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_mid_hill02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_mid_hill_snipers",
+      "existing_activation": "squad_demand",
+      "classification": "activated_optional",
+      "prerequisites": [
+        "Guides describe more Vex ahead during the ascent and standing in the summit ring to summon Zydron. Prima also describes periodic gate support until gates die and faster Heroic/Epic adds; exact controller clocks are not recovered. Overlapping ascent volumes are latched independently, including top-before-mid delivery."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "Add two optional ascent cohorts, independently earned by source mid-stairs and top-hill volumes. Keep them through the summit objective transition, then retire them at actual boss summon."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_top_hill01",
+      "existing_activation": "squad_demand",
+      "classification": "activated_optional",
+      "prerequisites": [
+        "Guides describe more Vex ahead during the ascent and standing in the summit ring to summon Zydron. Prima also describes periodic gate support until gates die and faster Heroic/Epic adds; exact controller clocks are not recovered. Overlapping ascent volumes are latched independently, including top-before-mid delivery."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "Add two optional ascent cohorts, independently earned by source mid-stairs and top-hill volumes. Keep them through the summit objective transition, then retire them at actual boss summon."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_top_hill02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_top_hill_snipers",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "steps"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 1,
+      "index": 40,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "vex_mega_warpgate.sq_vex_warpgate_large",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_hco_goblins",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_pocket_snipers",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_pocket_goblins01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_pocket_goblins02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_pocket_reinf",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate01_sniper01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate01_sniper02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate01_goblins",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "campus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate01_anchor",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate01_reinf",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_sniper01",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_sniper02",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_sniper03",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_harpies",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_goblins",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate02_reinf",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate03_goblins",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "campus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate03_goblins_a",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate03_goblins_b",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate03_reinf",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate05_anchor",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "campus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate05_goblins",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_gate06_harpies",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_north_tides_snipers",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Native-check ordinary ascent volume crossings and the two owned allocations; gate recurrence and boss threshold-to-controller assignments remain unresolved."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord"
+      ],
+      "decision": "44 private rows remain unresolved, covering Campus gate/approach groups, alternate hill support and boss reinforcements. Proposed mid_hill01/02 policies contain unresolved external firing-area components; the selected mid sniper and top group have fully local source routes."
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "sq_north_tides_hydra",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "campus"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate_pocket._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-pocket"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate01._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-01"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate02._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-02"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 32,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate03._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-03"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 34,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate05._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-05"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 1,
+      "index": 36,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate06._squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-06"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#eye-of-a-gate-lord",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_boss__ultra_minotaur",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:zydron"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_left_hobgoblin__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_right_hobgoblin01__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_right_hobgoblin02__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_adds__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_mid_hill__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "sq_cloud_top_hill__cloud",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "e2e79d8e",
+      "family": 2,
+      "index": 41,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 13,
+      "state_index": 0,
+      "name": "vex_mega_warpgate.sq_vex_warpgate_large__gate",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate_pocket._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-pocket"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate01._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-01"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 31,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate02._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-02"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 33,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate03._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-03"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 35,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate05._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-05"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "0b2207ec",
+      "family": 2,
+      "index": 37,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 21,
+      "state_index": 0,
+      "name": "vex_warp_gate06._squad__gate",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:gate-06"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [
+    "Add two optional ascent cohorts, independently earned by source mid-stairs and top-hill volumes. Keep them through the summit objective transition, then retire them at actual boss summon."
+  ],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "focused BAP/game source, cold-snapshot, lifecycle and negative tests passed; focused-checks.log"
+  ],
+  "native_needed": [
+    "Mid F1:34 allocation and AI movement were not reached natively; source lifecycle/current-adapter coverage remains offline.",
+    "Independent ordinary Mid/Top volume crossings and their order were not established; the positive Top callback followed a qualified teleport and short ordinary input, with possible swept activation.",
+    "Positive pillar occupancy/summoned=true and optional retirement at actual summon remain native gaps in this trial; no new boss or full-completion pass is claimed."
+  ],
+  "unresolved": [
+    "Mid F1:34 allocation and AI movement were not reached natively; source lifecycle/current-adapter coverage remains offline.",
+    "Independent ordinary Mid/Top volume crossings and their order were not established; the positive Top callback followed a qualified teleport and short ordinary input, with possible swept activation.",
+    "Positive pillar occupancy/summoned=true and optional retirement at actual summon remain native gaps in this trial; no new boss or full-completion pass is claimed.",
+    "Gate recurrence and boss threshold-to-controller assignments remain unresolved."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ],
+  "native_validation": {
+    "receipt": "native-gate-lord/receipt.json",
+    "status": "partial",
+    "result": "Accepted narrow assisted Top allocation/AI movement and mandatory summit-trigger acceptance; explicit Mid/pillar gaps",
+    "gaps": [
+      "Mid F1:34 allocation and AI movement were not reached natively; source lifecycle/current-adapter coverage remains offline.",
+      "Independent ordinary Mid/Top volume crossings and their order were not established; the positive Top callback followed a qualified teleport and short ordinary input, with possible swept activation.",
+      "Positive pillar occupancy/summoned=true and optional retirement at actual summon remain native gaps in this trial; no new boss or full-completion pass is claimed."
+    ]
+  }
+}

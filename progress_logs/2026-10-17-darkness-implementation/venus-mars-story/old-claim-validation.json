@@ -1,0 +1,94 @@
+{
+  "schema": "d1-owned-overlay-validation-v1",
+  "source_manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim-source-manifest.json",
+  "source_manifest_sha256": "2173af7fe5f81c68a0e3ee4a2cf6a4be35c6d2387cefb1898c10a6bb836e94ca",
+  "parent": {
+    "tree": "epyc2:~/d1-darkness-integration-20261017/candidate12/checktree",
+    "source_manifest_sha256": "e84a3f5e9ffe163ee673de80b0b5f4dddac820ea0f26ee9877eb8d597fd69f39",
+    "source_file_count": 3040,
+    "server_sha256": "515504164642fd5649f135313742df7365d3bb88f600a0bb8cf961385b9ef905",
+    "base_revision": "170db094dd7991916001e4551be0dbb07d74e16f"
+  },
+  "commands": {
+    "focus": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenClaim -count=1 -v",
+    "broad": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"Checkpoint|EntityAuthority|EntityPurge|PrivateBubble\" -count=1 -v",
+    "race": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run \"TestCheckpoint(QueenClaim|QueenSourceRelease|QueenUnbound|Unbound|BoundRequested)\" -count=1 -v",
+    "old_control": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenClaimOriginal12FullPrefixControl -count=1 -v"
+  },
+  "results": {
+    "focus": "PASS5.471s",
+    "broad": "PASS23.376s",
+    "race": "PASS149.546s; no race",
+    "old_control": "valid compile; expected FAIL at original source3 C1a1391 (1.905s)"
+  },
+  "race_methods": [
+    "TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition",
+    "TestCheckpointBoundRequestedPartialWriteRetainsOnePublication",
+    "TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent",
+    "TestCheckpointBoundRequestedCancellationRetiresFailedReceipt",
+    "TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner",
+    "TestCheckpointBoundRequestedFollowsCompletedSourcePublication",
+    "TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher",
+    "TestCheckpointQueenClaimFullOuterPrefixAndNoInventedReadiness",
+    "TestCheckpointQueenClaimFailedS18RetriesBeforeAcquisition",
+    "TestCheckpointQueenClaimRetainedBeforePriorPublicationFailure",
+    "TestCheckpointQueenClaimIndependentAcquisitionAndAckOrdering",
+    "TestCheckpointQueenClaimRejectsForeignOrChangedAcknowledgement",
+    "TestCheckpointQueenClaimCoalescedProjectionRejectsLifecycleOrForeignScope",
+    "TestCheckpointQueenClaimQueuedWriterRejectsRetiredOwnership",
+    "TestCheckpointQueenClaimRejectsStaleOperation",
+    "TestCheckpointQueenClaimOrdinaryClaimProvenanceAndPurgeRemainIndependent",
+    "TestCheckpointQueenClaimProjectionRequiresWithdrawnProof",
+    "TestCheckpointQueenSourceReleaseFullNativePrefix",
+    "TestCheckpointQueenSourceReleaseIndependentOrdering",
+    "TestCheckpointQueenSourceReleaseFailedWholeWriteCannotPin",
+    "TestCheckpointQueenSourceReleaseRejectsSupersededScope",
+    "TestCheckpointQueenSourceReleaseOrdinaryDepartureAndActualCurrent",
+    "TestCheckpointQueenUnboundOwnerReloadKeepsContextSourceSeparate",
+    "TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards",
+    "TestCheckpointQueenUnboundRequestedPartialWriteRetriesOneFrozenPublication",
+    "TestCheckpointQueenUnboundRequestedRetiresOnCancelOrChangedOwner",
+    "TestCheckpointQueenUnboundActualCurrentSupersedesFailedRequested",
+    "TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission",
+    "TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference",
+    "TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls",
+    "TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication",
+    "TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal",
+    "TestCheckpointQueenUnboundAuxiliaryCapturedDeparture"
+  ],
+  "race_method_count": 33,
+  "artifacts": {
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/focus.log": {
+      "sha256": "41c960667109f1febd66660dfff9931eb7c275e766ae8765dd9b142b793a038f",
+      "bytes": 14884
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/broad.log": {
+      "sha256": "2658082aee93c01190a50ad727a9f17aa72c7bf2644bb1a0f5fb08cf1616f6a5",
+      "bytes": 343469
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/race.log": {
+      "sha256": "97eb259e395af667ea5bbf2b708b48e81fa07b2d9b01d883d18cde0f5a5dd14f",
+      "bytes": 39539
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-negative.log": {
+      "sha256": "6375b3f6ef54a62cb90338a71d4a0992248711f6ed9785ec4067b38b7ceaf5dd",
+      "bytes": 535
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control.go.txt": {
+      "sha256": "8a970d0a1f33eaad73179b340e695e40e8fcdb11f3f2fe2aba5e72ec4f218391",
+      "bytes": 3088
+    },
+    "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/old-claim/original12-control-verification.json": {
+      "sha256": "8ac8ffb166d982d7f611efd4387676dcb0aeb91cc6aad41d4282e47482a14c30",
+      "bytes": 595
+    }
+  },
+  "old_control_scope": "Smaller independent full16-control outer-routing test on all3040 unchanged parent files plus fixture; no new claim-specific types. Source retained as .go.txt, original raw private wire excluded. It fails at captured rejection1391, not compilation. Current full test suite separately exercises fixes and strict negative controls.",
+  "limits": [
+    "No native recovery pass yet: primary final Current32/State5/freshF12/one retry/rearm/control remain target on reviewed next binary.",
+    "Source2 own224/context32 remains ordinary departure; no claim of native dynamic public-slot independence.",
+    "Later real coalesced Current positive is a valid-protocol regression, not a captured fresh row or assumed native resend."
+  ],
+  "source_changed_after_freeze": false,
+  "race_subtest_pass_count": 88
+}

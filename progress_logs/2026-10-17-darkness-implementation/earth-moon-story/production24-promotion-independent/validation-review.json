@@ -1,0 +1,177 @@
+{
+  "status": "PASS: final independent offline source, fixture and validation join; native promotion acceptance remains separate.",
+  "owner_validation": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/promotion24/validation.json",
+    "sha256": "ad6d3ffa96161f5844ca8f87bd2a966781b527d0604596704f609ef82048b39a"
+  },
+  "source8": {
+    "v2/internal/bap/mission_checkpoint_hooks.go": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+    "v2/internal/bap/mission_group.go": "7f6aab91f58ef3580f67eb67f37793a6eedea0af8f15bf269f9121254119f352",
+    "v2/internal/bap/mission_group_departure.go": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+    "v2/internal/bap/mission_group_membership_wire.go": "0255d4c83f43d6888c7a17e3add10a72a2fbc5193599c45767c5a38f9b2b953e",
+    "v2/internal/bap/mission_group_promotion_checkpoint_test.go": "eeb8bb47e49a1c7f7428713868a1da81ade2848152e59b12672086677311f17a",
+    "v2/internal/bap/mission_group_reservation_release_test.go": "8737115fde691096c98a070939348a08d1366a14e54731c298425686e580b6f0",
+    "v2/internal/bap/testdata/production24-promotion-input.json": "52acbbbcf0f2aeec7a67172d0d86295d5fe275ffb83dcb937a8199888d2be415",
+    "v2/internal/bap/mission_group_test.go": "990302e89d58cf1cef6bf677349248c14609464e4804ceb7c1b55c601983cf17"
+  },
+  "independent_remote_source_proof": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/production24-promotion-independent/independent-source-proof.json",
+    "sha256": "ae6ee4f0ce24b0cd4266604108da0fa5ba21a0ad94d55813fe076fb5302e84f2",
+    "result": "Both corrected8 and unchanged-old-source+2tests trees:3067/3067 declared files exact; no unexpected Go sources."
+  },
+  "root_manifest_join": {
+    "candidate25_sha256": "946eff89d6f464f40b81f8bb1e1ed65ccca8ef3156bdd400032cba6466ac6953",
+    "candidate25b_sha256": "a933cae94860f3d40dab69b0366d39423e77bbfd63ad0b0dc23a2ee43e6f4838",
+    "files": 3072,
+    "difference25_to25b": [
+      "v2/internal/bap/mission_group_test.go"
+    ],
+    "exact25b_parent_join": "Entire candidate24tools file map plus exact implementation2 seven and compat1; no other replacements/additions/deletions."
+  },
+  "log_metrics": {
+    "old-negative.log": {
+      "sha256": "de6249c9c50c75e7e230c30fb82c56c0ee0b559041782bf4f23bef766fdb81ed",
+      "top_methods": 4,
+      "run_rows": 6,
+      "pass_rows": 1,
+      "fail_rows": [
+        "TestMissionPromotionWrittenReleaseAllowsRemainingCheckpoint",
+        "TestMissionPromotionUnknownAndRenewedRosterRemainVetoes",
+        "TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=false",
+        "TestMissionPromotionUnknownAndRenewedRosterRemainVetoes/renewed=true",
+        "TestMissionPromotionPreparedReleaseCannotCrossRenewal"
+      ],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-affected-corrected.log": {
+      "sha256": "dba0bd79e7e63e5bbd0968a853b956e007de8c353f1cedbb953579db161f87e1",
+      "top_methods": 46,
+      "run_rows": 99,
+      "pass_rows": 99,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-affected-normal.log": {
+      "sha256": "3c386dd1f67bcebf8fa2d913e7bdaeec0e755516c26ad7417602541cb69a9ba7",
+      "top_methods": 46,
+      "run_rows": 99,
+      "pass_rows": 94,
+      "fail_rows": [
+        "TestMissionGroupDeferredReleaseClearsDepartedReservation",
+        "TestMissionGroupDeferredReleaseCannotClearRenewedOrReplacementAdmission",
+        "TestMissionGroupDeferredReleaseCannotCrossHostGeneration",
+        "TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase",
+        "TestMissionGroupSourceWithdrawalSurvivesActualWriterRebase/successful-whole-write"
+      ],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-affected-race-first.log": {
+      "sha256": "564171e2c65f913496174ce297b9b0c03f5808dc0d537f807ca8bb6d53061102",
+      "top_methods": 46,
+      "run_rows": 99,
+      "pass_rows": 98,
+      "fail_rows": [
+        "TestMissionGroupFollowerDepartureKeepsLeaderAndReleasesOnlyItsSlot"
+      ],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-compat-normal.log": {
+      "sha256": "c92cb3015d7cc0f7c3e355f72872c69b5889a468cd4b5c1ffbd2ca277a99396d",
+      "top_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 1,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-compat-race.log": {
+      "sha256": "01b1fc5f0bc960fc25c7272b9526a461586b27abd2961bf81c6aa3266b5486fe",
+      "top_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 1,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-floor-correction.log": {
+      "sha256": "289d2dc8e8cbbd899d39d726d0e40b9a6085c8a1c80933a4cd02ec7e8c1a8742",
+      "top_methods": 1,
+      "run_rows": 3,
+      "pass_rows": 3,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-formal-final.log": {
+      "sha256": "09fad69d51f4fe135888968ca6cd0a1f09c4c6d35f5e833400f33d181efd3a36",
+      "top_methods": 4,
+      "run_rows": 6,
+      "pass_rows": 6,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-formal-first.log": {
+      "sha256": "fdbd21e0f96f8c8013a64f1547a0de8bf4038a74b7dac3b861ef74aaa3bff9f3",
+      "top_methods": 4,
+      "run_rows": 6,
+      "pass_rows": 5,
+      "fail_rows": [
+        "TestMissionPromotionPreparedReleaseCannotCrossRenewal"
+      ],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-main-input.log": {
+      "sha256": "93fab507b94e2508372491dac3cc5a405b193e506fc842b5f82517fb95181f8a",
+      "top_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 1,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-written-release-fixed-first.log": {
+      "sha256": "9295fc76fc89bffd87935fa04ec9d1e4467084fe783b7137cc6f520aa8a33e15",
+      "top_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 1,
+      "fail_rows": [],
+      "skips": 0,
+      "data_races": 0
+    },
+    "promotion-written-release-old.log": {
+      "sha256": "ad657f6ab9b105fbc1afd948be60c631b490654965e028bcf87bfa5bd74d926a",
+      "top_methods": 1,
+      "run_rows": 1,
+      "pass_rows": 0,
+      "fail_rows": [
+        "TestProduction24PromotionWrittenReleaseDiagnostic"
+      ],
+      "skips": 0,
+      "data_races": 0
+    }
+  },
+  "composed_race_coverage": {
+    "top_methods": 46,
+    "run_rows": 99,
+    "result": "Normal99RUN/PASS set equals first affected race98PASS union repaired method race1PASS; no skips or data races. This is composed coverage across exact unchanged production and one reviewed test-only repair, not a claimed single green46-method race run.",
+    "times": {
+      "normal_corrected": 7.479,
+      "first_race_package_failed_only_compat_input": 76.267,
+      "repaired_normal": 1.799,
+      "repaired_race": 15.41
+    }
+  },
+  "preserved_negative": "Exact candidate24b production plus final new regression/fixture only remains failing on the real release/solo boundary; original setup and first-clock-coupling failures remain separately indexed, never presented as final passing validation.",
+  "root_full_checks": "Parent/root reports candidate25 full go test ./... PASS220.263s with build/static/format success;25b test-only static50.867s/format1733PASS. Full workflow logs belong to root; no independent rerun or native action.",
+  "limits": [
+    "Actual native24 establishes received release, retained reservation and death ordering; exact in-memory revision mismatch is demonstrated offline, not guessed from captured wire alone.",
+    "Fault controls cover failed/prepared/future/renewed inputs; no universal death-during-failed-release recovery claim.",
+    "No native25 promoted recovery result is claimed in this receipt."
+  ]
+}

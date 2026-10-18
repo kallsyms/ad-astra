@@ -5,13 +5,74 @@
         ctx.state.interaction = {};
         ctx.emit("objective.activate", {id:name});
     }
+    // Scene observation belongs to the admitted manager, while a true wipe
+    // starts a new attempt. Ordinary reconnect only replaces observations.
+    ctx.on("activity.created", function() {
+        ctx.state.scene = "";
+        ctx.state.sceneEpoch = 0;
+        ctx.state.observationEpoch = 0;
+        ctx.state.interrupted = false;
+    });
+    ctx.on("strike.scene.ready", function(event) {
+        if (event.epoch !== (ctx.state.sceneEpoch || 0) ||
+            event.observationEpoch !== (ctx.state.observationEpoch || 0) ||
+            event.id === ctx.state.scene) return;
+        delete ctx.state.checkpointTarget;
+        ctx.state.scene = event.id;
+        ctx.state.sceneEpoch = (ctx.state.sceneEpoch || 0) + 1;
+        ctx.state.interrupted = false;
+    });
+    ctx.on("legacy.observation.restarted", function() {
+        MissionCommon.retireCheckpointTarget(ctx.state);
+        ctx.state.sceneEpoch = ctx.state.sceneEpoch || 0;
+        ctx.state.observationEpoch = (ctx.state.observationEpoch || 0) + 1;
+        ctx.state.scene = "";
+        Object.keys(ctx.state.squads || {}).forEach(function(name) {
+            var group = ctx.state.squads[name];
+            group.sequence = 0;
+            if (!group.cleared) group.active = false;
+        });
+        if (ctx.state.pipeRoom && !ctx.state.pipeRoom.opened) {
+            ctx.state.pipeRoom.sequence = 0;
+            ctx.state.pipeRoom.active = false;
+        }
+        var pipes = ctx.state.pipeEncounters;
+        if (pipes) {
+            pipes.monitorSequence = 0;
+            Object.keys(pipes.squads || {}).forEach(function(name) {
+                var group = pipes.squads[name];
+                group.sequence = 0;
+                if (!group.cleared) group.active = false;
+            });
+        }
+    });
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        ctx.state.sceneEpoch = event.epoch;
+        ctx.state.observationEpoch = (ctx.state.observationEpoch || 0) + 1;
+        ctx.state.interrupted = false;
+        // Earlier Sparrow/amplifier facts survive; the complex starts cold.
+        ctx.state.squads = {};
+        ctx.state.pipeRoom = null;
+        ctx.state.pipeEncounters = null;
+        ctx.state.interaction = {};
+        ctx.state.infiltrationInterrupted = false;
+        ctx.state.defenseInterrupted = false;
+        ctx.state.phase = "infiltrate_skywatch";
+        ctx.emit("encounter.activate", {id:"warmind_checkpoint_entry"});
+    });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase === "loading") objective("link_sparrow", "warmind_link_sparrow");
     });
     ctx.on("combat.report", function(event) {
         if (ctx.state.phase === "postgame") return;
         if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.storyCombat)) return;
-        if (event.kind === "death") {
+        // A peer's personal death cannot discard a surviving player's clear.
+        // Qualified wipes preserve the live witnesses until reset/cancel.
+        if (event.kind === "death" && event.checkpointWipe !== true &&
+            !(event.checkpointWipe === false && event.solo === false)) {
             if (ctx.state.phase === "infiltrate_skywatch") {
                 ctx.state.infiltrationInterrupted = true;
                 if (ctx.state.pipeRoom) ctx.state.pipeRoom.active = false;
@@ -35,10 +96,24 @@
             }
         }
         MissionCommon.emitCombat(ctx, event, MissionCommon.storyCombat);
+        if (event.checkpointWipe === true && MissionCommon.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "terrestrial" &&
+            ["infiltrate_skywatch", "defend_wave_1", "defend_wave_2", "defend_wave_3"].indexOf(ctx.state.phase) >= 0) MissionCommon.interruptCheckpoint(ctx.state, event);
     });
     // Go admits only the owned primary respawn incident. This resumes observation,
     // not NPC spawning or a retail checkpoint rollback.
-    ctx.on("player.respawned", function() {
+    ctx.on("player.respawned", function(event) {
+        event = event || {};
+        if (event.checkpointCancelled === true) {
+            if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
+            ctx.state.interrupted = false;
+            return;
+        }
+        if (ctx.state.interrupted) {
+            if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
+            ctx.state.interrupted = false;
+        }
         if (ctx.state.infiltrationInterrupted) {
             ctx.state.infiltrationInterrupted = false;
             var pipes = ctx.state.pipeEncounters;
@@ -56,6 +131,7 @@
         });
     });
     ctx.on("sensor.signal", function(event) {
+        if (ctx.state.interrupted) return;
         if (ctx.state.phase === "reach_shore" && event.sensor === "shore_arrival") {
             objective("scan_amplifiers", "warmind_scan_amplifiers");
         }
@@ -67,6 +143,7 @@
         }
     });
     ctx.on("interaction.evidence", function(event) {
+        if (ctx.state.interrupted) return;
         var phase = ctx.state.phase;
         if (["link_sparrow", "scan_amplifiers", "infiltrate_skywatch"].indexOf(phase) < 0) return;
         // Later true reports from a completed endpoint cannot consume the next
@@ -112,6 +189,7 @@
     // native squad11 reports 4 then2 immediately before door58520. Squad12
     // clears later and is deliberately not an additional prerequisite.
     ctx.on("warmind.piperoom.state", function(event) {
+        if (ctx.state.interrupted) return;
         if (ctx.state.phase !== "infiltrate_skywatch" || event.squad !== "pipe_room" ||
             !Number.isInteger(event.sequence) || event.sequence <= 0 ||
             !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
@@ -131,6 +209,7 @@
     // native58536. Reinforcement58597 follows both room02 clear reports58581.
     // This is not a recovered retail script predicate; monitor50 enters later.
     ctx.on("warmind.pipe.monitor", function(event) {
+        if (ctx.state.interrupted) return;
         if (ctx.state.phase !== "infiltrate_skywatch" || event.sensor !== "pipe_spawn02" ||
             !Number.isInteger(event.sequence) || event.sequence <= 0) return;
         var room = ctx.state.pipeEncounters || {monitorSequence:0, activated:false, reinforced:false, squads:{}};
@@ -145,6 +224,7 @@
         ctx.state.pipeEncounters = room;
     });
     ctx.on("warmind.pipe.squad", function(event) {
+        if (ctx.state.interrupted) return;
         if (ctx.state.phase !== "infiltrate_skywatch" ||
             ["pipe_room02a", "pipe_room02b"].indexOf(event.sensor) < 0 ||
             !Number.isInteger(event.sequence) || event.sequence <= 0 ||
@@ -170,6 +250,7 @@
         }
     });
     ctx.on("warmind.squad.state", function(event) {
+        if (ctx.state.interrupted) return;
         var active = defenseWaves[ctx.state.phase];
         if (!active || active.indexOf(event.index) < 0 ||
             !Number.isInteger(event.sequence) || event.sequence <= 0 ||
@@ -197,6 +278,7 @@
         } else objective("destroy_array", "warmind_destroy_array");
     });
     ctx.on("warmind.array.destroyed", function() {
+        if (ctx.state.interrupted) return;
         if (ctx.state.phase !== "destroy_array") return;
         ctx.state.phase = "mission_complete";
         ctx.emit("objective.complete", {id:"warmind_array"});

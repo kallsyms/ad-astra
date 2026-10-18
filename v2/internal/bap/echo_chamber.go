@@ -27,7 +27,8 @@ func echoChamberActivityDefinition(node int16, level uint8) activityDefinition {
 	spec := echoChamberSpec()
 	return activityDefinition{
 		Kind: "echo-chamber", Catalog: "echo-chamber", WorldCatalog: "venus_world", Destination: "venus",
-		MissionLevel: level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+		RespawnRestriction: echoChamberRespawnRestrictionPolicy(),
+		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
 		Completes: true, Mission: spec.adapter(),
 		Global: ActivityGlobalDefinition{
 			ActivityIdentifier: "strike_tracker", BubbleCount: 29, DisabledBubbles: []int{14, 19},

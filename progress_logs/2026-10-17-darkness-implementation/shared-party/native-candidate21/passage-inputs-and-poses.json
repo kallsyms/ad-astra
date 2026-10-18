@@ -1,0 +1,68 @@
+{
+  "scope": "Operator record of actual bounded ordinary controller inputs; camera aim and known travel hops are separately disclosed. No mission sensor/completion writes.",
+  "cold_passage": {
+    "actual_input": {
+      "client": 2,
+      "control": "left stick",
+      "x": -0.7,
+      "y": -0.6,
+      "seconds": 1.1,
+      "exit_code": 0
+    },
+    "before_position": [
+      -556.7947998046875,
+      -592.7391357421875,
+      39.48009490966797
+    ],
+    "after_position": [
+      -556.65185546875,
+      -594.290283203125,
+      39.379573822021484
+    ],
+    "angles": [
+      4.029468536376953,
+      -0.06702274084091187
+    ],
+    "visible_result": "Ordinary walk past raised shutter into rocky interior; screenshot independently reviewed."
+  },
+  "postretry_passage": {
+    "prerequisite": "Actual Deploy Ghost prompt, held Square8s, own2934/2805+sense, earned enter_hive and raised shutter first.",
+    "actual_inputs": [
+      {
+        "client": 2,
+        "control": "left stick",
+        "x": -0.7,
+        "y": -0.6,
+        "seconds": 1.1,
+        "exit_code": 0
+      },
+      {
+        "client": 2,
+        "control": "left stick",
+        "x": -0.7,
+        "y": -0.6,
+        "seconds": 1.1,
+        "exit_code": 0
+      }
+    ],
+    "before_position": [
+      -556.7608032226562,
+      -591.6536865234375,
+      39.54469680786133
+    ],
+    "after_first_position": [
+      -556.5133056640625,
+      -592.7654418945312,
+      39.38330078125
+    ],
+    "angles": [
+      4.3623504638671875,
+      -0.0026303930208086967
+    ],
+    "after_second_position": "Not sampled; physical result is image-based.",
+    "visible_result": "Raised shutter overhead and rocky interior past doorway.",
+    "screenshot": "postretry-physical-passage.png"
+  },
+  "aim": "One guarded camera-only point-minus-current-pose write to authored Ghost waypoint before each actual interaction. Angle guards/PID/UUID/current/native-life remained enforced.",
+  "exposure_hops": "Existing Current64 supported first-room floor replayed after actual earned Ghost/open door; diagnostic position hops do not themselves prove ordinary passage or encounter completion."
+}

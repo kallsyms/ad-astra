@@ -1,0 +1,47 @@
+{
+  "parent": "candidate16",
+  "files": 3050,
+  "archive_sha256": "eead9eb55061f9f2af059f943e28b5bfc943b46521c3a9e8c851ba76f836d560",
+  "manifest_sha256": "db343517d8ed79e136e210c6655f7e2c0c563bbec32132e7da3e4f831cda0853",
+  "overlay": "earth-moon-story/checkpoint-player-target-source-manifest.json",
+  "overlay_sha256": "c11240edee8c0c4126fdba3d28c9b06896d8f867f848097da650a1c6774da26f",
+  "native_release": true,
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 0,
+      "seconds": 189.221,
+      "log_sha256": "097707c42ed6104de91a5d747a6affb06e120a1e727fa283fa10200737b56a4f"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 49.203,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 12.234,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "c6a603f5d120ddf85c3c99b6f99582a6de0e72d0871e2f01ad415da8603e125c"
+    },
+    "format": {
+      "check": "format",
+      "files": 1721,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "source_review": "ttk-special-story/pair14c-independent-review/candidate17-source-review.json",
+  "source_review_sha256": "067dd139dbe110a512a8546f0a1ef927950f8465e46582fd4bd2ab452d45aa45",
+  "affected_race": {
+    "top_level": 19,
+    "result_rows": 45,
+    "seconds": 94.296,
+    "status": "PASS",
+    "receipt": "earth-moon-story/checkpoint-player-target-validation.json",
+    "sha256": "31fa751717ae8ca602da80357aa14f944d4ffc154ee17f2262926390017b2dda"
+  },
+  "status": "Released to paired native trial; no new native acceptance yet."
+}

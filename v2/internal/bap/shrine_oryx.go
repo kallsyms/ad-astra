@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -37,7 +38,8 @@ func shrineOryxLifetime(index int32) ActivityLifetimeState {
 }
 
 func shrineOryxDefinition() activityDefinition {
-	adapter := shrineOryxCoreObservationAdapter(shrineOryxSpec().adapter())
+	spec := shrineOryxSpec()
+	adapter := shrineOryxCoreObservationAdapter(spec.adapter())
 	adapter.Input = shrineOryxCoreTerminalInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: shrineOryxMission, ObjectiveName: "phase_uppercitadel.sp_objective_goto._player_objective",
@@ -45,6 +47,11 @@ func shrineOryxDefinition() activityDefinition {
 		InitialPhaseHash: shrineOryxPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: shrineOryxPhases[0],
 	}
 	return activityDefinition{
+		RespawnRestriction: earthMoonRespawnRestriction("shrine-oryx"),
+		Checkpoints: spec.checkpointPolicy(shrineOryxSelection, map[string]checkpointEncounter{
+			"wisdom": {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"find-shrine"}},
+			"shrine": {Scene: checkpointScenePolicy{Index: 72, Registry: storyCommonRegistry, EntryPhaseIndex: 3}, Phases: []string{"find-shrine", "take-out-hive", "weaken-shrine", "kill-sardok", "destroy-shrine"}},
+		}, 4*time.Second, shrineOryxLifetime),
 		Kind: "shrine-oryx", Catalog: "shrine-oryx", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 9, Mission: adapter, StoryProtocol: true,
 		// The source half-health death response is corroborated by the actual
@@ -87,7 +94,8 @@ func shrineOryxSpec() authoredStrikeSpec {
 				authoredStrikeBinding{ID: "ghost", Registry: shrineOryxReactor, Name: "sp_placement_button._object", Family: 4, InteractionToken: shrineOryxGhostToken},
 				authoredStrikeBinding{ID: "sardok", Registry: shrineOryxReactor, Name: "sq_boss__knight_ultra", Family: 2, CombatantHash: 0x56f0f92a},
 				authoredStrikeBinding{ID: "core", Registry: shrineOryxReactor, Name: "sp_specops_reactor.o_reactor_core", Family: 4})
-			for _, name := range []string{"sq_chamber_trooper_a", "sq_chamber_trooper_b"} {
+			for _, name := range []string{"sq_chamber_trooper_a", "sq_chamber_trooper_b",
+				"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_c_trooper_a"} {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: shrineOryxReactor, Name: name, Family: 1})
 			}
 		}
@@ -227,6 +235,18 @@ func shrineOryxEffects(command game.Command, snapshot map[string]any) ([]storySe
 			return nil, err
 		}
 		commands = append(commands, batch...)
+	case "reinforcements-1", "reinforcements-2":
+		stage, _ := snapshot["reinforcements"].(float64)
+		if snapshot["scene"] != "shrine" || snapshot["phase"] != "kill-sardok" ||
+			snapshot["ghostDeployed"] != true || snapshot["sardokDefeated"] == true ||
+			stage < 1 || command.Objective == "reinforcements-2" && stage < 2 {
+			return nil, nil
+		}
+		batch, err := shrineOryxCohort(command.Objective, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
 	case "wisdom":
 		batch, err := shrineOryxCohort("wisdom", snapshot)
 		if err != nil {
@@ -249,8 +269,12 @@ func shrineOryxEffects(command game.Command, snapshot map[string]any) ([]storySe
 				return nil, err
 			}
 			commands = append(commands, boss...)
-			if command.Objective == "sardok" {
-				minions, err := shrineOryxCohort("minions", snapshot)
+			for index, id := range []string{"minions-initial", "reinforcements-1", "reinforcements-2"} {
+				stage, _ := snapshot["reinforcements"].(float64)
+				if command.Objective == "sardok" && index > int(stage) {
+					continue
+				}
+				minions, err := shrineOryxCohortState(id, snapshot, command.Objective == "core")
 				if err != nil {
 					return nil, err
 				}

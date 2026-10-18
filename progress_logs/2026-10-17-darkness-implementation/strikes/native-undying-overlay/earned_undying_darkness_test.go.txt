@@ -1,0 +1,110 @@
+package game_test
+
+import (
+	"database/sql"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	_ "modernc.org/sqlite"
+)
+
+// Disposable offline harness only: exact original journal through the final
+// lower clear and its delivery receipts, before the native upper admission.
+func TestPrepareUndyingEarnedLowerDarknessPrefix(t *testing.T) {
+	const iid = "undying-mind-4ae2c81251fa71846238fd6875b941c9"
+	replayDB := os.Getenv("DARKNESS_UNDYING_REPLAY_DB")
+	if replayDB == "" {
+		replayDB = "/home/nickgregory/d1-darkness-undying-20261017/source/undying-trial8-complete-original.sqlite"
+	}
+	database, err := sql.Open("sqlite", "file:"+replayDB+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer database.Close()
+	var body []byte
+	if err := database.QueryRow("select state_json from game_instances where id=?", iid).Scan(&body); err != nil {
+		t.Fatal(err)
+	}
+	var original game.Snapshot
+	if err := json.Unmarshal(body, &original); err != nil {
+		t.Fatal(err)
+	}
+	definition := game.UndyingMindDefinition()
+	definition.ActivityHash = original.ActivityHash
+	runtime, err := game.OpenDefinition(t.Context(), iid, original.Owner, definition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := database.Query("select event_json from game_events where instance_id=? and revision<=429 order by revision", iid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+
+	var events []game.Event
+	for rows.Next() {
+		var raw []byte
+		if err := rows.Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		var event game.Event
+		if err := json.Unmarshal(raw, &event); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, event)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for count < len(events) {
+		event := events[count]
+		if event.Type != "command.delivered" {
+			if err := runtime.Dispatch(t.Context(), event); err != nil {
+				t.Fatal(err)
+			}
+			count++
+			continue
+		}
+		delivered := 0
+		if err := runtime.Drain(t.Context(), func(command game.Command) error {
+			if count >= len(events) || events[count].Type != "command.delivered" || events[count].ID != command.ID {
+				t.Fatalf("current outbox differs from original delivery at%d: %+v", count+1, command)
+			}
+			count++
+			delivered++
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if delivered == 0 {
+			t.Fatal("historical delivery has no current pending command")
+		}
+	}
+
+	got := runtime.Snapshot()
+	proof, err := os.ReadFile("/home/nickgregory/d1-darkness-undying-20261017/source/trial8-lower-state-proof.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var expected struct {
+		Lower map[string]any `json:"native_lower_state"`
+	}
+	if err := json.Unmarshal(proof, &expected); err != nil {
+		t.Fatal(err)
+	}
+	if count != 429 || got.Revision != 429 || len(got.Pending) != 0 || !reflect.DeepEqual(got.State, expected.Lower) {
+		t.Fatalf("earned replay differs from independent native state: count=%d revision=%d pending=%d state=%+v want=%+v", count, got.Revision, len(got.Pending), got.State, expected.Lower)
+	}
+	body, err = json.MarshalIndent(got, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("/home/nickgregory/d1-darkness-undying-20261017/source/earned-lower-prefix429.json", body, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("exact original events1–429 and all native lower-state fields match; phase=%v stats=%v", got.State["phase"], got.State["stats"])
+}

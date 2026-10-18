@@ -1,0 +1,28 @@
+{
+  "regex": "^(TestEarnedCaydeStashRestoration|TestCaydeStashBossCheckpoint|TestCaydeStashCheckpointObjective|TestRespawnRestrictionCapturedQueenStartedBeforeCurrent|TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent|TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry|TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)|^TestSceneObservation|^TestCheckpoint(QueenCapturedAcquisitionStates|AcquisitionStateSplitAndCoalesced|AcquisitionStateKeepsBoundaries|QueenAcquisitionWholeWriteRetry)$",
+  "lifecycle_tests": [
+    "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+    "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+    "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+    "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+    "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+    "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+    "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+    "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+    "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+    "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+    "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+    "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+    "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+    "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+    "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+    "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+  ],
+  "original_compatibility_test": "TestCheckpointStoryHandlerRetainsRespawnBeforeCountdownRetry",
+  "fixture_sha256": "4951e6b26bdf83eab771637a29d75c5c125aff7431a860dc8e5275048cbbcd02",
+  "parent": "candidate9",
+  "fixture_scope": "Original461 earned state; actual disposable runtime DB now migration22; account rebind reviewed separately.",
+  "fixture_environment": {
+    "D1_EARNED_CAYDE_STASH_FIXTURE": "/home/nickgregory/d1-darkness-ttk-special-20261017/cayde-fixture-binding/candidate2-policy.sqlite"
+  }
+}

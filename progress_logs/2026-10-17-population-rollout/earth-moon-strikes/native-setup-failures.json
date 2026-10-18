@@ -1,0 +1,11 @@
+{
+  "activity": "fallen-saber",
+  "host": "epyc2",
+  "attempt": "initial infrastructure start",
+  "result": "No mission admission or gameplay acceptance",
+  "failure": "The server refused a nonloopback HTTP API-origin value before listening. The initially queued owned client was stopped via rpcs3ctl (PID26) and its container.",
+  "correction": "Restore the exact prior working loopback API-origin value. Compare the complete working Pits Docker Config/HostConfig, mounts, network, server flags, runtime and profile before another client boot.",
+  "additional_setup_omissions_found_before_retry": ["Client24GB memory/48GB swap limit", "Client nofile soft/hard65536"],
+  "resolution": "Preserve the first stopped client container under a failure name; recreate from the complete prior Docker signature with only isolated path/network/command changes. The full comparison is native-setup-comparison.json. No second boot occurred during comparison.",
+  "unchanged": "Production code, candidate2 baseline, original DBs, game assets, previous profiles and unowned processes"
+}

@@ -1,0 +1,111 @@
+{
+  "status": "independent static review complete; no actionable source blocker; owner focused/race validation pending",
+  "date": "2026-10-17",
+  "reviewer": "population_final_review",
+  "native_acceptance": "None for this change; original candidate2 Queen failure is the independent ordering fixture. Pair stopped for next build.",
+  "source_leaves": [
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction.go",
+      "sha256": "a3e1ef38b64307d537b9d35dbd01e2e038669d18d8f59132d2232ca2e3efb0a4",
+      "candidate2_sha256": "8c053be077588b8d5e76e1b541da21ca3e159985c7f36a1e32c233127a156d8c"
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction_arrival_test.go",
+      "sha256": "2e95b15237b5e44a101088debb249fb7e2f9b37c36fc73bf8cd27948407a22ed",
+      "candidate2_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/mission_player_sequence.go",
+      "sha256": "6e61c2d6b40e19a037ea2928b68ee2d7e4884f85490dd79c197d219c89572946",
+      "candidate2_sha256": "20b2eda8f95aa46eb41d7dabedac423d6058cf903ca2414ffbe5eb90c635d601"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "79abc84a286fb2e0b17806028fec56a6fd3c8443f869d34663320f592abce81f",
+      "candidate2_sha256": "6c326ad2d6580c38daa3dd38798b0062b4ac3d1896c2e8fd2eb5faf9052ee2e6"
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "43e14d2c8df04113011677cf11f79117e87f8c21f46c73293bcb5098792ce6b9",
+      "candidate2_sha256": "522e19d3c698e1d99739f992132bf4a4ece14eea69d694ba7964b59bf6d1279e"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "sha256": "a2b4b4aaad47f2f129a2ee73c5b7e150ca3b329445e56928b1d82955eb0c550c",
+      "candidate2_sha256": "cf53e01a8d11af7537d2e5f4d700b5c83544fd44dfac488a2fe81956339c3ace"
+    },
+    {
+      "path": "v2/internal/bap/testdata/queen-respawn-restriction-early-started.json",
+      "sha256": "cc236d1b932f0c8b271459bf3d9c40efebba0082c60941a16c4a1428c745b3e8",
+      "candidate2_sha256": null
+    }
+  ],
+  "source_evidence": {
+    "capture": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/candidate2-negative.json",
+    "original_prefix_sha256": "bd60f042f01bca4b8c8836d35d422873660d5766a239c39c1d7bc8f9fba32a07",
+    "order": "Original F12 Started frame1806 seq6/content4/epoch0 arrives2.829ms before actual Current32 frame1811; prior source frame733 seq5/content28 is corroborated. Test retains original F12/C11 bodies and normalizes Current/admission.",
+    "defect": "Constructor floor captured already committed target Started and demanded a later sequence that sparse native feedback never emitted."
+  },
+  "reviewed_invariants": [
+    "Normal primary F12 ownership/epoch/sequence admission precedes arrival retention; no fabricated native record or sequence.",
+    "Prior F12 must match an already proved source Current/reset epoch; direct matching actual Current binds the arrival.",
+    "Repeated qualified A\u2192B\u2192A\u2192B uses existing sequence highwater and source readiness, without a visited-map allowlist.",
+    "Written scripted-load receipt remains the sole restarted sequence-domain owner; its actual target candidate is adopted before restriction Current binding, and Goal3\u21920 still gates readiness.",
+    "Cold constructor still writes B0off; whole-write, current map, Playing and checkpoint-life requirements remain.",
+    "A proved target consumes the arrival; another same-current constructor requires new native readiness.",
+    "Failed constructor retains its actual target for retry; withdrawal/other actual Current/reset/replacement does not inherit that target proof.",
+    "Nil/unmanaged activities retain prior behavior."
+  ],
+  "actual_path_tests": [
+    "TestRespawnRestrictionCapturedQueenStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedRepeatedSeamlessVisits",
+    "TestRespawnRestrictionEarlyStartedRejectsStaleScopes",
+    "TestRespawnRestrictionArrivalConsumedByAdmissionAndReset",
+    "TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedFailedConstructorCannotRearm",
+    "TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange",
+    "TestRespawnRestrictionBoundArrivalIsNotInheritedByActualReplacement"
+  ],
+  "private_constructor_scope_review": "Actual replacement binding uses explicit field copies and does not transfer arrival. Actual Current hook invalidates withdrawal/other occurrence before constructor. Checkpoint reset clears it. Private owned-scene floor commits only under matching Current/occurrence. No production path found retiring a completed missionLoadContinuation receipt after target adoption; no speculative broad ownership rewrite requested.",
+  "checks_by_reviewer": "Source/fixture/hash/transition review and scoped diff whitespace only; no local Go or native run. Owner and root validation must join the same frozen source hashes.",
+  "candidate3_final_review_2026_10_17": {
+    "status": "final independent source review closed; no actionable blocker; owner race and root full checks pending",
+    "root_candidate_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+    "root_candidate_manifest_sha256": "1ab819e54c3098191f10cd0ef9baa90cd045f863e92b24f3147fa8eb11d4661e",
+    "ordering_manifest_sha256": "b66f300e31491d2c38b84bf6e7b0daffeb03a2074ebe04abf59f222e24c55fd6",
+    "files": {
+      "v2/internal/bap/mission_respawn_restriction.go": "a3e1ef38b64307d537b9d35dbd01e2e038669d18d8f59132d2232ca2e3efb0a4",
+      "v2/internal/bap/selected_account_core.go": "79abc84a286fb2e0b17806028fec56a6fd3c8443f869d34663320f592abce81f",
+      "v2/internal/bap/destination_sensors.go": "43e14d2c8df04113011677cf11f79117e87f8c21f46c73293bcb5098792ce6b9",
+      "v2/internal/bap/checkpoint_definition.go": "a2b4b4aaad47f2f129a2ee73c5b7e150ca3b329445e56928b1d82955eb0c550c",
+      "v2/internal/bap/mission_player_sequence.go": "6e61c2d6b40e19a037ea2928b68ee2d7e4884f85490dd79c197d219c89572946",
+      "v2/internal/bap/mission_respawn_restriction_arrival_test.go": "8734a67af993c047c88d035c1707e6ba93d036757162a2451196fa5bafa43da9",
+      "v2/internal/bap/testdata/queen-respawn-restriction-early-started.json": "cc236d1b932f0c8b271459bf3d9c40efebba0082c60941a16c4a1428c745b3e8"
+    },
+    "all_seven_match_frozen_candidate3_and_worktree": true,
+    "supersedes_prior_test_leaf": "Final test8734a67af993c047c88d035c1707e6ba93d036757162a2451196fa5bafa43da9 replaces the earlier review-cut test; all five production leaves and native fixture unchanged.",
+    "final_test_review": "Actual replacement through authenticated C03/core construction inherits no arrival. Its own Current initializer reaches writer. Target Started cannot borrow the prior manager proof during independent incomplete readmission. Removed optional future-visit positive had incorrectly assumed that readmission complete; existing actual readmission handshake suites remain the appropriate positive coverage.",
+    "post_binding_scope_cases": "Actual Current withdrawal and Current96 after failed target constructor clear arrival; ordinary heartbeat resumes pending publication without old target rearm. This tests the post-binding/pre-receipt window, not only candidate collection.",
+    "dust_comment_only": {
+      "path": "v2/internal/bap/strike_respawn_restriction.go",
+      "sha256": "8fb0e52af5f4f7cd11171f5a22bd172f77272934d620f13d2919330245960657",
+      "candidate2_diff_review": "Only explanatory comment changes. Original720p second-door423\u2013430s skull-off then Overwatch451s on; first-door225s retains skull. Predicate and all commands unchanged. Retail original exact writer/collision plane and variant parity remain separate."
+    },
+    "owner_reported_focus": "PASS5.380s; exact race pending at receipt time",
+    "native_state": "All paired containers stopped; no emulator boot/account login by reviewer; waiting full candidate3 release."
+  },
+  "candidate3_frozen_validation_join_2026_10_17": {
+    "status": "independent source review closed; final seven leaves match candidate3 and owner exact focused/race freeze",
+    "ordering_manifest_sha256": "b66f300e31491d2c38b84bf6e7b0daffeb03a2074ebe04abf59f222e24c55fd6",
+    "focused": "PASS5.380s",
+    "race": "PASS72.023s",
+    "top_level_tests": 25,
+    "validation_receipts": {
+      "ordering-focused.txt": "3f879aed4eca18af2b59b93059687a82bcec95df65c1a87fe07bee4892784731",
+      "ordering-race.txt": "2c622871eebdc9e144c12d96d56129d6325d3068653b40b5ebe64de7446130eb"
+    },
+    "production_and_final_test_hashes_unchanged": true,
+    "root_full_checks": "pending; parent owns full exact-tree integration",
+    "native": "pending; pair stopped, no emulator boot/account login by this reviewer"
+  }
+}

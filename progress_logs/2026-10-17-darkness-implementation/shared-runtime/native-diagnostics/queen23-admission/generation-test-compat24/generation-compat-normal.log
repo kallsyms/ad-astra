@@ -1,0 +1,81 @@
+=== RUN   TestCheckpointRequestGenerationCapturedRetry
+2026/10/18 00:29:39 INFO mission instance created instance_id=queens-ransom-3ce5c1a020154851b6a2001b8ec012c5 owner=rpcn-bc6dc3efa80864f639928462a78167b7/character-200000000ef38648
+--- PASS: TestCheckpointRequestGenerationCapturedRetry (1.50s)
+=== RUN   TestCheckpointRequestGenerationSparseWrapAndCoalesced
+--- PASS: TestCheckpointRequestGenerationSparseWrapAndCoalesced (0.00s)
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation
+=== RUN   TestCheckpointRequestGenerationRejectsUnsupportedScope/state5
+--- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope (0.01s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/before-acquire (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/nonempty-current (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/foreign-request (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/scene-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/sensor-epoch (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/reset-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/goal-identity (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/zero-generation (0.00s)
+    --- PASS: TestCheckpointRequestGenerationRejectsUnsupportedScope/state5 (0.00s)
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/retry
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/cancel
+=== RUN   TestCheckpointRequestGenerationFrozenWriteLifetime/replacement
+--- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/retry (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/cancel (0.00s)
+    --- PASS: TestCheckpointRequestGenerationFrozenWriteLifetime/replacement (0.00s)
+=== RUN   TestCheckpointNativeSparseInitialStateDeliveryRetry
+--- PASS: TestCheckpointNativeSparseInitialStateDeliveryRetry (0.00s)
+=== RUN   TestCheckpointSparseInitialStateBoundaries
+=== RUN   TestCheckpointSparseInitialStateBoundaries/no-release
+=== RUN   TestCheckpointSparseInitialStateBoundaries/no-purge
+=== RUN   TestCheckpointSparseInitialStateBoundaries/no-request
+=== RUN   TestCheckpointSparseInitialStateBoundaries/no-flags
+=== RUN   TestCheckpointSparseInitialStateBoundaries/explicit-state
+=== RUN   TestCheckpointSparseInitialStateBoundaries/positive-current
+=== RUN   TestCheckpointSparseInitialStateBoundaries/foreign-current
+=== RUN   TestCheckpointSparseInitialStateBoundaries/foreign-request
+=== RUN   TestCheckpointSparseInitialStateBoundaries/scene-epoch
+=== RUN   TestCheckpointSparseInitialStateBoundaries/sensor-epoch
+=== RUN   TestCheckpointSparseInitialStateBoundaries/future-extra
+=== RUN   TestCheckpointSparseInitialStateBoundaries/future-goal
+--- PASS: TestCheckpointSparseInitialStateBoundaries (0.01s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/no-release (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/no-purge (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/no-request (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/no-flags (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/explicit-state (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/positive-current (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/foreign-current (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/foreign-request (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/scene-epoch (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/sensor-epoch (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/future-extra (0.00s)
+    --- PASS: TestCheckpointSparseInitialStateBoundaries/future-goal (0.00s)
+=== RUN   TestCheckpointSparseStartStillRequiresCompleteAcquireTuple
+--- PASS: TestCheckpointSparseStartStillRequiresCompleteAcquireTuple (0.00s)
+=== RUN   TestDevilsCheckpointNRetainsSparseRejoinFields
+--- PASS: TestDevilsCheckpointNRetainsSparseRejoinFields (0.00s)
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/zero-generation
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/counter
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/foreign-current
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/foreign-request
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/scene-epoch
+=== RUN   TestDevilsCheckpointSparseAuthorityIsolation/early-extra0
+--- PASS: TestDevilsCheckpointSparseAuthorityIsolation (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/zero-generation (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/counter (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/foreign-current (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/foreign-request (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/scene-epoch (0.00s)
+    --- PASS: TestDevilsCheckpointSparseAuthorityIsolation/early-extra0 (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	1.924s

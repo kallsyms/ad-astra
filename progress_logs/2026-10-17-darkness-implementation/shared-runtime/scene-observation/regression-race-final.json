@@ -1,0 +1,61 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "./v2/internal/bap",
+    "-run",
+    "^Test(SceneObservation|PartyDeathRequires|PartyReadmission|WorldRespawnSurvivesShared|RespawnRestrictionCapturedQueen|RespawnRestrictionEarlyStarted|RespawnRestrictionScriptedLoad|AStrangersCallReconnect|DarkBeyondResume|CaydeStashCheckpointObjective|TheDreadnaughtTraversalWholeWrite)",
+    "-count=1",
+    "-json"
+  ],
+  "exit_code": 0,
+  "duration_wall_seconds": 89.328,
+  "passed_top_level_tests": [
+    "TestAStrangersCallReconnectPublishesOnlyEarnedPhaseTokensAfterReady",
+    "TestCaydeStashCheckpointObjectiveRequiresEarnedClimbAndResidentSpire",
+    "TestCaydeStashCheckpointObjectiveRestoresOnlyAfterFreshAdmission",
+    "TestDarkBeyondResumeReconcilesActualSameSceneAdmission",
+    "TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels",
+    "TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath",
+    "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+    "TestRespawnRestrictionCapturedQueenStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedRepeatedSeamlessVisits",
+    "TestRespawnRestrictionEarlyStartedRejectsStaleScopes",
+    "TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent",
+    "TestRespawnRestrictionEarlyStartedFailedConstructorCannotRearm",
+    "TestSceneObservationConsumesUnchangedParticipantCurrents",
+    "TestSceneObservationWaitsForStartedAndFreshResetEpoch",
+    "TestSceneObservationReturnCannotBorrowPredeparturePlayer",
+    "TestSceneObservationDispatchFailureDoesNotConsumeOccurrence",
+    "TestSceneObservationMatchingArrivalPreservesEarnedState",
+    "TestSceneObservationSuccessfulDispatchSurvivesFailedDrain",
+    "TestSceneObservationActualReplacementRequiresOwnFreshArrival",
+    "TestSceneObservationDefersDuringCheckpointInterruption",
+    "TestSceneObservationExplicitResumeRestoresOnlyItsFreshParticipant",
+    "TestSceneObservationRestoreFloorPrecedesOneShotStarted",
+    "TestSceneObservationRestoreRejectsFailedDispatchAndChangedCurrent",
+    "TestTheDreadnaughtTraversalWholeWriteAndFreshInputCannotCreditFutureCores"
+  ],
+  "failures": [],
+  "before": {
+    "v2/internal/bap/selected_account_core.go": "7dc30e833001328ae5d616f1365ca2bd2bea3b22c71d99d58e75a4ec4b43de3e",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/mission_scene_observation.go": "641c67790f61371622aa763ff5b49e50cd4787a93ebeb7e9e4462b2e8fd3f60c",
+    "v2/internal/bap/mission_scene_observation_test.go": "b7bc302baad3a19a759df80d8eee8e7e01cf4fd067e5415a5b31b5adf069af41",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "75e0bacf6c71c7b47cd12d0e773878b27f5f530bbcc74b030f4c10c96a55ecf9",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "d2e1a2e0ca9b909d3c7fc57f49a92070c3716a013c6ee4df333b19bd4abac079"
+  },
+  "after": {
+    "v2/internal/bap/selected_account_core.go": "7dc30e833001328ae5d616f1365ca2bd2bea3b22c71d99d58e75a4ec4b43de3e",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/mission_scene_observation.go": "641c67790f61371622aa763ff5b49e50cd4787a93ebeb7e9e4462b2e8fd3f60c",
+    "v2/internal/bap/mission_scene_observation_test.go": "b7bc302baad3a19a759df80d8eee8e7e01cf4fd067e5415a5b31b5adf069af41",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "75e0bacf6c71c7b47cd12d0e773878b27f5f530bbcc74b030f4c10c96a55ecf9",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "d2e1a2e0ca9b909d3c7fc57f49a92070c3716a013c6ee4df333b19bd4abac079"
+  },
+  "source_stable": true,
+  "log_sha256": "6d5b9be6ce2cbc1ccc3f23c711bd9c56c95b5803be15fba3d7455b0e6af03014"
+}

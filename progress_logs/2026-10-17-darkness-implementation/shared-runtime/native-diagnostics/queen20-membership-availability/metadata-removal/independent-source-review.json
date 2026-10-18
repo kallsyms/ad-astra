@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: frozen deletion-aware source review; final affected validation separate",
+  "implementation_manifest": "implementation-manifest.json",
+  "implementation_manifest_sha256": "363ca8de81cf1a6fd0c37ed3a69570d8e497c1b31c2fe03769c9e08a8bbc7f08",
+  "base": {
+    "candidate": "22a",
+    "manifest_sha256": "21f8df06e1ba1ac9a31221d21ec0d0e66d846b51ebbedc096d59d0d6fa3a74f6",
+    "archive_sha256": "2777052b6ff98bb9c2e1e921dea0282fac999dac8d0d26bda959dac2c1e7876f",
+    "independent_verification": "Recomputed manifest/archive hashes and every one of the 3062 archived member hashes; exact manifest equality. Applied the five frozen changed bodies and two verified deletions in memory, producing exactly3060 members."
+  },
+  "changed_files_hash_checked": {
+    "v2/internal/bap/checkpoint_auxiliary_unbound_test.go": "9c5262e42a99f4a8a66633792fb4ac2bd3a3a510f1f25846d3cbeba6c42d84b5",
+    "v2/internal/bap/checkpoint_membership_availability_test.go": "ad52bb66fc5297c333634849f08b9a5e12291b9a6b5aa504c1d8f55c45dec1b9",
+    "v2/internal/bap/checkpoint_session.go": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1",
+    "v2/internal/bap/public_world_peers.go": "62c80de53420c4696d0a21e576a6177367afb96bb33a893101c0c9a5660071d4",
+    "v2/internal/bap/selected_account_publication.go": "7ab143baf521c29b760ef107a71364ae21e193294be536b935bdda2d63f4be53"
+  },
+  "deleted_files_preimages_hash_checked": {
+    "v2/internal/bap/checkpoint_public_peer.go": "101f37efe0042296ba46fb130a1d90b634a530d9f7747c018a44fceb4905ecd1",
+    "v2/internal/bap/checkpoint_public_peer_test.go": "33f50f26bb1fa40cd32c5a7e72b358fb9f3c00c9ce05bec36ce77ac6432fdee6"
+  },
+  "exact_delta_checks": [
+    "Independently generated unified diff is byte-identical to removal.patch SHA53321e4eab49ba127855078465440f27e0b427b31df9ce6fb3ff48f076f1bc37.",
+    "Ordinary public_world_peers.go and selected_account_publication.go are byte-identical to candidate19, retaining the preexisting publisher and candidate18 auxiliary continuation worker.",
+    "Remaining checkpoint_session.go difference from candidate19 is solely the already reviewed candidate21 object-lifetime field, cleanup, preparation, scope revalidation and generator binding. No object lifetime hunk was reverted.",
+    "Frozen availability checkpoint.go5761f4e82e3851b1d8880937d58e8818760b1458e645ec4e8f06f387e690cc4b and bubble.go8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5 are unchanged.",
+    "All four availability test bodies are byte-identical. The captured closed-prefix replay helper moved with only its receiver type renamed; its actual expiry and outer-handler replay remain unchanged.",
+    "The unbound foreign-authority test changes only removal of the deleted checkpointPeer field clause. Its timer, auxiliary continuation, prepared publication, exact receipt, nil admission, lease, session snapshot, membership, allocation and output prohibitions remain.",
+    "No checkpointPublicPeer, checkpointPeer, peerRevision, deliverWithPublicPeer or publishGeneratedWorldPeerLocked symbols remain in any reconstructed Go member. Every other base member remains byte-identical."
+  ],
+  "consumer_audit": {
+    "path": "consumer-audit.json",
+    "sha256": "af29ca8e317fce11b2087ae08836431ae0822046f2fa9a2b51cb8b7f09f31e1b",
+    "independent_review": "Repeated repository production-Go symbol and registry-state searches and read the publisher, peer publication and STUN reader paths. ownedPeerWorld and worldMissionClientPeerRecordSnapshot have definitions and test callers, no production callers. Per-account PeerAdmission has no separate native BAP/resource output consumer. WorldHosts still has production STUN LookupProbe/Lookup readers, so its ordinary publication and retirement must remain; the exact candidate19 restoration preserves them.",
+    "scope_limit": "This is a bounded current repository callgraph finding, not a claim about external programs or future consumers. The removed selector invariant never established native reset completion."
+  },
+  "preserved_scope": [
+    "Ordinary peer selection, descriptor validation, live source references, directory ownership, admission refresh and retirement.",
+    "Existing auxiliary continuation lifetime ownership, contention retries, frozen write receipts and later Current retirement.",
+    "Generic inert descriptive postleave handling and all unrelated departure production files.",
+    "Acknowledged object generation allocation and frozen reset scene lifetime.",
+    "Validated membership availability, independent fresh player/Current/Extra0/cohort gates."
+  ],
+  "remaining_actionable_source_findings": [],
+  "remaining_gates": [
+    "Owner final affected normal/race artifacts and exact frozen source join.",
+    "Root final combined validation and native release remain separate. No native run or recovery acceptance is claimed."
+  ]
+}

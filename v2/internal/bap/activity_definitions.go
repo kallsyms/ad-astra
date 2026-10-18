@@ -13,6 +13,7 @@ type activityDefinition struct {
 	Mission                    *missionAdapter
 	EntryUnknown48             uint32 // Authored activity descriptor+0x5c; incident field intent remains unresolved.
 	Checkpoints                *missionCheckpointPolicy
+	RespawnRestriction         *missionRespawnRestrictionPolicy
 	MissionLevel               uint8
 	StoryProtocol              bool
 	PrimaryHostsPrivateAreas   bool
@@ -157,14 +158,15 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		guardianActivity: {
-			Kind:          "guardian-intro",
-			Catalog:       "guardian",
-			WorldCatalog:  "patrol_world",
-			Destination:   "cosmodrome",
-			MissionLevel:  1,
-			StoryProtocol: false,
-			Completes:     true,
-			RewardItems:   []uint16{0x8dbd},
+			RespawnRestriction: earthMoonRespawnRestriction("guardian-intro"),
+			Kind:               "guardian-intro",
+			Catalog:            "guardian",
+			WorldCatalog:       "patrol_world",
+			Destination:        "cosmodrome",
+			MissionLevel:       1,
+			StoryProtocol:      false,
+			Completes:          true,
+			RewardItems:        []uint16{0x8dbd},
 			Global: func() ActivityGlobalDefinition {
 				d := ActivityGlobalDefinition{
 					ActivityIndex:      161,
@@ -183,14 +185,15 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		cityArrivalActivity: {
-			Kind:          "city-arrival",
-			Catalog:       "city",
-			WorldCatalog:  "city_world",
-			Destination:   "tower",
-			MissionLevel:  1,
-			StoryProtocol: false,
-			Completes:     false,
-			RewardItems:   []uint16{},
+			RespawnRestriction: unrestrictedRespawnPolicy(),
+			Kind:               "city-arrival",
+			Catalog:            "city",
+			WorldCatalog:       "city_world",
+			Destination:        "tower",
+			MissionLevel:       1,
+			StoryProtocol:      false,
+			Completes:          false,
+			RewardItems:        []uint16{},
 			Global: ActivityGlobalDefinition{
 				ActivityIndex:      162,
 				InitialLoad:        InitialActivityLoadCinematic,
@@ -206,6 +209,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		restorationActivity: {
+			Mission: legacyEarthCheckpointAdapter("restoration"), Checkpoints: legacyEarthCheckpointPolicy("restoration"),
+			RespawnRestriction:         earthMoonRespawnRestriction("restoration"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "restoration",
 			Catalog:                    "restoration",
@@ -228,6 +233,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		darkWithinActivity: {
+			Mission: legacyEarthCheckpointAdapter("dark-within"), Checkpoints: legacyEarthCheckpointPolicy("dark-within"),
+			RespawnRestriction:         earthMoonRespawnRestriction("dark-within"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "dark-within",
 			Catalog:                    "dark-within",
@@ -250,6 +257,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		warmindActivity: {
+			Mission: legacyEarthCheckpointAdapter("warmind"), Checkpoints: legacyEarthCheckpointPolicy("warmind"),
+			RespawnRestriction:         earthMoonRespawnRestriction("warmind"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "warmind",
 			Catalog:                    "warmind",
@@ -369,7 +378,8 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		devilsLairActivity: {
-			Mission: devilsLairMissionAdapter(), EntryUnknown48: strikeEntryUnknown48,
+			RespawnRestriction: devilsLairRespawnRestrictionPolicy(),
+			Mission:            devilsLairMissionAdapter(), EntryUnknown48: strikeEntryUnknown48,
 			Checkpoints: &missionCheckpointPolicy{
 				Roster: checkpointMatchmakingRoster, RetryType: "strike.checkpoint.retry",
 				Countdown: game.DevilsLairSoloWipeCountdown,

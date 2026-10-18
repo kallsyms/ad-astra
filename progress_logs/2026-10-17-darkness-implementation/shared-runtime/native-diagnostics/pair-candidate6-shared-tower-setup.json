@@ -1,0 +1,594 @@
+{
+  "scope": "Read-only independent setup diagnosis for paired Darkness trial, no native control/source mutation/credential output",
+  "source": {
+    "frozen_prefix_sha256": "41779232fbf2ae4a07a28a29ce4946309d6bb05362702975203a7c5d4a268aeb",
+    "bytes": 790885,
+    "bulk_location": "ignored pair-native-c6/tower-simultaneous-prefix.jsonl; contains session data and is not copied here",
+    "runtime_parent_manifest_sha256": "8c9de346a56133f8d3ee1ca84ca159e91c197829f52d43a29a390c212a3e1d08",
+    "runtime_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad"
+  },
+  "actual_native_current": [
+    {
+      "connection": 2,
+      "frame": 431,
+      "time": 1792237389.6909018,
+      "index": 24
+    },
+    {
+      "connection": 3,
+      "frame": 441,
+      "time": 1792237389.69548,
+      "index": 24
+    }
+  ],
+  "same_current_gap_milliseconds": 4.578113555908203,
+  "server_lifecycle_filtered": [
+    {
+      "utc": "2026-10-17T11:42:33.516Z",
+      "event": "shared Tower created",
+      "host_session": "main-6183be5a-9a1a-4239-a142-5018127ecdad",
+      "capacity": 16
+    },
+    {
+      "utc": "2026-10-17T11:42:33.696Z",
+      "event": "shared Tower peer advertised",
+      "host_session": "main-6183be5a-9a1a-4239-a142-5018127ecdad",
+      "joiner_session": "main-86fe05e0-961a-4c88-9a14-b71fdd71bb2f",
+      "players": 2
+    },
+    {
+      "utc": "2026-10-17T11:42:50.901Z",
+      "event": "shared Tower joined existing world",
+      "guest_session": "activity-685f1846-a6a9-471f-8c66-144f4cd03abd",
+      "host_session": "activity-2014b70c-ca95-4b5b-8e7e-bd46e1e4c60f",
+      "slot": 1
+    }
+  ],
+  "join_identities_fingerprints_only": [
+    {
+      "connection": 2,
+      "frame": 290,
+      "time": 1792237370.198009,
+      "body_sha256": "aa91e0c9e97544c64c48ccf93db5767f3817907e29bd30522292d02d0728d652",
+      "identity": {
+        "stable_sha256": "db94e8cd3d6350ff15d752080c58087471998677bd84fca6b5791f60a826e708",
+        "full_sha256": "7ff1c9a30e41bf1ad76908935c9c5e3cfd29244989d61e214f30d2c7d0186811"
+      }
+    },
+    {
+      "connection": 3,
+      "frame": 295,
+      "time": 1792237370.2940347,
+      "body_sha256": "3699716d56a747a600b11b2d55d53371c0f34c78b34ef5ba9043221d91cac5d1",
+      "identity": {
+        "stable_sha256": "b3f1e31c7531e684de43dbd8f4772f4db6d8c17181fc53176198d79421942c3d",
+        "full_sha256": "00fad86fe35d8f1dbf7c4d77dd445d56587e991acc392b0f5b86160760784fc1"
+      }
+    }
+  ],
+  "membership_decode": {
+    "rows": 27,
+    "parse_errors": [],
+    "method": "Strict bit decode follows maintained tower_membership.go/world_authority.go/bubble.go and validates final zero padding; source bodies retained only as hashes",
+    "selected_rows": [
+      {
+        "connection": 2,
+        "frame": 294,
+        "time": 1792237370.2029877,
+        "body_sha256": "81b7ede19879a6f19954fcaefca718c3c86d2f86951b91ac61816c58e081a7e0",
+        "revision": 1,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          1,
+          1,
+          0
+        ],
+        "world_owner_sha256": "4dded7f40d748f5e4e648a0711987156185881b7473da896c53a4a03de1f0cde",
+        "slots": {
+          "0": {
+            "identity": {
+              "stable_sha256": "db94e8cd3d6350ff15d752080c58087471998677bd84fca6b5791f60a826e708",
+              "full_sha256": "7ff1c9a30e41bf1ad76908935c9c5e3cfd29244989d61e214f30d2c7d0186811"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          },
+          "1": {
+            "identity": {
+              "stable_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+              "full_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          }
+        }
+      },
+      {
+        "connection": 3,
+        "frame": 308,
+        "time": 1792237370.9015942,
+        "body_sha256": "792c753a7be0044c5157f4ef3ca160e868af932b5ae23c945975acb5c0ae026f",
+        "revision": 3,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          3,
+          3,
+          0
+        ],
+        "world_owner_sha256": "4dded7f40d748f5e4e648a0711987156185881b7473da896c53a4a03de1f0cde",
+        "slots": {
+          "0": {
+            "identity": {
+              "stable_sha256": "db94e8cd3d6350ff15d752080c58087471998677bd84fca6b5791f60a826e708",
+              "full_sha256": "7ff1c9a30e41bf1ad76908935c9c5e3cfd29244989d61e214f30d2c7d0186811"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          },
+          "1": {
+            "identity": {
+              "stable_sha256": "b3f1e31c7531e684de43dbd8f4772f4db6d8c17181fc53176198d79421942c3d",
+              "full_sha256": "00fad86fe35d8f1dbf7c4d77dd445d56587e991acc392b0f5b86160760784fc1"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          }
+        }
+      },
+      {
+        "connection": 2,
+        "frame": 311,
+        "time": 1792237370.9017465,
+        "body_sha256": "e5b2f022f0b18e43158b72e10a2022e2162f1bce70076362b19e8e2e04b4858b",
+        "revision": 4,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          3,
+          3,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "identity": {
+              "stable_sha256": "b3f1e31c7531e684de43dbd8f4772f4db6d8c17181fc53176198d79421942c3d",
+              "full_sha256": "00fad86fe35d8f1dbf7c4d77dd445d56587e991acc392b0f5b86160760784fc1"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          }
+        }
+      },
+      {
+        "connection": 3,
+        "frame": 314,
+        "time": 1792237370.9018145,
+        "body_sha256": "e5b2f022f0b18e43158b72e10a2022e2162f1bce70076362b19e8e2e04b4858b",
+        "revision": 4,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          3,
+          3,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "identity": {
+              "stable_sha256": "b3f1e31c7531e684de43dbd8f4772f4db6d8c17181fc53176198d79421942c3d",
+              "full_sha256": "00fad86fe35d8f1dbf7c4d77dd445d56587e991acc392b0f5b86160760784fc1"
+            },
+            "authority": {
+              "current": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "flags": 0,
+              "other_flags": 0,
+              "state": 0
+            },
+            "disconnect_reason": 0
+          }
+        }
+      },
+      {
+        "connection": 2,
+        "frame": 391,
+        "time": 1792237380.8127964,
+        "body_sha256": "55b2f3b90cf812764c90cc85663ad8680cf7d79538ae369183f55f53555687d5",
+        "revision": 8,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          3
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "authority": {
+              "current": null,
+              "requested": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 1,
+              "state": 2
+            }
+          }
+        }
+      },
+      {
+        "connection": 3,
+        "frame": 394,
+        "time": 1792237380.8134522,
+        "body_sha256": "55b2f3b90cf812764c90cc85663ad8680cf7d79538ae369183f55f53555687d5",
+        "revision": 8,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          3
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "authority": {
+              "current": null,
+              "requested": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 1,
+              "state": 2
+            }
+          }
+        }
+      },
+      {
+        "connection": 2,
+        "frame": 432,
+        "time": 1792237389.6927779,
+        "body_sha256": "9471423831062afeabaad325e66a167b9b429cde65fb3f734a71d376f6ac5939",
+        "revision": 11,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "0": {
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "state": 0
+            }
+          }
+        }
+      },
+      {
+        "connection": 3,
+        "frame": 435,
+        "time": 1792237389.692882,
+        "body_sha256": "9471423831062afeabaad325e66a167b9b429cde65fb3f734a71d376f6ac5939",
+        "revision": 11,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "0": {
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "state": 0
+            }
+          }
+        }
+      },
+      {
+        "connection": 2,
+        "frame": 442,
+        "time": 1792237389.6974,
+        "body_sha256": "a1704ad8c5b4b57dfe224c9961f4ab5728462622e11429a83bda14f358189192",
+        "revision": 12,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "state": 0
+            }
+          }
+        }
+      },
+      {
+        "connection": 3,
+        "frame": 445,
+        "time": 1792237389.6974938,
+        "body_sha256": "a1704ad8c5b4b57dfe224c9961f4ab5728462622e11429a83bda14f358189192",
+        "revision": 12,
+        "generation": 1,
+        "masks_connected_reserved_recipients": [
+          null,
+          null,
+          null
+        ],
+        "world_owner_sha256": null,
+        "slots": {
+          "1": {
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": "811c9dc5",
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": -1,
+                "hash": "811c9dc5",
+                "index": -1,
+                "kind": 0,
+                "mode": 0
+              },
+              "state": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "advertised_peer_endpoints": [
+    {
+      "connection": 0,
+      "frame": 249,
+      "time": 1792237352.9470904,
+      "kind": "client-peer-setup",
+      "record_sha256": "cbae982d5ce6530db0323218a0324cd7f2520759c04c6ec97575f5ea7a225c13",
+      "name_sha256": "d2a608fb7736c3ae0ecc50bfeb478bcf6a0dc58b64f0b8b45826f52ac7a26624",
+      "private_endpoint": "172.29.129.22:3074",
+      "public_endpoint": "172.29.129.22:3074"
+    },
+    {
+      "connection": 1,
+      "frame": 254,
+      "time": 1792237353.259774,
+      "kind": "client-peer-setup",
+      "record_sha256": "96bbc4a718ef5ba0dd2c24d1f93df039f75a154533f9f4c242d78b337dcf08fc",
+      "name_sha256": "a4d8a77b2b7c026d2e8bab4f657f04dccc30a1e945843e94470febb41a647189",
+      "private_endpoint": "172.29.129.21:3074",
+      "public_endpoint": "172.29.129.21:3074"
+    },
+    {
+      "connection": 1,
+      "frame": 259,
+      "time": 1792237353.6961422,
+      "kind": "server-peer-advertisement",
+      "record_sha256": "cbae982d5ce6530db0323218a0324cd7f2520759c04c6ec97575f5ea7a225c13",
+      "name_sha256": "d2a608fb7736c3ae0ecc50bfeb478bcf6a0dc58b64f0b8b45826f52ac7a26624",
+      "private_endpoint": "172.29.129.22:3074",
+      "public_endpoint": "172.29.129.22:3074"
+    },
+    {
+      "connection": 1,
+      "frame": 271,
+      "time": 1792237358.8764048,
+      "kind": "server-peer-advertisement",
+      "record_sha256": "cbae982d5ce6530db0323218a0324cd7f2520759c04c6ec97575f5ea7a225c13",
+      "name_sha256": "d2a608fb7736c3ae0ecc50bfeb478bcf6a0dc58b64f0b8b45826f52ac7a26624",
+      "private_endpoint": "172.29.129.22:3074",
+      "public_endpoint": "172.29.129.22:3074"
+    },
+    {
+      "connection": 1,
+      "frame": 279,
+      "time": 1792237364.0435312,
+      "kind": "server-peer-advertisement",
+      "record_sha256": "cbae982d5ce6530db0323218a0324cd7f2520759c04c6ec97575f5ea7a225c13",
+      "name_sha256": "d2a608fb7736c3ae0ecc50bfeb478bcf6a0dc58b64f0b8b45826f52ac7a26624",
+      "private_endpoint": "172.29.129.22:3074",
+      "public_endpoint": "172.29.129.22:3074"
+    },
+    {
+      "connection": 0,
+      "frame": 484,
+      "time": 1792237397.4181886,
+      "kind": "client-peer-setup",
+      "record_sha256": "cbae982d5ce6530db0323218a0324cd7f2520759c04c6ec97575f5ea7a225c13",
+      "name_sha256": "d2a608fb7736c3ae0ecc50bfeb478bcf6a0dc58b64f0b8b45826f52ac7a26624",
+      "private_endpoint": "172.29.129.22:3074",
+      "public_endpoint": "172.29.129.22:3074"
+    },
+    {
+      "connection": 1,
+      "frame": 1186,
+      "time": 1792237653.2918205,
+      "kind": "client-peer-setup",
+      "record_sha256": "96bbc4a718ef5ba0dd2c24d1f93df039f75a154533f9f4c242d78b337dcf08fc",
+      "name_sha256": "a4d8a77b2b7c026d2e8bab4f657f04dccc30a1e945843e94470febb41a647189",
+      "private_endpoint": "172.29.129.21:3074",
+      "public_endpoint": "172.29.129.21:3074"
+    }
+  ],
+  "maintained_platform_mac_collision_guard": "PASS check_join_identities against the exact prefix; no raw hardware identity exposed",
+  "findings": [
+    "One Tower room was created; the second player was advertised and admitted to its existing world.",
+    "Both C03 identities occur in shared membership slots0/1, both clients receive connected/reserved masks3/3 and recipient mask3, and both actual Current24 updates.",
+    "Host Director peer advertisements match its actual current setup record and private/public172.29.129.22:3074; guest publishes172.29.129.21:3074. No stale network endpoint or platform/MAC collision found in this scope.",
+    "The initial UI displaying only self does not establish a server room-creation race or missing BAP membership. Native peer transport/render/social readiness is not proved by these wire rows."
+  ],
+  "native_owner_followup": {
+    "owner": "population_final_review",
+    "reported_action": "ordinary guest-only Orbit departure followed by standard Tower re-entry, host stayed Public in world",
+    "reported_result": "guest Game roster then displayed both own7KC and hostvzMF rows; native owner proceeding actual Join Fireteam",
+    "independently_controlled_or_visually_verified_here": false,
+    "exact_initial_ui_cause": "unresolved; no source/config change justified by this evidence"
+  },
+  "source_codec_hashes": {
+    "v2/internal/bap/tower_instance.go": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2",
+    "v2/internal/bap/tower_membership.go": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8",
+    "v2/internal/bap/world_authority.go": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8",
+    "v2/internal/bap/bubble.go": "1e78ebf37ec3f82d1ce78ae3b45af835ef2adf2d86e48f78ef9cd1085e989ed8",
+    "v2/internal/bap/tower_players.go": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+    "internal/worldwire/peer_record.go": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246",
+    "tools/analyze_story_sensors.py": "4f74c97a28abe11c99c354f22fc02c54d2e0ae5ec38af5a30669f679806ccc1e",
+    "tools/verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+    "tools/analyze_bap_activity_launches.py": "7009293390a4ee21ea20c9daa37ee76457fd1dee9a53e073c6a4e714758405bd",
+    "tools/rpcs3_shared_tower_setup.py": "181628cce0ab886622faa62565c410bac509ef1980c033785fe54146ea99ab3d"
+  }
+}

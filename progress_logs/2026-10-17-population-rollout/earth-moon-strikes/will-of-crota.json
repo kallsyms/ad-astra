@@ -1,0 +1,681 @@
+{
+  "activity": "will-of-crota",
+  "catalog": "will-of-crota",
+  "ordinary_node": 300,
+  "scenario": "80cb8120",
+  "scenario_sha256": "e42e4bfa3336eed5f3b4c86044058e37fce306741e5a5a47df6bebb914749d0e",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "private_squads": 122,
+    "private_fixed_actors": 43,
+    "shared_squads": 351,
+    "shared_fixed_actors": 46,
+    "private_squad_activation_capability": 41,
+    "private_enabled_fixed_actor_capability": 8,
+    "classifications": {
+      "unused-unknown": 115,
+      "normal-active": 41,
+      "fixed-controller-unused-parent-dynamic": 1,
+      "normal-active-fixed": 8
+    }
+  },
+  "groups_file": "will-of-crota-roster.json",
+  "groups_csv": "will-of-crota-roster.csv",
+  "source_sha256": {
+    "independent_rosters": "93001a903d01c357200159c75c9004ba0f1ffaedeaf3da7d336fe5462fe38975",
+    "runtime": "7cfc91d2a3b6c93e01c60c3178c9e75a088cf87431b53bdac0754a7dd656322c",
+    "legacy_lair_runtime": "e5b4b299eac33ab4b0b13bf721433bbb82ad5abd347bae556ad1f6824a7137db"
+  },
+  "groups": [
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 8,
+      "name": "sq_hillside_hive01",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_hillside"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "alternative-or-difficulty-candidate",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_hillside"
+      ],
+      "decision": "Retain bounded existing ordinary activation; native acceptance and retail scheduling are separate.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 9,
+      "name": "sq_hillside_hive01__ogre",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "fixed-controller-unused-parent-dynamic",
+      "review_bucket": "alternative-or-difficulty-candidate",
+      "prerequisites": [],
+      "decision": "Authored fixed actor remains disabled while its parent gets dynamic demand; do not enable both and duplicate a member.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 82,
+      "name": "sq_bossbattle_wizard1",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 83,
+      "name": "sq_bossbattle_wizard1__wizard",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 91,
+      "name": "sq_hillside_thrall01",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 92,
+      "name": "sq_hillside_thrall01__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 93,
+      "name": "sq_hillside_thrall02",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 94,
+      "name": "sq_hillside_thrall02__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 95,
+      "name": "sq_hillside_thrall03",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 96,
+      "name": "sq_hillside_thrall03__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 97,
+      "name": "sq_hillside_thrall04",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 98,
+      "name": "sq_hillside_thrall04__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 99,
+      "name": "sq_hillside_thrall05",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 100,
+      "name": "sq_hillside_thrall05__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 101,
+      "name": "sq_hillside_thrall06",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 102,
+      "name": "sq_hillside_thrall06__exploder",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "classification": "normal-active-fixed",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/pursuit_thralls"
+      ],
+      "decision": "Optional one-shot fixed Cursed Thrall cohort after current Jovian Ghost, first hill and pt_final_hillside; exact parent has dynamic demand0. Final entry/retry disables actor; no kill gate or inferred personal kill. Native self-explosion/reentry remains pending.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 1,
+      "index": 103,
+      "name": "sq_hillside_boomer01",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "74d68dd5",
+      "family": 2,
+      "index": 104,
+      "name": "sq_hillside_boomer01__boomer",
+      "map_bubble": 10,
+      "state_index": 0,
+      "state_hash": "7e36f407",
+      "entry_tag": "80cc07ff",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    }
+  ],
+  "changes": [
+    {
+      "change": "Add six optional fixed Cursed Thralls at earned final-hillside entry.",
+      "scene": "jovian/Current80",
+      "phase": "pursuit",
+      "trigger": "Current owned pt_final_hillside F29:139 after accepted Jovian Ghost and pt_hill01 F29:138. Precise retail producer unrecovered; source-order volumes and original guide support this reconstruction.",
+      "count_basis": "Six individually authored fixed actors F2:92/94/96/98/100/102, each with its own F1:91/93/95/97/99/101 zero-demand parent; member72c51822 and normal candidate80cc0795. No dynamic duplicate and no Ogre change.",
+      "ai_route": "obj_witch_intro F3:1, exploder1..6 selector16..21/policy10..15/firing sets294,295,144,145,146,147.",
+      "terminal": "Optional; no cohort clear or personal kill inferred from self-explosion, zero vitality or retirement. Native one-shot actor lifetime remains responsible.",
+      "cancellation": "Final-chamber entry and Jovian retry disable all six fixed actors and keep dynamic parent demand0, without starting another actor generation.",
+      "reentry": "Same-scene reconnect restarts observers only; true scene exit/reentry preserves once-per-attempt started history. Both retain owned authority and issue no second activation; native spent-actor rehydration is unvalidated.",
+      "wipe": "Jovian retry resets started history, disables old six actors and requires Ghost+hill+final-hill again; stale epoch cannot start replacement.",
+      "evidence": "v2/internal/bap/testdata/will_of_crota_hillside_thralls_source.json; guides.json; candidate2-will.md."
+    }
+  ],
+  "checks": [
+    "Independent full source scene/resource0/1/2 extraction, complete candidate definitions and fixed-parent joins.",
+    "Ordinary-node production builder probes (Lair custom typed legacy probe); positive commands only, disabled/zero commands excluded.",
+    "Full row accounting and source hash retention; not a retail completeness percentage.",
+    "TestWillOfCrota* passed isolated epyc2 BAP2.026s/game0.307s: all5 cold aliases/snapshots, source fixed joins and named AI routes; Ghost/hill/epoch/scene negatives, one-shot duplicates, observer replacement versus true reentry, ungated final entry, retirement does not credit kills, retry cleanup/rearm.",
+    "Current signed-manifest source receipt verifies objective, candidate definitions, all six fixed configs, all three trigger configs and volume source hash.",
+    "Candidate2 shared typed generator probe passed BAP1.922s; exactly six new positive F2 commands. Other three generic-probed activities unchanged."
+  ],
+  "native_needed": [
+    "Targeted earned-pursuit continuation: before and after owned final-hillside trigger, confirm all six exact fixed allocations and routed AI with zero dynamic parents; bounded actual combat/self-explosion plus final-entry cleanup if practical. True unload/reentry spent-actor behavior remains an explicit native gap."
+  ],
+  "unresolved": [
+    "Full roster counts include unknown/alternative/transport controllers and are not retail percentages.",
+    "Names in review_bucket are research leads only; they do not prove normal/variant membership.",
+    "Guide timing is reconstruction policy unless a native/source boundary is separately cited.",
+    "The existing hillside Ogre parent receives dynamic1 while its authored fixed actor9 remains disabled. Enabling the fixed actor without replacing that demand would duplicate it; this audit does not change the accepted reconstruction.",
+    "Unused doppelganger/major/outdoor transport alternatives are retained as unknown; no exact normal-mode VM selection is inferred.",
+    "The precise retail activation opcode is unrecovered. The six fixed actors now use an explicit source-volume/guide-grounded reconstruction, not a claim of exact retail scripting.",
+    "Per-member self-explosion terminal history and native spent-actor reconstruction after true scene unload are not implemented/proven. Once-per-attempt activation and retained controller authority match the existing pursuit policy; retirement never credits personal kills.",
+    "Public-scene group1 and private-scene group1 are separately enumerated in ownership. Private group1 may be primary-owned; exact admission/activation remains unresolved and source/world-catalog presence earns no coverage credit."
+  ],
+  "schedule": [
+    {
+      "effects": "indoor_initial/hive/final",
+      "trigger": "Owned Terrestrial scene entry then each required preceding cohort clear."
+    },
+    {
+      "effects": "outdoor_initial/reinforcements/baron",
+      "trigger": "Indoor completion, then preceding outdoor cohort clears."
+    },
+    {
+      "effects": "pursuit",
+      "trigger": "Accepted Jovian Ghost interaction after completed Terrestrial defense."
+    },
+    {
+      "effects": "pursuit_hillside",
+      "trigger": "Owned pt_hill01 F29:138 during pursuit."
+    },
+    {
+      "effects": "pursuit_thralls",
+      "trigger": "Owned current pt_final_hillside F29:139 during Jovian/pursuit after Ghost+pt_hill01; optional fixed6, once per attempt. Final chamber/retry disable."
+    },
+    {
+      "effects": "omnigul/omnigul_adds_1..3",
+      "trigger": "Owned final chamber trigger then reconstructed health thresholds11/7/3; adds are not boss-death gates."
+    }
+  ],
+  "guide_evidence": "guides.json#will-of-crota",
+  "exclusions": [
+    {
+      "scope": "group1",
+      "decision": "Public-scene group1 is delegated to world audit. Private-scene group1 may be primary-owned under selected private activity policy; exact runtime admission and activation remain unresolved. No blanket exclusion or coverage credit."
+    },
+    {
+      "scope": "alternative/difficulty candidates",
+      "decision": "Rows remain individually unused-unknown unless the exact ordinary builder emits them. Similar names, candidate tiers, suffixes, repeated placements and current wiki variants do not prove ordinary membership."
+    },
+    {
+      "scope": "transport candidates",
+      "decision": "Parent squad/fixed actor joins are explicit; unactivated transport paths remain disabled until route, passenger and cleanup schedule are grounded."
+    },
+    {
+      "scope": "quest aliases",
+      "decision": "Ordinary scope only. Installed alias identity remains registered and tested; no optional controller is enabled merely because the alias is Heroic/Nightfall/quest."
+    }
+  ],
+  "source_verification": {
+    "receipt": "../shared/source-verification.json",
+    "signed_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "all_requested_blocks_verified": true,
+    "source_content_unchanged_from_initial_extraction": true
+  },
+  "ownership": {
+    "resource0_2_count_scope": "Existing private_squads/private_fixed_actors fields count only source resource groups0/2; private-scene group1 is additional and unresolved.",
+    "public_scene_group1": {
+      "squads": 271,
+      "fixed_actors": 41
+    },
+    "private_scene_group1": {
+      "squads": 80,
+      "fixed_actors": 5
+    },
+    "group1_scenes": [
+      {
+        "map_bubble": 0,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 56,
+        "fixed_actors": 5,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 1,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 6,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 2,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 10,
+        "fixed_actors": 2,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 3,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 1,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 4,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 11,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 5,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 3,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 6,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 43,
+        "fixed_actors": 9,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 7,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 28,
+        "fixed_actors": 6,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 8,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 10,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 11,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 35,
+        "fixed_actors": 7,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 12,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 49,
+        "fixed_actors": 11,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 13,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 7,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 15,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 11,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 16,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 5,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 18,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 2,
+        "fixed_actors": 3,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 19,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 14,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 20,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 60,
+        "fixed_actors": 3,
+        "coverage": "delegated-public-world-audit"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "reviewer": "population_shared_audit",
+  "status": "PASS: scoped metadata removal source and affected validation",
+  "source_review": {
+    "path": "independent-source-review.json",
+    "sha256": "100aa190de6dc90eb00bc6bfc9b5b45571c89c08e58f42c51f6579b015858d26"
+  },
+  "implementation_manifest_sha256": "363ca8de81cf1a6fd0c37ed3a69570d8e497c1b31c2fe03769c9e08a8bbc7f08",
+  "owner_validation": {
+    "path": "validation.json",
+    "sha256": "c196fe8dc44b8a224f2579562a11b3ff1292e11ab886200df3c52330dcbbce9a"
+  },
+  "independent_checks": [
+    "Recomputed all three log hashes and independently parsed every RUN/PASS/FAIL set; exact equality to the owner index.",
+    "Normal selection passes15 top-level methods and17 total rows in2.877s; no skips, failures or race reports.",
+    "Initial race invocation remains a recorded FAIL76.581s:26 of38 top-level methods passed with181 PASS rows;12 top-level methods failed only opening three absent external fixtures, with21 matching missing-file diagnostics and no DATA RACE reports.",
+    "Retry selection is exactly the original12 failed top-level methods. All12 methods and26 total rows pass39.348s after fixture restoration, with no source or assertion edits, skips or races.",
+    "The additive race union covers all38 originally selected methods and207 unique PASS rows; no originally selected RUN remains without a PASS. The initial failed package invocation is not relabeled successful.",
+    "Recomputed restored-fixtures.json and all three referenced local fixture hashes; each matches the restored fixture provenance.",
+    "Recomputed source-state-after-tests.json; owner reports exact3060 runtime members with no unexpected changes. Independently rechecked the current five owned file hashes and both deleted paths absent. The prior source review independently verified all3062 base archive member hashes and the exact deletion-aware reconstruction."
+  ],
+  "logs": {
+    "removal-focused.log": "5c9e838212531f79301b45a884c83c77aeef977f55e75fc5b9a4372dd2d0db30",
+    "removal-race.log": "bee6c25142d4ffcf1968e50b0722afa2a412842b29105a2127ada869e30b2b1d",
+    "removal-fixture-retry-race.log": "f9f3478570ff309aee748e30c254e5eda2aa4297362b004d9d7d5f6bb7c5b3b5"
+  },
+  "proof_artifacts": {
+    "source-state-after-tests.json": "387f176d9fddb82d0cdfdc9aac9aa26c614909fea23092b5b86bcb3b1ac845ea",
+    "restored-fixtures.json": "cc9b25a430fdcf1305772f7e0b762e0ea3de1f50c3fefb82620c3aeff9c15641"
+  },
+  "preserved_behavior_covered": [
+    "Ordinary peer selection, sparse descriptor retention, owned world separation and transport retirement.",
+    "Existing publication frozen writes, timer continuation and fatal write policy.",
+    "Candidate18 auxiliary lock-contention continuation, failed receipt retry, cancellation and later Current behavior.",
+    "Bound one-shot Requested ownership, cancellation, partial writes and stale queued writer controls.",
+    "Generic postleave foreign-authority silence, whole acquisition write retry and object lifetime allocation/reconstruction."
+  ],
+  "integration_limit": "Candidate22 full integration subsequently exposed two unchanged duplicate-output assertions in the separate availability echo change. Those are not covered by this removal-only PASS and remain a blocking integration finding for the availability owner. No combined full-suite success, native release, new auxiliary or reset completion is claimed here.",
+  "reviewer_actions": "Read-only source/artifact review and new review receipts only; no production changes, test reruns or native controls.",
+  "remaining_scoped_removal_findings": []
+}

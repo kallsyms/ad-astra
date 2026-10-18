@@ -10,17 +10,39 @@ import (
 // The membership/reset handshake is shared and retains its independent client
 // readiness, ownership, publication-receipt and generation checks.
 type checkpointDefinition struct {
-	Scene     checkpointScenePolicy
-	Admission ActivityAdmissionLayout
-	Wipe      StorySensorKey
-	RetryType string
-	Countdown time.Duration
-	Reset     func(*selectedAccountCore, string) error
+	Scene              checkpointScenePolicy
+	Admission          ActivityAdmissionLayout
+	Wipe               StorySensorKey
+	RetryType          string
+	Countdown          time.Duration
+	Reset              func(*selectedAccountCore, string) error
+	ManagedRestriction bool
 }
 
 func (d checkpointDefinition) lifecycle(body []byte, resume bool) ([]byte, error) {
 	controller := StorySensorKey{d.Admission.Registry, 16, d.Admission.Lifetime}
-	return checkpointSceneLifecycleFor(body, d.Scene, controller, d.Wipe, resume)
+	body, err := checkpointSceneLifecycleFor(body, d.Scene, controller, d.Wipe, resume)
+	if err != nil || !d.ManagedRestriction {
+		return body, err
+	}
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		return nil, err
+	}
+	for index, record := range parsed.Records {
+		if record.Key != d.Wipe {
+			continue
+		}
+		state, err := readHardWipeRecord(record.initialSensorRecord)
+		if err != nil {
+			return nil, err
+		}
+		parsed.Records[index].initialSensorRecord, err = state.withRespawnRestriction(false).record(true)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return marshalSensorStream(parsed.Header, parsed.Records)
 }
 
 // Checkpoint support is an activity capability. Encounter-specific policy is
@@ -128,6 +150,7 @@ func checkpointDefinitionFor(activity activityDefinition, scene, phase string) (
 	definition := checkpointDefinition{
 		Scene: encounter.Scene, RetryType: policy.RetryType,
 		Countdown: policy.Countdown, Reset: policy.Reset,
+		ManagedRestriction: activity.RespawnRestriction != nil,
 	}
 
 	authored, err := destinationPackageScene(activity.Catalog, definition.Scene.Index)
@@ -165,7 +188,28 @@ func (core *selectedAccountCore) clearCheckpointScene(scene packageSceneDefiniti
 		delete(core.Senses, key)
 		delete(core.passengerSenseRetired, key)
 		delete(core.VisitedSensors, key)
+		delete(core.PlayerSenseOwners, key)
+		delete(core.squadGenerationProofs, key)
+		delete(core.actorGenerationProofs, key)
+		for committed := range core.freshSquadSenseGenerations {
+			if committed.Sensor == key {
+				delete(core.freshSquadSenseGenerations, committed)
+			}
+		}
+		for committed := range core.freshActorSenseGenerations {
+			if committed.Sensor == key {
+				delete(core.freshActorSenseGenerations, committed)
+			}
+		}
+		for committed := range core.freshObjectSenses {
+			if committed.Sensor == key {
+				delete(core.freshObjectSenses, committed)
+			}
+		}
 	}
+	core.respawnRestrictionFloor = 0
+	core.respawnRestrictionReady = nil
+	core.respawnRestrictionArrival = nil
 	return nil
 }
 

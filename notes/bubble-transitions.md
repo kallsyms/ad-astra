@@ -87,6 +87,28 @@ named `Flags` in the codec) advances from 2 to 3 and is mirrored in each
 active member's group-0 version. The server therefore retains only the current
 and requested member and preserves the other fields of surviving records.
 
+The byte named `Flags` is the native requested-slice transition generation.
+Schema `80800d9f+140` supplies it from slice-manager `+1d0` through
+`003509d8` and outgoing builder `0033c154`. Transition installer `00352138`
+advances it on each invocation, keeps the low eight bits and replaces zero
+with one, so `255` wraps to `1`. Native retry routine `00353a94` can invoke
+that installer with the existing requested ordinal/hash and transition mode,
+subject to slot-state, retry-budget and scheduling gates. A retry of the same
+scene can therefore advance the generation. The full received index/reference
+still requires independent validation. No guarantee that every intermediate
+generation is transmitted, or that received values increase numerically, has
+been recovered.
+
+The matching member's `GroupStates` entry carries this generation. Native
+`00351df0` and the status paths compare that member version with the current
+requested generation; retaining an old mirrored version can block progress.
+A generation update alone establishes neither player readiness nor a new
+checkpoint operation. Extra and Goal retain their separate phase/start-tick
+identities, and the opaque C08 header word at packet `+17` is a separate
+transport field outside the C15 body at `+21`. The
+[bounded producer and retry contract](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen23-flags-generation/receipt.json)
+records the exact source, schema, native retry gates and capture limits.
+
 `0x20` contains a byte followed by three 4096-bit entity masks. `0x19` contains
 the same prefix/masks plus a 3-bit signed enum and padding. The claim reply's
 masks equal their bytewise union, or just the abdication masks when there is no

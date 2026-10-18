@@ -5,11 +5,114 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
 	"slices"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
+
+// Founts already has an owned-death interruption and retry branch in the
+// production script. Its missing registration stranded that existing recovery
+// path before the first Rune checkpoint. This does not infer a Darkness Zone
+// boundary from checkpoint eligibility.
+func TestSunlessCellFountsCheckpointColdResetAndEarnedExit(t *testing.T) {
+	for _, swordQuest := range []bool{false, true} {
+		for _, completed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("sword=%t/completed=%t", swordQuest, completed), func(t *testing.T) {
+				activity := sunlessCellDefinition()
+				if swordQuest {
+					activity = sunlessCellSwordQuestDefinition()
+				}
+				spec := sunlessCellVariantSpec(swordQuest)
+				trial := newEarnedCheckpointTrial(t, activity, spec)
+				trial.send("strike.scene.ready", map[string]any{"id": "founts"})
+				trial.clear("sq_wizard1")
+				if completed {
+					trial.clear("sq_wizard2", "sq_anchor_wizard")
+				}
+				state := trial.runtime.Snapshot().State
+				if state["fountsComplete"] != completed {
+					t.Fatal("opening gate did not require all three Wizard cohorts", state)
+				}
+				definition, err := checkpointDefinitionFor(activity, "founts", state["phase"].(string))
+				if err != nil || definition.Scene.Index != 0 || definition.Scene.Registry != sunlessFounts {
+					t.Fatal("owned Founts has no local checkpoint", definition.Scene, err)
+				}
+				body, err := activity.Checkpoints.Generate("founts")
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, resume := range []bool{false, true} {
+					generated, err := definition.lifecycle(body, resume)
+					if err != nil {
+						t.Fatal(err)
+					}
+					parsed, err := parseSensorInitializationRecords(generated)
+					if err != nil {
+						t.Fatal(err)
+					}
+					found := false
+					for _, record := range parsed.Records {
+						if record.Key != (StorySensorKey{definition.Admission.Registry, 16, definition.Admission.Lifetime}) {
+							continue
+						}
+						found = true
+						life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+						if err != nil || life.PhaseIndex != 0 || life.MapBubble != 0 ||
+							life.PhaseHash != authoredPhaseHash("pandora_block_goto_phase") ||
+							life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+							t.Fatal("Founts reset borrowed a later phase or spawn override", life, err)
+						}
+					}
+					if !found {
+						t.Fatal("Founts cold lifecycle omitted its installed lifetime")
+					}
+				}
+				if completed {
+					assertSunlessEarnedTravelProjection(t, state, "asylum", 1, 0)
+				}
+				oldEpoch := state["sceneEpoch"]
+				trial.death()
+				core, _ := trial.resetRetry(0) // Also rejects stale, foreign and skipped-epoch retries.
+				state = trial.runtime.Snapshot().State
+				door := earnedCheckpointSensor(t, "sunless-cell", sunlessFountDoors, "tower_door_device", 22)
+				target := core.MissionAuthority[door].(DeviceControllerState).Channels[deviceControllerMotionChannel].Target
+				if completed {
+					assertSunlessEarnedTravelProjection(t, state, "asylum", 1, 0)
+					want := sunlessCellLifetime(1)
+					want.MapBubble = 0
+					key := earnedCheckpointSensor(t, activity.Catalog, strikeCommonRegistry, "lifetime", 16)
+					if !reflect.DeepEqual(core.MissionAuthority[key], want) {
+						t.Fatal("Founts retry lost earned current-map restriction", core.MissionAuthority[key], want)
+					}
+					if state["phase"] != "approach" || state["fountsComplete"] != true || target != 1 {
+						t.Fatal("earned Founts exit was not restored", state, target)
+					}
+					trial.send("strike.scene.ready", map[string]any{"id": "asylum"})
+					trial.death()
+					if _, err := checkpointDefinitionFor(activity, "asylum", trial.runtime.Snapshot().State["phase"].(string)); err != nil {
+						t.Fatal("next scene did not acquire its own checkpoint", err)
+					}
+					return
+				}
+				if state["phase"] != "founts" || state["fountsComplete"] != false || target != 0 {
+					t.Fatal("unfinished Founts kept its old clear or opened exit", state, target)
+				}
+				trial.send("strike.squad", map[string]any{"name": "sq_wizard1", "epoch": oldEpoch,
+					"generation": 4, "authorityGeneration": 4, "quota": []int{1}, "consumedByTemplate": []int{1}})
+				trial.clear("sq_wizard2", "sq_anchor_wizard")
+				if trial.runtime.Snapshot().State["fountsComplete"] != false {
+					t.Fatal("old-life Wizard clear completed the fresh attempt")
+				}
+				trial.clear("sq_wizard1")
+				if trial.runtime.Snapshot().State["fountsComplete"] != true {
+					t.Fatal("fresh Wizard clears could not complete the restored attempt")
+				}
+			})
+		}
+	}
+}
 
 // Reach the checkpoint through the production rune/wave state machine, then
 // exercise its actual lookup, scene generator, lifecycle and authority reset.
@@ -65,6 +168,9 @@ func TestSunlessCellAsylumCheckpointRestoresEarnedTravel(t *testing.T) {
 				clear("sq_door_bouncer", "sq_door_enforcer", "sq_door_guardian")
 			}
 			before := runtime.Snapshot().State
+			if completed {
+				assertSunlessEarnedTravelProjection(t, before, "crypts", 4, 17)
+			}
 			kind := sunlessTravelNativeDeath(t)
 			send("combat.report", map[string]any{"kind": kind, "solo": true})
 			state := runtime.Snapshot().State
@@ -136,8 +242,15 @@ func TestSunlessCellAsylumCheckpointRestoresEarnedTravel(t *testing.T) {
 				state["runes"].(map[string]any)["rune_left"] != true || state["runes"].(map[string]any)["rune_right"] != true {
 				t.Fatal("completed checkpoint replayed earned defense", state)
 			}
-			if !slices.Equal(restored, []string{"crypts", "runes_complete", "asylum_open", "after_door"}) {
+			if !slices.Equal(restored, []string{"crypts", "runes_complete", "asylum_open", "after_door", "asylum_guards"}) {
 				t.Fatal("completed retry omitted travel restoration or restarted defense", restored)
+			}
+			assertSunlessEarnedTravelProjection(t, state, "crypts", 4, 17)
+			want := sunlessCellLifetime(4)
+			want.MapBubble = 17
+			key := earnedCheckpointSensor(t, activity.Catalog, strikeCommonRegistry, "lifetime", 16)
+			if !reflect.DeepEqual(core.MissionAuthority[key], want) {
+				t.Fatal("Asylum retry lost earned current-map restriction")
 			}
 			if core.MissionAuthority[door].(DeviceControllerState).Channels[deviceControllerMotionChannel].Target != 1 {
 				t.Fatal("earned exit remained closed after reset and retry projection")
@@ -203,4 +316,39 @@ func sunlessTravelNativeDeath(t *testing.T) string {
 		t.Fatalf("native travel report classified as %q", kind)
 	}
 	return kind
+}
+
+// Compare the actual state-derived adapter with its full authored baseline.
+// Only MapBubble changes; phase/hash, spawn preference/override and every F32
+// row (including the old-scene exit waypoint) remain byte-for-byte equivalent.
+func assertSunlessEarnedTravelProjection(t *testing.T, snapshot map[string]any, objective string, phase, currentMap int32) {
+	t.Helper()
+	commands, err := sunlessCellEffects(game.Command{Type: "objective.activate", Objective: objective}, snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline, err := sunlessCellObjective(objective)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(commands) != len(baseline) {
+		t.Fatal("earned travel changed objective rows")
+	}
+	found := false
+	for index, command := range commands {
+		if life, ok := command.State.(ActivityLifetimeState); ok {
+			want := sunlessCellLifetime(phase)
+			want.MapBubble = currentMap
+			if !reflect.DeepEqual(life, want) {
+				t.Fatal("earned travel changed authored fields or selected future restriction map", life, want)
+			}
+			found = true
+		} else if !reflect.DeepEqual(command, baseline[index]) {
+			t.Fatal("restriction map change altered authored objective", command, baseline[index])
+		}
+	}
+	_, restricted := sunlessCellRespawnRestrictionPolicy().Evaluate(missionRespawnRestrictionContext{State: snapshot, SceneIndex: currentMap * 8})
+	if !found || !restricted {
+		t.Fatal("earned Sunless travel lacks current restriction")
+	}
 }

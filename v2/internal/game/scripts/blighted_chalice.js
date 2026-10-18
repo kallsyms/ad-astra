@@ -233,8 +233,9 @@
         common.refreshCarryAuthorization(ctx);
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         cancelBlightRefresh();
         common.retry(ctx.state);
         common.refreshCarryAuthorization(ctx);
@@ -245,14 +246,24 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true &&
-            ["opening-taken", "hive-wave", "husk-deposit", "outer-blight", "acolytes", "malok"].indexOf(ctx.state.phase) >= 0) {
-            ctx.state.interrupted = true;
-            common.refreshCarryAuthorization(ctx);
+        if (MissionCommon.isCheckpointWipe(event) &&
+            (["opening-taken", "hive-wave", "husk-deposit", "outer-blight", "acolytes", "malok"].indexOf(ctx.state.phase) >= 0 ||
+                event.checkpointWipe === true && ctx.state.gateComplete && ctx.state.phase === "hunt" &&
+                    (MissionCommon.checkpointScene(ctx.state, event) === "pits" || MissionCommon.checkpointScene(ctx.state, event) === "wormway" || MissionCommon.checkpointScene(ctx.state, event) === "wisdom"))) {
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            if (event.checkpointWipe !== true) common.refreshCarryAuthorization(ctx);
         }
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             cancelBlightRefresh();
             common.restartObservations(ctx.state);

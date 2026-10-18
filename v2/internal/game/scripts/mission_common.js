@@ -1,6 +1,71 @@
 // Shared mechanics only. Mission scripts own phase gates, completion, rewards,
 // and which squad observations count as witnesses.
 var MissionCommon = {
+    // A modern target comes only from the server's qualified current-life
+    // death event. Shared traversal remains unchanged until its real retry.
+    checkpointEventTarget: function(state, event) {
+        if (!event || event.checkpointWipe !== true || !event.checkpointTarget) return null;
+        var target = event.checkpointTarget;
+        if (typeof target.scene !== "string" || !target.scene ||
+            !Number.isInteger(target.index) || target.index < 0 ||
+            !Number.isSafeInteger(target.epoch) || target.epoch <= 0 ||
+            target.phase !== state.phase || target.epoch !== state.sceneEpoch) return null;
+        return target;
+    },
+    checkpointScene: function(state, event) {
+        if (event && event.checkpointWipe === true &&
+            Object.prototype.hasOwnProperty.call(event, "checkpointTarget")) {
+            var incoming = this.checkpointEventTarget(state, event);
+            return incoming ? incoming.scene : "";
+        }
+        var target = state.checkpointTarget;
+        if (!target) return state.scene;
+        return target.epoch === state.sceneEpoch &&
+            (target.phase === state.phase || state.checkpointRequired === true) ? target.scene : "";
+    },
+    interruptCheckpoint: function(state, event) {
+        if (event && Object.prototype.hasOwnProperty.call(event, "checkpointTarget")) {
+            var target = this.checkpointEventTarget(state, event);
+            if (!target) return false;
+            state.checkpointTarget = {scene:target.scene, phase:target.phase,
+                index:target.index, epoch:target.epoch};
+        }
+        state.interrupted = true;
+        return true;
+    },
+    beginCheckpointRetry: function(state, event) {
+        if (!state.checkpointTarget) return true; // Exact historical handler guards remain in place.
+        if (!state.interrupted || event.scene !== this.checkpointScene(state) ||
+            event.epoch !== state.sceneEpoch + 1) return false;
+        // This existing retry is delivered only after the owned native reload
+        // and fresh player barrier. It selects the reconstructed encounter;
+        // it does not fabricate an ordinary traversal observation.
+        state.scene = state.checkpointTarget.scene;
+        delete state.checkpointTarget;
+        return true;
+    },
+    retireCheckpointTarget: function(state) {
+        if (!state.checkpointTarget) return;
+        delete state.checkpointTarget;
+        // Forced encounter failure survives individual resurrection and
+        // ordinary transport replacement independently of this dead life.
+        if (state.checkpointRequired !== true) state.interrupted = false;
+    },
+    finishCheckpointCancellation: function(state, event) {
+        if (event && event.checkpointCancelled === true && state.checkpointTarget &&
+            event.scene === this.checkpointScene(state) && event.epoch === state.sceneEpoch)
+            delete state.checkpointTarget;
+    },
+    isCheckpointWipe: function(event) {
+        if (event.kind !== "death") return false;
+        // New server events carry explicit admission/scene/party-qualified
+        // permission. An explicit false must never fall back to solo status.
+        if (Object.prototype.hasOwnProperty.call(event, "checkpointWipe"))
+            return event.checkpointWipe === true;
+        // Retained journals predate the qualified field. Replay their original
+        // solo policy; new party events always carry the field above.
+        return event.solo === true || event.teamWipe === true;
+    },
     storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:true},
     strikeCombat: {strictPrecision:true, initialPrimary:true, awardXP:false},
     bindDeathStatistics: function(ctx, allowed) {

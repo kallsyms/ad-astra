@@ -41,15 +41,17 @@ func (core *selectedAccountCore) ownsPhaseScenePublication() bool {
 }
 
 type missionScenePublication struct {
-	rows         []SelectedAccountResponse
-	states       map[StorySensorKey]missionSensorState
-	initial      map[StorySensorKey]SensorInitialState
-	visited      map[StorySensorKey]bool
-	events       []activityEventPublication
-	scene        int32
-	entry        uint64
-	initialize   bool
-	supersession *destinationSceneSupersession
+	rows                      []SelectedAccountResponse
+	states                    map[StorySensorKey]missionSensorState
+	initial                   map[StorySensorKey]SensorInitialState
+	visited                   map[StorySensorKey]bool
+	events                    []activityEventPublication
+	scene                     int32
+	entry                     uint64
+	initialize                bool
+	restrictionFloor          uint32
+	resetRestrictionReadiness bool
+	supersession              *destinationSceneSupersession
 }
 
 // Caller holds the session lock. Constructors work on private maps; only the
@@ -84,6 +86,8 @@ func (s *Session) prepareOwnedPhaseScene(demand *missionSnapshotDemand) (*missio
 	if err != nil {
 		return nil, err
 	}
+	publication.resetRestrictionReadiness = demand.initialize && core.managedRespawnRestriction()
+	publication.restrictionFloor = private.respawnRestrictionFloor
 	if demand.coupled {
 		publication.rows = append(publication.rows, wire.generatedResponse(s.serviceToken, SAReplicateMembership, core.Membership.marshal()))
 	}
@@ -158,6 +162,10 @@ func (core *selectedAccountCore) commitOwnedPhaseScene(wire *towerBubbleState, p
 	core.VisitedScenes[publication.scene] = true
 	core.PhaseScenes.published = max(core.PhaseScenes.published, publication.entry)
 	if publication.initialize && wire.current != nil && wire.current.Index == publication.scene && (publication.entry == 0 || core.PhaseScenes.occurrence == publication.entry) {
+		if publication.resetRestrictionReadiness {
+			core.respawnRestrictionFloor = publication.restrictionFloor
+			core.respawnRestrictionReady = nil
+		}
 		core.ClientSceneInitialized, wire.active = true, true
 	}
 }
@@ -198,8 +206,32 @@ func (s *Session) sendOwnedPhaseScene(ctx context.Context, req SelectedAccountRe
 		s.mu.Unlock()
 		return errStoryStreamPending
 	}
+	if core.DeferredMissionSnapshot == nil {
+		core.DeferredMissionSnapshot = &missionSnapshotDemand{}
+	}
+	retain(core.DeferredMissionSnapshot)
+	s.mu.Unlock()
+	return a.publishPendingMissionSnapshot(ctx, s, core, generation)
+}
+
+// Caller holds the activity lock. An obsolete control owner can release an
+// already accepted Current initializer or generic snapshot. Adopt that demand
+// into the existing delivery plan without waiting for another client input.
+func (a *activityInstance) publishPendingMissionSnapshot(ctx context.Context, s *Session, core *selectedAccountCore, generation uint64) error {
+	s.mu.Lock()
+	if s.selectedCore != core || s.resourceJoinGeneration != generation || a.retired || a.sockets[0] != s || s.closed.Load() {
+		s.mu.Unlock()
+		return errStoryStreamPending
+	}
+	if len(a.storyPending) != 0 || core.MissionPublishing {
+		s.mu.Unlock()
+		return errStoryStreamPending
+	}
+	if core.DeferredMissionSnapshot == nil {
+		s.mu.Unlock()
+		return nil
+	}
 	core.MissionPublishing = true
-	retain(core.pendingMissionSnapshot())
 	owner := &storyDeliveryOwner{target: s, core: core, generation: generation, baseline: map[StorySensorKey]missionSensorState{}, initial: maps.Clone(core.SensorAuthority)}
 	plan := &storyDeliveryPlan{owners: map[int]*storyDeliveryOwner{1: owner}}
 	if a.storyPending == nil {

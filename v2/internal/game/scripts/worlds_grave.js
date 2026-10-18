@@ -134,6 +134,41 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+        if (event.checkpointWipe === true && MissionCommon.isCheckpointWipe(event) && (MissionCommon.checkpointScene(ctx.state, event) === "circle" && ["kranox", "reach-grave"].indexOf(ctx.state.phase) >= 0 || MissionCommon.checkpointScene(ctx.state, event) === "grave" && ["console", "defend"].indexOf(ctx.state.phase) >= 0))
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+    });
+    // A qualified true wipe reconstructs this restricted scene's entry.
+    // Prior scenes, personal statistics and earned movie/scan facts survive.
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+            event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        AuthoredStrikeCommon.retry(ctx.state);
+        if (ctx.state.scene === "circle") {
+            ctx.state.keyEarned = false;
+            ctx.state.keyReported = false;
+            ctx.state.pickupSerials = {};
+            ["kranox", "arena-trooper-1", "arena-trooper-2", "arena-wizard"].forEach(function(name) {
+                delete ctx.state.clearedActors[name];
+            });
+        } else {
+            ctx.state.ghostDeployed = false;
+            ctx.state.defenseWave = 0;
+            ["front-1", "front-2", "front-3", "front-4", "rear-1", "rear-2", "rear-knight-1", "rear-knight-2"].forEach(function(name) {
+                delete ctx.state.clearedActors[name];
+            });
+            waves.forEach(function(names) { names.forEach(function(name) { delete ctx.state.clearedGroups[name]; }); });
+        }
+        restoreCurrentScene();
+    });
+    ctx.on("player.respawned", function(event) {
+        event = event || {};
+        if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        MissionCommon.finishCheckpointCancellation(ctx.state, event);
+        ctx.state.interrupted = false;
+        if (event.checkpointCancelled === true) return;
+        AuthoredStrikeCommon.restartObservations(ctx.state);
+        resetUnfinishedKey();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

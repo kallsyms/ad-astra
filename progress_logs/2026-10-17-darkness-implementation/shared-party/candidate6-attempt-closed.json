@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-17",
+  "closed_at": 1792241174.727917,
+  "runtime_binary_sha256": "ed18963741d88c57869b017392fae29452b4acff79fa157aa0f78ac1ec7f94ad",
+  "containers": {
+    "d1-darkness-party-client1-20261017": {
+      "running": false,
+      "pid": 0
+    },
+    "d1-darkness-party-client2-20261017": {
+      "running": false,
+      "pid": 0
+    },
+    "d1-darkness-party-server-20261017": {
+      "running": false,
+      "pid": 0
+    }
+  },
+  "evidence": {
+    "db_path": "/home/nickgregory/d1-darkness-party-20261017/private/candidate6-closed/server.sqlite",
+    "db_sha256": "75c70e74ed0c51fe01e6d7e212287f98a26d74991f2f40617ff830a5ff3c8e4f",
+    "db_logical_sha256": "14788121f64bf6a7b6873961078d03461055271309e7c354a3f2b5ef217c4076",
+    "table_count": 59,
+    "trace_path": "/home/nickgregory/d1-darkness-party-20261017/server/traces/decrypted_bap.jsonl",
+    "trace_sha256": "b5fff8196fe5418e0062e3e802eacb74b6750b52c9423dd31510f135c9d17d91",
+    "trace_bytes": 7999601
+  },
+  "local_trace_hash_matched_remote": true,
+  "accepted": [
+    "Actual two-player native fireteam and shared Orbit",
+    "Normal165 admissions; hostslot0/guestslot1 independently joined from C03/S0B",
+    "Both measured56\u219248\u219264 routes; native B0 restriction/skull before Ghost"
+  ],
+  "blocked": [
+    "Mixed-role Ghost2805 rejected before physical door opening",
+    "Unchanged peer Current caused25 shared scene changes during travel"
+  ],
+  "recovery_cases_passed": [],
+  "controls": "No actual death, revive or checkpoint reset; no controller attack input. No vitality/super/enemy/counter assistance. This makes no claim about whether public NPCs fired during travel. Source-qualified route writes preserved with journals; first-room hop beyond closed door explicitly not counted as progression.",
+  "next_run": "Both accounts temporarily released for independent candidate6 checks; new coherent build and ordinary re-formation/relaunch required.",
+  "references": [
+    "candidate6-predoor-native.json",
+    "candidate6-idle-exit.json",
+    "candidate6-temporary-account-release.json"
+  ]
+}

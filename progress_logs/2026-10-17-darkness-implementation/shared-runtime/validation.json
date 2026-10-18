@@ -1,0 +1,78 @@
+{
+  "evidence_class": "offline production-adapter/admission/publication behavior; no new native gameplay acceptance",
+  "reviewed_source_manifest": "source-manifest.json",
+  "reviewed_source_manifest_sha256": "40c139959363c62444d8d25834ca447a9edbb3b15472ac24c3a87d0ff87a3af9",
+  "tested_shared_files_match_reviewed_manifest": false,
+  "tested_shared_files_manifest_sha256": "2eacf91c64093c5a85bc0a48a0a84ff42040f154eaa71bab17bc43bbc5b2033a",
+  "host": "epyc2",
+  "test_checkout": "/home/nickgregory/d1-darkness-shared-20261017/checktree",
+  "gomaxprocs": 4,
+  "checks": [
+    {
+      "scope": "assigned reconnect/native-flow/OwnedC20/PendingAxes/Scoped auxiliary + deferred owner regressions",
+      "status": "passed",
+      "seconds": 4.146,
+      "durable_receipt": "assigned-regressions.txt"
+    },
+    {
+      "scope": "actual oneCurrent DarkWithin and Will300 generic continuation + ordinary phase-scene/cold controls",
+      "status": "passed",
+      "seconds": 2.28,
+      "durable_receipt": "current-continuations.txt"
+    },
+    {
+      "scope": "all shared party/control/owner + actual Shadow forced-timeout fixture race before final generic adoption",
+      "status": "passed",
+      "seconds": 35.178
+    },
+    {
+      "scope": "final frozen shared, actual classic/generic Current, ordinary phase-scene and Shadow fixture race",
+      "status": "passed",
+      "remote_log": "../shared-release-race.log",
+      "seconds": 41.715,
+      "durable_receipt": "focused-race.txt"
+    }
+  ],
+  "remaining_native_acceptance": [
+    "entry/off and reset/rearm",
+    "paired all-dead/revive/departure",
+    "already-dead split-bubble off/request/native respawn after installed delay"
+  ],
+  "integration_owner": "/root; candidate2 exact combined full checks remain required",
+  "post_test_format_only_changes": [
+    {
+      "file": "v2/internal/bap/mission_control_sensors.go",
+      "tested_sha256": "559c078e659ccd828d401adbd02d6ef1ff55c41e3d3fafc1e6dc01e702c15450",
+      "formatted_sha256": "d78eaf7e11e8f7e82ec34a49a8934314e3d5f281597efc8cdf2c6167d2bda5fd"
+    }
+  ],
+  "shared_source_hashes_stable_during_final_race": true,
+  "tested_fixture_hashes": {
+    "v2/internal/game/scripts/dark_within.js": "e92fff2824b55c013c7b03f4cdd30419979004a2f9c9c3c127312627bf098b38",
+    "v2/internal/game/scripts/will_of_crota.js": "e627ed7d9686bd8d502aa986660413590a8c3d30b42c1a4ae30890b60a3e69f3",
+    "v2/internal/game/scripts/shadow_call.js": "b35b8802813dde0b8252218af3f968e6c6eaa8b716fdc0bf622f01181e5d7104",
+    "v2/internal/bap/shadow_call_checkpoint_native_test.go": "9830b4bbbcb7359090b3e43c8e13572fed9a387918a03dd682474df2ab2e8954"
+  },
+  "durable_receipt_hashes": {
+    "focused-race.txt": "ac2bf812699a07fe537d795f714a74a620dabe125e667158f083e4c391fd79fd",
+    "assigned-regressions.txt": "d7efac5ec3c50e59fd5bf46a4720a46442bfb39ba5627a85dbd076521fe2cf63",
+    "current-continuations.txt": "8e3edc000442a0af4d8398757efd77bd3ae0aa1cfb55defb4a0f7d8ef25ab392"
+  },
+  "final_race_command": "GOMAXPROCS=4 go test -race ./v2/internal/bap -run <the listed focused test names> -count=1",
+  "final_race_tests": [
+    "TestManagedRestrictionActualAdmissionFreshLifeAndWholeWrite",
+    "TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels",
+    "TestCheckpointNativeResetEpochRejectsDelayedStarted",
+    "TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry",
+    "TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath",
+    "TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot",
+    "TestRestrictionRetainsFailedDeferredSnapshotOwner",
+    "TestRestrictionScopeChangeRetiresFailedSnapshotAndKeepsDemand",
+    "TestCurrentChangeRetiresRestrictionOwnerBeforeFreshSceneInitialization",
+    "TestAuxiliaryCloseDoesNotCancelPrimaryRestrictionSnapshot",
+    "TestGenericCurrentSnapshotContinuesAfterRestrictionOwnerRetires",
+    "TestShadowCallCheckpointCapturedFirstReload",
+    "TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence",
+    "TestScriptedInitialSceneDoesNotRequireSelectedPhase"
+  ]
+}

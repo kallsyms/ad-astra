@@ -1,0 +1,182 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/worldwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
+)
+
+const darknessUndyingRoot = "/home/nickgregory/d1-darkness-undying-20261017"
+
+func TestPrepareUndyingSchemaOffline(t *testing.T) {
+	store, err := db.Open(t.Context(), filepath.Join(darknessUndyingRoot, "server/undying-darkness.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func darknessUndyingFixtureStore(t *testing.T) *db.Store {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(darknessUndyingRoot, "server/undying-darkness.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	view, err := store.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return view
+}
+
+func TestDarknessUndyingLaunchRequiresExactFixtureAndIdentity(t *testing.T) {
+	store := darknessUndyingFixtureStore(t)
+	selection := installedStrikeActivities[303].Selection
+	main := &Session{authenticatedAccountID: "generated-destination", server: &Server{Store: store, RequireAuthentication: true}}
+	if id, err := main.darknessUndyingLaunch(t.Context(), selection, darknessUndyingOwner, "ordinary"); err != nil || id != darknessUndyingInstance {
+		t.Fatal("exact authenticated prefix rejected", id, err)
+	}
+	for _, node := range []int16{82, 312, 298, 297} {
+		if id, err := main.darknessUndyingLaunch(t.Context(), installedStrikeActivities[node].Selection, darknessUndyingOwner, "ordinary"); err != nil || id != "ordinary" {
+			t.Fatal("ordinary alias or Taken/quest selection stole the prefix", node, id, err)
+		}
+	}
+	for _, owner := range []string{"other/character", "generated-destination/wrong-character"} {
+		if _, err := main.darknessUndyingLaunch(t.Context(), selection, owner, "ordinary"); err == nil {
+			t.Fatal("foreign owner/character accepted")
+		}
+	}
+	main.server.RequireAuthentication = false
+	if _, err := main.darknessUndyingLaunch(t.Context(), selection, darknessUndyingOwner, "ordinary"); err == nil {
+		t.Fatal("insecure authentication accepted")
+	}
+	main.server.RequireAuthentication, main.authenticatedAccountID = true, "other-account"
+	if _, err := main.darknessUndyingLaunch(t.Context(), selection, darknessUndyingOwner, "ordinary"); err == nil {
+		t.Fatal("wrong authenticated account accepted")
+	}
+	raw, err := store.LoadGameState(t.Context(), darknessUndyingInstance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"seen", "state", "pending", "revision"} {
+		var mutated map[string]any
+		if err := json.Unmarshal(raw, &mutated); err != nil {
+			t.Fatal(err)
+		}
+		mutated[field] = nil
+		body, err := json.Marshal(mutated)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := validateDarknessUndyingDocument(body, selection, darknessUndyingOwner); err == nil {
+			t.Fatal("complete snapshot guard accepted mutation", field)
+		}
+	}
+}
+
+func TestDarknessUndyingActualColdAdmissionAndWholeWrite(t *testing.T) {
+	store := darknessUndyingFixtureStore(t)
+	selection := installedStrikeActivities[303].Selection
+	definition := activityDefinitions[selection]
+	normal := map[DirectorSelection]activityDefinition{}
+	if err := registerInstalledStrike(normal, 303, undyingMindDefinition()); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(definition.Global, normal[selection].Global) || definition.Global.InitialInsertion != 104 || definition.Global.InitialSpawnHash != 0xfb76ecc4 {
+		t.Fatal("trial changed ordinary insertion/spawn/globals")
+	}
+	main := &Session{id: "undying-darkness-main", role: "main", authenticatedAccountID: "generated-destination", outbound: make(chan outboundBatch, 8), server: &Server{
+		Store: store, Registry: NewRegistry(), RequireAuthentication: true,
+		WorldHosts: worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})}}
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: main.id, AccountID: account.ID, CharacterID: character.ID, Kind: main.role,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	startTriggerAdmissionWriter(t, main)
+	main.server.Registry.register(main)
+	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 4321, selection); err != nil {
+		t.Fatal(err)
+	}
+	activity := main.missionInstance()
+	if activity.id != darknessUndyingInstance {
+		t.Fatal("ordinary selector did not bind exact prefix")
+	}
+	primary, join := admitTriggerReporter(t, main, "undying-darkness-primary", 987654321)
+	core := primary.selectedCore
+	if core.ResumedMission || core.Story.PlayerReadmission || core.ClientSceneInitialized || core.Story.Started || len(core.Senses) != 0 {
+		t.Fatal("cold C03 inherited readiness/scene observations")
+	}
+	refresh := make([]byte, 8)
+	binary.BigEndian.PutUint32(refresh[4:], uint32(13)^0x80000000)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SAActivityClientRequestRefresh, refresh, 0))
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	if core.Story.Started || activity.effectiveRespawnRestriction(primary) || activity.game.Snapshot().State["scene"] != "" {
+		t.Fatal("inventory/heartbeat manufactured native lower admission")
+	}
+	current := bubbleReference{Ordinal: 104, Index: 104, Hash: 0xfb76ecc4, Kind: 1}
+	runTriggerAdmissionRequest(t, primary, postResetPreloadRequest(primary, worldAuthority{Current: &worldReference{bubbleReference: current}, State: resourcePointer(int8(5))}))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 1, true, false))
+	if core.Story.Started || activity.effectiveRespawnRestriction(primary) {
+		t.Fatal("Ready-only manufactured Started/restriction")
+	}
+	conn := &missionMembershipCaptureConn{key: bytes.Clone(primary.crypto.key), nonce: bytes.Clone(primary.crypto.txNonce), fail: true}
+	primary.mu.Lock()
+	primary.conn = conn
+	primary.mu.Unlock()
+	started := startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 2, true, true)
+	if err := primary.handleGeneratedStory(t.Context(), started); err == nil {
+		t.Fatal("partial publication unexpectedly succeeded")
+	}
+	if activity.effectiveRespawnRestriction(primary) {
+		t.Fatal("partial write committed restriction")
+	}
+	conn.mu.Lock()
+	conn.fail = false
+	conn.mu.Unlock()
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	activity.mu.Lock()
+	err = activity.reconcileRespawnRestriction(t.Context(), activity.game.Snapshot().State, true)
+	activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := activity.game.Snapshot().State
+	if !core.Story.Started || primary.towerBubble.current.Index != 104 || !activity.effectiveRespawnRestriction(primary) ||
+		state["scene"] != "lower" || state["phase"] != "travel" || state["lowerCleared"] != true || state["upperCleared"] != false ||
+		state["stats"].(map[string]any)["kills"] != float64(53) {
+		t.Fatal("actual Current/fresh readiness did not restore only earned lower travel", state)
+	}
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	want := ordinaryUndyingMindPolicy().lifetime(2)
+	want.MapBubble = 13
+	if !reflect.DeepEqual(life, want) {
+		t.Fatal("cold restoration changed authored fields or restriction map", life, want)
+	}
+}

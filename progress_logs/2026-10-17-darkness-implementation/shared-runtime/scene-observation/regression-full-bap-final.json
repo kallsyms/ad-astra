@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -count=1",
+  "exit_code": 0,
+  "duration_go_seconds": 141.85,
+  "source_manifest": "regression-source-manifest-final.json",
+  "source_manifest_sha256": "50402a36fe7d607cc9b5cf21eb8454dff451954007c139ce30755bfc27fa3a7c",
+  "before": {
+    "v2/internal/bap/selected_account_core.go": "7dc30e833001328ae5d616f1365ca2bd2bea3b22c71d99d58e75a4ec4b43de3e",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/mission_scene_observation.go": "641c67790f61371622aa763ff5b49e50cd4787a93ebeb7e9e4462b2e8fd3f60c",
+    "v2/internal/bap/mission_scene_observation_test.go": "b7bc302baad3a19a759df80d8eee8e7e01cf4fd067e5415a5b31b5adf069af41",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "75e0bacf6c71c7b47cd12d0e773878b27f5f530bbcc74b030f4c10c96a55ecf9",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "d2e1a2e0ca9b909d3c7fc57f49a92070c3716a013c6ee4df333b19bd4abac079"
+  },
+  "after": {
+    "v2/internal/bap/selected_account_core.go": "7dc30e833001328ae5d616f1365ca2bd2bea3b22c71d99d58e75a4ec4b43de3e",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/mission_scene_observation.go": "641c67790f61371622aa763ff5b49e50cd4787a93ebeb7e9e4462b2e8fd3f60c",
+    "v2/internal/bap/mission_scene_observation_test.go": "b7bc302baad3a19a759df80d8eee8e7e01cf4fd067e5415a5b31b5adf069af41",
+    "v2/internal/bap/mission_player_lifecycle_test.go": "1398f32e45cbc867434b31816b579bb7d0157c68a48ecc2ba5683454f133e358",
+    "v2/internal/bap/authored_strike.go": "75e0bacf6c71c7b47cd12d0e773878b27f5f530bbcc74b030f4c10c96a55ecf9",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "d2e1a2e0ca9b909d3c7fc57f49a92070c3716a013c6ee4df333b19bd4abac079"
+  },
+  "source_stable": true,
+  "log": "regression-full-bap-final.log",
+  "log_sha256": "9f5e688e59e974861c514ad474a728279fb5328e6371f9f64d928f9db77bd04f",
+  "scope": "Immutable candidate8 checktree plus exact frozen seven scene/Resume leaves. Root separately validates the later integrated tree, including the independent checkpoint acquisition fix."
+}

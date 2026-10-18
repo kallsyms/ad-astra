@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "status": "PASS for first shared wipe, fixed-object reconstruction and postretry Ghost usability/ordinary passage only",
+  "date": "2026-10-17",
+  "reviewer": "population_story_earth_moon; read-only native reviewer, no inputs or state writes",
+  "server_binary_sha256": "85344a166a7135adfd367bed12395bb3083c96e62c0c6032bdcb276f10598de4",
+  "canonical_instance": "dark-within-60c462f632ac3e1a1869dcd27f312408",
+  "bindings": {
+    "host": {
+      "client": 2,
+      "primary_connection": 4,
+      "logical_slot": 0,
+      "pid": 75,
+      "own_F12": {
+        "key": "4786c0e0",
+        "variant": 12,
+        "index": 5
+      }
+    },
+    "guest": {
+      "client": 1,
+      "primary_connection": 5,
+      "logical_slot": 1,
+      "pid": 34,
+      "own_F12": {
+        "key": "4786c0e0",
+        "variant": 12,
+        "index": 6
+      }
+    },
+    "binding_proof": "Actual C03 identity joined to S0b group tuple and own F12 authority; no prior-trial identity assumed."
+  },
+  "frozen_sources": {
+    "first_reset": {
+      "remote_directory": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate21-first-shared-wipe",
+      "prefix_sha256": "eed5a0e764bf39399075b0a5f21364006549a3461c651e9ba376205526ad994a",
+      "prefix_bytes": 8147309,
+      "database_sha256": "90728467465c7f7def380b725181890a04d167542aa3f3665008decf806b757e",
+      "revision": 25
+    },
+    "restored_ghost": {
+      "remote_directory": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate21-restored-ghost",
+      "prefix_sha256": "b3fa088d393e2efc8389e09a1a84e35a475395a45816cb3e3a3ab1ef33b850b2",
+      "prefix_bytes": 8327498,
+      "database_sha256": "8aefe206bf3b4b76f2519674852ccf5b3295bcab6b531d2053acb768e4697b83",
+      "revision": 31
+    },
+    "local_raw_handling": "Verified bounded leading bytes of the existing driver mirror against each immutable prefix; no duplicate raw trace or DB copied locally."
+  },
+  "reset_join": {
+    "real_deaths": 2,
+    "checkpoint_retry": {
+      "exact_type": "strike.checkpoint.retry",
+      "count": 1,
+      "journal_ordinal": 24,
+      "scene": "lunar",
+      "epoch": 4
+    },
+    "role_truth": {
+      "host": {
+        "initial_SIM_enabled": true,
+        "C20_frame": 8346,
+        "C20_mask_bits": 20,
+        "C19_frame": 8348,
+        "C19_mask_bits": 17,
+        "S18_union_frame": 8367,
+        "S18_union_bits": 37
+      },
+      "guest": {
+        "initial_SIM_enabled": false,
+        "C19_frame": 8347,
+        "C19_mask_bits": 3,
+        "C20_observed": false,
+        "S18_frame": 8353,
+        "S18_bits": 3
+      }
+    },
+    "fresh_owned_F12": {
+      "host_frame": 8396,
+      "guest_frame": 8400,
+      "load_epoch": 1,
+      "sequence": 1,
+      "content_ordinal": 8,
+      "Ready": true,
+      "Started": true,
+      "raw_0A": false
+    },
+    "actual_Extra0": {
+      "host_frame": 8430,
+      "guest_frame": 8436,
+      "epoch": 1
+    },
+    "rearm_F34": {
+      "host_frame": 8435,
+      "guest_frame": 8441
+    },
+    "native_probe_edges": "Both native status probes observed ON, running countdown, OFF, ON; settled ordinary movement independently measured on both after a transient live-guard halt."
+  },
+  "object_join": {
+    "full_key": "41d61614:4:46",
+    "auth_schema": "808007d9",
+    "sense_schema": "80800387",
+    "wire_authority": "Cold generation1; reset Initial and subsequent Current constructor generation2 on both, byte-identical within new lifetime.",
+    "predeath_applied": {
+      "authority_generation_both": 1,
+      "host_sensed_generation": 1,
+      "host_sensed_live": true,
+      "guest_sensed_generation": 0,
+      "guest_sensed_live": false,
+      "both_entities_bound": true
+    },
+    "after_extra0_applied": {
+      "captured_at": 1792280162.03,
+      "authority_generation_both": 2,
+      "sensed_generation_both": 2,
+      "host_sensed_live": true,
+      "guest_sensed_live": false,
+      "both_entities_bound": true,
+      "entity_references_changed_both": true,
+      "source_read_inputs": 0,
+      "source_read_memory_writes": 0
+    },
+    "maintained_Go_decoder": {
+      "immutable_source": "epyc2:/home/nickgregory/d1-darkness-integration-20261017/candidate21b/checktree",
+      "command": "GOMAXPROCS=4 go run -mod=readonly ./v2/cmd/d1-sensor-inspect -input - -key 41d61614 -variant 4 -index 46 -history",
+      "reset_prefix": {
+        "batches": 1347,
+        "decoded": 1347,
+        "matching_records": 4
+      },
+      "restored_prefix": {
+        "batches": 1474,
+        "decoded": 1474,
+        "matching_records": 6
+      },
+      "decode_errors": 0,
+      "postreset_generation2_records": [
+        8397,
+        8836,
+        8844
+      ]
+    }
+  },
+  "restored_interaction": {
+    "host_actual_2934_frame": 8834,
+    "host_actual_2805_frame": 8835,
+    "incident_serials": [
+      "213d04f4",
+      "213d04f5"
+    ],
+    "target": "3ea60d3d",
+    "subject_and_initiator_match_admitted_own_character": true,
+    "F4_generation2_activation_frames": [
+      8836,
+      8844
+    ],
+    "durable_incident_journal_ordinals": [
+      27,
+      28
+    ],
+    "durable_sensed_journal_ordinals": [
+      29,
+      31
+    ],
+    "revision": 31,
+    "phase": "enter_hive",
+    "ghost_facts": {
+      "2934": true,
+      "2805": true,
+      "sensed": true
+    },
+    "deaths_still": 2,
+    "retries_still": 1,
+    "pending_count": 0,
+    "physical_passage": "Driver-confirmed ordinary stick movement after real prompt/Square and raised shutter; images independently reviewed."
+  },
+  "limits": [
+    "Accepted candidate19 first shared wipe remains intact; this is a fresh candidate21 trial, not reinterpretation of19.",
+    "Candidate19 lacked a predeparture applied resource/entity read. Candidate21 demonstrates repaired behavior; it does not prove generation was the sole cause of19 failure.",
+    "Sensed-live and bound entity are different fields; the view guest had a bound entity despite sensed-live false before and after reset.",
+    "No native component filter/activation claim is inferred from null generic-component fields or cleared queue-pending flags.",
+    "Same-room revive/cancel, split-map fallback, departure/promotion and public Queen recovery remain separate native cases.",
+    "Later guest-death/alive-leader interval is separate; driver reached a Revive prompt but leader died before hold completed. No revive pass is claimed.",
+    "No full-mission completion, results or reward claim."
+  ],
+  "artifact_hashes": {
+    "control.json": "b894d7afff3295cabc92299764badaea1cde103e8da3698885a3704709bbefb8",
+    "database-ghost.json": "a01c54e087d2b744109de804fb7715491fa2f55d080f002f6541ce0af9c78027",
+    "database-reset.json": "522aed1e74125d5da498a3b7593479e5349d0e547166593b004b4ef846af64fc",
+    "earned-interaction-events.json": "880c3effc6741fb5cb784a9089425e8293b8a59e817d1f9108b7ffd3dcc08ed6",
+    "ghost-interactions.json": "f01b8aac1305ae89440658ced8333fcacfa41b8eded75f67e28cef683ee0d03d",
+    "native-status-edges.json": "eaf7d0679d4adebf1ef8a6e812ba3e2722edc50aa51c3f9203e67af49972b71e",
+    "object-authority.json": "03e267d468d6f551bd916351004d0016b6afc06501525ab9e7892238b6879d65",
+    "object-probes.json": "b5425269e70424e09321083baa0595bce7df93adb7e53d0543f571200860dfcf",
+    "object-senses.json": "1f9dc4e7ce4111eca1768a05e924b2d15b4d6e0699dcc8b0da98dcfe85c23c71",
+    "wire.json": "6617594ab72463f29116b1e05bcc40b6028d12b5cd71aac0f7b9568b6e03b8bc"
+  },
+  "reader_source_hashes": {
+    "object_snapshot.py": "6a6316dabb1557405074baba02d27d3b0982aa8bb8ff6670ab2384354f8d3706",
+    "capture_objects.py": "7d8c67de89bb758e4c0651d0507ba6820bb922baa211c17655e69099921cf6ae"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-17",
+  "source_base_archive_sha256": "3a5c68a5d7f9d8664d82fda7fd991302f30513cf633edb7626904cced4cc8277",
+  "controls": [
+    {
+      "name": "surviving local64 after peer48 departure",
+      "log_sha256": "ecc03b776b3d8fb3cd463b54ad44570451e8bdc60e6f71201c421db9305d2fa0",
+      "observation": "Before coupled target fix, actual owned death was solo:true but checkpointWipe:false because recovery consulted shared route-6-0.",
+      "expected": "Remaining player actual Current64 may use registered lunar recovery without changing shared traversal first."
+    },
+    {
+      "name": "retained native reset release before group crossing",
+      "log_sha256": "a39d006676aebe26b6094b0f7826ed586d4703fe09225a881d92a43a62a26fb7",
+      "observation": "Before armed-first routing the prefix stopped with released=false because group crossing consumed C20/C19. Earlier fixture hash mismatch is distinct and not used as source-defect proof.",
+      "qualification": "Independent old routing cut, already corrected sourceHash; fails at actualframe1243 step1/releasedfalse while all fallback cases pass.",
+      "remote_log": "epyc2:/home/nickgregory/d1-darkness-shared-20261017/local-recovery-focus-v3.log"
+    },
+    {
+      "name": "foreign outer-route entity traffic with retained failed countdown",
+      "source_manifest": "participant-local-recovery-source-manifest.json",
+      "source_manifest_sha256": "4140932e52cdbdc8e9f11b1236bf53f2565989b99151ac3672715a9690c91cf0",
+      "log_sha256": "917c5b32b087da263b8e7b8361cfaf998bc24fffff79d0ce6ad7ff0ef610d9ed",
+      "expected_failures": [
+        "kind19",
+        "kind20",
+        "kind1a"
+      ],
+      "package_elapsed_seconds": 2.073,
+      "observation": "All three actual outer-handler requests incorrectly retried the unrelated failed countdown and returned closed-pipe instead of publishing ordinary group claim/purge."
+    }
+  ],
+  "limits": "No emulator controls or new native acceptance; test identities are authenticated disposable fixtures. Root combined integration owns final release gates."
+}

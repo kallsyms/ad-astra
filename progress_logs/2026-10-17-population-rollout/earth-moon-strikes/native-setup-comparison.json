@@ -1,0 +1,115 @@
+{
+  "docker": {
+    "server": {
+      "host_differences": {
+        "Mounts": {
+          "base": null,
+          "trial": [
+            {
+              "Type": "bind",
+              "Source": "/home/nickgregory/d1-population-earth-strikes-20261017",
+              "Target": "/run"
+            },
+            {
+              "Type": "bind",
+              "Source": "/home/nickgregory/d1-strikes-20261008/certs",
+              "Target": "/run/certs",
+              "ReadOnly": true
+            }
+          ]
+        },
+        "NetworkMode": {
+          "base": "d1-pits-population-20261016",
+          "trial": "d1-population-earth-strikes-20261017"
+        },
+        "Binds": {
+          "base": [
+            "/home/nickgregory/d1-pits-population-20261016:/run",
+            "/home/nickgregory/d1-strikes-20261008/certs:/run/certs:ro"
+          ],
+          "trial": null
+        }
+      },
+      "environment_identical": true,
+      "image_identical": true,
+      "config_differences": [
+        "AttachStderr",
+        "Cmd",
+        "Hostname",
+        "AttachStdout"
+      ],
+      "mount_semantics_equal_after_path_rebase": true
+    },
+    "client": {
+      "host_differences": {
+        "OomKillDisable": {
+          "base": null,
+          "trial": false
+        },
+        "NetworkMode": {
+          "base": "d1-pits-population-20261016",
+          "trial": "d1-population-earth-strikes-20261017"
+        },
+        "Binds": {
+          "base": [
+            "/home/nickgregory/d1-pits-population-20261016:/run",
+            "/home/nickgregory/d1-pits-population-20261016/client/earned-profile:/run/client/rpcs3",
+            "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202:/run/client/rpcs3/dev_hdd0/game/NPUB31202:ro",
+            "/home/nickgregory/d1-strikes-20261008/game/dev_flash:/run/client/rpcs3/dev_flash:ro",
+            "/home/nickgregory/d1-strikes-20261008/runtime/rpcs3.typeless8205060c:/run/rpcs3:ro"
+          ],
+          "trial": [
+            "/home/nickgregory/d1-population-earth-strikes-20261017:/run",
+            "/home/nickgregory/d1-population-earth-strikes-20261017/client/profile:/run/client/rpcs3",
+            "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202:/run/client/rpcs3/dev_hdd0/game/NPUB31202:ro",
+            "/home/nickgregory/d1-strikes-20261008/game/dev_flash:/run/client/rpcs3/dev_flash:ro",
+            "/home/nickgregory/d1-strikes-20261008/runtime/rpcs3.typeless8205060c:/run/rpcs3:ro"
+          ]
+        }
+      },
+      "environment_identical": true,
+      "image_identical": true,
+      "config_differences": [
+        "Cmd",
+        "Hostname"
+      ],
+      "mount_semantics_equal_after_path_rebase": true
+    }
+  },
+  "profile": {
+    "config.yml": {
+      "semantic_equal_after_network_rebase": true,
+      "changed_top_level_keys": []
+    },
+    "config_input.yml": {
+      "both_absent": true
+    },
+    "rpcn.yml": {
+      "semantic_equal_after_network_rebase": true,
+      "changed_top_level_keys": []
+    }
+  },
+  "server_flag_differences_after_network_rebase": {
+    "-db": {
+      "baseline": "/run/server/earned-optional3.sqlite",
+      "trial": "/run/server/saber-pickup.sqlite"
+    },
+    "-trace-dir": {
+      "baseline": "/run/evidence/earned3-traces",
+      "trial": "/run/evidence/traces"
+    }
+  },
+  "baseline_memory_limit": 25769803776,
+  "baseline_memory_swap": 51539607552,
+  "baseline_ulimits": [
+    {
+      "Name": "nofile",
+      "Hard": 65536,
+      "Soft": 65536
+    }
+  ],
+  "runtime_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "auth_binary_identical": true,
+  "setup_failure": "Initial server refused nonloopback HTTP API origin; owned client stopped. Full prior client signature was cloned before another boot, including24GB/48GB memory and nofile65536.",
+  "normalization": "Docker Engine normalizes baseline null OomKillDisable to false (OOM killing remains enabled); hostname and attach metadata do not change environment."
+}

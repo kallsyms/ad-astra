@@ -1,0 +1,46 @@
+{
+  "status": "Independent diagnosis; owner repair and final normal/race results pending.",
+  "failed_parent": "candidate16",
+  "failed_full_go_sha256": "9dab2aae2c7291128a228c066d6f8ad662821e7595ec012a7e0c6abf89c7a15d",
+  "source_review_prior_scope": "candidate16-source-review.json approved exact source plus8focused tests, not full-suite/native recovery. This follow-up records subsequently observed failures.",
+  "failure_groups": [
+    {
+      "tests": [
+        "TestCheckpointSessionNativeFlowAndDeliveryRetry (six activity/scene variants)",
+        "TestCheckpointOwnedC20WithoutSameSourceAbandonment",
+        "TestCheckpointPendingAxesFrozenDeliveryRetry/3",
+        "TestCheckpointPendingAxesFrozenDeliveryRetry/4"
+      ],
+      "cause": "The supposed pre-reset negative injects native80a8 F12 after first new-epoch Initial. Its prefix is actually epoch1, equal to this new operation. Requiring its destruction at later sameepochGoal0 contradicts actual paired14c one-shot ordering.",
+      "proof": {
+        "first_two_bytes": "80a8",
+        "ten_bit_prefix": 514,
+        "decoded_epoch": 1,
+        "fixture_old_epoch": 0,
+        "armed_new_epoch": 1
+      },
+      "reviewed_repair": "Make this negative explicitly oldepoch0 while preserving native state/sequence/key and remaining no-retry/frozen-output/clock/player gates. The full26 positive covers fresh sameepoch preservation."
+    },
+    {
+      "tests": [
+        "TestCheckpointPublishedDoorSurvivesResetRefresh"
+      ],
+      "cause": "The unit manually constructs checkpointDelivery with initial scene step1 but bypasses deliver and omits resetScene=true. The new field defaultsfalse; definition.Reset therefore never initializes published F4door authority. Normal first new-epoch deliver computes this flag before advancing the wire epoch.",
+      "reviewed_repair": "Represent initial reset explicitly in the synthetic pending-delivery fixture; retain byte-identical published door authority through both actual refresh constructions. Do not delete the door invariant or restore broad sameepoch resets."
+    },
+    {
+      "tests": [
+        "TestCheckpointLateCountdownCannotUndoRespawnOrChangeAdmission/replacement"
+      ],
+      "cause": "Exact retained core/generation mismatch is now detected by alive before flush. cancel retires the old controller/receipt, then handle returnsfalse,nil to permit ordinary valid new-admission handling. The old test requires only the later pending-write error branch.",
+      "reviewed_repair": "Retain receipt-unwritten, no timer, no replacement authority assertions; explicitly assert state/pending retirement and unchanged replacement clock. Adjust only the obsolete error expectation to the safe early retirement contract."
+    }
+  ],
+  "separate_source_question": {
+    "status": "Sent to owner/root for confirmation, not yet a reproduced production failure.",
+    "description": "ready currently joins F12.ContentOrdinal to C11.MapBubbleIndex but no explicit checkpoint target-map comparison is visible. C11 native producer00274620/0014dcf4/00158dbc derives current packed slice>>3. Existing wrong-map negative changes onlyF12; matching wrong-map C11+F12 requires either a real target guard elsewhere or a bounded readiness correction.",
+    "source_reference": "v2/internal/bap/selected_account_refresh.go and checkpoint_player.go; old session fixtures reuse Blast ordinal2 across other scene targets."
+  },
+  "ownership": "Earth owns all source/test diagnosis and changes; this lane is read-only independent review.",
+  "native": "All native held. No controls/accounts or Go invocations from this reviewer."
+}

@@ -21,6 +21,7 @@ type missionCommandPreparation struct {
 func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPreparation {
 	prepared := &missionCommandPreparation{core: *core, changed: map[StorySensorKey]missionSensorState{}}
 	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
+	prepared.core.checkpointObjectGenerations = maps.Clone(core.checkpointObjectGenerations)
 	prepared.core.Senses = maps.Clone(core.Senses)
 	prepared.core.squadGenerationProofs = maps.Clone(core.squadGenerationProofs)
 	prepared.core.freshSquadSenseGenerations = maps.Clone(core.freshSquadSenseGenerations)

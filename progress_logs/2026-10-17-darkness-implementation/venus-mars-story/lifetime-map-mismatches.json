@@ -1,0 +1,301 @@
+{
+  "format_version": 1,
+  "scope": "Exact target-vs-current outputs of existing owned projectors. Only Citadel fix approved; no general normalization.",
+  "rows": [
+    {
+      "kind": "the-archive",
+      "actual_scene": "hall",
+      "actual_current_index": 0,
+      "actual_content_map": 0,
+      "script_phase": "reach-vault",
+      "objective_command": "vault",
+      "old_emitted_playing_F16_MapBubble": 26,
+      "preserved_F32_destination_map": 26,
+      "desired_on_boundary_evidence": "Hall guide explicitly restricted; continuity through opened Archive door not explicitly delimited.",
+      "qualification": "continuity_policy_candidate",
+      "guide_urls": [
+        "https://portforward.com/games/walkthroughs/Destiny/The-Archive.htm"
+      ],
+      "implementation": "v2/internal/bap/the_archive.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Archive earned door-open reach-vault is off; no map rewrite.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "exclusion-zone",
+      "actual_scene": "bunker",
+      "actual_current_index": 144,
+      "actual_content_map": 18,
+      "script_phase": "reach-checkpoint",
+      "objective_command": "checkpoint",
+      "old_emitted_playing_F16_MapBubble": 3,
+      "preserved_F32_destination_map": 3,
+      "desired_on_boundary_evidence": "Opening bunker restricted per Portforward; guide next travels via public terrain to Giants Pass. Precise old-room clear/off edge unstated.",
+      "qualification": "earned_departure_candidate",
+      "guide_urls": [
+        "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/exclusion-zone",
+        "https://portforward.com/games/walkthroughs/Destiny/Exclusion-Zone-.htm"
+      ],
+      "implementation": "v2/internal/bap/exclusion_zone.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Exclusion assault-complete reach-checkpoint is off; initial outdoor vent phase remains on.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "exclusion-zone",
+      "actual_scene": "checkpoint",
+      "actual_current_index": 24,
+      "actual_content_map": 3,
+      "script_phase": "reach-valley",
+      "objective_command": "monitor",
+      "old_emitted_playing_F16_MapBubble": 26,
+      "preserved_F32_destination_map": 26,
+      "desired_on_boundary_evidence": "Giants Pass restricted; Prima explicitly exits into public Valley. Actual map departure is a supported upper bound for off.",
+      "qualification": "physical_exit_supported_exact_clear_edge_unresolved",
+      "guide_urls": [
+        "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/exclusion-zone",
+        "https://portforward.com/games/walkthroughs/Destiny/Exclusion-Zone-.htm"
+      ],
+      "implementation": "v2/internal/bap/exclusion_zone.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Exclusion key-earned reach-valley is off before public Valley.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "rising-tide",
+      "actual_scene": "lobby",
+      "actual_current_index": 96,
+      "actual_content_map": 12,
+      "script_phase": "reach-subway",
+      "objective_command": "subway",
+      "old_emitted_playing_F16_MapBubble": 22,
+      "preserved_F32_destination_map": 22,
+      "desired_on_boundary_evidence": "Freehold Station restricted, followed by Tharsis Junction combat. No precise intervening off edge stated.",
+      "qualification": "continuity_policy_candidate",
+      "guide_urls": [
+        "https://www.gamepressure.com/destiny/a-rising-tide/z268c1"
+      ],
+      "implementation": "v2/internal/bap/rising_tide.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "narrow_current_map_fix",
+        "explanation": "Rising retained Freehold restriction: F16 current12; every other lifetime field and F32target22 preserved.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "black-garden",
+      "actual_scene": "upper",
+      "actual_current_index": 200,
+      "actual_content_map": 25,
+      "script_phase": "reach-lower",
+      "objective_command": "lower",
+      "old_emitted_playing_F16_MapBubble": 13,
+      "preserved_F32_destination_map": 13,
+      "desired_on_boundary_evidence": "Upper combat is restricted; Prima explicitly exits outdoors into Lower Garden. Actual Lower admission is a supported upper bound for off.",
+      "qualification": "physical_exit_supported_exact_clear_edge_unresolved",
+      "guide_urls": [
+        "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/the-black-garden"
+      ],
+      "implementation": "v2/internal/bap/black_garden.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Garden Hydra-complete reach-lower is off. Later lower cluster-volume reentry is on before boss.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "gardens-spire",
+      "actual_scene": "gatehouse",
+      "actual_current_index": 72,
+      "actual_content_map": 9,
+      "script_phase": "travel",
+      "objective_command": "warbase",
+      "old_emitted_playing_F16_MapBubble": 28,
+      "preserved_F32_destination_map": 28,
+      "desired_on_boundary_evidence": "Iron Line is restricted; guide continues through opened door to Legion\u2019s Keep. Precise clear/door/scene off edge unstated.",
+      "qualification": "continuity_policy_candidate",
+      "guide_urls": [
+        "https://portforward.com/games/walkthroughs/Destiny/The-Gardens-Spire.htm"
+      ],
+      "implementation": "v2/internal/bap/gardens_spire.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Spire actual immediate reach-warbase and reconnect travel are off once gateScanned. Initial synthetic phase label corrected.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate",
+        "actual_phase_sequence": [
+          "reach-warbase",
+          "travel after reconnect"
+        ]
+      }
+    },
+    {
+      "kind": "buried-city",
+      "actual_scene": "atrium",
+      "actual_current_index": 0,
+      "actual_content_map": 0,
+      "script_phase": "reach-overwatch",
+      "objective_command": "overwatch",
+      "old_emitted_playing_F16_MapBubble": 17,
+      "preserved_F32_destination_map": 17,
+      "desired_on_boundary_evidence": "Dust Palace restricted; guide ascends to Overwatch, no precise intermediate off edge stated.",
+      "qualification": "continuity_policy_candidate",
+      "guide_urls": [
+        "https://primagames.com/eguides/destiny-signature-series-strategy-guide/mars/the-buried-city"
+      ],
+      "implementation": "v2/internal/bap/buried_city.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Buried actual earned atrium-exit reach-overwatch is off; penthouse admission rearms.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "queens-ransom",
+      "actual_scene": "citadel",
+      "actual_current_index": 32,
+      "actual_content_map": 4,
+      "script_phase": "approach",
+      "objective_command": "lower",
+      "old_emitted_playing_F16_MapBubble": 12,
+      "preserved_F32_destination_map": 12,
+      "desired_on_boundary_evidence": "Guide explicitly starts Darkness on Citadel approach BEFORE Juncture/lower enemies or lift. Current32/content4 is inside that supported interval.",
+      "qualification": "supported_narrow_map_fix_approved",
+      "guide_urls": [
+        "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-05-queen-s-ransom/"
+      ],
+      "implementation": "v2/internal/bap/queens_ransom.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "narrow_current_map_fix",
+        "explanation": "Queen Citadel current4 correction preserves all other lifetime fields/F32target12.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    },
+    {
+      "kind": "queens-ransom",
+      "actual_scene": "juncture",
+      "actual_current_index": 96,
+      "actual_content_map": 12,
+      "script_phase": "ascend",
+      "objective_command": "ascend",
+      "old_emitted_playing_F16_MapBubble": 24,
+      "preserved_F32_destination_map": 24,
+      "desired_on_boundary_evidence": "Citadel restriction begins before lower combat; guide continues through earned lift/ascent and chasm without stated off.",
+      "qualification": "continuity_policy_candidate",
+      "guide_urls": [
+        "https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-ii-house-of-wolves-26/story-05-queen-s-ransom/"
+      ],
+      "implementation": "v2/internal/bap/queens_ransom.go",
+      "preserve": [
+        "Phase",
+        "PhaseIndex",
+        "PhaseHash",
+        "Unknown4C4",
+        "SpawnOverrideSlice",
+        "SpawnPointName",
+        "F32 waypoint destination/target",
+        "other lifetime fields"
+      ],
+      "final_resolution_2026_10_17": {
+        "classification": "retail_off_interval",
+        "explanation": "Queen earned lift ascend is off; Terminus admission rearms.",
+        "receipt": "retail-boundaries.json",
+        "native_status": "not yet exercised on combined Darkness candidate"
+      }
+    }
+  ],
+  "status": "all_nine_contract_rows_reviewed; two_narrow_map_fixes; seven_off_intervals"
+}

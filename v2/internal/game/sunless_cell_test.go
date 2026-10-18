@@ -187,8 +187,10 @@ func TestSunlessCellFountsRetryAndReentryPreserveOnlyEarnedOpening(t *testing.T)
 			trial.send("strike.checkpoint.retry", map[string]any{"epoch": trial.runtime.Snapshot().State["sceneEpoch"].(float64) + 1})
 			if trial.count("encounter.activate", "founts_open") != 3 ||
 				trial.count("encounter.activate", "founts_reset") != 2 ||
-				trial.runtime.Snapshot().State["phase"] != "runes" {
-				t.Fatal("earned opening was lost or later travel was downgraded")
+				trial.runtime.Snapshot().State["phase"] != "approach" ||
+				trial.runtime.Snapshot().State["fountsComplete"] != true ||
+				trial.runtime.Snapshot().State["asylumComplete"] != false {
+				t.Fatal("current Founts restore lost earned opening or borrowed later Asylum completion")
 			}
 		})
 	}

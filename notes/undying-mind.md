@@ -59,6 +59,20 @@ death while the quest enemy remains. A solo checkpoint retry resets only the
 current room and rejects old attempt observations. Observation replacement
 requires fresh scoped telemetry rather than reusing sparse sequence values.
 
+The current Darkness policy keeps earned lower travel restricted with lifetime
+map13 while retaining the upper waypoint25 and all spawn fields. It clears
+restriction after the corroborated Oculator terminal, then rearms on earned
+final-room entry. Modern death interruption requires qualified
+`checkpointWipe:true`; an ordinary respawn does not reset the live encounter.
+The scoped candidate6 native check confirmed lower104 restriction, ordinary
+104→200 travel, one actual upper enemy death, explicit native restriction clear,
+fresh rearm and restored first-person movement after the upper retry. It retained
+53 prior kills and added exactly one death, without attacking or writing enemy
+health. The historical assisted lower prefix and guarded floor relocations are
+disclosed in the [native receipt](../progress_logs/2026-10-17-darkness-implementation/strikes/native-undying-run2/receipt.json).
+Actual lower-scene death recovery and Oculator OFF/final-entry ON were not tested
+by that bounded check; variants remain static coverage only.
+
 [The compact contract](../captures/ps3/analysis/20261008-strike-inventory/undying-mind-contracts.json)
 preserves both door/controller sets, activity points and native device joins.
 Focused BAP/game tests cover both catalogs, every declared effect, fixed

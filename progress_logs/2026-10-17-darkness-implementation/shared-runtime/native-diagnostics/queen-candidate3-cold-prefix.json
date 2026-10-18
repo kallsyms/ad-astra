@@ -1,0 +1,107 @@
+{
+  "scope": "Bounded independent read-only diagnosis of the closed initial Queen candidate3 launch prefix; no native control/login or production edits",
+  "candidate3_source_archive_sha256": "6579b7ee3aa41c846aca1c0f49cb93add1bd1e6bd2c41858f171ecde16debabf",
+  "candidate3_binary_sha256": "e8bf56631a7bcdda03e7568ef5b0798b0c41d348f517463109dd267c6b7a6d32",
+  "source": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-darkness-queen3-20261017/initial-flight-prefix.jsonl",
+    "sha256": "d3a4db80877a798a767abde5b8d90b4b9cc560dc62243d148ceef56484e6bc10",
+    "bytes": 231486,
+    "activity_connection": 1
+  },
+  "wire_findings": [
+    {
+      "frame": 160,
+      "time": 1792232167.912068,
+      "envelope_sha256": "e68aa69eff219a6a073a00f4d66f55629d630e64c475536856a9a9593b4d1e20",
+      "observation": "Authenticated C03 activity join"
+    },
+    {
+      "frame": 161,
+      "time": 1792232168.6734433,
+      "envelope_sha256": "a0de68ca326b43976c5075e842f9c434d9cd266f49a19c8483c7d42d0221a5af",
+      "observation": "S04 admission response"
+    },
+    {
+      "frame": 170,
+      "time": 1792232168.7896378,
+      "envelope_sha256": "48fff9f4fb6d516ab140a1bdbb7739b198e843735fd158b15601be63f8b3eb16",
+      "observation": "Complete cold S05 baseline, 63 records, reset epoch0; F16 Initial/phaseIndex0/hash e26ffdae/map28; F34 restricted=false/timer stopped"
+    },
+    {
+      "frame": 200,
+      "time": 1792232179.6194875,
+      "envelope_sha256": "03f4175a3248f0ed09f2338df136c798db69007099a58d780ef13f7e7f86891e",
+      "observation": "C15 Requested224, state2; no actual Current"
+    },
+    {
+      "frame": 201,
+      "time": 1792232179.6241384,
+      "envelope_sha256": "05f7394776a270e785da9405acadba2bf4adb9b49a4c105d8973b35eb6979c3e",
+      "observation": "S0b membership update after requested scene"
+    },
+    {
+      "frame": 205,
+      "time": 1792232179.9486578,
+      "envelope_sha256": "71248e7f25cdacae326cdc97202bc8d1c8f8f5ff94a5cfd5fb9d0fc8ab1a4f7f",
+      "observation": "C15 repeated Requested224 and peer metadata; no actual Current"
+    },
+    {
+      "frame": 206,
+      "time": 1792232180.124591,
+      "envelope_sha256": "30a42815b50da3527ca09936e29fcb5a9c315394e2aa1f03288d830dc12f8cd6",
+      "observation": "S0b membership update"
+    },
+    {
+      "frame": 218,
+      "time": 1792232186.463155,
+      "envelope_sha256": "f09a684a89194d5f643d442652a80d91ce2fa026dae023f6acb537d1fd6cf7e7",
+      "observation": "Last activity client request, C0f heartbeat"
+    },
+    {
+      "frame": 267,
+      "time": 1792232330.8300781,
+      "envelope_sha256": "5ce351d69fb6c3c6bb2504e07ecf4c8700afcee832bbc5da936d1c08c8971dae",
+      "observation": "Last closed-prefix frame, server-only empty S05 clock"
+    }
+  ],
+  "cold_controls": {
+    "frame": 170,
+    "F16": {
+      "phase": "Initial",
+      "phase_code": 0,
+      "phase_index": 0,
+      "phase_hash": "e26ffdae",
+      "map_bubble": 28
+    },
+    "F34": {
+      "respawn_restricted": false,
+      "timer_running": false
+    }
+  },
+  "framing": {
+    "S05_batches": 57,
+    "S05_parse_failures": 0,
+    "Current_reports": 0,
+    "C06_player_or_other_sense_batches": 0
+  },
+  "liveness_boundary": {
+    "last_main_client_frame": 216,
+    "last_main_client_time": 1792232184.8646698,
+    "last_activity_client_frame": 218,
+    "last_activity_client_time": 1792232186.463155,
+    "last_activity_server_frame": 267,
+    "last_activity_server_time": 1792232330.8300781,
+    "server_only_tail_seconds": 144.366923,
+    "client_request_stop_seconds_after_C03": 18.551087,
+    "inference": "Server clock traffic alone does not prove the native game loop is progressing. The native load has not produced Current or senses, so the candidate3 early-Started/Current correction has not reached its binding path."
+  },
+  "reference_only": {
+    "candidate2_successful_launch_prefix_sha256": "bd60f042f01bca4b8c8836d35d422873660d5766a239c39c1d7bc8f9fba32a07",
+    "first_actual_Current224_seconds_after_C03": 22.992854,
+    "first_C06_seconds_after_C03": 23.320854,
+    "limit": "Different trial; timing is a reference, not an emulator loading deadline or byte-for-byte cold baseline equivalence."
+  },
+  "conclusion": "No concrete new server defect established by this prefix. Admission and cold baseline are written; native requests cease during the requested-map load. Obtain native thread/package/loading evidence before changing protocol or attempting route input.",
+  "pending": "Native PPU/package activity evidence from the single controller owner; no native read or control was attempted by this reviewer."
+}

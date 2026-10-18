@@ -28,7 +28,7 @@ func TestSunlessCellPoliciesResolveAgainstAuthoredResources(t *testing.T) {
 		effects = append(effects, id)
 	}
 	for _, effect := range effects {
-		commands, err := sunlessCellPopulation(effect)
+		commands, err := sunlessCellPopulation(effect, nil)
 		if err != nil {
 			t.Fatalf("%s: %v", effect, err)
 		}
@@ -82,7 +82,7 @@ func TestSunlessCellFountsGateProjectsAuthoredWizardRowsAndClosedDoor(t *testing
 	if !foundDoor {
 		t.Fatal("Founts door was absent from the constructor")
 	}
-	commands, err := sunlessCellPopulation("founts")
+	commands, err := sunlessCellPopulation("founts", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestSunlessCellFountsGateProjectsAuthoredWizardRowsAndClosedDoor(t *testing
 		id     string
 		target float32
 	}{{"founts_reset", 0}, {"founts_open", 1}} {
-		commands, err := sunlessCellPopulation(effect.id)
+		commands, err := sunlessCellPopulation(effect.id, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

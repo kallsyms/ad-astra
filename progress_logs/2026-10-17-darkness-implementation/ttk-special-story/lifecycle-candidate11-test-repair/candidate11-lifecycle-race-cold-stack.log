@@ -1,0 +1,105 @@
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle
+=== RUN   TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false
+2026/10/17 16:37:00 INFO mission instance created instance_id=queens-ransom-b27eab6002b43fbc58a031f55699ecb1 owner=rpcn-fd78f0f4bead714394f5be7c201d7c4e/character-200000000ef38648
+panic: test timed out after 10s
+	running tests:
+		TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle (10s)
+		TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle/false (10s)
+
+goroutine 110 [running]:
+testing.(*M).startAlarm.func1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2802 +0x605
+created by time.goFunc
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/time/sleep.go:215 +0x45
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0xc0010bbd48, {0x384ae13, 0x39}, 0x9210620)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2109 +0xb3e
+testing.runTests.func1(0xc0010bbd48)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2585 +0x85
+testing.tRunner(0xc0010bbd48, 0xc0010e1ad0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21d
+testing.runTests({0x37c1dfa, 0x1c}, {0x380a039, 0x2c}, 0xc0012c5d40, {0xb3aa1c0, 0x6fd, 0x6fd}, {0xc2ad06ed736de528, 0x2c0301897, ...})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2583 +0x9ea
+testing.(*M).Run(0xc0013ca1e0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2443 +0xf4c
+main.main()
+	_testmain.go:3622 +0x165
+
+goroutine 37 [chan receive]:
+testing.(*T).Run(0xc001404008, {0xc0013b19db, 0x5}, 0xc0013b19e0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2109 +0xb3e
+github.com/kallsyms/ad-astra/v2/internal/bap.TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle(0xc001404008)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/mission_player_lifecycle_test.go:218 +0x111
+testing.tRunner(0xc001404008, 0x9210620)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21d
+created by testing.(*T).Run in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb13
+
+goroutine 38 [select]:
+github.com/kallsyms/ad-astra/v2/internal/bap.runTriggerAdmissionRequest(0xc001404248, 0xc0015f1908, {{0x6b, 0x80, 0x65, 0xc1, 0xa7, 0x4a, 0xde, 0x3e}, ...})
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:139 +0x2b3
+github.com/kallsyms/ad-astra/v2/internal/bap.admitTriggerReporter(0xc001404248, 0xc0015f0008, {0xc0015d80a0, 0x47}, 0x385)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:95 +0x1475
+github.com/kallsyms/ad-astra/v2/internal/bap.queenPlayerLifecycleTrial(0xc001404248)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/mission_player_lifecycle_test.go:138 +0xd47
+github.com/kallsyms/ad-astra/v2/internal/bap.TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle.func1(0xc001404248)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/mission_player_lifecycle_test.go:219 +0x4a
+testing.tRunner(0xc001404248, 0xc0013b19e0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0x21d
+created by testing.(*T).Run in goroutine 37
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0xb13
+
+goroutine 39 [select]:
+database/sql.(*DB).connectionOpener(0xc000443c70, {0x925e2a8, 0xc000f13e50})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:1261 +0xed
+created by database/sql.OpenDB in goroutine 38
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:841 +0x287
+
+goroutine 571 [select]:
+github.com/kallsyms/ad-astra/v2/internal/bap.startTriggerAdmissionWriter.func1()
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:115 +0x197
+created by github.com/kallsyms/ad-astra/v2/internal/bap.startTriggerAdmissionWriter in goroutine 38
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:112 +0x57d
+
+goroutine 626 [runnable]:
+encoding/json.stateBeginValue(0xc000ce22f8, 0x7b)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/encoding/json/scanner.go:217 +0x577
+encoding/json.checkValid({0xc005880000, 0x316c57, 0x30?}, 0xc000ce22f8)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/encoding/json/scanner.go:37 +0x16d
+encoding/json.Unmarshal({0xc005880000, 0x316c57, 0x318000}, {0x3438a40, 0xc00067d1a0})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/encoding/json/decode.go:107 +0xb9
+github.com/kallsyms/ad-astra/v2/internal/bap.readPackageScenes({0x924aaa0, 0x92fa260})
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/package_scene_catalog.go:196 +0x2c8
+github.com/kallsyms/ad-astra/v2/internal/bap.init.func6()
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/package_scene_catalog.go:132 +0x38
+sync.OnceValues[...].func1.1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/sync/oncefunc.go:101 +0x58
+sync.(*Once).doSlow(0xc000ef5808, 0xc000f7b130)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/sync/once.go:78 +0xa2
+sync.(*Once).Do(0xc000ef5808, 0xc000f7b130)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/sync/once.go:69 +0x33
+sync.OnceValues[...].func1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/sync/oncefunc.go:93 +0x45
+github.com/kallsyms/ad-astra/v2/internal/bap.destinationPackageScene({0x378f9ff, 0xd}, 0xe0)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/destination_sensors.go:16 +0x7b
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).admitSelectedAccountCore(0xc0015f1908, {0x925e2a8, 0xc001419ae0}, {{0x6b, 0x80, 0x65, 0xc1, 0xa7, 0x4a, 0xde, ...}, ...}, ...)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/selected_account_core.go:215 +0x178f
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleSelectedAccountCoreWithAuthorityPublication(0xc0015f1908, {0x925e2a8, 0xc001419ae0}, {{0x6b, 0x80, 0x65, 0xc1, 0xa7, 0x4a, 0xde, ...}, ...}, ...)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/selected_account_core.go:516 +0xc07
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleSelectedAccountCore(...)
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/selected_account_core.go:467
+github.com/kallsyms/ad-astra/v2/internal/bap.(*Session).handleGeneratedStory(0xc0015f1908, {0x925e2a8, 0xc001419ae0}, {{0x6b, 0x80, 0x65, 0xc1, 0xa7, 0x4a, 0xde, ...}, ...})
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/story_generation.go:46 +0x10c
+github.com/kallsyms/ad-astra/v2/internal/bap.runTriggerAdmissionRequest.func1()
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:138 +0xaa
+created by github.com/kallsyms/ad-astra/v2/internal/bap.runTriggerAdmissionRequest in goroutine 38
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:138 +0x20d
+
+goroutine 609 [select]:
+github.com/kallsyms/ad-astra/v2/internal/bap.startTriggerAdmissionWriter.func1()
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:115 +0x197
+created by github.com/kallsyms/ad-astra/v2/internal/bap.startTriggerAdmissionWriter in goroutine 38
+	/home/nickgregory/d1-darkness-ttk-special-20261017/checktree-lifecycle-candidate11/v2/internal/bap/authored_strike_trigger_admission_test.go:112 +0x57d
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	12.034s
+FAIL

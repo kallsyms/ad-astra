@@ -1,0 +1,42 @@
+{
+  "candidate": "candidate16",
+  "parent": "candidate15",
+  "files": 3050,
+  "archive_sha256": "8e94b7bb5da34f09911c2394dfb56e9362fc07488001b52612771feb050ef8d3",
+  "manifest_sha256": "c197c01fb06286c27c696b32f38c0f53423e5a1d27d947702de51e8f51de1758",
+  "overlay": "earth-moon-story/pair-native-envelope-source-manifest.json",
+  "overlay_sha256": "024cf2e607e146d0a5a7a85c1adc08f51c31ff9b6c83e20bf057d5981d573af2",
+  "source_review": "ttk-special-story/pair14c-independent-review/candidate16-source-review.json",
+  "source_review_sha256": "3eb14cf549405b6ad2e57f2d3ef8c632bdbbf03951f489c2a9ab9b40298df3f3",
+  "checks": {
+    "go-tests": {
+      "check": "go-tests",
+      "exit_code": 1,
+      "seconds": 197.255,
+      "log_sha256": "9dab2aae2c7291128a228c066d6f8ad662821e7595ec012a7e0c6abf89c7a15d"
+    },
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 53.744,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "build": {
+      "check": "build",
+      "exit_code": 0,
+      "seconds": 13.157,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "server_sha256": "b43ae13a91356ad877cc650405c562fcae5d9b341806b04e8572d71b5b649570"
+    },
+    "format": {
+      "check": "format",
+      "files": 1721,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "native_release": false,
+  "status": "Held: five full-suite cases require independently reviewed fixture/retirement corrections; separate wrong-map readiness gap reproduced and under production correction for candidate17.",
+  "focused_validation": "earth-moon-story/pair-native-envelope-validation.json",
+  "focused_validation_sha256": "9dcdddecaf83528c73cb258d58b701f88952890da8e48b62cf64c3b5ab64af0e"
+}

@@ -1,0 +1,89 @@
+{
+  "scope": "Bound authored CurrentWorld same-transport checkpoint Requested continuation; offline protocol behavior only.",
+  "status": "OFFLINE_PASS: final focused, broader checkpoint and affected race checks passed; independent source/test review found no actionable issue.",
+  "ownership": {
+    "production": "/root/population_story_venus_mars",
+    "tests_and_findings": "/root/population_strikes_earth_moon",
+    "independent_review": "/root/population_shared_audit"
+  },
+  "test_file": "v2/internal/bap/checkpoint_auxiliary_bound_requested_test.go",
+  "test_file_sha256": "bc18e591609089c87643d7edf0dab699669bc613fd0e2e06ebc087155de5b845",
+  "old_control": {
+    "parent": "epyc2:~/d1-darkness-integration-20261017/candidate10/checktree",
+    "overlay": "New separate test file only.",
+    "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition -count=1 -v",
+    "result": "Expected FAIL: one-shot bound Requested was discarded or published before primary acquisition.",
+    "log": "progress_logs/2026-10-17-darkness-implementation/strikes/bound-requested/candidate10-old-control.log",
+    "log_sha256": "07537f91274520cf5020721080cf397da662cd20af91552caeeb60c0cbf4cdaf",
+    "overlay_test_file_sha256": "db76f75892a53ffa92d50497533048472d3110d63edb8b3b068182a3f36a7de8",
+    "overlay_limit": "The exact old-control overlay precedes the additive active-publisher callback test and the unrelated half-write error assertion correction. The selected one-shot test, native request, withdrawal setup and actual acquisition path are unchanged."
+  },
+  "source_findings": [
+    "The old bound socket path returned errStoryStreamPending before primary acquisition; handleGeneratedStory swallowed that outcome without retaining Requested in a queue, membership or deferred publication.",
+    "The old Will same-transport test manually marked primary acquisition and resent Requested. It did not prove a native resend guarantee.",
+    "ownsPhaseScenePublication requires Primary role; bound CurrentWorld sources do not enter that primary-only publication branch.",
+    "bindStoryWorld rejects replacement of another live slot owner. Replacing a closed owner permits writer validation under source locks plus lease/primary identity checks without taking the activity mutex.",
+    "No legitimate MissionPublishing producer was established on the fresh PeerWithdrawn core. The test does not fabricate one or claim checkpoint C0e drains a failed story plan."
+  ],
+  "native_fixture": {
+    "path": "testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-reload-control.json",
+    "connection": 2,
+    "frame": 1358,
+    "body_sha256": "3c24d53c97cb756f19a26e21f9ca1e5b841b1de96701e6ce0e1fb67000c8a04f",
+    "shape": "Requested ordinal/index72/hash b60fcbec, Flags3, descriptive State2; no Current/OtherFlags/reset/goal.",
+    "ordering_limit": "Capture primary server acquisition row1356 predates auxiliary1358. The regression intentionally delivers the independently captured request body before actual primary acquisition to cover independent transport ordering; this is not a claim that capture1358 had that order.",
+    "privacy": "New leave request uses only a zeroed 20-byte structural extent. No new opaque C0e selectors/tails or private peer payloads retained."
+  },
+  "behavior_contracts": [
+    "Single native Requested retained before acquisition; duplicate retains the same immutable intent.",
+    "Independent captured C15/C20 primary packets run through top-level handlers and actual publication receipts; no manual acquisition flip and no Requested resend.",
+    "Preload remains PeerWithdrawn and uninitialized until actual full-reference source Current, with the same admitted lease/core/socket.",
+    "Half-write leaves one applied, unwritten frozen publication; ordinary heartbeat retries its exact rows and revision.",
+    "Cancellation invalidates the failed publication and late receipt without new writes or gameplay progress.",
+    "State5/OtherFlags/reset/goal are rejected; same-index different-hash Current cannot consume the retained intent.",
+    "Actual Session.writer can send a valid bound receipt while the activity lock is busy, but rejects cancellation, bound-role loss and a real closed-owner slot replacement before bytes are sent.",
+    "A completed actual Role2 publication precedes same-transport C0e and one-shot acquisition; the new withdrawn core does not inherit old publication demand.",
+    "The direct callback API on an active source with a real failed publisher returns distinct pre-apply busy without callback, write, membership/reference/visitation/authority mutation. The original publisher then retries normally. This is a defensive API contract, not a claimed withdrawn checkpoint lifecycle."
+  ],
+  "test_scope_limit": "The fixture starts with the established Will armed/interrupted checkpoint operation. It tests acquisition and transport/owner behavior, not newly earned mission progress, death qualification, retail combat or new native checkpoint acceptance.",
+  "native_runs": 0,
+  "production_edits_by_test_owner": [],
+  "integration": "VM owns the single shared queue/receipt implementation and final combined manifest; root owns combined validation/native release.",
+  "source_freeze": {
+    "manifest": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-source-manifest.json",
+    "sha256": "659137cced3ff4f3a2c3d5048ce5f585ab3094a456de1fb4aaa8e800ee7d7311",
+    "all_seven_local_leaf_hashes_match": true,
+    "production_leaf_count": 6,
+    "new_test_leaf_count": 1
+  },
+  "validation": [
+    {
+      "name": "bound_focus",
+      "result": "PASS",
+      "seconds": 2.469,
+      "log": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-focused.log",
+      "sha256": "856d68cae8113891e6576f388512214d147fc1654e1f8b6816610bd9bfd29e46"
+    },
+    {
+      "name": "broader_checkpoint",
+      "result": "PASS",
+      "seconds": 21.221,
+      "log": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-broad.log",
+      "sha256": "865baf294be61b59a2821971a31b3bdfcd486275885ab0ae9f1e275f1ba5cf0e"
+    },
+    {
+      "name": "affected_race",
+      "result": "PASS",
+      "seconds": 60.933,
+      "log": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-race.log",
+      "sha256": "ba8bb21d4e93ab02eaac144e42fb215247bc85c3e0c384ad855a5e6a9a6cec22"
+    }
+  ],
+  "validation_scope": "All seven new bound test methods (14 leaf cases) ran under normal and race checks. Broader shared checkpoint/state/world/departure checks also passed. Root owns full integrated candidate checks.",
+  "review": "Shared owner reviewed the final bc18e591 test file and findings, including actual transport rejection and native-ordering limits; no actionable issue remained.",
+  "combined_validation_receipt": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/bound-auxiliary-validation.json",
+    "sha256": "a0d94bd9fa4ccf754603186bad599452ff6a48db48da9e791da8d84ccaa8147b",
+    "scope": "Exact commands/log hashes/source freeze and automatic race test-name join; Queen complementary race34.442s also PASS."
+  }
+}

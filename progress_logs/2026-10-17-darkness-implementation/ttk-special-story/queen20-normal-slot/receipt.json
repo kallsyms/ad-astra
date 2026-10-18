@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-17",
+  "status": "Independent native dataflow confirms received requested-member Ready schedules normal local-world fallback/slot-creation path; sole Queen20 cause not yet native-proved",
+  "scope": "Bounded read-only/noanalysis static native review and existing frozen-artifact join. No production edits, native controls, account/process actions or live probes. One explicitly assigned stale current-note paragraph corrected; historical logs preserved.",
+  "source_prefix": {
+    "path": ".d1/darkness-implementation-20261017/queen20/reset-prefix.jsonl",
+    "sha256": "8d637841eed41a37b1137baf192c949a671d304781647411bcfa742002179594",
+    "bytes": 1180210,
+    "local_hash_independently_verified": true
+  },
+  "independent_wire_comparison": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen20-membership-availability/wire-comparison.json",
+    "sha256": "2c023065f0a64fcbf7887aa97b2873020c571a1bb02a950afbe4f687e4445e55",
+    "owner": "checkpoint_native_review; VM qualified late C03 identity",
+    "qualification": "Reviewer joined this separate typed comparison; did not duplicate its full packet decoding.29 selected full-envelope C15/S0b/C03 records, no raw private descriptor or service-token export.",
+    "normal": "ClientState3 frame612 ->S0b613 target32Ready=true ->newdescriptor622 ->freshC03_636.",
+    "reset": "ClientState3_1745 ->S0b1749 target32Ready=false; correct Requested peerRole1 echo1754; clientState4_1760 ->S0b1761 stillReady=false. LateC03_1950 is primary reconnection, not a new world service.",
+    "other_difference": "Reset retains an earlier world descriptor where normal initial publication had none. Ready is a source-grounded discriminator, not a claim that all other context is identical."
+  },
+  "native_dataflow": [
+    {
+      "function": "00351df0",
+      "finding": "Reads received selected-account membership member rows at+2e50. When native membership change token updates, matches requested member Index to outer+138 and indexed group generation to outer+1d0, then copies full0xd8 member into outer+490. The member schema80800c6f contains nested80800e4a at+08; its Owner+01 and Ready+11 therefore become outer+499 and+4a9."
+    },
+    {
+      "function": "00354acc",
+      "finding": "With0071aba4 false and outer+81 clear, Ready atouter+4a9 nonzero takes existing local-world fallback00340930(2), clears scheduling flag0x08 and sets0x20. WithReadyfalse, Owner2 can separately take a timed fallback; controller status5 has another fallback. Owner1 is not a substitute for Ready. No owner field change is justified."
+    },
+    {
+      "function": "00355258",
+      "finding": "Scheduler reads phase flags from003402d0 global snapshot+2. Flag0x20 or0x40 selects003542cc only when signed outer phase+89<7 and completion latch+80==0, subject to earlier-phase latch effects. Final polling flag0x80 instead selects00354144. These flags are distinct from member Ready and descriptor Peer.Role."
+    },
+    {
+      "function": "003542cc",
+      "finding": "When0071aba4 false and outer+81==0, obtains native domain1/bank1 state through0033502c(1,1). Inactive state-1 enters creation unless external controller2 mode+8468 is8 or10, then calls00334ff4(1,1,descriptor). Other existing states have separate cleanup/failure branches."
+    },
+    {
+      "function": "00334ff4 ->00334d70",
+      "finding": "Wrapper obtains manager003401f0. Creation for native domain1 requires first mapped primary internal slot+4e0==6 before configuring target slot and queuing0092c3f4 setup. This internal state6 is not the C15 State field."
+    },
+    {
+      "function": "0033502c",
+      "finding": "Looks up native slot through index table01abc79c at bank*8+domain*4, resource base01abc8a4, record stride0x170 and state+4e0. Domain1/bank1 therefore uses table+0x0c. This does not establish any equivalence to BAP WorldPeer.Role."
+    },
+    {
+      "function": "0071aba4",
+      "finding": "Returns true only when pointer01b28860 exists, either its first or second byte is nonzero, and the first word behind01b28864 is nonzero. These are native connection/global conditions; no direct packet-field rewrite is inferred."
+    },
+    {
+      "function": "00350018 /003501b4",
+      "finding": "Outer reset clears+80/+81 and phase flags; snapshot-mode setup003501b4 later sets+81=1. Actual Queen20 value and complete event producer are not captured. Do not force this flag or label it from C15 State."
+    }
+  ],
+  "correctness_boundary": {
+    "grounded": "Publish requested-member availability from actual qualifying clientState3 or4 for the matching current checkpoint acquisition, as ordinary reconciliation and independent July28/30 hardware histories already do; do not treat Ready as player F12/respawn readiness. Source reviewer traces17 widening acquisition State2 to2/3/4 while keeping hardcodedfalse as historical regression candidate.",
+    "retained_guards": [
+      "Exact checkpoint owner/core/generation/current target/group/load/operation scope remains required.",
+      "State2 remains unready. Omitted State retains the existing matching member value; a new requested member starts unready.",
+      "Keep Member.Owner unchanged, keep descriptor peer roles/descriptors truthful, and preserve actual Current, F12, release, Extra/Goal and whole-write gates.",
+      "Do not infer availability from higher State enum numbers or synthesize fresh C03, player-ready, Current or Extra0."
+    ],
+    "tests_requested_to_owner": [
+      "Full-envelope actual20 State3/4 source controls should publish the same target member Ready as ordinary/earlier hardware paths, detecting old hardcodedfalse.",
+      "State2, omitted-State/new-request, wrong target/group/admission, frozen retry and failed whole-write controls; retain exact remaining member/Load/authority/respawn invariants."
+    ],
+    "live_limit": "The code proves a received-member input path to normal fallback/creation permission. No live003542cc hit, actual outer flags, native mode or mapped slot-state witness exists for Queen20; the change must not be claimed as accepted recovery before a qualified native trial."
+  },
+  "conditional_future_readonly_witness": {
+    "when": "Only if the separately approved source correction still stalls; this receipt authorizes no live trial or probe. Compare successful initial public32 and reset within the same qualified trial.",
+    "first_snapshot": [
+      "Resolve outer controller via01abc8ac with existing process/PID/UUID/mapping guards. Record actual requestedIndex+138, cached requested member+490 Index/Owner+499/Group+49a/Ready+4a9, group selector+3b4 and expected group-generation byte+1d0.",
+      "Record outer+80/+81/+89/+8a and global snapshot01abc8c4+2 at the received State3/4 boundary. Preserve early/late identities and fields; a changing bracket is invalid, not an atomic observation."
+    ],
+    "if_creator_scheduling_is_present": [
+      "Read0071aba4 backing pointers/first bytes/word without invoking game functions.",
+      "Read native index table01abc79c at+0x00/+0x0c and manager01abc8a4. Validate small signed indices and supported allocation bands before derived stride0x170 state+4e0 reads; invalid mapping is unresolved.",
+      "Read controller2 selected bank using manager01abca14, record2*0x12208, selector+08 and (selector^1)*0x9100+10; validate selector0/1 before external mode+8468."
+    ],
+    "interpretation": "AppliedReadyfalse after expected updated membership first targets member-token/reference/group projection. AppliedReadytrue without flag0x20 targets fallback scheduling; flag0x20 with no creation targets explicit outer/global/mapped-state/mode gates. Do not map protocol Peer.Role onto these values or patch unknown gates."
+  },
+  "current_note_correction": {
+    "path": "notes/global-activity-state.md",
+    "sha256": "3efa831ecd22cc65d56cbcfe50a1270d9b7e2774791b8f09e05224bd1a95cc0a",
+    "change": "Removed stale goal-member2/atomic-cascade-join-data interpretation of00340c08(2), replacing it with independently established matchmaking/controller slot2, stride0x6368 and current native review link. Historical progress logs unchanged."
+  },
+  "prior_primary_sources": [
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/native-role.txt",
+      "sha256": "d518d79cbefd938833ea2625f88c98d5a304c67c2235f0dbc34d19de3accb757"
+    },
+    {
+      "path": "captures/ps3/analysis/20261009-checkpoint-release/peer-leave-slot-recreation.json",
+      "sha256": "002c8990e1f0f55541b1f7d9847a19737520c3850ce114abbc9de4686d18eaa7"
+    }
+  ],
+  "analysis_method": "Existing Ghidra project destiny_v124/EBOOT.elf opened readOnly/noanalysis, temporary known GCC save-call normalization and correction of erroneous memset noreturn annotation only; project changes discarded. Failed colon-separated script-path attempt retained ignored; it never opened or changed the program. No current RE process remains.",
+  "artifacts": {
+    "native-evidence.txt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-evidence.txt",
+      "sha256": "f727aad011cdab8dc0043bbafb1656302d6ba640c92c49aa1d7e3db49be0558c",
+      "bytes": 20084
+    },
+    "native-member-fields.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-member-fields.json",
+      "sha256": "a5a99d0f6bec1f88d373bac90ecc36e2fdc6c824a95895da0d483e1efbc46669",
+      "bytes": 2391
+    },
+    "code-range-verification.json": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/code-range-verification.json",
+      "sha256": "def6bbab4810485d0cfe60b0b122fd088df96f75ba3db404f058bdc2f6c8975c",
+      "bytes": 3083
+    },
+    "analysis-normalization.java.txt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/analysis-normalization.java.txt",
+      "sha256": "3218bde37eb98152a23daeabde628134ed3f0be225ff33363f7c2650d0c49876",
+      "bytes": 744
+    }
+  }
+}

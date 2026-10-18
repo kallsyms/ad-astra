@@ -1,0 +1,9 @@
+{
+  "parent_manifest_sha256": "e84a3f5e9ffe163ee673de80b0b5f4dddac820ea0f26ee9877eb8d597fd69f39",
+  "original_parent_hashes_verified": 3040,
+  "production_delta": [],
+  "added_control_source_sha256": "8a970d0a1f33eaad73179b340e695e40e8fcdb11f3f2fe2aba5e72ec4f218391",
+  "added_fixture_sha256": "8d1780d771caec4c11aee9800ff8189e74f7712e7c345c2a639743c02c3eca24",
+  "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run TestCheckpointQueenClaimOriginal12FullPrefixControl -count=1 -v",
+  "result": "compiled; expected FAIL at actual source3 C1a1391; no new claim-specific type/API referenced"
+}

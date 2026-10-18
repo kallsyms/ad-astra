@@ -7,7 +7,7 @@ func TestWintersRunPoliciesResolveAgainstAuthoredResources(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"dock_clear", "terminal", "wave_1", "wave_2", "wave_3", "dock_open", "winters_lair", "ash_coves", "arena_clear", "arena_reinforcements", "aksor", "boss_adds_1", "boss_adds_2", "finished"} {
-		commands, err := wintersRunPopulation(id)
+		commands, err := wintersRunPopulation(id, nil)
 		if err != nil {
 			t.Fatalf("%s: %v", id, err)
 		}

@@ -24,6 +24,7 @@ type selectedAccountPublication struct {
 	loadBacklog  []selectedAccountLoadTransition     // Ordered, unreceived transitions transferred from an earlier manager.
 	pending      selectedAccountPublicationData
 	prepared     *selectedAccountPreparedPublication
+	continuation *checkpointAuxiliaryContinuation // Optional wake for the same retained checkpoint Requested.
 	timer        *time.Timer
 	ctx          context.Context
 	cancel       context.CancelFunc
@@ -58,21 +59,23 @@ func (p *selectedAccountPublication) retainNextLoad() {
 }
 
 type selectedAccountPreparedPublication struct {
-	entity         *selectedAccountEntityPublication
-	finished       chan struct{}
-	written        bool
-	eventsPrepared bool
-	events         []activityEventPublication
-	playerEntry    *activityPlayerEntry
-	entryBinding   *activityEntryBindingUpdate
-	initial        bool
-	data           selectedAccountPublicationData
-	rows           []SelectedAccountResponse
-	enqueued       bool
-	loadPrepared   bool
-	cityLoad       *cityLoadPublication
-	rejected       error                      // A lost world invalidates this frozen operation; only new admission may rebuild it.
-	startup        *missionPublicationReceipt // Owns a frozen compound startup before the applied membership row.
+	checkpointRequested *checkpointAuxiliaryRequestedScope // Optional exact reset/lease scope for retained native preload only.
+	checkpointClaim     *checkpointAuxiliaryClaimScope     // Completes one old whole-written claim, without new scene authority.
+	entity              *selectedAccountEntityPublication
+	finished            chan struct{}
+	written             bool
+	eventsPrepared      bool
+	events              []activityEventPublication
+	playerEntry         *activityPlayerEntry
+	entryBinding        *activityEntryBindingUpdate
+	initial             bool
+	data                selectedAccountPublicationData
+	rows                []SelectedAccountResponse
+	enqueued            bool
+	loadPrepared        bool
+	cityLoad            *cityLoadPublication
+	rejected            error                      // A lost world invalidates this frozen operation; only new admission may rebuild it.
+	startup             *missionPublicationReceipt // Owns a frozen compound startup before the applied membership row.
 }
 
 // Session.mu protects this attempt notification. Unlike the writer's error
@@ -273,17 +276,25 @@ func (receipt *selectedAccountPublicationReceipt) writtenCityLoad() *cityLoadPub
 // Caller holds Session.mu. Only one timer belongs to this admission.
 func (s *Session) scheduleSelectedAccountPublication(ctx context.Context, core *selectedAccountCore) {
 	p := &core.Publication
-	if s.selectedCore != core || p.leaving || p.prepared != nil && p.prepared.rejected != nil {
+	wake := p.continuation
+	continuing := s.ownsCheckpointAuxiliaryContinuation(core, wake)
+	if s.selectedCore != core || p.leaving && !continuing || p.prepared != nil && p.prepared.rejected != nil {
 		return
 	}
-	if p.ctx == nil {
-		p.ctx, p.cancel = context.WithCancel(ctx)
+	if continuing {
+		// A quarantined source has no ordinary publication context yet. Use
+		// its connection lifetime without creating/canceling an ordinary one.
+		ctx = wake.ctx
+	} else {
+		if p.ctx == nil {
+			p.ctx, p.cancel = context.WithCancel(ctx)
+		}
+		ctx = p.ctx
 	}
-	ctx = p.ctx
 	if p.timer != nil || s.closed.Load() || ctx.Err() != nil {
 		return
 	}
-	if !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil {
+	if !continuing && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil {
 		return
 	}
 	delay := selectedAccountPublicationInterval
@@ -294,13 +305,37 @@ func (s *Session) scheduleSelectedAccountPublication(ctx context.Context, core *
 	timer = time.AfterFunc(delay, func() {
 		s.mu.Lock()
 		if p.timer != timer || s.selectedCore != core || s.closed.Load() || ctx.Err() != nil {
+			if p.timer == timer {
+				p.timer = nil
+				if p.continuation == wake {
+					p.continuation = nil
+				}
+			}
 			s.mu.Unlock()
 			return
 		}
 		p.timer = nil
 		prepared := s.prepareSelectedAccountPublicationLocked(core)
+		quarantinedIdle := continuing && p.leaving && prepared == nil
 		s.mu.Unlock()
-		if err := s.flushPreparedSelectedAccountPublication(ctx, core, prepared); err != nil && !errors.Is(err, errStoryStreamPending) && ctx.Err() == nil && s.conn != nil {
+		var err error
+		if !quarantinedIdle {
+			err = s.flushPreparedSelectedAccountPublication(ctx, core, prepared)
+		}
+		if continuing {
+			// Flush an earlier frozen publication first. The resumer takes its
+			// own activity/intent locks only after releasing Session.mu.
+			if err == nil || errors.Is(err, errStoryStreamPending) {
+				err = s.resumeCheckpointAuxiliaryContinuation(core, wake)
+			}
+			s.mu.Lock()
+			owned := s.ownsCheckpointAuxiliaryContinuation(core, wake)
+			s.mu.Unlock()
+			if !owned {
+				return // Retirement cannot make an old worker close a new owner.
+			}
+		}
+		if err != nil && !errors.Is(err, errStoryStreamPending) && ctx.Err() == nil && s.conn != nil {
 			// Match synchronous handler failure: an unsendable publication must
 			// retire its transport, not leave an abandoned pending timer alive.
 			_ = s.conn.Close()
@@ -636,6 +671,7 @@ func (s *Session) commitSelectedAccountPublication(receipt *selectedAccountPubli
 
 // Caller holds Session.mu. Retiring this core cancels its scheduling ownership.
 func (p *selectedAccountPublication) stopScheduling() {
+	p.continuation = nil
 	if p.cancel != nil {
 		p.cancel()
 	}
@@ -700,7 +736,7 @@ func (p *selectedAccountPublication) reconcileImmediate(delta towerMembership, g
 		mergeTowerMembership(earlier, delta)
 		delta = *earlier
 	}
-	if !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil && p.timer != nil {
+	if p.continuation == nil && !p.initial && !p.startup && !p.entry && p.recovery == nil && p.prepared == nil && p.pending.membership == nil && len(p.pending.globals) == 0 && p.pending.load == nil && p.timer != nil {
 		p.timer.Stop()
 		p.timer = nil
 	}

@@ -1,0 +1,69 @@
+{
+  "schema": "d1-independent-managed-checkpoint-js-validation-addendum-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_strikes_earth_moon",
+  "status": "PASS for reviewed JS source and bounded offline restoration regressions; root combined integration remains separate",
+  "appends": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/strikes/managed-checkpoint-js-review.json",
+    "sha256": "1cff62886dcc5e6bdfdbc52888e13c1186285e329992cc6c008db846f0d70666"
+  },
+  "source_join": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/participant-local-recovery-source-manifest-final.json",
+    "sha256": "7999e1254deafa83f458fb2905f4fba398b188ace2198f2909e31f3e4f2032ac",
+    "reviewed_js_leaves": 55,
+    "all_reviewed_js_hashes_unchanged_and_match_final_owner_manifest": true,
+    "owner_manifest_js_leaves": 56,
+    "note": "Extra owner JS leaf is outside target-handler migration; no broadened source-review claim."
+  },
+  "resume_test": {
+    "path": "v2/internal/bap/mission_checkpoint_target_resume_test.go",
+    "sha256": "d8daa8e52b4e4f6ac4273d3bc7d3ac7e874c162e3ff58525a1791e9fd15d299c",
+    "independently_read": true,
+    "cases": [
+      "Cold OpenDefinition preserves complete snapshot before registered Resume.",
+      "Legacy public shared scene versus lunar target and authored Citadel versus Juncture target retire obsolete metadata without selecting the dead local target.",
+      "Lair actual script state3/memberCount2/sequence7/populationWitness=true and pending commands are deep-compared; only target/checkpointPending/interrupted retire.",
+      "Forced Shadow timeout retains phase/required failure and interruption; normal targeted retry remains separate.",
+      "Real legacy adapter Resume after owned close rejects stale dead Started and Ready-only, then accepts fresh actual Current/F12 and preserves earned Ghost; no checkpoint retry emitted.",
+      "Actual pre-arm generation failure accepts exact resurrection cancellation without NPC reset.",
+      "One-shot death survives failed countdown publication without redispatching death."
+    ]
+  },
+  "independently_inspected_race_result": {
+    "path": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/participant-policy-final-exact-race.jsonl",
+    "sha256": "ed5908b8b922bf095c364dc607de20bad03f704ce2d32a1b6913f544919d6c56",
+    "package_elapsed_seconds": 55.334,
+    "result": "PASS",
+    "inspected_pass_rows": [
+      "TestCheckpointTargetColdAdapterResume/legacy",
+      "TestCheckpointTargetColdAdapterResume/authored",
+      "TestCheckpointTargetColdAdapterResume/lair",
+      "TestCheckpointTargetColdAdapterResume/forced",
+      "TestCheckpointTargetResumeWaitsForActualFreshCurrentPlayer",
+      "TestCheckpointTargetForeignRespawnKeepsInterruption (all4 modern/historical cases)",
+      "TestShadowThiefEarnedBoardingTargetHasRecovery",
+      "TestCheckpointTargetForcedFailureSupersedesDeathPhase"
+    ],
+    "scope": "Initial93-file owner cut; later94 routing-only delta is separate, reviewed JS and target restoration tests unchanged."
+  },
+  "additional_owner_logs_independently_hashed": [
+    {
+      "path": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/participant-policy-final-exact-focus.log",
+      "sha256": "a9a9ba2d391a77210ed5507456be4b976255d529a694d2f551d51bea52a2111a",
+      "result": "PASS",
+      "elapsed_seconds": 4.356
+    },
+    {
+      "path": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/participant-policy-full-game.log",
+      "sha256": "5056659351b0fc9df3fd450bf23d5b159f6917dbd0c419eae9dd570106384c33",
+      "result": "PASS",
+      "elapsed_seconds": 29.13
+    }
+  ],
+  "closure": "All four source-review findings now have source fixes and bounded offline regression evidence. No remaining actionable JS target/cancel/retry/ordinary-restoration finding in the reviewed59 policies/55kinds/107aliases.",
+  "limits": [
+    "No new native acceptance or full gameplay claim.",
+    "Root combined checks remain authoritative; this addendum does not convert unrelated candidate11 test failures into a pass.",
+    "Shared reviewer owns Go checkpoint design and forced recovery protocol review."
+  ]
+}

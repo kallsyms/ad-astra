@@ -1,0 +1,32 @@
+{
+  "issue": "Unchanged low-level first clock fixture starts10s operation context before cold maintained package catalog decode",
+  "first_attempt": "primary-owner-race-first-attempt.json",
+  "isolated_repeat": {
+    "result": "same first-test deadline, no data-race reports",
+    "package_seconds": 81.903,
+    "log": "primary-owner-race-isolated-failure.log",
+    "log_sha256": "63557375cef78e7d08928dbe35e85f4d357c80fe175b8ad88b841f98d404abf1"
+  },
+  "bounded_stack": {
+    "diagnostic_global_test_timeout_seconds": 8,
+    "operation_context_seconds_unchanged": 10,
+    "result": "intentional timeout to observe stack, not a validation pass",
+    "log": "clock-cold-metadata-stack.log",
+    "log_sha256": "564e3aef2a7aa2b87cdbf933dc3c9c6f9ae83894b89bb17ace72df1792c6d19c",
+    "waiting": "nextStoryBatch at devils_lair_checkpoint_clock_test.go166",
+    "worker": "checkpointSession.arm:120 -> checkpointDefinitionFor -> destinationPackageScene -> loadPackageScenes -> readPackageScenes -> encoding/json.Unmarshal"
+  },
+  "production_precondition_review": {
+    "reviewer": "population_final_review",
+    "path": "activity_phase_scene.go85 -> destination_sensors.go106 -> destinationPackageScene15/16 -> sync.OnceValues maintained catalog; activity_phase_scene.go169 commits initialized/active afterward",
+    "conclusion": "Actual managed gameplay admission resolves catalog before checkpoint arm"
+  },
+  "authorized_fix": {
+    "path": "v2/internal/bap/devils_lair_checkpoint_clock_test.go",
+    "delta": "5 lines preload maintained loadPackageScenes with error check before creating the10s operation context",
+    "timeout_assertions_or_state_changes": false,
+    "source_manifest": "source-manifest-clock-setup.json",
+    "source_manifest_sha256": "c3e3b0cfcbff59a3a3e49cdcbc48a08d400a88610a4f059be5e5b977045af150"
+  },
+  "validation": "exact same race pattern/operation assertions rerunning separately; no success claimed here"
+}

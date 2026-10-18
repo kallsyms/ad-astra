@@ -1,0 +1,71 @@
+[
+  {
+    "label": "normal",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+      "-count=1",
+      "-v"
+    ],
+    "GOMAXPROCS": 4,
+    "exit_code": 0,
+    "wall_seconds": 6.601,
+    "log_sha256": "295bf78595aed7c8c4c3f90f08df857539ea22db57f3cf06e519e3af82fd6cac",
+    "tests": [
+      "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+      "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+      "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+      "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+      "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+      "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+      "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+      "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+      "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+      "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+      "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+      "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+      "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+      "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+      "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+      "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+    ]
+  },
+  {
+    "label": "race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle|TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness|TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter|TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter|TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures|TestQueenWorldRespawnAdoptsLiveWitnessForNextLife|TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12|TestQueenPendingWorldDeathRetiresOnScopeLoss|TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease|TestQueenWorldDeathRechecksRestrictionAfterRetention|TestQueenWorldRespawnRetiresUncorroboratedDeath|TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle|TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher|TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife|TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState|TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission)$",
+      "-count=1",
+      "-v"
+    ],
+    "GOMAXPROCS": 4,
+    "exit_code": 1,
+    "wall_seconds": 97.794,
+    "log_sha256": "3acbf2043811faf0c7e11d3dbc937817e2dddadae787429776d028e986f1c86a",
+    "tests": [
+      "TestQueenNativeCurrentWorldDeathUsesOwnedPrimaryLifecycle",
+      "TestQueenCurrentWorldDeathWaitsForActualPrimaryWitness",
+      "TestOriginalHardwareLifecycleHasBothOrderedWitnessesAndZeroCharacter",
+      "TestQueenCurrentWorldRespawnUsesNewerLivePrimaryAndPreservesEncounter",
+      "TestQueenOneShotWorldDeathContinuesAfterStatisticsAndCountdownFailures",
+      "TestQueenWorldRespawnAdoptsLiveWitnessForNextLife",
+      "TestQueenPrimaryDeathUpgradesWorldEvidenceWithoutTerminalF12",
+      "TestQueenPendingWorldDeathRetiresOnScopeLoss",
+      "TestQueenWorldDeathRequiresCurrentActorMapEpochAndLease",
+      "TestQueenWorldDeathRechecksRestrictionAfterRetention",
+      "TestQueenWorldRespawnRetiresUncorroboratedDeath",
+      "TestQueenAlreadyAttachedWorldDeduplicatesPrimaryLifecycle",
+      "TestQueenOneShotWorldDeathSurvivesEarlierDeferredPublisher",
+      "TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife",
+      "TestQueenTrustedPrimaryRespawnRetainsOwnedClearWithoutRepeatedPlayerState",
+      "TestPrimaryRespawnCannotBorrowDifferentCheckpointAdmission"
+    ]
+  }
+]

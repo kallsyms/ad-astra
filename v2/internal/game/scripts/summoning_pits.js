@@ -8,8 +8,55 @@
         ["sq_wave_left03", "sq_wave_right03", "sq_wave_rear03", "sq_wave_boss"]
     ];
     var suffixes = ["1st", "2nd", "3rd", "4th"];
+    var antiCampDefinitions = {
+        sq_anti_camp: {monitor:"pm_anti_camp", effect:"phogoth-anti-camp"},
+        sq_anti_camp_2: {monitor:"pm_anti_camp", effect:"phogoth-anti-camp-2"},
+        sq_anti_camp_upper: {monitor:"pm_anti_camp_upper", effect:"phogoth-anti-camp-upper"}
+    };
+    // Retail repeatedly pressures campers. Its original timer is unrecovered;
+    // use the same explicit 30-second recurrence policy as the Nexus enforcer.
+    var antiCampRespawnMilliseconds = 30000;
     function effect(name) { ctx.emit("encounter.activate", {id:name}); }
     function objective(name) { ctx.emit("objective.activate", {id:name}); }
+    function arenaActive() {
+        ensureOptionalPopulations();
+        return ctx.state.scene === "pits" && ctx.state.gateComplete && !ctx.state.completed &&
+            !ctx.state.interrupted && (ctx.state.phase === "phogoth-chained" || ctx.state.phase === "phogoth");
+    }
+    function resetAntiCamp() {
+        ctx.state.campMonitors = {};
+        ctx.state.antiCamp = {};
+        Object.keys(antiCampDefinitions).forEach(function(name) {
+            ctx.state.antiCamp[name] = {active:false, revision:0};
+        });
+    }
+    function forgetCampingObservations() {
+        ensureOptionalPopulations();
+        ctx.state.campMonitors = {};
+        Object.keys(ctx.state.antiCamp).forEach(function(name) {
+            delete ctx.state.antiCamp[name].deadline;
+        });
+    }
+    // Older saved strike snapshots predate optional population bookkeeping.
+    // Add empty observations only; never infer occupancy, clears or new demand.
+    function ensureOptionalPopulations() {
+        if (!ctx.state.campMonitors) ctx.state.campMonitors = {};
+        if (!ctx.state.antiCamp) ctx.state.antiCamp = {};
+        if (!ctx.state.travelCleared) ctx.state.travelCleared = {};
+        Object.keys(antiCampDefinitions).forEach(function(name) {
+            if (!ctx.state.antiCamp[name]) ctx.state.antiCamp[name] = {active:false, revision:0};
+        });
+    }
+    function spawnAntiCamp(name) {
+        ensureOptionalPopulations();
+        var group = ctx.state.antiCamp[name];
+        var monitor = ctx.state.campMonitors[antiCampDefinitions[name].monitor];
+        if (!arenaActive() || !monitor || !monitor.occupied || group.active || group.deadline) return;
+        group.active = true;
+        group.revision++;
+        delete ctx.state.squads[name];
+        effect(antiCampDefinitions[name].effect);
+    }
     function activeGroups() {
         if (ctx.state.phase === "gate-defense") return gateWaves[ctx.state.gateWave - 1];
         if (ctx.state.phase !== "phogoth" || !ctx.state.reinforcementRound) return [];
@@ -33,6 +80,7 @@
             (ctx.state.phase !== "phogoth" && ctx.state.phase !== "phogoth-chained") ||
             !AuthoredStrikeCommon.actorDead(ctx.state, "phogoth")) return;
         ctx.state.completed = true;
+        forgetCampingObservations();
         ctx.state.phase = "mission_complete";
         effect("phogoth-cleanup");
         ctx.emit("activity.complete", {id:"summoning-pits"});
@@ -63,6 +111,7 @@
             ctx.state.bossReleased = false;
             ctx.state.phase = "phogoth-chained";
             ctx.state.reinforcementRound = 0;
+            resetAntiCamp();
             effect("phogoth-chained");
             objective("phogoth");
         }
@@ -75,6 +124,8 @@
         ctx.state.reinforcementRound = 0;
         ctx.state.clearedGroups = {};
         ctx.state.bossStarted = false;
+        ctx.state.travelCleared = {};
+        resetAntiCamp();
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -84,6 +135,10 @@
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        if (ctx.state.scene === "pits") {
+            resetAntiCamp();
+            effect("phogoth-anti-camp-retire");
+        }
         AuthoredStrikeCommon.enterScene(ctx.state, event.id);
         enterEncounter();
     });
@@ -94,6 +149,21 @@
         gateWave(1);
     });
     ctx.on("strike.squad", function(event) {
+        if (event.name === "sq_lowerhall_bouncer01" || event.name === "sq_lowerhall_hive01") {
+            ensureOptionalPopulations();
+            if (ctx.state.gateComplete && AuthoredStrikeCommon.observeSquad(ctx, event))
+                ctx.state.travelCleared[event.name] = true;
+            return;
+        }
+        if (Object.prototype.hasOwnProperty.call(antiCampDefinitions, event.name)) {
+            var group = ctx.state.antiCamp[event.name];
+            if (!arenaActive() || !group.active || !AuthoredStrikeCommon.observeSquad(ctx, event)) return;
+            group.active = false;
+            var monitor = ctx.state.campMonitors[antiCampDefinitions[event.name].monitor];
+            if (monitor && monitor.occupied && Number.isFinite(event.atUnixMilli))
+                group.deadline = event.atUnixMilli + antiCampRespawnMilliseconds;
+            return;
+        }
         if (activeGroups().indexOf(event.name) < 0 || !AuthoredStrikeCommon.observeSquad(ctx, event)) return;
         ctx.state.clearedGroups[event.name] = true;
         if (!activeGroups().every(function(name) { return ctx.state.clearedGroups[name]; })) return;
@@ -108,6 +178,31 @@
         } else if (ctx.state.reinforcementRound < suffixes.length) {
             reinforcement(ctx.state.reinforcementRound + 1);
         }
+    });
+    ctx.on("strike.monitor", function(event) {
+        if (!arenaActive() || !AuthoredStrikeCommon.accept(ctx.state, event) ||
+            (event.name !== "pm_anti_camp" && event.name !== "pm_anti_camp_upper") ||
+            !Number.isInteger(event.count) || event.count < 0 || !Number.isInteger(event.sequence) || event.sequence <= 0) return;
+        var monitor = ctx.state.campMonitors[event.name] || (ctx.state.campMonitors[event.name] = {});
+        if (!MissionCommon.newerSequence(monitor, event.sequence)) return;
+        monitor.sequence = event.sequence;
+        monitor.occupied = event.count > 0;
+        Object.keys(antiCampDefinitions).forEach(function(name) {
+            if (antiCampDefinitions[name].monitor !== event.name) return;
+            // Leaving cancels future recurrence. Already live enemies can
+            // pursue; occupancy is not a request to despawn an active threat.
+            if (!monitor.occupied) delete ctx.state.antiCamp[name].deadline;
+            else spawnAntiCamp(name);
+        });
+    });
+    ctx.on("strike.anti-camp.elapsed", function(event) {
+        if (!arenaActive() || !AuthoredStrikeCommon.accept(ctx.state, event) ||
+            !Object.prototype.hasOwnProperty.call(antiCampDefinitions, event.name)) return;
+        var group = ctx.state.antiCamp[event.name];
+        if (event.revision !== group.revision || event.deadline !== group.deadline ||
+            !Number.isFinite(event.atUnixMilli) || event.atUnixMilli < group.deadline) return;
+        delete group.deadline;
+        spawnAntiCamp(event.name);
     });
     ctx.on("strike.actor", function(event) {
         if (event.name !== "phogoth") return;
@@ -127,12 +222,17 @@
     });
     ctx.on("strike.observation.restarted", function() {
         AuthoredStrikeCommon.restartObservations(ctx.state);
+        forgetCampingObservations();
     });
     ctx.on("strike.checkpoint.retry", function(event) {
-        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== ctx.state.scene ||
+        if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
+        if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         AuthoredStrikeCommon.retry(ctx.state);
-        if (ctx.state.scene === "gatehouse") ctx.state.gateWave = 0;
+        if (ctx.state.scene === "gatehouse" && !ctx.state.gateComplete) {
+            ctx.state.gateWave = 0;
+            ctx.state.travelCleared = {};
+        }
         if (ctx.state.scene === "pits") ctx.state.bossStarted = false;
         ctx.state.clearedGroups = {};
         enterEncounter();
@@ -141,13 +241,28 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (event.kind === "death" && event.solo === true && (ctx.state.phase === "gate-defense" ||
-            ctx.state.phase === "phogoth-chained" || ctx.state.phase === "phogoth")) ctx.state.interrupted = true;
+        if (MissionCommon.isCheckpointWipe(event) && (ctx.state.phase === "gate-defense" ||
+            ctx.state.phase === "phogoth-chained" || ctx.state.phase === "phogoth" ||
+            event.checkpointWipe === true && (MissionCommon.checkpointScene(ctx.state, event) === "gatehouse" && ctx.state.phase === "deploy-ghost" ||
+                ctx.state.gateComplete && ctx.state.phase === "reach-phogoth" &&
+                    (MissionCommon.checkpointScene(ctx.state, event) === "gatehouse" || MissionCommon.checkpointScene(ctx.state, event) === "route-5")))) {
+            MissionCommon.interruptCheckpoint(ctx.state, event);
+            if (event.checkpointWipe !== true) forgetCampingObservations();
+        }
     });
     ctx.on("player.respawned", function(event) {
-        if (event.scene === ctx.state.scene && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+        if (event.checkpointCancelled === true) {
+            if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                ctx.state.interrupted = false;
+            }
+            return;
+        }
+        if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+            MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             AuthoredStrikeCommon.restartObservations(ctx.state);
+            forgetCampingObservations();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

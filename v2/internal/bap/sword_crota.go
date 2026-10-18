@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -33,7 +34,8 @@ func swordCrotaLifetime(index int32) ActivityLifetimeState {
 }
 
 func swordCrotaDefinition() activityDefinition {
-	adapter := swordCrotaSpec().adapter()
+	spec := swordCrotaSpec()
+	adapter := spec.adapter()
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: swordCrotaMission,
 		ObjectiveName:     "phase_m4_hellmouth_goto.pf_objective_hellmouth_goto._player_objective",
@@ -41,6 +43,10 @@ func swordCrotaDefinition() activityDefinition {
 		InitialPhaseHash:  swordCrotaPhases[0], PlayablePhaseIndex: 0, PlayablePhaseHash: swordCrotaPhases[0],
 	}
 	return activityDefinition{
+		RespawnRestriction: earthMoonRespawnRestriction("sword-crota"),
+		Checkpoints: spec.checkpointPolicy(swordCrotaSelection, map[string]checkpointEncounter{
+			"gatehouse": {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"clear-gatehouse", "claim-sword", "princes"}},
+		}, 4*time.Second, swordCrotaLifetime),
 		Kind: "sword-crota", Catalog: "sword-crota", WorldCatalog: "moon_world", Destination: "moon",
 		MissionLevel: 8, Mission: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true, RewardItems: []uint16{},

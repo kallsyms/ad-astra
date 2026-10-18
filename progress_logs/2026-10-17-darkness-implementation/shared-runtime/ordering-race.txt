@@ -1,0 +1,330 @@
+=== RUN   TestManagedRestrictionActualAdmissionFreshLifeAndWholeWrite
+2026/10/17 10:04:17 INFO mission instance created instance_id=dark-within-d8fb22fab528b633b21eea51dda0d6d3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:17 INFO mission instance created instance_id=dark-within-7613c9da2ce6779835512698e40a90a4 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:29 INFO mission fireteam peers reserved instance_id=dark-within-d8fb22fab528b633b21eea51dda0d6d3 session=darkness-host participants=1
+--- PASS: TestManagedRestrictionActualAdmissionFreshLifeAndWholeWrite (13.12s)
+=== RUN   TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels
+2026/10/17 10:04:30 INFO mission instance created instance_id=dark-within-be8f76e26112a468175f21147e8449cd owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:30 INFO mission instance created instance_id=dark-within-0312138f4445dd290bf6766d7d73bcd4 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:30 INFO mission fireteam peers reserved instance_id=dark-within-be8f76e26112a468175f21147e8449cd session=darkness-host participants=1
+--- PASS: TestPartyDeathRequiresEveryCurrentLifeAndReviveCancels (1.53s)
+=== RUN   TestCheckpointNativeResetEpochRejectsDelayedStarted
+--- PASS: TestCheckpointNativeResetEpochRejectsDelayedStarted (0.00s)
+=== RUN   TestRestrictionRetainsFailedDeferredSnapshotOwner
+2026/10/17 10:04:31 INFO mission instance created instance_id=dark-within-af1ec767592f245c998f639161c55ce2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:32 INFO mission instance created instance_id=dark-within-bdea7cfa7f94827bb0b104ac711675c0 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:32 INFO mission fireteam peers reserved instance_id=dark-within-af1ec767592f245c998f639161c55ce2 session=darkness-host participants=1
+--- PASS: TestRestrictionRetainsFailedDeferredSnapshotOwner (1.40s)
+=== RUN   TestRestrictionScopeChangeRetiresFailedSnapshotAndKeepsDemand
+2026/10/17 10:04:32 INFO mission instance created instance_id=dark-within-a98cb8e981e427d1750ce585111bcea3 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:33 INFO mission instance created instance_id=dark-within-606cec17d9ad4b8c0338026db73c0f71 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:33 INFO mission fireteam peers reserved instance_id=dark-within-a98cb8e981e427d1750ce585111bcea3 session=darkness-host participants=1
+--- PASS: TestRestrictionScopeChangeRetiresFailedSnapshotAndKeepsDemand (1.39s)
+=== RUN   TestCurrentChangeRetiresRestrictionOwnerBeforeFreshSceneInitialization
+2026/10/17 10:04:34 INFO mission instance created instance_id=dark-within-e23868a4213ea1dbe3e1146faa2bdc43 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:34 INFO mission instance created instance_id=dark-within-a34d125db1e7989113e4c88648092f4a owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:34 INFO mission fireteam peers reserved instance_id=dark-within-e23868a4213ea1dbe3e1146faa2bdc43 session=darkness-host participants=1
+--- PASS: TestCurrentChangeRetiresRestrictionOwnerBeforeFreshSceneInitialization (1.47s)
+=== RUN   TestAuxiliaryCloseDoesNotCancelPrimaryRestrictionSnapshot
+2026/10/17 10:04:35 INFO mission instance created instance_id=dark-within-2cfc58d662ea30e53ffecbc63c2c3b12 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:36 INFO mission instance created instance_id=dark-within-e34b41bed83bf14177f01dfd208c2af5 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:36 INFO mission fireteam peers reserved instance_id=dark-within-2cfc58d662ea30e53ffecbc63c2c3b12 session=darkness-host participants=1
+--- PASS: TestAuxiliaryCloseDoesNotCancelPrimaryRestrictionSnapshot (1.37s)
+=== RUN   TestGenericCurrentSnapshotContinuesAfterRestrictionOwnerRetires
+2026/10/17 10:04:37 INFO mission instance created instance_id=dark-within-d745ab7a3a2d19a0e2222621a03a2553 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:37 INFO mission instance created instance_id=dark-within-c5dffcad01defae36d8405071180ade5 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:37 INFO mission instance created instance_id=will-of-crota-e31e7e968e06b8a9eef374e6aa1caad9 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+--- PASS: TestGenericCurrentSnapshotContinuesAfterRestrictionOwnerRetires (1.37s)
+=== RUN   TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry
+=== RUN   TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/host-ready-first
+2026/10/17 10:04:38 INFO mission instance created instance_id=dark-within-d64fea7a0d897c257ae885c8d2900d4a owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:38 INFO mission instance created instance_id=dark-within-bf764a71cd0067ee05f712a9ed94c1fa owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:39 INFO mission fireteam peers reserved instance_id=dark-within-d64fea7a0d897c257ae885c8d2900d4a session=darkness-host participants=1
+=== RUN   TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/follower-ready-first
+2026/10/17 10:04:39 INFO mission instance created instance_id=dark-within-29a0350399218f405dc97742ff95d366 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:40 INFO mission instance created instance_id=dark-within-86721c5fe90bc80db85655e6c469dfc6 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:40 INFO mission fireteam peers reserved instance_id=dark-within-29a0350399218f405dc97742ff95d366 session=darkness-host participants=1
+=== RUN   TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/peer-departs-before-ready
+2026/10/17 10:04:41 INFO mission instance created instance_id=dark-within-2ef4f8154a389aa6bcdcf03e43da347a owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:41 INFO mission instance created instance_id=dark-within-48efa655058e3014c1ce558814879ee8 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:42 INFO mission fireteam peers reserved instance_id=dark-within-2ef4f8154a389aa6bcdcf03e43da347a session=darkness-host participants=1
+=== RUN   TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/peer-launches-away-before-ready
+2026/10/17 10:04:42 INFO mission instance created instance_id=dark-within-7cee9ba2fe76b245d2560c2856779a18 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:43 INFO mission instance created instance_id=dark-within-2c30d3df55f77ac9bae669afd7185424 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:43 INFO mission fireteam peers reserved instance_id=dark-within-7cee9ba2fe76b245d2560c2856779a18 session=darkness-host participants=1
+--- PASS: TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry (5.83s)
+    --- PASS: TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/host-ready-first (1.46s)
+    --- PASS: TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/follower-ready-first (1.48s)
+    --- PASS: TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/peer-departs-before-ready (1.42s)
+    --- PASS: TestPartyResumeBarrierReceiptsAndExactlyOneSharedRetry/peer-launches-away-before-ready (1.48s)
+=== RUN   TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath
+2026/10/17 10:04:44 INFO mission instance created instance_id=dark-within-5b8e8640e9214eb7323e791bd5c6e5d2 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:44 INFO mission instance created instance_id=dark-within-392b659d7644ea5c844f682b67421d50 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:44 INFO mission fireteam peers reserved instance_id=dark-within-5b8e8640e9214eb7323e791bd5c6e5d2 session=darkness-host participants=1
+--- PASS: TestPartyReadmissionDepartureAndSplitSceneCannotInheritDeath (1.40s)
+=== RUN   TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot
+2026/10/17 10:04:45 INFO mission instance created instance_id=dark-within-d7f78ceec71571fad4e5feac802c29a4 owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 10:04:46 INFO mission instance created instance_id=dark-within-921c2b748d2cb5ca88fe067a2e127ef0 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 10:04:46 INFO mission fireteam peers reserved instance_id=dark-within-d7f78ceec71571fad4e5feac802c29a4 session=darkness-host participants=1
+--- PASS: TestPromotedGuestSoloRecoveryUsesItsAdmittedSlot (1.44s)
+=== RUN   TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour
+2026/10/17 10:04:47 INFO mission instance created instance_id=regicide-f9022fe0d837e87d0148f511491c6ba1 owner=rpcn-03e817ff66ca31795f002d5a6d5b6702/character-200000000ef38648
+2026/10/17 10:04:47 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour parent_type=2 parent_key=0x43ece7afddf96cb0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:47 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour err="sql: no rows in result set"
+2026/10/17 10:04:47 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour parent_type=4 parent_key=0x43ece7afddf96cb0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:47 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour err="sql: no rows in result set"
+2026/10/17 10:04:47 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour parent_type=4 parent_key=0x43ece7afddf96cb0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:47 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour err="sql: no rows in result set"
+--- PASS: TestMissionPlayerScriptedLoadCapturedOldFourThenNewOneThroughFour (1.64s)
+=== RUN   TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects
+2026/10/17 10:04:48 INFO mission instance created instance_id=regicide-0d61fb87ce4412ab715a0aa510393c38 owner=rpcn-012d993a749d822ca2667f66fc4343aa/character-200000000ef38648
+2026/10/17 10:04:49 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects parent_type=2 parent_key=0x49fc183c46e6b7a6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:49 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects err="sql: no rows in result set"
+2026/10/17 10:04:49 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects parent_type=4 parent_key=0x49fc183c46e6b7a6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:49 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects err="sql: no rows in result set"
+2026/10/17 10:04:49 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects parent_type=4 parent_key=0x49fc183c46e6b7a6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:49 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects err="sql: no rows in result set"
+--- PASS: TestMissionPlayerScriptedLoadRetainsFreshReadyBeforeCurrentWithoutEffects (1.30s)
+=== RUN   TestMissionPlayerScriptedLoadPartialWriteDoesNotResetAndRetryIsIdentical
+--- PASS: TestMissionPlayerScriptedLoadPartialWriteDoesNotResetAndRetryIsIdentical (0.84s)
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/replacement-core
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/replacement-generation
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-account
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-character
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-connection
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-service
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-catalog
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-selection
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-role
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/retired-publication
+=== RUN   TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/withdrawn-peer
+2026/10/17 10:04:50 INFO mission instance created instance_id=regicide-1affa406c2ab74e6649ab0591052a3f6 owner=rpcn-64142d028e39905fc643d1662b50b740/character-200000000ef38648
+2026/10/17 10:04:51 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison parent_type=2 parent_key=0x4a7f6f452a594c9d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:51 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison err="sql: no rows in result set"
+2026/10/17 10:04:51 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison parent_type=4 parent_key=0x4a7f6f452a594c9d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:51 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison err="sql: no rows in result set"
+2026/10/17 10:04:51 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison parent_type=4 parent_key=0x4a7f6f452a594c9d err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:51 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison err="sql: no rows in result set"
+--- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison (1.07s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/replacement-core (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/replacement-generation (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-account (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-character (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-connection (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-service (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-catalog (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-selection (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/foreign-role (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/retired-publication (0.00s)
+    --- PASS: TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison/withdrawn-peer (0.00s)
+=== RUN   TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene
+=== RUN   TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false
+2026/10/17 10:04:52 INFO mission instance created instance_id=regicide-d9513459ea1b653c2d97e24dcba6c916 owner=rpcn-da09dc06aac4248f950c3b3be2c798b0/character-200000000ef38648
+2026/10/17 10:04:52 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false parent_type=2 parent_key=0x43cc421f741db3d3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:52 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false err="sql: no rows in result set"
+2026/10/17 10:04:52 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false parent_type=4 parent_key=0x43cc421f741db3d3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:52 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false err="sql: no rows in result set"
+2026/10/17 10:04:52 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false parent_type=4 parent_key=0x43cc421f741db3d3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:52 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false err="sql: no rows in result set"
+=== RUN   TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true
+2026/10/17 10:04:53 INFO mission instance created instance_id=regicide-1618b2550cd55c144616835c2994b43b owner=rpcn-9f90f1dee294e4d74b69986ab85744cf/character-200000000ef38648
+2026/10/17 10:04:53 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true parent_type=2 parent_key=0x49a98eb021fad0a2 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:53 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true err="sql: no rows in result set"
+2026/10/17 10:04:53 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true parent_type=4 parent_key=0x49a98eb021fad0a2 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:53 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true err="sql: no rows in result set"
+2026/10/17 10:04:53 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true parent_type=4 parent_key=0x49a98eb021fad0a2 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:53 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true err="sql: no rows in result set"
+--- PASS: TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene (2.67s)
+    --- PASS: TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-false (1.35s)
+    --- PASS: TestMissionPlayerScriptedLoadCapturedTransientWithdrawalReconcilesScene/resumed-true (1.32s)
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten
+2026/10/17 10:04:54 INFO mission instance created instance_id=regicide-9b1a177df459855d33d6e7ff78e9d8c3 owner=rpcn-3c28240e80475685df13962682fab6e2/character-200000000ef38648
+2026/10/17 10:04:54 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten parent_type=2 parent_key=0x4a878ae2fb81eb75 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:54 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten err="sql: no rows in result set"
+2026/10/17 10:04:54 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten parent_type=4 parent_key=0x4a878ae2fb81eb75 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:54 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten err="sql: no rows in result set"
+2026/10/17 10:04:54 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten parent_type=4 parent_key=0x4a878ae2fb81eb75 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:54 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired
+2026/10/17 10:04:55 INFO mission instance created instance_id=regicide-2ad595926c6f81685a7b02cc967654ee owner=rpcn-cdfb793b0dcd3d2ce3088238db90875a/character-200000000ef38648
+2026/10/17 10:04:55 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired parent_type=2 parent_key=0x407152657d1f568c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:55 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired err="sql: no rows in result set"
+2026/10/17 10:04:55 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired parent_type=4 parent_key=0x407152657d1f568c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:55 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired err="sql: no rows in result set"
+2026/10/17 10:04:55 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired parent_type=4 parent_key=0x407152657d1f568c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:55 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal
+2026/10/17 10:04:56 INFO mission instance created instance_id=regicide-59505fc0bdce640fa734c25bec19e5ad owner=rpcn-ad120a8d84aa58a1dc31e42481d7845a/character-200000000ef38648
+2026/10/17 10:04:57 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal parent_type=2 parent_key=0x4e1b423d57632253 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:57 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal err="sql: no rows in result set"
+2026/10/17 10:04:57 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal parent_type=4 parent_key=0x4e1b423d57632253 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:57 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal err="sql: no rows in result set"
+2026/10/17 10:04:57 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal parent_type=4 parent_key=0x4e1b423d57632253 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:57 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal
+2026/10/17 10:04:57 INFO mission instance created instance_id=regicide-122bc6172f842a8440d16363107f329f owner=rpcn-b8b0bc89c6a9cdeb59aed3b407d9e108/character-200000000ef38648
+2026/10/17 10:04:58 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal parent_type=2 parent_key=0x4bcdcda0798ca8b0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:58 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal err="sql: no rows in result set"
+2026/10/17 10:04:58 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal parent_type=4 parent_key=0x4bcdcda0798ca8b0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:58 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal err="sql: no rows in result set"
+2026/10/17 10:04:58 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal parent_type=4 parent_key=0x4bcdcda0798ca8b0 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:58 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash
+2026/10/17 10:04:58 INFO mission instance created instance_id=regicide-838ed3c8532454576522554dc08820fc owner=rpcn-e6a86ad255c8e6b0ad0d73ed8d8af747/character-200000000ef38648
+2026/10/17 10:04:59 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash parent_type=2 parent_key=0x4fbbfe73fea9e6c5 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:59 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash err="sql: no rows in result set"
+2026/10/17 10:04:59 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash parent_type=4 parent_key=0x4fbbfe73fea9e6c5 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:59 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash err="sql: no rows in result set"
+2026/10/17 10:04:59 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash parent_type=4 parent_key=0x4fbbfe73fea9e6c5 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:04:59 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token
+2026/10/17 10:04:59 INFO mission instance created instance_id=regicide-f5081c3a11fbed4d6edc87f74178cbdc owner=rpcn-12409f0686f34cec7d47c55fb15da8e8/character-200000000ef38648
+2026/10/17 10:05:00 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token parent_type=2 parent_key=0x4e9f2dc060dbdcff err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:00 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token err="sql: no rows in result set"
+2026/10/17 10:05:00 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token parent_type=4 parent_key=0x4e9f2dc060dbdcff err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:00 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token err="sql: no rows in result set"
+2026/10/17 10:05:00 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token parent_type=4 parent_key=0x4e9f2dc060dbdcff err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:00 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion
+2026/10/17 10:05:01 INFO mission instance created instance_id=regicide-ad2fe360c389d3f836a294e327fd4753 owner=rpcn-db9b08239361fd82457bce84d5b592e7/character-200000000ef38648
+2026/10/17 10:05:01 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion parent_type=2 parent_key=0x490ea73a8171063b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:01 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion err="sql: no rows in result set"
+2026/10/17 10:05:01 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion parent_type=4 parent_key=0x490ea73a8171063b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:01 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion err="sql: no rows in result set"
+2026/10/17 10:05:01 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion parent_type=4 parent_key=0x490ea73a8171063b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:01 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn
+2026/10/17 10:05:02 INFO mission instance created instance_id=regicide-4c7775fbf3b3291ced4a74130f149952 owner=rpcn-0123d3bdc0bf22ae86a0680d88e2ec8c/character-200000000ef38648
+2026/10/17 10:05:02 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn parent_type=2 parent_key=0x47e7ec83b0710446 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:02 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn err="sql: no rows in result set"
+2026/10/17 10:05:02 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn parent_type=4 parent_key=0x47e7ec83b0710446 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:02 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn err="sql: no rows in result set"
+2026/10/17 10:05:02 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn parent_type=4 parent_key=0x47e7ec83b0710446 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:02 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request
+2026/10/17 10:05:03 INFO mission instance created instance_id=regicide-9d016ce906cce4a904a8815b91d1f614 owner=rpcn-28c00dbda32b290beeab1627716ca702/character-200000000ef38648
+2026/10/17 10:05:03 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request parent_type=2 parent_key=0x43a031cf0fa14de6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:03 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request err="sql: no rows in result set"
+2026/10/17 10:05:03 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request parent_type=4 parent_key=0x43a031cf0fa14de6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:03 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request err="sql: no rows in result set"
+2026/10/17 10:05:03 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request parent_type=4 parent_key=0x43a031cf0fa14de6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:03 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave
+2026/10/17 10:05:04 INFO mission instance created instance_id=regicide-7180845d10f1c9a44821b4d763a67d62 owner=rpcn-e9ec8e331f0d361b1f851a65826b531f/character-200000000ef38648
+2026/10/17 10:05:04 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave parent_type=2 parent_key=0x4df2c353adf244b6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:04 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave err="sql: no rows in result set"
+2026/10/17 10:05:04 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave parent_type=4 parent_key=0x4df2c353adf244b6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:04 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave err="sql: no rows in result set"
+2026/10/17 10:05:04 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave parent_type=4 parent_key=0x4df2c353adf244b6 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:04 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation
+2026/10/17 10:05:05 INFO mission instance created instance_id=regicide-5f2a2add3ab147239012a20ebe401c78 owner=rpcn-442ebd8ddf9b21b18d2cc8e962283685/character-200000000ef38648
+2026/10/17 10:05:05 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation parent_type=2 parent_key=0x423c5dd2af082a2e err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:05 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation err="sql: no rows in result set"
+2026/10/17 10:05:05 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation parent_type=4 parent_key=0x423c5dd2af082a2e err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:05 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation err="sql: no rows in result set"
+2026/10/17 10:05:05 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation parent_type=4 parent_key=0x423c5dd2af082a2e err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:05 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core
+2026/10/17 10:05:06 INFO mission instance created instance_id=regicide-6adbcfb58513c7a27b0cd6e923e501ef owner=rpcn-527f5b33e81865760865b2285d175634/character-200000000ef38648
+2026/10/17 10:05:06 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core parent_type=2 parent_key=0x40e8666e40e68e4c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:06 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core err="sql: no rows in result set"
+2026/10/17 10:05:06 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core parent_type=4 parent_key=0x40e8666e40e68e4c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:06 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core err="sql: no rows in result set"
+2026/10/17 10:05:06 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core parent_type=4 parent_key=0x40e8666e40e68e4c err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:06 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service
+2026/10/17 10:05:07 INFO mission instance created instance_id=regicide-9f38da7425307cfc0a8e71492299a68a owner=rpcn-752d589859d396e94558a845092a7252/character-200000000ef38648
+2026/10/17 10:05:07 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service parent_type=2 parent_key=0x4f1aea2627e95237 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:07 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service err="sql: no rows in result set"
+2026/10/17 10:05:07 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service parent_type=4 parent_key=0x4f1aea2627e95237 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:07 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service err="sql: no rows in result set"
+2026/10/17 10:05:07 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service parent_type=4 parent_key=0x4f1aea2627e95237 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:07 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service err="sql: no rows in result set"
+=== RUN   TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character
+2026/10/17 10:05:08 INFO mission instance created instance_id=regicide-31964c272d7c369c536513c883871fd3 owner=rpcn-c8505824ca0f284ce0dbbb18cd4e69df/character-200000000ef38648
+2026/10/17 10:05:08 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character parent_type=2 parent_key=0x4359cb26db1a83bb err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:08 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character err="sql: no rows in result set"
+2026/10/17 10:05:08 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character parent_type=4 parent_key=0x4359cb26db1a83bb err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:08 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character err="sql: no rows in result set"
+2026/10/17 10:05:08 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character parent_type=4 parent_key=0x4359cb26db1a83bb err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:08 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character err="sql: no rows in result set"
+2026/10/17 10:05:09 INFO mission instance created instance_id=regicide-7907fbbedd2de128bc44d749642ca6fc owner=rpcn-265875b9ddd13711dc7bddece16ae5dc/character-200000000ef38648
+2026/10/17 10:05:09 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=2 parent_key=0x41736633e56deaca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:09 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+2026/10/17 10:05:09 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=4 parent_key=0x41736633e56deaca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:09 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+2026/10/17 10:05:09 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=4 parent_key=0x41736633e56deaca err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:09 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+2026/10/17 10:05:10 INFO mission instance created instance_id=regicide-18ea3009d524d3b405e22a3c7bbd7042 owner=rpcn-265875b9ddd13711dc7bddece16ae5dc/character-200000000ef38648
+2026/10/17 10:05:10 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=2 parent_key=0x4f0b324d59f0cec4 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:10 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+2026/10/17 10:05:10 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=4 parent_key=0x4f0b324d59f0cec4 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:10 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+2026/10/17 10:05:10 WARN v2 bap typed resource sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad parent_type=4 parent_key=0x4f0b324d59f0cec4 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/17 10:05:10 WARN v2 bap app sequence persistence failed session_id=TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad err="sql: no rows in result set"
+--- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad (16.85s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/unwritten (1.06s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/retired (1.04s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/canceled-goal (1.09s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal (1.01s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-goal-hash (1.01s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-load-token (1.02s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-insertion (1.16s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-spawn (1.05s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/different-request (1.09s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/actual-leave (1.02s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-generation (1.02s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/replacement-core (1.14s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-service (1.04s)
+    --- PASS: TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad/foreign-character (1.03s)
+=== RUN   TestRespawnRestrictionCapturedQueenStartedBeforeCurrent
+2026/10/17 10:05:11 INFO mission instance created instance_id=queens-ransom-ccf1c448dfcda686ea7b0d02c0f75fbe owner=rpcn-e6c1cc1019e487263b37140149d15c0d/character-200000000ef38648
+--- PASS: TestRespawnRestrictionCapturedQueenStartedBeforeCurrent (0.96s)
+=== RUN   TestRespawnRestrictionEarlyStartedRepeatedSeamlessVisits
+2026/10/17 10:05:12 INFO mission instance created instance_id=queens-ransom-6e7f7b2d7e526ed32aa7ed6d6cafae1e owner=rpcn-24c4f1ed69bae3fd165fd0d19474ddb8/character-200000000ef38648
+--- PASS: TestRespawnRestrictionEarlyStartedRepeatedSeamlessVisits (1.12s)
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/old-map
+2026/10/17 10:05:13 INFO mission instance created instance_id=queens-ransom-7db9c63557bd05b6aa882ed0c40332c9 owner=rpcn-775abac7e6b4b480fecef1ee1e2d7757/character-200000000ef38648
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/old-epoch
+2026/10/17 10:05:14 INFO mission instance created instance_id=queens-ransom-274095d9859e7332400bb095612a4b7a owner=rpcn-e6c01f9e022f396624bf319dec014386/character-200000000ef38648
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/visited-unready-source
+2026/10/17 10:05:15 INFO mission instance created instance_id=queens-ransom-b347c1605a1125d58a3aa9b0dc719966 owner=rpcn-b8c2780f65748eb4c78bc2614fb71def/character-200000000ef38648
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/intervening-current
+2026/10/17 10:05:16 INFO mission instance created instance_id=queens-ransom-4376985a52365d2610a49c409346d169 owner=rpcn-4bfa2c1d6906c59d197b40ac7d4af69e/character-200000000ef38648
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/withdrawal
+2026/10/17 10:05:17 INFO mission instance created instance_id=queens-ransom-faea9246d86ce7dfce694eb9a8a29b42 owner=rpcn-cd668ed0efee1fe665ef86551df80d38/character-200000000ef38648
+=== RUN   TestRespawnRestrictionEarlyStartedRejectsStaleScopes/mismatched-report
+2026/10/17 10:05:18 INFO mission instance created instance_id=queens-ransom-7d95d5c0b8bac1f9b8879f43787aeaec owner=rpcn-072eb317117c38bf5f3acc8d9a874bb6/character-200000000ef38648
+--- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes (6.00s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/old-map (0.95s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/old-epoch (0.95s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/visited-unready-source (0.95s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/intervening-current (1.07s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/withdrawal (1.03s)
+    --- PASS: TestRespawnRestrictionEarlyStartedRejectsStaleScopes/mismatched-report (1.05s)
+=== RUN   TestRespawnRestrictionArrivalConsumedByAdmissionAndReset
+2026/10/17 10:05:19 INFO mission instance created instance_id=queens-ransom-9e7475db8355b41277a9395edb71efee owner=rpcn-5b7251aaa6d31d30239cc6dcc4d3c365/character-200000000ef38648
+--- PASS: TestRespawnRestrictionArrivalConsumedByAdmissionAndReset (1.05s)
+=== RUN   TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent
+2026/10/17 10:05:20 INFO mission instance created instance_id=queens-ransom-0100c907a78002045a5a940e04dd47d6 owner=rpcn-7e5171ae777b40737e82c0af42922b52/character-200000000ef38648
+--- PASS: TestRespawnRestrictionScriptedLoadAdoptsActualStartedBeforeCurrent (1.05s)
+=== RUN   TestRespawnRestrictionEarlyStartedFailedConstructorCannotRearm
+2026/10/17 10:05:21 INFO mission instance created instance_id=queens-ransom-fde2cb6632a7827254d5927605ce5e61 owner=rpcn-e7836245d4a2046c6af7f5997fb6ab0d/character-200000000ef38648
+--- PASS: TestRespawnRestrictionEarlyStartedFailedConstructorCannotRearm (0.90s)
+=== RUN   TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange
+=== RUN   TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange/-1
+2026/10/17 10:05:22 INFO mission instance created instance_id=queens-ransom-3ade5f090598a8b118688444c920e8f3 owner=rpcn-543bb464d25a54ddff7b09679d3f1231/character-200000000ef38648
+=== RUN   TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange/96
+2026/10/17 10:05:23 INFO mission instance created instance_id=queens-ransom-b9b066621797e7a741549aa584022b6a owner=rpcn-2d2db091e50d91c912bac350a52fb321/character-200000000ef38648
+--- PASS: TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange (2.02s)
+    --- PASS: TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange/-1 (1.09s)
+    --- PASS: TestRespawnRestrictionBoundArrivalCannotSurviveFailedConstructorScopeChange/96 (0.93s)
+=== RUN   TestRespawnRestrictionBoundArrivalIsNotInheritedByActualReplacement
+2026/10/17 10:05:24 INFO mission instance created instance_id=queens-ransom-0cae82d971075903b83a16df4e44127e owner=rpcn-e060c15bfc0f2dfcfaed7802a3f54753/character-200000000ef38648
+--- PASS: TestRespawnRestrictionBoundArrivalIsNotInheritedByActualReplacement (1.06s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	72.023s

@@ -1,0 +1,257 @@
+{
+  "status": "independent original hardware capture correlation; no production changes or native controls",
+  "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "source_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+  "incident_decode_source": "progress_logs/mission-player-state-20260917-evidence/combat-serial-stream-scope.json",
+  "incident_decode_sha256": "ff183de9bd590084319912b15960824a1c695c3a37af7806ab0486cbf608f3ba",
+  "method": "C06 first-record identifier parsed with tools/analyze_story_sensors.py and verify_bubble_roundtrip.Bits. Only packets whose FIRST record is F12 are included. Mandatory PlayerSensorState fields follow v2/internal/bap/player_sensor_state.go; sequence follows full sensed state. No scan of later C06 records and no inferred absent fields.",
+  "baseline_primary_f12": {
+    "frame_offset": 32832,
+    "payload_sha256": "90d8cb83d49c2edb16f5b4f206d34eff5b87b2c2a552abc7ce4e0093ab762cff",
+    "connection": 13,
+    "frame": 56776,
+    "time": 1781654180.481323,
+    "key": "4786c0e0",
+    "index": 5,
+    "epoch": 0,
+    "content": 11,
+    "flags_08_09_0a": [
+      true,
+      true,
+      false
+    ],
+    "enums_0b_0c": [
+      1,
+      0
+    ],
+    "character": "0000000000000000",
+    "sequence": 5
+  },
+  "matched_cycles": [
+    {
+      "incident": {
+        "frame": 56828,
+        "connection": 16,
+        "time": 1781654187.228378,
+        "kind": "death",
+        "serial": "2ed4d67e"
+      },
+      "primary_f12": {
+        "frame_offset": 33580,
+        "payload_sha256": "6e3a48c4ffcf26086ba161f120fc6fda2309007b739e9926c5c82e67b27e7d34",
+        "connection": 13,
+        "frame": 56829,
+        "time": 1781654187.323432,
+        "key": "4786c0e0",
+        "index": 5,
+        "epoch": 0,
+        "content": 11,
+        "flags_08_09_0a": [
+          true,
+          true,
+          true
+        ],
+        "enums_0b_0c": [
+          1,
+          0
+        ],
+        "character": "0000000000000000",
+        "sequence": 11
+      },
+      "primary_after_incident_ms": 95.054
+    },
+    {
+      "incident": {
+        "frame": 56885,
+        "connection": 16,
+        "time": 1781654193.606745,
+        "kind": "respawn",
+        "serial": "2ed4d681"
+      },
+      "primary_f12": {
+        "frame_offset": 34004,
+        "payload_sha256": "64c5880dece8efc1f6374606135fad56c0e6aea81e2064d3d48744cdbc90d4f8",
+        "connection": 13,
+        "frame": 56886,
+        "time": 1781654193.645194,
+        "key": "4786c0e0",
+        "index": 5,
+        "epoch": 0,
+        "content": 11,
+        "flags_08_09_0a": [
+          true,
+          true,
+          false
+        ],
+        "enums_0b_0c": [
+          1,
+          0
+        ],
+        "character": "0000000000000000",
+        "sequence": 14
+      },
+      "primary_after_incident_ms": 38.449
+    },
+    {
+      "incident": {
+        "frame": 57576,
+        "connection": 16,
+        "time": 1781654281.967678,
+        "kind": "death",
+        "serial": "2ed4d690"
+      },
+      "primary_f12": {
+        "frame_offset": 52100,
+        "payload_sha256": "29aeefd59c884ccffae4cba1580b36e4a079894135974511270204d644ef74ec",
+        "connection": 13,
+        "frame": 57578,
+        "time": 1781654282.126239,
+        "key": "4786c0e0",
+        "index": 5,
+        "epoch": 0,
+        "content": 11,
+        "flags_08_09_0a": [
+          true,
+          true,
+          true
+        ],
+        "enums_0b_0c": [
+          1,
+          0
+        ],
+        "character": "0000000000000000",
+        "sequence": 69
+      },
+      "primary_after_incident_ms": 158.561
+    },
+    {
+      "incident": {
+        "frame": 57627,
+        "connection": 16,
+        "time": 1781654288.239104,
+        "kind": "respawn",
+        "serial": "2ed4d691"
+      },
+      "primary_f12": {
+        "frame_offset": 52416,
+        "payload_sha256": "5f209bf5abd3a2f6fb8c8c20cd0065d6ec2a96846153f326a1d96881cb58880c",
+        "connection": 13,
+        "frame": 57629,
+        "time": 1781654288.369942,
+        "key": "4786c0e0",
+        "index": 5,
+        "epoch": 0,
+        "content": 11,
+        "flags_08_09_0a": [
+          true,
+          true,
+          false
+        ],
+        "enums_0b_0c": [
+          1,
+          0
+        ],
+        "character": "0000000000000000",
+        "sequence": 71
+      },
+      "primary_after_incident_ms": 130.838
+    }
+  ],
+  "secondary_corroboration": [
+    {
+      "frame_offset": 22744,
+      "payload_sha256": "16b46bb6dadf7ea8eccb84d6cbe5af8f7d164cdb40bc7ee1dde2e0670d442c74",
+      "connection": 16,
+      "frame": 56828,
+      "time": 1781654187.228378,
+      "key": "eaaf16e2",
+      "index": 0,
+      "epoch": 0,
+      "content": 11,
+      "flags_08_09_0a": [
+        true,
+        true,
+        true
+      ],
+      "enums_0b_0c": [
+        1,
+        0
+      ],
+      "character": "200000000ef35ec8",
+      "sequence": 9
+    },
+    {
+      "frame_offset": 25602,
+      "payload_sha256": "2e9999b642af9616a6bfeb4b0884e24ab070a2831c4a471c5dd1ebf13f86f34f",
+      "connection": 16,
+      "frame": 56885,
+      "time": 1781654193.606745,
+      "key": "eaaf16e2",
+      "index": 0,
+      "epoch": 0,
+      "content": 11,
+      "flags_08_09_0a": [
+        true,
+        true,
+        false
+      ],
+      "enums_0b_0c": [
+        1,
+        0
+      ],
+      "character": "200000000ef35ec8",
+      "sequence": 12
+    },
+    {
+      "frame_offset": 55096,
+      "payload_sha256": "a5ef2d138a074fd3a90294b0b9cb47a576450043a7c08fbcc20b456459de3787",
+      "connection": 16,
+      "frame": 57576,
+      "time": 1781654281.967678,
+      "key": "eaaf16e2",
+      "index": 0,
+      "epoch": 0,
+      "content": 11,
+      "flags_08_09_0a": [
+        true,
+        true,
+        true
+      ],
+      "enums_0b_0c": [
+        1,
+        0
+      ],
+      "character": "200000000ef35ec8",
+      "sequence": 69
+    },
+    {
+      "frame_offset": 57729,
+      "payload_sha256": "8c0e864cc9bbcdcaae257a980d228a343975dbab133dc1dec97018ef91b2816e",
+      "connection": 16,
+      "frame": 57627,
+      "time": 1781654288.239104,
+      "key": "eaaf16e2",
+      "index": 0,
+      "epoch": 0,
+      "content": 11,
+      "flags_08_09_0a": [
+        true,
+        true,
+        false
+      ],
+      "enums_0b_0c": [
+        1,
+        0
+      ],
+      "character": "200000000ef35ec8",
+      "sequence": 71
+    }
+  ],
+  "findings": [
+    "Native-offset flags 0x08 and 0x09 (Ready/Started) remain true while 0x0A changes false to true at actual owned death and true to false at actual respawn, for two observed cycles.",
+    "Actual current-world C12 death/respawn incidents precede their PRIMARY F12 changes. Queen candidate3 demonstrates the opposite direction; a lifecycle join must support both arrival orders.",
+    "Primary sensed CharacterKey is zero in this hardware flow. Ownership is the authenticated primary JoinIdentity and exact owned player-sensor key/slot, not a new authoritative identity inferred from sensed CharacterKey.",
+    "This supports raw 0x0A as conjunctive current-life corroboration with decoded owned incidents. It does not identify the original native getter/writer or justify a standalone generic F12-only death/resurrection scheduler."
+  ],
+  "limits": "First-F12 partial inventory, not all F12 packets; no general claim about every activity, build or native queue interruption policy. Stored hashes identify the complete original BAP payload of each selected record."
+}

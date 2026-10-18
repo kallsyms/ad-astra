@@ -895,13 +895,17 @@ post-death checkpoint countdown is not evidence that it kills living players.
 See `captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json`.
 
 Common hard-wipe native follow-up resolves its ECS authority at component+108.
-Getters00c07ce0/00c07ce8/00c07c54 read its two booleans and enum;
-00c07c60 queries the embedded timer.00391574/00391980 combine those fields with
-current/controller slice identity;00392820 constructs countdown presentation,
-and00392930 copies these predicates into activity status. These consumers do
-not establish a lethal command. Keep the unknown wire field names until their
-complete semantics are recovered, and distinguish a reset countdown from a
-Deathsong failure effect.
+Getters00c07ce0/00c07ce8 read its two booleans. The October17 correction is
+that00c07c54 reads the embedded timer's Running Boolean at+10c, not the
+standalone enum at+10a;00c07c60 queries that timer.00391574 requires Boolean0
+and equality between the current map and F16 MapBubble, then selects the
+Darkness-specific respawn/revive parameters.00391980 exposes a separate
+Boolean0/Boolean1 outside-map status.00392820 constructs countdown
+presentation and00392930 copies predicates into activity status/HUD inputs.
+These consumers do not establish a lethal command. The standalone enum and
+outside-map widget label remain unqualified; see the
+[restricted-respawn contract](combat-checkpoint-protocol.md#restricted-respawn-native-controls).
+Distinguish this reset countdown from a Deathsong failure effect.
 
 ### Object lifecycle feedback
 

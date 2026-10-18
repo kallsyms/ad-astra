@@ -1,0 +1,38 @@
+{
+  "schema": "d1-queen12-sanitized-fixture-independent-join-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_shared_audit",
+  "result": "PASS structural body/provenance/privacy join; runtime test validation remains owner/integration scope",
+  "fixture": {
+    "path": "v2/internal/bap/testdata/queen-checkpoint-old-claim.json",
+    "sha256": "8d1780d771caec4c11aee9800ff8189e74f7712e7c345c2a639743c02c3eca24",
+    "selected_controls": 16,
+    "original_prefix_sha256": "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8"
+  },
+  "independent_checks": [
+    "All16 connection/frame/original body length/SHA fields independently match ignored original Queen12 prefix.",
+    "13 selected controls retain original body bytes exactly.",
+    "Only the two20-byte C0e bodies are zeroed in full and primary1396 is transformed.",
+    "Bit-level comparison proves primary1396 changes only its78-byte JoinDescriptor and64-bit peer owner to zero; every other body bit is unchanged.",
+    "Original primary1398 identity field4 is already zero. Its body is retained exactly; the earlier cautious privacy observation is resolved.",
+    "No original peer security ID/key, endpoint or unknown descriptor tail remains in the fixture. Selected other C15 controls contain no nonempty peer descriptors.",
+    "Runtime test rebinds the zero owner in1396 only to the freshly authenticated source connection3 token. Metadata value3 is a source-connection lookup, not an authored socket assignment or new protocol role."
+  ],
+  "transformations": {
+    "C0e_frames": [
+      1369,
+      1383
+    ],
+    "C0e": "Opaque body20bytes\u2192zeros, extent-only decoder contract; not byte-identical replay.",
+    "1396": "78descriptor bytes+64owner bits\u2192zeros; owner rebound through fresh admitted source connection in test. No source Current/reference/hash/phase/flags/reset/goal field is rewritten.",
+    "1398": "No change; original opaque identity field4==0."
+  },
+  "source_privacy_review": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen12-extended-fixture-privacy-review.json",
+    "sha256": "d5ec083ad06319be49a9015183ee2e10a8da96c42899b8584418380ed28876b6"
+  },
+  "limits": [
+    "This is a16-control protocol fixture, not a replay of every transport frame in the source prefix. Original bulk trace remains ignored.",
+    "No new native gameplay/recovery claim. Final Current/State5/fresh reset-epoch F12 and retry are deliberately not invented."
+  ]
+}

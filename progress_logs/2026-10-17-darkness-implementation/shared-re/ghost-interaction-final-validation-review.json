@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-17",
+  "status": "independent_final_six_leaf_source_and_exact_race_join_closed",
+  "production_review": "ghost-interaction-review.json",
+  "manifest": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/source-manifest-ghost-final.json",
+  "manifest_sha256": "037efd0763566f3af6d04a0aecdac99e798c49f1fd24dd026c75b7d42c3c0610",
+  "owner_validation": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/ghost-candidate8-validation.json",
+  "owner_validation_sha256": "399fc6df66c1e35944a3a251dc40227efc94d5867ac4097757bb634a8b87a389",
+  "independent_checks": [
+    "All six exact current file hashes and byte lengths match final manifest.",
+    "The prior five-leaf frozen manifest is unchanged.",
+    "Compared sixth test leaf against exact candidate7 archive: only eight added lines/comment, acquiring activity.mu before direct input/drain and cancelling mission deadline before unlock. No assertions, fixtures, timeouts or native fields changed.",
+    "story_generation.go handleGeneratedStory takes activity.mu across a.input and final a.drain; mission_deadline.go explicitly requires caller ownership and callbacks acquire the same lock.",
+    "Read-only remote parse of exact corrected race log independently confirms SHA,49 pass rows, no failed cases, no WARNING: DATA RACE, package PASS91.611s.",
+    "Original failed race and negative-control diagnostics remain explicitly failed/expected-fail in owner receipt."
+  ],
+  "sixth_test_leaf": {
+    "path": "v2/internal/bap/earth_moon_darkness_test.go",
+    "before_candidate7_sha256": "43fa4a120f8cdaebdea70f7efba4333fe2fe945464447796e614fc791b21323d",
+    "after_sha256": "15e3a0b5ea76a2b61175273babe4201297771b05510dd4e9b1c5f7acf55d8e25"
+  },
+  "independent_race": {
+    "remote": "epyc2:/home/nickgregory/d1-darkness-earth-moon-20261017/ghost-c8-race-fixed.jsonl",
+    "sha256": "26040ef6540c999c75582cc30659caa9c3e0a6e552436e2a4e413eb0ddd5bc63",
+    "passed_test_rows": 49,
+    "failures": [],
+    "race_reports": 0,
+    "package_seconds": 91.611
+  },
+  "remaining_limits": [
+    "No native mixed-role Ghost gate opening acceptance yet.",
+    "Combined candidate8 full BAP failures are separate shared scene-admission/reentry regressions and are not cleared by this scoped receipt."
+  ]
+}

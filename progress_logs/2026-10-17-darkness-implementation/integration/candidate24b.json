@@ -1,0 +1,33 @@
+{
+  "parent": "candidate24",
+  "files": 3065,
+  "manifest_sha256": "d7c2883447f1afffe162932b957614a5249b0cf9f560ce785c17dd3c22f2edab",
+  "archive_sha256": "9549f1becfc8c76f48a17d9b9c6319da0d8fdbec656cfc0cd4857ec81acacfb6",
+  "exact_delta": [
+    "v2/internal/bap/checkpoint_sparse_initial_state_test.go",
+    "v2/internal/bap/devils_lair_checkpoint_sparse_test.go"
+  ],
+  "production_identical_to": "candidate24",
+  "binary_sha256": "134b22b98dcbe9e635d64543dc2c3e943da95e74b02231e7860359e6fefd2e8b",
+  "checks": {
+    "staticcheck": {
+      "check": "staticcheck",
+      "exit_code": 0,
+      "seconds": 48.19,
+      "log_sha256": "a00294d2987510efc00b458dec436c5e22d1572acd5b85c3883a53d8646d28c9"
+    },
+    "format": {
+      "check": "format",
+      "files": 1732,
+      "unformatted": [],
+      "exit_code": 0
+    }
+  },
+  "validation": "Full candidate24 BAP result retained as failed only two obsolete expectations. All other BAP methods passed; exact two repaired methods plus related controls pass affected normal/race. Other packages passed candidate22 with all later code deltas confined to BAP. No new full-suite invocation is claimed.",
+  "affected_validation": "shared-runtime/native-diagnostics/queen23-admission/validation.json",
+  "compatibility_validation": "shared-runtime/native-diagnostics/queen23-admission/generation-test-compat24/validation.json",
+  "status": "Composed offline gate passed; Queen24 native released",
+  "native_release": true,
+  "independent_review": "shared-runtime/native-diagnostics/queen23-admission/generation-test-compat24/independent-validation-review.json",
+  "independent_review_sha256": "47a69580bbaf0a18283bc0d5deab00994c68bce4ac45cd6b33a6fa4885078e04"
+}

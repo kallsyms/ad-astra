@@ -1,0 +1,127 @@
+=== RUN   TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition
+--- PASS: TestCheckpointBoundRequestedOneShotSurvivesPrimaryAcquisition (12.64s)
+=== RUN   TestCheckpointBoundRequestedPartialWriteRetainsOnePublication
+--- PASS: TestCheckpointBoundRequestedPartialWriteRetainsOnePublication (0.90s)
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal
+=== RUN   TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference
+--- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent (3.81s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/State5 (0.74s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/OtherFlags (0.73s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/reset (0.78s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/goal (0.76s)
+    --- PASS: TestCheckpointBoundRequestedRejectsLifecycleAndForeignCurrent/same_index_foreign_reference (0.80s)
+=== RUN   TestCheckpointBoundRequestedCancellationRetiresFailedReceipt
+--- PASS: TestCheckpointBoundRequestedCancellationRetiresFailedReceipt (0.87s)
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel
+2026/10/17 15:16:15 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed
+2026/10/17 15:16:16 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced
+2026/10/17 15:16:17 WARN v2 bap write failed session_id=current-world message_count=4 err="checkpoint preload publication outlived its operation"
+--- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner (3.43s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/valid_busy_activity (0.84s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/cancel (0.82s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/bound_role_changed (0.86s)
+    --- PASS: TestCheckpointBoundRequestedQueuedWriterKeepsExactBoundOwner/closed_slot_replaced (0.91s)
+=== RUN   TestCheckpointBoundRequestedFollowsCompletedSourcePublication
+--- PASS: TestCheckpointBoundRequestedFollowsCompletedSourcePublication (0.86s)
+=== RUN   TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher
+--- PASS: TestCheckpointBoundRequestedCallbackDefersToActiveSourcePublisher (0.76s)
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/valid_busy_activity
+2026/10/17 15:16:19 INFO mission instance created instance_id=queens-ransom-968d1995a82ddb18b90f63eccfb563c3 owner=rpcn-43391c4e4481610bc80a7fe161907c16/character-200000000ef38648
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel
+2026/10/17 15:16:21 INFO mission instance created instance_id=queens-ransom-6dd2d05df7c5d726c9b5830d22ef1c44 owner=rpcn-a7e2f14e92cf7fb703e62404656b5bea/character-200000000ef38648
+2026/10/17 15:16:21 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel-manual message_count=4 err="checkpoint preload publication outlived its operation"
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement
+2026/10/17 15:16:22 INFO mission instance created instance_id=queens-ransom-ae3c305bc93fe696dbacc76b5d6803fd owner=rpcn-228d1a638604c89104735c0bd989e394/character-200000000ef38648
+2026/10/17 15:16:23 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement-manual message_count=4 err="checkpoint preload publication lost its admitted owner"
+=== RUN   TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement
+2026/10/17 15:16:24 INFO mission instance created instance_id=queens-ransom-0bd1d17d3b3bc9421dad4c70c9c68b4d owner=rpcn-29e489f8991becde3d1b87323f21c885/character-200000000ef38648
+2026/10/17 15:16:24 WARN v2 bap write failed session_id=TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement-manual message_count=4 err="checkpoint preload publication lost its admitted owner"
+--- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards (6.07s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/valid_busy_activity (1.62s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/cancel (1.50s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/source_replacement (1.46s)
+    --- PASS: TestCheckpointUnboundQueuedPreloadUsesActualWriterOwnershipGuards/primary_replacement (1.49s)
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/no_checkpoint
+2026/10/17 15:16:25 INFO mission instance created instance_id=queens-ransom-c32f840f9b4257ed7eeaebb3f962769e owner=rpcn-753e81bd61093a3ca0d298cbdc48465d/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/primary_replacement
+2026/10/17 15:16:26 INFO mission instance created instance_id=queens-ransom-72791b9bb683f68ad5da530f133e1ddc owner=rpcn-19ae61891522322dee337a37da751f9c/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_role
+2026/10/17 15:16:28 INFO mission instance created instance_id=queens-ransom-60674051bd18ed45e6f350af3f83b1be owner=rpcn-79a6c7a81424c0973b7b00468b1a609b/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_token
+2026/10/17 15:16:29 INFO mission instance created instance_id=queens-ransom-2b3835f9f2598a7684820daa6ea31cb3 owner=rpcn-6d300ec05c1fa749b638d89ba933651c/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_generation
+2026/10/17 15:16:30 INFO mission instance created instance_id=queens-ransom-e367a4f3dbd909e120a2c75c0758908e owner=rpcn-bcfe19c3a8c55b4e567644b6feea5fd8/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_lease
+2026/10/17 15:16:31 INFO mission instance created instance_id=queens-ransom-fb32303363919e9f16e5b84489ba2538 owner=rpcn-f54fea83693c83c628eb00cf3dbe85c3/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_account
+2026/10/17 15:16:32 INFO mission instance created instance_id=queens-ransom-71febcf6edb27ec605e45951e7c33ed3 owner=rpcn-156c3e6b9f1a6c150dbcd19604353b87/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_character
+2026/10/17 15:16:34 INFO mission instance created instance_id=queens-ransom-fe98e015b59dca96e92366922afb0249 owner=rpcn-732f054a8e6c23364b23159ac3ab10f9/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_catalog
+2026/10/17 15:16:35 INFO mission instance created instance_id=queens-ransom-654700faf73166b72cfedf3d345cff91 owner=rpcn-f66bbd668c6c8b3ac4fc60a7fddcde86/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/unpublished
+2026/10/17 15:16:36 INFO mission instance created instance_id=queens-ransom-4541e453fb7d6a73f6a5b1a2d3c0c069 owner=rpcn-51b12b6a6addd67d29b7496b4084e5e5/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/uninitialized
+2026/10/17 15:16:37 INFO mission instance created instance_id=queens-ransom-eafb17ce5e74a55f08b42e7ceafcd64e owner=rpcn-43ba9e2b0cb7447a482fd83814fdf24a/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/unowned_core
+2026/10/17 15:16:38 INFO mission instance created instance_id=queens-ransom-df20faf6e531b6791117eec4a5e98fbb owner=rpcn-8126272eb5fecbc236071c77da0475e1/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/pending_load
+2026/10/17 15:16:40 INFO mission instance created instance_id=queens-ransom-a3e52876738195474a03a46847a80d3a owner=rpcn-fcf9456464123ac2426ed0650101b062/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/current_hash
+2026/10/17 15:16:41 INFO mission instance created instance_id=queens-ransom-aab6ad12553d39246e82b7992fe46621 owner=rpcn-fb5da98a2925511e2da37069a037bd1d/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/scene_hash
+2026/10/17 15:16:42 INFO mission instance created instance_id=queens-ransom-2bb0e863f2402617ff204daa03dc91ba owner=rpcn-30dcfe175c977551f4834e2ed3305a79/character-200000000ef38648
+=== RUN   TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/closed_source
+2026/10/17 15:16:43 INFO mission instance created instance_id=queens-ransom-a4c336f8bdb7894b105b207f12738b16 owner=rpcn-a488930641eaa22677e77c3015ad4b8d/character-200000000ef38648
+--- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission (19.67s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/no_checkpoint (1.42s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/primary_replacement (1.20s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_role (1.17s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_token (1.18s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_generation (1.26s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_lease (1.17s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_account (1.27s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_character (1.20s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/source_catalog (1.24s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/unpublished (1.21s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/uninitialized (1.15s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/unowned_core (1.16s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/pending_load (1.22s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/current_hash (1.25s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/scene_hash (1.29s)
+    --- PASS: TestCheckpointUnboundAuxiliaryRequiresExactActiveAdmission/closed_source (1.27s)
+=== RUN   TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference
+2026/10/17 15:16:45 INFO mission instance created instance_id=queens-ransom-5b8f9c228f6adeeb6c4f861b470cd327 owner=rpcn-048b3d7ce223b409198914c445913d6b/character-200000000ef38648
+--- PASS: TestCheckpointUnboundActualCurrentRejectsSameIndexForeignReference (1.28s)
+=== RUN   TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls
+=== RUN   TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/state
+2026/10/17 15:16:46 INFO mission instance created instance_id=queens-ransom-ad1d2900e3940adf2f3f938338992deb owner=rpcn-29a77fe04054c893a211d09a0626e113/character-200000000ef38648
+=== RUN   TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/reset
+2026/10/17 15:16:47 INFO mission instance created instance_id=queens-ransom-c367103e9b31abcbdacd76d154b9302f owner=rpcn-73fab7667f8c802ad8080127fde52fb0/character-200000000ef38648
+=== RUN   TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/goal
+2026/10/17 15:16:48 INFO mission instance created instance_id=queens-ransom-cb6167b2bd10f648d54638481e71bbd5 owner=rpcn-ea422107a1a86652fd8b79899d9e5ed8/character-200000000ef38648
+=== RUN   TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/other_flags
+2026/10/17 15:16:50 INFO mission instance created instance_id=queens-ransom-9daafd8e4c8968f8a7e7e38307703403 owner=rpcn-44a83614359809ee4651691f82e8f066/character-200000000ef38648
+--- PASS: TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls (4.96s)
+    --- PASS: TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/state (1.24s)
+    --- PASS: TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/reset (1.28s)
+    --- PASS: TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/goal (1.26s)
+    --- PASS: TestCheckpointUnboundRequestedDoesNotRetainLifecycleControls/other_flags (1.18s)
+=== RUN   TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication
+2026/10/17 15:16:51 INFO mission instance created instance_id=queens-ransom-2f58a3c5f6dcf5dd0e328728841c4a69 owner=rpcn-e9b78b3afe6e0d6e951a40d778e2847c/character-200000000ef38648
+--- PASS: TestCheckpointUnboundOrdinaryDepartureDoesNotRetainAuthentication (1.19s)
+=== RUN   TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal
+2026/10/17 15:16:52 INFO mission instance created instance_id=queens-ransom-20274bde37f6ca93d9efe93ff95e8124 owner=rpcn-287074fa3492ae4199b8005ef1c272f4/character-200000000ef38648
+--- PASS: TestCheckpointUnboundSingleRequestedSurvivesFailedWithdrawal (1.20s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	60.933s

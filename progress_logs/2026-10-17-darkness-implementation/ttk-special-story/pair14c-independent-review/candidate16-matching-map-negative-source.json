@@ -1,0 +1,14 @@
+{
+  "base": "/home/nickgregory/d1-darkness-integration-20261017/candidate16/checktree",
+  "test": "/home/nickgregory/d1-darkness-earth-moon-20261017/pair-native-envelope-c16-negative-checktree",
+  "parent_files": 7119,
+  "negative_files": 7119,
+  "changes": {
+    "v2/internal/bap/mission_checkpoint_pair_envelope_test.go": {
+      "before": "e27471f2813654e0664ac5d752f807c23e598c46e9c85deb34dc75ef66c04693",
+      "after": "906cf94e66946a0dba637f0d7687964d1ff28e0d2b20160ea8d71f07839c5a33"
+    }
+  },
+  "production_byte_identical_to_candidate16": true,
+  "test_diff": "--- candidate16\n+++ negative16\n@@ -394,3 +394,41 @@\n \t\t})\n \t}\n }\n+\n+// C11 and F12 must describe the armed resource-map, not merely agree with\n+// each other. Leave actual Current/Goal64 and all native envelope metadata.\n+func TestPartyCheckpointMatchingPlayerAndRefreshCannotBorrowWrongMap(t *testing.T) {\n+\ttrials := nativeEnvelopeCheckpointPair(t)\n+\tfor _, packet := range pairResetEnvelopes(t) {\n+\t\tif packet.ResponseDependent {\n+\t\t\tcontinue\n+\t\t}\n+\t\ttrial := trials[packet.LogicalSlot]\n+\t\trequest := packet.request(t, trial)\n+\t\tif packet.LogicalSlot == 0 && packet.Kind == SAActivityClientRequestRefresh {\n+\t\t\trefresh, err := ParseActivityClientRefresh(request.Body)\n+\t\t\tif err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\tif refresh.MapBubbleIndex >= 0 {\n+\t\t\t\twriteMSBUintBits(request.Body, 32, 32, uint64(uint32(9)^0x80000000))\n+\t\t\t}\n+\t\t}\n+\t\tif packet.Frame == 6665 {\n+\t\t\t// The single native F12 starts its fixed PlayerCore after bit67.\n+\t\t\twriteMSBUintBits(request.Body, 67, 32, uint64(uint32(9)^0x80000000))\n+\t\t}\n+\t\tif err := trial.session.handleGeneratedStory(t.Context(), request); err != nil {\n+\t\t\tt.Fatalf(\"frame%d: %v\", packet.Frame, err)\n+\t\t}\n+\t\twaitCheckpointMembershipPublisher(t, trial.activity.group)\n+\t}\n+\tif len(fallbackLifecycleTrial(t, trials[0]).events(t, \"strike.checkpoint.retry\")) != 0 {\n+\t\tt.Fatal(\"matching foreign-map C11/F12 released target64 retry\")\n+\t}\n+\tfor _, trial := range trials {\n+\t\tif trial.wipe(t).RespawnRestricted {\n+\t\t\tt.Fatal(\"wrong-map player pair rearmed restriction\")\n+\t\t}\n+\t}\n+}\n"
+}

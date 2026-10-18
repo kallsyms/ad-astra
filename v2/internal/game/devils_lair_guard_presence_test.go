@@ -25,7 +25,7 @@ func lairGuardCheckpoint(t *testing.T, store game.Store) *strikeHarness {
 	h.arrival("blast", 2)
 	h.clear("sq_tank")
 	h.arrival("lair", 3)
-	h.send("combat.report", map[string]any{"kind": "death"})
+	h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": 4})
 	h.scene, h.epoch, h.seq = "lair", 4, map[string]int{}
 	h.phase("sepiks_guards")
@@ -116,9 +116,9 @@ func TestDevilsLairGuardPopulationScope(t *testing.T) {
 					lairGuardReport(h, name, 11, 1, nil)
 				case "death":
 					lairGuardReport(h, name, 9, 3, 1)
-					h.send("combat.report", map[string]any{"kind": "death"})
+					h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 				case "late-dead":
-					h.send("combat.report", map[string]any{"kind": "death"})
+					h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 				case "checkpoint":
 					lairGuardReport(h, name, 9, 3, 1)
 					h.send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": 5})
@@ -152,7 +152,7 @@ func TestDevilsLairGuardPopulationReopensPreservedClear(t *testing.T) {
 		lairGuardReport(h, name, 1, 4, nil)
 		lairGuardReport(h, name, 2, 2, nil)
 		if death {
-			h.send("combat.report", map[string]any{"kind": "death"})
+			h.send("combat.report", map[string]any{"kind": "death", "solo": true})
 			h.send("player.respawned", map[string]any{"scene": "lair", "epoch": 4})
 		}
 		lairGuardReport(h, name, 3, 3, 1)

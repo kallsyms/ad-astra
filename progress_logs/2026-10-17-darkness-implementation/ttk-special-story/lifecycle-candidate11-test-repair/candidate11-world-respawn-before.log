@@ -1,0 +1,12 @@
+=== RUN   TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife
+2026/10/17 16:30:40 INFO mission instance created instance_id=dark-within-9887bc0cc65c9892a5284869c6db01fa owner=rpcn-7593ef8059cb4e3eb017c98f7244f789/character-200000000ef38648
+2026/10/17 16:30:40 INFO mission instance created instance_id=dark-within-df91e03bf3453fe84080f9de5e716d19 owner=rpcn-e49ae62b60f5b08a503d2bc69f3f30a7/character-200000000ef38748
+2026/10/17 16:30:41 INFO mission fireteam peers reserved instance_id=dark-within-9887bc0cc65c9892a5284869c6db01fa session=darkness-host participants=1
+    mission_player_lifecycle_test.go:625: before death occurrence=0 lifeOccurrence=0 dead=false current=&{Ordinal:64 Hash:2105800480 Index:64 Kind:0 Mode:0} scene=lunar
+    mission_player_lifecycle_test.go:632: after death occurrence=0 lifeOccurrence=0 dead=true
+    mission_player_lifecycle_test.go:634: after actual F12 occurrence=1 lifeOccurrence=1 dead=false
+    mission_player_lifecycle_test.go:637: C12-first world respawn did not wait for primary live proof
+--- FAIL: TestWorldRespawnSurvivesSharedSceneAdvanceForSameDeadNativeLife (1.46s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.829s
+FAIL

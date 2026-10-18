@@ -1,0 +1,3518 @@
+{
+  "schema": "d1-independent-managed-checkpoint-js-review-v1",
+  "date": "2026-10-17",
+  "reviewer": "/root/population_strikes_earth_moon",
+  "status": "source review PASS; owner focused Resume/cold validation and root integration remain pending",
+  "scope": "Read-only JS handler and ordinary restoration review. No production/test/native changes by this reviewer. Go design and forced Shadow Call cross-layer review belong to shared owner.",
+  "baseline_inventory": {
+    "path": "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/local-checkpoint-policy-inventory.json",
+    "sha256": "53e15b9588f1fe3fb692dfda56d3891555d76130a26025f493ebf45cfbbc2548",
+    "parent": "immutable candidate10 inventory; declaration joins, not native acceptance"
+  },
+  "counts": {
+    "managed_policy_entries": 59,
+    "managed_checkpoint_kinds": 55,
+    "aliases": 107,
+    "actual_handler_files": 53,
+    "review_cut_leaves_including_common": 55
+  },
+  "excluded": [
+    {
+      "kind": "guardian-intro",
+      "reason": "Explicit unrestricted policy and no registered checkpoint."
+    },
+    {
+      "kind": "dread-patrol",
+      "reason": "Explicit unrestricted policy; ordinary historical checkpoint capability is outside target migration."
+    },
+    {
+      "kind": "crotas-end/crotas-end-hard",
+      "reason": "Nil/unmanaged restriction policy; no new target handlers."
+    }
+  ],
+  "registration_deltas": [
+    {
+      "path": "v2/internal/game/scripts/devils_lair.js",
+      "added": [
+        "strike.observation.restarted"
+      ],
+      "removed": [],
+      "original_order_preserved": true
+    }
+  ],
+  "rows": [
+    {
+      "inventory_id": "a-kell-rising:052cb6bfee1f",
+      "kind": "a-kell-rising",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/a_kell_rising.js",
+          "event_anchors": {
+            "combat.report": [
+              210
+            ],
+            "strike.checkpoint.retry": [
+              221
+            ],
+            "player.respawned": [
+              228
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            211
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "den": {
+              "index": 184,
+              "phases": [
+                "den-approach",
+                "den-intro",
+                "den-captains",
+                "defense-1",
+                "defense-2",
+                "defense-3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "a-strangers-call:1a50220062ae",
+      "kind": "a-strangers-call",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/a_strangers_call.js",
+          "event_anchors": {
+            "combat.report": [
+              118
+            ],
+            "strike.checkpoint.retry": [
+              125
+            ],
+            "player.respawned": [
+              132
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            181
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "academy": {
+              "index": 64,
+              "phases": [
+                "entry_clear",
+                "defense"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "black-garden:48a2ca23b04c",
+      "kind": "black-garden",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/black_garden.js",
+          "event_anchors": {
+            "combat.report": [
+              265
+            ],
+            "strike.checkpoint.retry": [
+              270
+            ],
+            "player.respawned": [
+              276
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            201
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "lower": {
+              "index": 104,
+              "phases": [
+                "clusters",
+                "conflux",
+                "heart",
+                "heart-cinematic",
+                "worshippers",
+                "reach-boss",
+                "progeny-a",
+                "progeny-b",
+                "progeny-c"
+              ]
+            },
+            "upper": {
+              "index": 200,
+              "phases": [
+                "upper",
+                "cyclops",
+                "reach-pit",
+                "hydra",
+                "reach-lower"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "blighted-chalice:086001075841",
+      "kind": "blighted-chalice",
+      "aliases": 4,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/blighted_chalice.js",
+          "event_anchors": {
+            "combat.report": [
+              245
+            ],
+            "strike.checkpoint.retry": [
+              235
+            ],
+            "player.respawned": [
+              257
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            87,
+            327,
+            335,
+            336
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "pits": {
+              "index": 112,
+              "phases": [
+                "opening-taken",
+                "hive-wave",
+                "husk-deposit",
+                "hunt"
+              ]
+            },
+            "shrine": {
+              "index": 72,
+              "phases": [
+                "outer-blight",
+                "acolytes",
+                "malok"
+              ]
+            },
+            "wisdom": {
+              "index": 104,
+              "phases": [
+                "hunt"
+              ]
+            },
+            "wormway": {
+              "index": 40,
+              "phases": [
+                "hunt"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "buried-city:1a5b7f898dcf",
+      "kind": "buried-city",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/buried_city.js",
+          "event_anchors": {
+            "combat.report": [
+              184
+            ],
+            "strike.checkpoint.retry": [
+              192
+            ],
+            "player.respawned": [
+              198
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            195
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "atrium": {
+              "index": 0,
+              "phases": [
+                "enter-atrium",
+                "office",
+                "atrium",
+                "reach-overwatch"
+              ]
+            },
+            "penthouse": {
+              "index": 136,
+              "phases": [
+                "reach-overwatch",
+                "recon",
+                "room-1",
+                "reach-room-2",
+                "room-2",
+                "reach-room-3",
+                "wave-1",
+                "wave-2",
+                "wave-3",
+                "await-major",
+                "machine"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "cayde-stash:54ebf3687b26",
+      "kind": "cayde-stash",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/cayde_stash.js",
+          "event_anchors": {
+            "combat.report": [
+              183
+            ],
+            "strike.checkpoint.retry": [
+              176
+            ],
+            "player.respawned": [
+              190
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            238
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "spire": {
+              "index": 8,
+              "phases": [
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "cerberus-vae-iii-taken:b5c29500df99",
+      "kind": "cerberus-vae-iii-taken",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/cerberus_vae_iii_taken.js",
+          "event_anchors": {
+            "combat.report": [
+              175
+            ],
+            "strike.checkpoint.retry": [
+              169
+            ],
+            "player.respawned": [
+              178
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            76,
+            296,
+            324
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "land-tank": {
+              "index": 184,
+              "phases": [
+                "taken-corridor",
+                "clear-arena",
+                "valus"
+              ]
+            },
+            "trenchworks": {
+              "index": 80,
+              "phases": [
+                "outpost-wave-1",
+                "outpost-wave-2",
+                "outpost-console",
+                "arena-lure-1",
+                "arena-wave-1",
+                "arena-lure-2",
+                "arena-wave-2",
+                "arena-lure-3",
+                "arena-wave-3",
+                "gate-lord",
+                "travel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "cerberus-vae-iii:519906a3d239",
+      "kind": "cerberus-vae-iii",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+          "event_anchors": {
+            "combat.report": [
+              137
+            ],
+            "strike.checkpoint.retry": [
+              130
+            ],
+            "player.respawned": [
+              146
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            81,
+            302,
+            311
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "land-tank": {
+              "index": 184,
+              "phases": [
+                "clear-arena",
+                "valus"
+              ]
+            },
+            "trenchworks": {
+              "index": 80,
+              "phases": [
+                "guards",
+                "goliath",
+                "travel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "chamber-night:5132cd928a1c",
+      "kind": "chamber-night",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/chamber_night.js",
+          "event_anchors": {
+            "combat.report": [
+              195
+            ],
+            "strike.checkpoint.retry": [
+              203
+            ],
+            "player.respawned": [
+              220
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            177
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "grave": {
+              "index": 88,
+              "phases": [
+                "find-ritual",
+                "kill-witches",
+                "destroy-hive",
+                "investigate-shard"
+              ]
+            },
+            "temple": {
+              "index": 24,
+              "phases": [
+                "reach-grave"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "coming-war:81c63677a22e",
+      "kind": "coming-war",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/coming_war.js",
+          "event_anchors": {
+            "combat.report": [
+              118
+            ],
+            "strike.checkpoint.retry": [
+              108
+            ],
+            "player.respawned": [
+              127
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            232
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "base": {
+              "index": 8,
+              "phases": [
+                "investigate",
+                "survive"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "dark-beyond:e59b383395b6",
+      "kind": "dark-beyond",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/dark_beyond.js",
+          "event_anchors": {
+            "combat.report": [
+              172
+            ],
+            "strike.checkpoint.retry": [
+              181
+            ],
+            "player.respawned": [
+              192
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            171
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "temple": {
+              "index": 24,
+              "phases": [
+                "temple-hive",
+                "temple-court",
+                "collect-ghost"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "dark-within:d36f3e5bab4e",
+      "kind": "dark-within",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/dark_within.js",
+          "event_anchors": {
+            "combat.report": [
+              45
+            ],
+            "strike.checkpoint.retry": [
+              28
+            ],
+            "player.respawned": [
+              66
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            165
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "lunar": {
+              "index": 64,
+              "phases": [
+                "reach_skywatch",
+                "deploy_ghost",
+                "enter_hive",
+                "combat"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "devils-lair:eee3d35555f5",
+      "kind": "devils-lair",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/devils_lair.js",
+          "event_anchors": {
+            "combat.report": [
+              246
+            ],
+            "strike.checkpoint.retry": [
+              289
+            ],
+            "player.respawned": [
+              260
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            78,
+            299,
+            308
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "blast": {
+              "index": 16,
+              "phases": [
+                "walker"
+              ]
+            },
+            "lair": {
+              "index": 168,
+              "phases": [
+                "sepiks_guards",
+                "sepiks"
+              ]
+            },
+            "refinery": {
+              "index": 152,
+              "phases": [
+                "barrier",
+                "refinery_wave_1",
+                "refinery_wave_2",
+                "refinery_wave_3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "dust-palace-taken:0296dad29453",
+      "kind": "dust-palace-taken",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/dust_palace.js",
+          "event_anchors": {
+            "combat.report": [
+              180
+            ],
+            "strike.checkpoint.retry": [
+              173
+            ],
+            "player.respawned": [
+              190
+            ]
+          },
+          "policy_only": false
+        },
+        {
+          "path": "v2/internal/game/scripts/dust_palace_taken.js",
+          "event_anchors": {
+            "combat.report": [],
+            "strike.checkpoint.retry": [],
+            "player.respawned": []
+          },
+          "policy_only": true
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            75,
+            295,
+            323
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "cortex": {
+              "index": 40,
+              "phases": [
+                "deploy-ghost",
+                "clear-approach",
+                "flayers"
+              ]
+            },
+            "overwatch": {
+              "index": 136,
+              "phases": [
+                "deploy-ghost",
+                "defend-gate",
+                "clear-approach",
+                "travel"
+              ]
+            },
+            "palace": {
+              "index": 0,
+              "phases": [
+                "deploy-ghost",
+                "defend-gate",
+                "clear-approach",
+                "travel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "dust-palace:90768a680846",
+      "kind": "dust-palace",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/dust_palace.js",
+          "event_anchors": {
+            "combat.report": [
+              180
+            ],
+            "strike.checkpoint.retry": [
+              173
+            ],
+            "player.respawned": [
+              190
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            80,
+            301,
+            310
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "cortex": {
+              "index": 40,
+              "phases": [
+                "deploy-ghost",
+                "clear-approach",
+                "flayers"
+              ]
+            },
+            "overwatch": {
+              "index": 136,
+              "phases": [
+                "deploy-ghost",
+                "defend-gate",
+                "clear-approach",
+                "travel"
+              ]
+            },
+            "palace": {
+              "index": 0,
+              "phases": [
+                "deploy-ghost",
+                "defend-gate",
+                "clear-approach",
+                "travel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "echo-chamber:b9bccfd2fb1b",
+      "kind": "echo-chamber",
+      "aliases": 4,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/echo_chamber.js",
+          "event_anchors": {
+            "combat.report": [
+              402
+            ],
+            "strike.checkpoint.retry": [
+              362
+            ],
+            "player.respawned": [
+              413
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            89,
+            283,
+            294,
+            322
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "campus": {
+              "index": 168,
+              "phases": [
+                "guards",
+                "southern_charge",
+                "travel"
+              ]
+            },
+            "steps": {
+              "index": 104,
+              "phases": [
+                "north_charge",
+                "travel"
+              ]
+            },
+            "tracker": {
+              "index": 200,
+              "phases": [
+                "arena",
+                "initial_charge",
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "enemy-of-my-enemy:e60b5190c332",
+      "kind": "enemy-of-my-enemy",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/enemy_of_my_enemy.js",
+          "event_anchors": {
+            "combat.report": [
+              188
+            ],
+            "strike.checkpoint.retry": [
+              182
+            ],
+            "player.respawned": [
+              200
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            251
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "hold": {
+              "index": 96,
+              "phases": [
+                "hold",
+                "terminal",
+                "wall"
+              ]
+            },
+            "hull": {
+              "index": 8,
+              "phases": [
+                "weaken",
+                "enter-hold"
+              ]
+            },
+            "mausoleum": {
+              "index": 152,
+              "phases": [
+                "wall",
+                "rupture",
+                "first-statue",
+                "other-statues",
+                "approach",
+                "contain",
+                "echo"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "exclusion-zone:f514483cb3a1",
+      "kind": "exclusion-zone",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/exclusion_zone.js",
+          "event_anchors": {
+            "combat.report": [
+              166
+            ],
+            "strike.checkpoint.retry": [
+              173
+            ],
+            "player.respawned": [
+              180
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            193
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "bunker": {
+              "index": 144,
+              "phases": [
+                "vent",
+                "control",
+                "assault",
+                "reach-checkpoint"
+              ]
+            },
+            "checkpoint": {
+              "index": 24,
+              "phases": [
+                "console",
+                "bracus",
+                "reach-valley"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "eye-of-a-gate-lord:21b5ec5ca3f7",
+      "kind": "eye-of-a-gate-lord",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/eye_gate_lord.js",
+          "event_anchors": {
+            "combat.report": [
+              173
+            ],
+            "strike.checkpoint.retry": [
+              178
+            ],
+            "player.respawned": [
+              185
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            190
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "campus": {
+              "index": 168,
+              "phases": [
+                "clear-campus",
+                "find-steps"
+              ]
+            },
+            "steps": {
+              "index": 104,
+              "phases": [
+                "ascend-steps",
+                "summon",
+                "kill-gate-lord"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "fallen-saber:027aab3c5f5b",
+      "kind": "fallen-saber",
+      "aliases": 5,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/fallen_saber.js",
+          "event_anchors": {
+            "combat.report": [
+              335
+            ],
+            "strike.checkpoint.retry": [
+              366
+            ],
+            "player.respawned": [
+              347
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            72,
+            280,
+            285,
+            287,
+            319
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "arena": {
+              "index": 40,
+              "phases": [
+                "arena_guards",
+                "boss"
+              ]
+            },
+            "bunker": {
+              "index": 128,
+              "phases": [
+                "bunker_defense",
+                "coolant",
+                "carry",
+                "reach_arena"
+              ]
+            },
+            "warsat": {
+              "index": 120,
+              "phases": [
+                "warsat_await_ghost",
+                "warsat",
+                "shore_scan",
+                "reach_bunker"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "fallen-saber:bbb2754a1e2f",
+      "kind": "fallen-saber",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/fallen_saber.js",
+          "event_anchors": {
+            "combat.report": [
+              335
+            ],
+            "strike.checkpoint.retry": [
+              366
+            ],
+            "player.respawned": [
+              347
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            286
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "arena": {
+              "index": 40,
+              "phases": [
+                "arena_guards",
+                "boss"
+              ]
+            },
+            "bunker": {
+              "index": 128,
+              "phases": [
+                "bunker_defense",
+                "coolant",
+                "carry",
+                "reach_arena"
+              ]
+            },
+            "warsat": {
+              "index": 120,
+              "phases": [
+                "warsat_await_ghost",
+                "warsat",
+                "shore_scan",
+                "reach_bunker"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "first-firewall:b11191e82498",
+      "kind": "first-firewall",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/first_firewall.js",
+          "event_anchors": {
+            "combat.report": [
+              107
+            ],
+            "strike.checkpoint.retry": [
+              95
+            ],
+            "player.respawned": [
+              114
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            260
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "vault": {
+              "index": 136,
+              "phases": [
+                "console",
+                "waves",
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "fist-of-crota:dcc4759b508d",
+      "kind": "fist-of-crota",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/fist_of_crota.js",
+          "event_anchors": {
+            "combat.report": [
+              112
+            ],
+            "strike.checkpoint.retry": [
+              120
+            ],
+            "player.respawned": [
+              130
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            204
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "grotto": {
+              "index": 120,
+              "phases": [
+                "approach",
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "gardens-spire:2915bb48321b",
+      "kind": "gardens-spire",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/gardens_spire.js",
+          "event_anchors": {
+            "combat.report": [
+              204
+            ],
+            "strike.checkpoint.retry": [
+              209
+            ],
+            "player.respawned": [
+              215
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            197
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "gatehouse": {
+              "index": 72,
+              "phases": [
+                "gatehouse",
+                "wall",
+                "ambush-1",
+                "ambush-2",
+                "ambush-3",
+                "gate",
+                "reach-warbase",
+                "travel"
+              ]
+            },
+            "warbase": {
+              "index": 224,
+              "phases": [
+                "warbase",
+                "preboss",
+                "ascend",
+                "wake",
+                "primus",
+                "claim"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "ishtar-collective:c59a55f0db84",
+      "kind": "ishtar-collective",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/ishtar_collective.js",
+          "event_anchors": {
+            "combat.report": [
+              130
+            ],
+            "strike.checkpoint.retry": [
+              139
+            ],
+            "player.respawned": [
+              146
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            184
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "campus": {
+              "index": 168,
+              "phases": [
+                "clear_site",
+                "analyze",
+                "defense",
+                "return_ghost"
+              ]
+            },
+            "cliffs": {
+              "index": 80,
+              "phases": [
+                "cyclops"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "last-array:b4e7bb6bdda3",
+      "kind": "last-array",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/last_array.js",
+          "event_anchors": {
+            "combat.report": [
+              160
+            ],
+            "strike.checkpoint.retry": [
+              175
+            ],
+            "player.respawned": [
+              182
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            169
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "array": {
+              "index": 72,
+              "phases": [
+                "station",
+                "terminal",
+                "defense"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "last-rites:ca9d2b2d990e",
+      "kind": "last-rites",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/last_rites.js",
+          "event_anchors": {
+            "combat.report": [
+              173
+            ],
+            "strike.checkpoint.retry": [
+              190
+            ],
+            "player.respawned": [
+              198
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            265
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "abyss": {
+              "index": 0,
+              "phases": [
+                "abyss"
+              ]
+            },
+            "lens": {
+              "index": 32,
+              "phases": [
+                "key",
+                "deposit",
+                "bridge",
+                "hallway",
+                "funeral",
+                "survive",
+                "extract"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "lost-to-light:3c86c8810041",
+      "kind": "lost-to-light",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/lost_to_light.js",
+          "event_anchors": {
+            "combat.report": [
+              171
+            ],
+            "strike.checkpoint.retry": [
+              177
+            ],
+            "player.respawned": [
+              184
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            235
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "chamber": {
+              "index": 80,
+              "phases": [
+                "boss-approach",
+                "weaken",
+                "crystal",
+                "escape-chamber"
+              ]
+            },
+            "grave": {
+              "index": 88,
+              "phases": [
+                "travel",
+                "approach-1",
+                "door-1",
+                "approach-2",
+                "door-2",
+                "escape-grave"
+              ]
+            },
+            "temple": {
+              "index": 24,
+              "phases": [
+                "return-grave",
+                "approach-3",
+                "door-3",
+                "exit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "nexus:64fbe4f6a95e",
+      "kind": "nexus",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/nexus.js",
+          "event_anchors": {
+            "combat.report": [
+              172
+            ],
+            "strike.checkpoint.retry": [
+              155
+            ],
+            "player.respawned": [
+              181
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            85,
+            306,
+            315
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "dig_site": {
+              "index": 40,
+              "phases": [
+                "travel"
+              ]
+            },
+            "engineering": {
+              "index": 56,
+              "phases": [
+                "servitors",
+                "travel"
+              ]
+            },
+            "ruins": {
+              "index": 216,
+              "phases": [
+                "guards",
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "promethean-code:6a3a27e9f290",
+      "kind": "promethean-code",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/promethean_code.js",
+          "event_anchors": {
+            "combat.report": [
+              119
+            ],
+            "strike.checkpoint.retry": [
+              113
+            ],
+            "player.respawned": [
+              129
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            274
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "bunker": {
+              "index": 40,
+              "phases": [
+                "bunker"
+              ]
+            },
+            "mine": {
+              "index": 128,
+              "phases": [
+                "entry",
+                "hall",
+                "depths",
+                "codes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "queens-ransom:9751083c80e4",
+      "kind": "queens-ransom",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/queens_ransom.js",
+          "event_anchors": {
+            "combat.report": [
+              135
+            ],
+            "strike.checkpoint.retry": [
+              148
+            ],
+            "player.respawned": [
+              155
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            215
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "citadel": {
+              "index": 32,
+              "phases": [
+                "approach"
+              ]
+            },
+            "juncture": {
+              "index": 96,
+              "phases": [
+                "approach",
+                "lower-clear",
+                "lift",
+                "ascend"
+              ]
+            },
+            "terminus": {
+              "index": 192,
+              "phases": [
+                "ascend",
+                "chasm",
+                "upper-clear",
+                "boss-approach",
+                "servitors",
+                "damage-skolas",
+                "capture"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "regicide:16b8a858ca92",
+      "kind": "regicide",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/regicide.js",
+          "event_anchors": {
+            "combat.report": [
+              176
+            ],
+            "strike.checkpoint.retry": [
+              168
+            ],
+            "player.respawned": [
+              185
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            270
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "altar": {
+              "index": 104,
+              "phases": [
+                "oryx-approach",
+                "oryx"
+              ]
+            },
+            "asylum": {
+              "index": 136,
+              "phases": [
+                "asylum",
+                "henchmen-approach",
+                "henchmen"
+              ]
+            },
+            "trenchway": {
+              "index": 128,
+              "phases": [
+                "orb-approach",
+                "oryx-approach"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "restoration:494570ca8c38",
+      "kind": "restoration",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/restoration.js",
+          "event_anchors": {
+            "combat.report": [
+              257
+            ],
+            "strike.checkpoint.retry": [
+              137
+            ],
+            "player.respawned": [
+              286
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            163
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "dock13": {
+              "index": 104,
+              "phases": [
+                "find_warp_drive",
+                "dock_combat",
+                "archon_combat"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "rising-tide:646478aef27a",
+      "kind": "rising-tide",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/rising_tide.js",
+          "event_anchors": {
+            "combat.report": [
+              173
+            ],
+            "strike.checkpoint.retry": [
+              180
+            ],
+            "player.respawned": [
+              186
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            199
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "lobby": {
+              "index": 96,
+              "phases": [
+                "lobby",
+                "reach-south",
+                "south",
+                "north",
+                "reach-subway"
+              ]
+            },
+            "subway": {
+              "index": 176,
+              "phases": [
+                "reach-subway",
+                "subway",
+                "clear-vex",
+                "claim"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "ruling-house:d81f68b1ba7b",
+      "kind": "ruling-house",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/ruling_house.js",
+          "event_anchors": {
+            "combat.report": [
+              105
+            ],
+            "strike.checkpoint.retry": [
+              111
+            ],
+            "player.respawned": [
+              118
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            213
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "grottos": {
+              "index": 120,
+              "phases": [
+                "servitor-a"
+              ]
+            },
+            "kings-watch": {
+              "index": 32,
+              "phases": [
+                "reach-barons",
+                "barons"
+              ]
+            },
+            "refinery": {
+              "index": 152,
+              "phases": [
+                "servitor-b"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "scourge-of-winter:49d5d219616c",
+      "kind": "scourge-of-winter",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/scourge_of_winter.js",
+          "event_anchors": {
+            "combat.report": [
+              160
+            ],
+            "strike.checkpoint.retry": [
+              166
+            ],
+            "player.respawned": [
+              172
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            188
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "cinders": {
+              "index": 48,
+              "phases": [
+                "find-draksis",
+                "storm-ketch",
+                "assault-throne"
+              ]
+            },
+            "ketch": {
+              "index": 88,
+              "phases": [
+                "assault-throne",
+                "kill-draksis"
+              ]
+            },
+            "lair": {
+              "index": 184,
+              "phases": [
+                "kell-guard"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "shadow-call:eeb7bdc08fe3",
+      "kind": "shadow-call",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/shadow_call.js",
+          "event_anchors": {
+            "combat.report": [
+              108
+            ],
+            "strike.checkpoint.retry": [
+              114
+            ],
+            "player.respawned": [
+              124
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            240
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "spire": {
+              "index": 8,
+              "phases": [
+                "ascent",
+                "wizards",
+                "failed"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "shadow-thief:3aa494016773",
+      "kind": "shadow-thief",
+      "aliases": 5,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/shadow_thief.js",
+          "event_anchors": {
+            "combat.report": [
+              201
+            ],
+            "strike.checkpoint.retry": [
+              192
+            ],
+            "player.respawned": [
+              212
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            84,
+            284,
+            305,
+            314,
+            326
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "ketch": {
+              "index": 56,
+              "phases": [
+                "eye",
+                "walker",
+                "chase",
+                "final"
+              ]
+            },
+            "launch-tubes": {
+              "index": 24,
+              "phases": [
+                "approach"
+              ]
+            },
+            "warrens": {
+              "index": 64,
+              "phases": [
+                "warrens",
+                "warrens-taniks",
+                "board"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "shield-brothers:74f7cc4e1fb3",
+      "kind": "shield-brothers",
+      "aliases": 5,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/shield_brothers.js",
+          "event_anchors": {
+            "combat.report": [
+              214
+            ],
+            "strike.checkpoint.retry": [
+              192
+            ],
+            "player.respawned": [
+              222
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            74,
+            282,
+            291,
+            293,
+            321
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "deck": {
+              "index": 88,
+              "phases": [
+                "travel"
+              ]
+            },
+            "hold": {
+              "index": 96,
+              "phases": [
+                "tank",
+                "travel"
+              ]
+            },
+            "narthex": {
+              "index": 80,
+              "phases": [
+                "arena",
+                "scan",
+                "melee",
+                "intermission_1",
+                "mortar",
+                "intermission_2",
+                "joint"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "shield-brothers:8b6ab1bb2c36",
+      "kind": "shield-brothers",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/shield_brothers.js",
+          "event_anchors": {
+            "combat.report": [
+              214
+            ],
+            "strike.checkpoint.retry": [
+              192
+            ],
+            "player.respawned": [
+              222
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            292
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "deck": {
+              "index": 88,
+              "phases": [
+                "travel"
+              ]
+            },
+            "hold": {
+              "index": 96,
+              "phases": [
+                "tank",
+                "travel"
+              ]
+            },
+            "narthex": {
+              "index": 80,
+              "phases": [
+                "arena",
+                "scan",
+                "melee",
+                "intermission_1",
+                "mortar",
+                "intermission_2",
+                "joint"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "shrine-oryx:7a3292a37a05",
+      "kind": "shrine-oryx",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/shrine_oryx.js",
+          "event_anchors": {
+            "combat.report": [
+              223
+            ],
+            "strike.checkpoint.retry": [
+              231
+            ],
+            "player.respawned": [
+              250
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            179
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "shrine": {
+              "index": 72,
+              "phases": [
+                "find-shrine",
+                "take-out-hive",
+                "weaken-shrine",
+                "kill-sardok",
+                "destroy-shrine"
+              ]
+            },
+            "wisdom": {
+              "index": 104,
+              "phases": [
+                "find-shrine"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "siege-warmind:cc7885b7d2cf",
+      "kind": "siege-warmind",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+          "event_anchors": {
+            "combat.report": [
+              147
+            ],
+            "strike.checkpoint.retry": [
+              153
+            ],
+            "player.respawned": [
+              159
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            206
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "vault": {
+              "index": 136,
+              "phases": [
+                "hall",
+                "control",
+                "console",
+                "intro",
+                "wave-1",
+                "wave-2",
+                "wave-3",
+                "boss"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "summoning-pits:190d4eca9c63",
+      "kind": "summoning-pits",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/summoning_pits.js",
+          "event_anchors": {
+            "combat.report": [
+              240
+            ],
+            "strike.checkpoint.retry": [
+              227
+            ],
+            "player.respawned": [
+              253
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            83,
+            304,
+            313
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "gatehouse": {
+              "index": 96,
+              "phases": [
+                "deploy-ghost",
+                "gate-defense",
+                "reach-phogoth"
+              ]
+            },
+            "pits": {
+              "index": 112,
+              "phases": [
+                "phogoth-chained",
+                "phogoth"
+              ]
+            },
+            "route-5": {
+              "index": 40,
+              "phases": [
+                "reach-phogoth"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "sunless-cell:b551cb51a6f6",
+      "kind": "sunless-cell",
+      "aliases": 5,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/sunless_cell.js",
+          "event_anchors": {
+            "combat.report": [
+              316
+            ],
+            "strike.checkpoint.retry": [
+              297
+            ],
+            "player.respawned": [
+              324
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            73,
+            281,
+            288,
+            290,
+            320
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "asylum": {
+              "index": 136,
+              "phases": [
+                "runes",
+                "defense",
+                "travel"
+              ]
+            },
+            "crypts": {
+              "index": 24,
+              "phases": [
+                "cell_intro",
+                "darkblade"
+              ]
+            },
+            "founts": {
+              "index": 0,
+              "phases": [
+                "founts",
+                "approach"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "sunless-cell:b6fd4032373b",
+      "kind": "sunless-cell",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/sunless_cell.js",
+          "event_anchors": {
+            "combat.report": [
+              316
+            ],
+            "strike.checkpoint.retry": [
+              297
+            ],
+            "player.respawned": [
+              324
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            289
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "asylum": {
+              "index": 136,
+              "phases": [
+                "runes",
+                "defense",
+                "travel"
+              ]
+            },
+            "crypts": {
+              "index": 24,
+              "phases": [
+                "cell_intro",
+                "darkblade"
+              ]
+            },
+            "founts": {
+              "index": 0,
+              "phases": [
+                "founts",
+                "approach"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "sword-crota:c18ab2f0576b",
+      "kind": "sword-crota",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/sword_crota.js",
+          "event_anchors": {
+            "combat.report": [
+              148
+            ],
+            "strike.checkpoint.retry": [
+              156
+            ],
+            "player.respawned": [
+              167
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            175
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "gatehouse": {
+              "index": 96,
+              "phases": [
+                "clear-gatehouse",
+                "claim-sword",
+                "princes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "the-archive:4f20d68b38d5",
+      "kind": "the-archive",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/the_archive.js",
+          "event_anchors": {
+            "combat.report": [
+              141
+            ],
+            "strike.checkpoint.retry": [
+              148
+            ],
+            "player.respawned": [
+              154
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            186
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "hall": {
+              "index": 0,
+              "phases": [
+                "clear-hall",
+                "access",
+                "reach-vault"
+              ]
+            },
+            "vault": {
+              "index": 208,
+              "phases": [
+                "core",
+                "defend",
+                "repair-1",
+                "repair-2",
+                "extract"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "the-dreadnaught:3fb4c261a534",
+      "kind": "the-dreadnaught",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/the_dreadnaught.js",
+          "event_anchors": {
+            "combat.report": [
+              239
+            ],
+            "strike.checkpoint.retry": [
+              230
+            ],
+            "player.respawned": [
+              246
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            272
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "cores": {
+              "index": 72,
+              "phases": [
+                "cores"
+              ]
+            },
+            "hull": {
+              "index": 8,
+              "phases": [
+                "tank"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "the-silent-fang:c65a2a3aee97",
+      "kind": "the-silent-fang",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/silent_fang.js",
+          "event_anchors": {
+            "combat.report": [
+              93
+            ],
+            "strike.checkpoint.retry": [
+              99
+            ],
+            "player.respawned": [
+              106
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            217
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "highway": {
+              "index": 112,
+              "phases": [
+                "reach-highway",
+                "captain",
+                "wave-1",
+                "wave-2",
+                "wave-3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "the-wakening:4b821bef6a49",
+      "kind": "the-wakening",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/the_wakening.js",
+          "event_anchors": {
+            "combat.report": [
+              119
+            ],
+            "strike.checkpoint.retry": [
+              126
+            ],
+            "player.respawned": [
+              133
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            208
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "chamber": {
+              "index": 80,
+              "phases": [
+                "twist",
+                "cave",
+                "hall",
+                "ogre",
+                "wakers",
+                "soul"
+              ]
+            },
+            "grave": {
+              "index": 88,
+              "phases": [
+                "grave",
+                "grave-open"
+              ]
+            },
+            "temple": {
+              "index": 24,
+              "phases": [
+                "temple"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "undying-mind-taken:0257ac3533cf",
+      "kind": "undying-mind-taken",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/undying_mind.js",
+          "event_anchors": {
+            "combat.report": [
+              208
+            ],
+            "strike.checkpoint.retry": [
+              230
+            ],
+            "player.respawned": [
+              217
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            297
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "boss-room": {
+              "index": 88,
+              "phases": [
+                "boss-entry",
+                "boss"
+              ]
+            },
+            "lower": {
+              "index": 104,
+              "phases": [
+                "lower-initial",
+                "lower-wave-1",
+                "lower-wave-2",
+                "lower-wave-3",
+                "lower-polyps",
+                "lower-taken-boss",
+                "travel"
+              ]
+            },
+            "upper": {
+              "index": 200,
+              "phases": [
+                "upper-residents",
+                "upper-polyps",
+                "upper-necro",
+                "cyclops"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "undying-mind-taken:341036c89ec8",
+      "kind": "undying-mind-taken",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/undying_mind.js",
+          "event_anchors": {
+            "combat.report": [
+              208
+            ],
+            "strike.checkpoint.retry": [
+              230
+            ],
+            "player.respawned": [
+              217
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            77,
+            298,
+            325
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "boss-room": {
+              "index": 88,
+              "phases": [
+                "boss-entry",
+                "boss"
+              ]
+            },
+            "lower": {
+              "index": 104,
+              "phases": [
+                "lower-initial",
+                "lower-wave-1",
+                "lower-wave-2",
+                "lower-wave-3",
+                "lower-polyps",
+                "lower-taken-boss",
+                "travel"
+              ]
+            },
+            "upper": {
+              "index": 200,
+              "phases": [
+                "upper-residents",
+                "upper-polyps",
+                "upper-necro",
+                "cyclops"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "undying-mind:e5d89d1e93ca",
+      "kind": "undying-mind",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/undying_mind.js",
+          "event_anchors": {
+            "combat.report": [
+              208
+            ],
+            "strike.checkpoint.retry": [
+              230
+            ],
+            "player.respawned": [
+              217
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            82,
+            303,
+            312
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "boss-room": {
+              "index": 88,
+              "phases": [
+                "boss-entry",
+                "boss"
+              ]
+            },
+            "lower": {
+              "index": 104,
+              "phases": [
+                "lower-initial",
+                "lower-wave-1",
+                "lower-wave-2",
+                "lower-wave-3",
+                "lower-polyps",
+                "lower-taken-boss",
+                "travel"
+              ]
+            },
+            "upper": {
+              "index": 200,
+              "phases": [
+                "upper-residents",
+                "upper-polyps",
+                "upper-necro",
+                "cyclops"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "warmind:49db1b4220e8",
+      "kind": "warmind",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/warmind.js",
+          "event_anchors": {
+            "combat.report": [
+              69
+            ],
+            "strike.checkpoint.retry": [
+              49
+            ],
+            "player.respawned": [
+              104
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            167
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "terrestrial": {
+              "index": 72,
+              "phases": [
+                "infiltrate_skywatch",
+                "defend_wave_1",
+                "defend_wave_2",
+                "defend_wave_3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "will-of-crota:08928360f94c",
+      "kind": "will-of-crota",
+      "aliases": 5,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/will_of_crota.js",
+          "event_anchors": {
+            "combat.report": [
+              133
+            ],
+            "strike.checkpoint.retry": [
+              151
+            ],
+            "player.respawned": [
+              138
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            79,
+            279,
+            300,
+            309,
+            318
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "jovian": {
+              "index": 80,
+              "phases": [
+                "jovian_door",
+                "pursuit",
+                "omnigul"
+              ]
+            },
+            "terrestrial": {
+              "index": 72,
+              "phases": [
+                "indoor",
+                "outdoor",
+                "reach_jovian"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "winters-run-taken:dc0b33426c56",
+      "kind": "winters-run-taken",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/winters_run_taken.js",
+          "event_anchors": {
+            "combat.report": [
+              189
+            ],
+            "strike.checkpoint.retry": [
+              168
+            ],
+            "player.respawned": [
+              198
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            88,
+            328,
+            337
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "arena": {
+              "index": 176,
+              "phases": [
+                "arena_clear",
+                "arena_taken",
+                "arena_reinforcements",
+                "summon",
+                "nixis"
+              ]
+            },
+            "ash_coves": {
+              "index": 8,
+              "phases": [
+                "travel"
+              ]
+            },
+            "dock": {
+              "index": 48,
+              "phases": [
+                "dock_clear",
+                "terminal",
+                "defense",
+                "travel"
+              ]
+            },
+            "winters_lair": {
+              "index": 184,
+              "phases": [
+                "approach"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "winters-run:74ee751db0c4",
+      "kind": "winters-run",
+      "aliases": 3,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/winters_run.js",
+          "event_anchors": {
+            "combat.report": [
+              157
+            ],
+            "strike.checkpoint.retry": [
+              137
+            ],
+            "player.respawned": [
+              166
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            86,
+            307,
+            316
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "arena": {
+              "index": 176,
+              "phases": [
+                "arena_clear",
+                "arena_reinforcements",
+                "summon",
+                "aksor"
+              ]
+            },
+            "ash_coves": {
+              "index": 8,
+              "phases": [
+                "travel"
+              ]
+            },
+            "dock": {
+              "index": 48,
+              "phases": [
+                "dock_clear",
+                "terminal",
+                "defense",
+                "travel"
+              ]
+            },
+            "winters_lair": {
+              "index": 184,
+              "phases": [
+                "approach"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "wolves-gambit:ad855cfdd796",
+      "kind": "wolves-gambit",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/wolves_gambit.js",
+          "event_anchors": {
+            "combat.report": [
+              182
+            ],
+            "strike.checkpoint.retry": [
+              194
+            ],
+            "player.respawned": [
+              202
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            220
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "ruins": {
+              "index": 16,
+              "phases": [
+                "ruins-approach",
+                "vault-approach"
+              ]
+            },
+            "vault": {
+              "index": 128,
+              "phases": [
+                "vault-approach",
+                "opening-approach",
+                "opening",
+                "oracle-approach",
+                "oracles",
+                "finale"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "inventory_id": "worlds-grave:b1da5537beb6",
+      "kind": "worlds-grave",
+      "aliases": 1,
+      "handlers": [
+        {
+          "path": "v2/internal/game/scripts/worlds_grave.js",
+          "event_anchors": {
+            "combat.report": [
+              133
+            ],
+            "strike.checkpoint.retry": [
+              142
+            ],
+            "player.respawned": [
+              164
+            ]
+          },
+          "policy_only": false
+        }
+      ],
+      "policies": [
+        {
+          "nodes": [
+            173
+          ],
+          "retry_types": [
+            "strike.checkpoint.retry"
+          ],
+          "scenes": {
+            "circle": {
+              "index": 40,
+              "phases": [
+                "kranox",
+                "reach-grave"
+              ]
+            },
+            "grave": {
+              "index": 88,
+              "phases": [
+                "console",
+                "defend"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "reviewed_files": [
+    {
+      "path": "v2/internal/game/scripts/a_kell_rising.js",
+      "sha256": "3566ecd1705fb3378f5eb56d2ccf21185aa494eb2eb31f0f12d142628c360820"
+    },
+    {
+      "path": "v2/internal/game/scripts/a_strangers_call.js",
+      "sha256": "d03424772f52b473e7ce58e6f5736c9f38530193ee9b2964b7a5bab05bf3ae0f"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "sha256": "80d01c716f19d4ac6627104f341bc5cc1d05106f7e4626fd6c6d7873d41e2fa6"
+    },
+    {
+      "path": "v2/internal/game/scripts/black_garden.js",
+      "sha256": "eb3b14d1e3a021fc26b5b0f2801584157bb5e8c77e1bb02981e798433d8758f4"
+    },
+    {
+      "path": "v2/internal/game/scripts/blighted_chalice.js",
+      "sha256": "5324bbf3cdcbe5bbf1962e33cc26a85b950cd668d5ae2ebfcf11943b7a6b99b3"
+    },
+    {
+      "path": "v2/internal/game/scripts/buried_city.js",
+      "sha256": "86833e13f81c74988f9dd3bab58b0988b309e1b360e531b7897ba0be62e56945"
+    },
+    {
+      "path": "v2/internal/game/scripts/cayde_stash.js",
+      "sha256": "0166b3f87e00e88071c2cb2cfa6b730c424a90225d9631cd670141c88b479a98"
+    },
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+      "sha256": "5b633c50bac6babce167913dd0fc15ab630db9a86d053ca5ace193d9f2cbe807"
+    },
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii_taken.js",
+      "sha256": "62cda46d7acca6b9924aa679ae3f5ee63bcf56ba7d8055be7d1d81ce161d05ec"
+    },
+    {
+      "path": "v2/internal/game/scripts/chamber_night.js",
+      "sha256": "2ef2c60cce0687df9596ea82b804dadafdf99668f5616935f0a090130b43f6d7"
+    },
+    {
+      "path": "v2/internal/game/scripts/coming_war.js",
+      "sha256": "5db47de40ed1d6f543aa2ec1693c51675b82acc8b0ee06aabf2b726aa203fcf2"
+    },
+    {
+      "path": "v2/internal/game/scripts/dark_beyond.js",
+      "sha256": "716f416946ae16f95682bd16f9eeb28a4a7b8833e9d2e4394966289850c64c62"
+    },
+    {
+      "path": "v2/internal/game/scripts/dark_within.js",
+      "sha256": "0424f65195dbfc162f35b485f029088cfc619bf1e5cb94744107f47fefd4cc84"
+    },
+    {
+      "path": "v2/internal/game/scripts/devils_lair.js",
+      "sha256": "9806d994aea4c07ada7ef3281d1b2dd1ef7b91a434b148d01b2c9bdf5d88306f"
+    },
+    {
+      "path": "v2/internal/game/scripts/dust_palace.js",
+      "sha256": "4604e538440b60a0e3abb683c2bbf7735df37a1cefd264306b834450b65d93e3"
+    },
+    {
+      "path": "v2/internal/game/scripts/echo_chamber.js",
+      "sha256": "0d46a5884b3c1ad76e8569af80266849f038eb1fe92b53e5fe2e9d7cd1052441"
+    },
+    {
+      "path": "v2/internal/game/scripts/enemy_of_my_enemy.js",
+      "sha256": "fd8954c51262c5e902ffb2a931b3297da30968d473e9fc5675e9e77099a59999"
+    },
+    {
+      "path": "v2/internal/game/scripts/exclusion_zone.js",
+      "sha256": "94c89784a79465b0283dc551a7ad2253a6d0e84076189f90e47c7721c250f647"
+    },
+    {
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "sha256": "51f19eb1b1ac9499dcd06354557c6a8b8544c090f794f9bb554f332aa9ab2cf3"
+    },
+    {
+      "path": "v2/internal/game/scripts/fallen_saber.js",
+      "sha256": "73d796004409ff33aeb0489486014cc68a4a8c4fa12be2ad93d4bd5994deed50"
+    },
+    {
+      "path": "v2/internal/game/scripts/first_firewall.js",
+      "sha256": "7ff7068b6ee6106c52620e8ff8bc49b3b32df3742bff0e1108e9e187b1fc83f6"
+    },
+    {
+      "path": "v2/internal/game/scripts/fist_of_crota.js",
+      "sha256": "a29107896b802ebc8494af1af93ece0d4dffb706f8c344c48bdd5fbed6d6b55f"
+    },
+    {
+      "path": "v2/internal/game/scripts/gardens_spire.js",
+      "sha256": "e7bec7d533a8a1ad5423cb9b6cfdec37caadfab8b0294426c20132802624f079"
+    },
+    {
+      "path": "v2/internal/game/scripts/ishtar_collective.js",
+      "sha256": "501829fae8e4b12394f618500ad26f2016760e62bee3bb21a9622fa544e45a7c"
+    },
+    {
+      "path": "v2/internal/game/scripts/last_array.js",
+      "sha256": "eb32b40b71105688e7c7dd0f95f0cc391f6e551963528c10d523392f4200ba60"
+    },
+    {
+      "path": "v2/internal/game/scripts/last_rites.js",
+      "sha256": "010137a19e348a036f8fbb2375950040a82163e437bc482c12548031646fe65c"
+    },
+    {
+      "path": "v2/internal/game/scripts/lost_to_light.js",
+      "sha256": "96a8510912b1a5c75688e6dfb504ecb2819b4e973c9df498a0e46a193fdf622f"
+    },
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "sha256": "cf80da3b8dd68efe6d279e1df11ae9c12cbc004c4960a4767780d63fd64794af"
+    },
+    {
+      "path": "v2/internal/game/scripts/nexus.js",
+      "sha256": "6ba89e5a18dc1ac7b01bbea0d09282e6478dc9e4f22938f030e1223c72e9bb78"
+    },
+    {
+      "path": "v2/internal/game/scripts/promethean_code.js",
+      "sha256": "0ac172f9961eaa05e0302ac6c6e910563bd9c132785f033ffd8581500c8552a1"
+    },
+    {
+      "path": "v2/internal/game/scripts/queens_ransom.js",
+      "sha256": "b503ec73cc5fb6295144858b3f896da3eb6bce9160f045549fe0e4f15aeaaa25"
+    },
+    {
+      "path": "v2/internal/game/scripts/regicide.js",
+      "sha256": "7c91b59e9cdc759608430e5de48068a7a15f691f2b109419956b474de77bed3f"
+    },
+    {
+      "path": "v2/internal/game/scripts/restoration.js",
+      "sha256": "e335b062ae0119a114fd38ea34378d0eb27a89d33152e39d79f608b39f09b759"
+    },
+    {
+      "path": "v2/internal/game/scripts/rising_tide.js",
+      "sha256": "1f3a3bce2ea4ae771437102ee35cbb36f1f0ba41e062b39a72fe65cf5ac1ee3c"
+    },
+    {
+      "path": "v2/internal/game/scripts/ruling_house.js",
+      "sha256": "907a4c8b6c572f1b4cff100cf905be6aa67330efbb3c261fe5449860f39ba871"
+    },
+    {
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "sha256": "d63ef18924087fdad1300134140bb03edd58a51dc95a2894ba6a11377b03fbde"
+    },
+    {
+      "path": "v2/internal/game/scripts/shadow_call.js",
+      "sha256": "9bf0a99d16168013ba3016ed96b3fc1c48fda3727c7580c554ab2af1053f1ebb"
+    },
+    {
+      "path": "v2/internal/game/scripts/shadow_thief.js",
+      "sha256": "db8c1195ad727f4934e7a3e55116c83d9ba1da2d6f9bd36c19df75eaa3402fac"
+    },
+    {
+      "path": "v2/internal/game/scripts/shield_brothers.js",
+      "sha256": "ebbef3ef40364c8a4bfc99a6b56f239b194edea50363b7618f59eacd9d223a5b"
+    },
+    {
+      "path": "v2/internal/game/scripts/shrine_oryx.js",
+      "sha256": "f7d8b0785eccbb873b8129d4f71a0db965f1c1ac7f0962a2fa7f72028459efc8"
+    },
+    {
+      "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+      "sha256": "a67fc7b9ff8022b9bb861d3a1bd81be3585070abcc0e39ab1c8145a8aa7c22d6"
+    },
+    {
+      "path": "v2/internal/game/scripts/silent_fang.js",
+      "sha256": "7514d91d1350201ce55975d35a3dc73b34d477050eedacd0d7fb265a35473913"
+    },
+    {
+      "path": "v2/internal/game/scripts/summoning_pits.js",
+      "sha256": "c5ae4e7275f05efa1704a6bf69ff94c0b0e99cd3246cc2840507a599436d53ff"
+    },
+    {
+      "path": "v2/internal/game/scripts/sunless_cell.js",
+      "sha256": "03ec6827bd4f38c97ad3f9a3e0350ad7c3ddc5b78520fe37243fe1f119af2c88"
+    },
+    {
+      "path": "v2/internal/game/scripts/sword_crota.js",
+      "sha256": "16686764cc2f8b20e6ba7b4520f81d7f616a7b5cdb5b69219b7f6ba68ea6dec9"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_archive.js",
+      "sha256": "62652f094b157370975e6679792e6c069302bd947cf574ee7f9407957ba84309"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_dreadnaught.js",
+      "sha256": "65efe85630f8a5671467696acaa1c87a767de9361b7f5b9c75cc4dca06a8bdcd"
+    },
+    {
+      "path": "v2/internal/game/scripts/the_wakening.js",
+      "sha256": "8f9b13e2c52a9095a74b496a4127ad0b7bb58cc05daa0f1786b41189f5089359"
+    },
+    {
+      "path": "v2/internal/game/scripts/undying_mind.js",
+      "sha256": "1b5e3a8a71f927d3f3d3abc03fce36d81329f6dc941044d8646f52fb2f26b582"
+    },
+    {
+      "path": "v2/internal/game/scripts/warmind.js",
+      "sha256": "6a5e0d02925ad648e3391012f8d76a819b4f41fd031f4766db5e7af2b746b1b5"
+    },
+    {
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "sha256": "c6473dc92b92acb1336f2ade0401a83548d931affa40e1293c6f529b36cc8344"
+    },
+    {
+      "path": "v2/internal/game/scripts/winters_run.js",
+      "sha256": "ea3bdf03a66a524cf31b9c1af8f072176fef6790c3501e83ac6d4ba92e847d68"
+    },
+    {
+      "path": "v2/internal/game/scripts/winters_run_taken.js",
+      "sha256": "e82be88ee25ffeca9de8294ce3daad3a34b0a42636f33af54e376c26e3235cf8"
+    },
+    {
+      "path": "v2/internal/game/scripts/wolves_gambit.js",
+      "sha256": "3982de38d8ad509b52a89c205c3d7ed17dbe98822a9f1ebaf98bfcfb16ce6a69"
+    },
+    {
+      "path": "v2/internal/game/scripts/worlds_grave.js",
+      "sha256": "a5259dabf976e83deb51c66984bac5b2a5c5c6f7ccff80ffd02a899a0953b4ec"
+    }
+  ],
+  "method": [
+    "Read every handler diff against preserved original script cut; mission_common.js compared with immutable candidate10 source.",
+    "Joined every managed checkpoint inventory entry and its scene/phase policy to the actual combat.report, strike.checkpoint.retry, and player.respawned handler, including separately bound Taken sources.",
+    "Compared original/current ctx.on event sequences: no removed or reordered handlers; only intended new Lair observation-restarted handler.",
+    "Traced actual primary close, replacement admission Resume, ordinary scene restoration and fresh-readiness paths; reviewed helper no-metadata compatibility separately from modern target behavior."
+  ],
+  "source_invariants": [
+    "Modern target capture requires checkpointWipe:true plus valid scene/index/phase/current sceneEpoch. Read-only checkpointScene does not rewrite shared traversal.",
+    "Each handler preserves its existing phase/earned/death guard before interruption; actual retry selects target only after original scene/epoch/completion guards.",
+    "Marked cancellation checks exact chosen scene/current epoch and retires metadata while preserving live earned state and existing attempt allocations.",
+    "No-target historical events retain existing scene guards and helper no-op behavior; newly eligible Shadow Thief boarding requires explicit modern checkpointWipe.",
+    "Ordinary observation restart retires modern target before ordinary restoration; metadata retirement preserves checkpointRequired failure. No target means no added historical interruption cleanup.",
+    "Authored entry/retry clears obsolete target; legacy Earth scene entry clears it; bespoke Lair Resume retires target/checkpointPending without resetting witnesses or earned state.",
+    "Lair observation-restarted is the sole intentional new handler registration; all original registrations retain their original order."
+  ],
+  "findings": [
+    {
+      "id": "will-undying-unbraced-respawn",
+      "status": "fixed in owner source; focused owner tests present",
+      "finding": "Migration inserted a helper beneath single-statement if guards and made interrupted=false unconditional for unmarked respawns. Foreign/stale respawns could release interruption.",
+      "resolution": "Explicit braces preserve both checks.",
+      "evidence": [
+        "v2/internal/game/scripts/will_of_crota.js",
+        "v2/internal/game/scripts/undying_mind.js",
+        "v2/internal/bap/mission_checkpoint_target_test.go:TestCheckpointTargetForeignRespawnKeepsInterruption"
+      ]
+    },
+    {
+      "id": "shadow-thief-earned-board",
+      "status": "fixed in owner source; focused owner test present",
+      "finding": "Registered restricted warrens/board phase had no interruption path, despite owned Current64 and matching Map8 lifetime.",
+      "resolution": "Modern-only earned boarding eligibility; historical unqualified death behavior preserved.",
+      "evidence": [
+        "v2/internal/game/scripts/shadow_thief.js",
+        "v2/internal/bap/shadow_thief.go",
+        "v2/internal/bap/mission_checkpoint_target_test.go:TestShadowThiefEarnedBoardingTargetHasRecovery"
+      ]
+    },
+    {
+      "id": "ordinary-resume-durable-target",
+      "status": "fixed in owner source; target-bearing cold/adapter tests pending",
+      "finding": "Owned close cancels native checkpoint; replacement Resume changes participant scope. Same-scene needsRestore restoration can bypass common.retry, leaving durable target/interrupted with no matching live controller.",
+      "resolution": "Retire only new target metadata at ordinary observation restart, retaining shared traversal/earned state and no-target historical behavior; preserve independent forced failure.",
+      "evidence": [
+        "v2/internal/bap/mission_checkpoint_hooks.go:closeMissionCheckpoint",
+        "v2/internal/bap/generated_mission_binding.go:resumeGeneratedMission",
+        "v2/internal/bap/mission_checkpoint_party.go:observeCheckpointLife",
+        "v2/internal/game/scripts/mission_common.js:retireCheckpointTarget",
+        "v2/internal/game/scripts/authored_strike.js:restartObservations",
+        "v2/internal/game/scripts/queens_ransom.js"
+      ]
+    },
+    {
+      "id": "lair-bespoke-resume",
+      "status": "fixed in owner source; target-bearing witness/cold tests pending",
+      "finding": "Lair bypassed authored/legacy Resume helpers and had no Resume callback, so common retirement alone missed its pending modern death.",
+      "resolution": "Bespoke adapter Resume event retires only modern target/checkpointPending; preserves actual live squad witness state.",
+      "evidence": [
+        "v2/internal/bap/mission_adapter.go:devilsLairMissionAdapter",
+        "v2/internal/game/scripts/devils_lair.js"
+      ]
+    }
+  ],
+  "validation": {
+    "reviewer_local": [
+      "All55 JS leaves parsed using Node new Function.",
+      "Original/current ctx.on registration sequence crosscheck passed apart from intended Lair Resume addition.",
+      "git diff --check for JS passed.",
+      "Actual MissionCommon helper evaluation passed: local target preserves shared traversal, stale retry is inert, ordinary retirement preserves earned fields, forced failure survives retirement, no-metadata retirement is byte-equivalent."
+    ],
+    "owner_receipts": "Pending final targeted cold/Resume validation and frozen manifest; no test execution or native acceptance claimed by this source review.",
+    "required_owner_followup": [
+      "Target-bearing cold journal OpenDefinition + real adapter Resume preserves shared traversal/earned state and retires old target before ordinary restoration.",
+      "Old target retry cannot apply after Resume; actual native Current plus fresh readiness drives existing restoration.",
+      "Lair metadata-only Resume preserves actual squad populationWitness/memberCount/sequence state and retires checkpointPending.",
+      "Existing historical no-target Resume and forced Shadow Call failure Resume/reentry remain compatible."
+    ]
+  },
+  "limits": [
+    "The inventory is the immutable candidate10 declaration denominator, joined to current reviewed JS; shared owner independently owns Go design and forced Shadow Call cross-layer proof.",
+    "This is source/offline review, not new native acceptance for all107 aliases, full fireteam gameplay parity, or proof of every exact retail Darkness location boundary.",
+    "The reviewer performed no production/test mutation and no native/account controls."
+  ],
+  "reviewed_extra_paths": [
+    {
+      "path": "v2/internal/bap/mission_adapter.go",
+      "sha256": "ba1764f45a569e3e24b51d15c9ef54f0906f966f832ff24895c043fa2194f126"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_target_test.go",
+      "sha256": "84f9434624931a7499ef608a2b80fa6b1efeb1985d852a3e314a000f7fe37c08"
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "activity": "fallen-saber",
+  "catalog": "fallen-saber",
+  "ordinary_node": 285,
+  "scenario": "80cb8512",
+  "scenario_sha256": "39412cc0328046c9feaa2ff5470c3650a561489d05b98c6bc3b822d1548d7935",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "roster_counts": {
+    "private_squads": 166,
+    "private_fixed_actors": 8,
+    "shared_squads": 343,
+    "shared_fixed_actors": 47,
+    "private_squad_activation_capability": 21,
+    "private_enabled_fixed_actor_capability": 1,
+    "classifications": {
+      "normal-active": 21,
+      "unused-unknown": 152,
+      "normal-active-fixed": 1
+    }
+  },
+  "groups_file": "fallen-saber-roster.json",
+  "groups_csv": "fallen-saber-roster.csv",
+  "source_sha256": {
+    "independent_rosters": "93001a903d01c357200159c75c9004ba0f1ffaedeaf3da7d336fe5462fe38975",
+    "runtime": "7cfc91d2a3b6c93e01c60c3178c9e75a088cf87431b53bdac0754a7dd656322c",
+    "legacy_lair_runtime": "e5b4b299eac33ab4b0b13bf721433bbb82ad5abd347bae556ad1f6824a7137db"
+  },
+  "groups": [
+    {
+      "key": "3e36929d",
+      "family": 1,
+      "index": 63,
+      "name": "sq_warsat_skiff",
+      "map_bubble": 15,
+      "state_index": 0,
+      "state_hash": "120715e7",
+      "entry_tag": "80cb87fd",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "transport-candidate",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "3e36929d",
+      "family": 2,
+      "index": 64,
+      "name": "sq_warsat_skiff__skiff",
+      "map_bubble": 15,
+      "state_index": 0,
+      "state_hash": "120715e7",
+      "entry_tag": "80cb87fd",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "transport-candidate",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "31978f1d",
+      "family": 1,
+      "index": 48,
+      "name": "sq_mind_a_hallway_shanks",
+      "map_bubble": 16,
+      "state_index": 0,
+      "state_hash": "ee395e97",
+      "entry_tag": "80cb87fe",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [],
+      "classification": "unused-unknown",
+      "review_bucket": "unresolved",
+      "prerequisites": [],
+      "decision": "No positive ordinary builder activation. Normal membership, prerequisite, route or recurrence is unresolved; leave disabled.",
+      "source_scene_public": false
+    },
+    {
+      "key": "31978f1d",
+      "family": 1,
+      "index": 71,
+      "name": "sq_mind_a_arc_hall",
+      "map_bubble": 16,
+      "state_index": 0,
+      "state_hash": "ee395e97",
+      "entry_tag": "80cb87fe",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/arc_hall"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/arc_hall"
+      ],
+      "decision": "Retain bounded existing ordinary activation; native acceptance and retail scheduling are separate.",
+      "source_scene_public": false
+    },
+    {
+      "key": "31978f1d",
+      "family": 1,
+      "index": 74,
+      "name": "sq_mind_a_arc_hall_3",
+      "map_bubble": 16,
+      "state_index": 0,
+      "state_hash": "ee395e97",
+      "entry_tag": "80cb87fe",
+      "resource_group": [
+        2
+      ],
+      "source_complete": true,
+      "existing_activation": [
+        "capability:encounter.activate/arc_hall"
+      ],
+      "classification": "normal-active",
+      "review_bucket": "unresolved",
+      "prerequisites": [
+        "capability:encounter.activate/arc_hall"
+      ],
+      "decision": "Retain bounded existing ordinary activation; native acceptance and retail scheduling are separate.",
+      "source_scene_public": false
+    }
+  ],
+  "changes": [
+    {
+      "change": "Delay existing two finite Exploder cohorts until qualified pickup.",
+      "scene": "bunker/Current128",
+      "phase": "carry",
+      "trigger": "Fresh current-generation live bound charge with hasParent=true, nonzero full parent key and adapter-resolved admitted parentPlayerSensor.",
+      "count_basis": "Existing finite4+4 reconstruction retained; one authored member category per controller, set0 template80cc2a27. Not candidate-array lengths.",
+      "terminal": "Current cohort quota clear retires only that cohort; this does not advance the carry objective.",
+      "cancellation": "Accepted deposit zeros future demand without Restart, retaining surviving actor lifetimes.",
+      "reentry": "Observer replacement/drop/repick never refill. True bunker reentry restores only uncleared started cohorts and carry authorization.",
+      "wipe": "Bunker retry resets pickup/optional clear state and requires defense/coolant/pickup again.",
+      "evidence": "v2/internal/bap/testdata/fallen_saber_arc_hall_source.json; guides.json original TTK pickup account."
+    }
+  ],
+  "checks": [
+    "Independent full source scene/resource0/1/2 extraction, complete candidate definitions and fixed-parent joins.",
+    "Ordinary-node production builder probes (Lair custom typed legacy probe); positive commands only, disabled/zero commands excluded.",
+    "Full row accounting and source hash retention; not a retail completeness percentage.",
+    "All TestFallenSaber* pass in isolated epyc2 checktree: BAP2.513s/game0.874s; six-alias cold mission initialization/snapshot, source type/AI constraints, pickup negatives, duplicates, teammate pickup, reconnect/reentry, stale attempt and deposit cancellation."
+  ],
+  "native_needed": [
+    "Targeted earned-carry continuation: no positive Exploder demand before real pickup, then original parent observation and both native cohort allocations/AI after pickup; no full strike replay."
+  ],
+  "unresolved": [
+    "Full roster counts include unknown/alternative/transport controllers and are not retail percentages.",
+    "Names in review_bucket are research leads only; they do not prove normal/variant membership.",
+    "Guide timing is reconstruction policy unless a native/source boundary is separately cited.",
+    "Unused hallway48 is template80cc2a28 (same as boss Sniper category), distinct from the two Exploder cohorts. Exact hallway AI route and activation are unresolved; leave it disabled.",
+    "The guide supports repeated pressure but exact recurrence and other Warsat/boss-stage sibling timing remain unresolved; finite existing policy retained.",
+    "Public-scene group1 and private-scene group1 are separately enumerated in ownership. Private group1 may be primary-owned; exact admission/activation remains unresolved and source/world-catalog presence earns no coverage credit."
+  ],
+  "schedule": [
+    {
+      "effects": "warsat_wave_1/2/3",
+      "trigger": "Accepted current Warsat Ghost ACK, then native capture-fraction thresholds1/3 and2/3. Capture ownership terminal, not timeout, completes defense."
+    },
+    {
+      "effects": "bunker_defense",
+      "trigger": "Bunker entry after earned shore Scan; required existing defense clears expose coolant."
+    },
+    {
+      "effects": "arc_hall",
+      "trigger": "Changed: first fresh current live charge parent report for an admitted fireteam player during bunker/carry. Coolant destruction only exposes the carry stage."
+    },
+    {
+      "effects": "arena_guards/saber",
+      "trigger": "Accepted deposit and arena entry; both intro Servitor clears summon the fixed boss."
+    },
+    {
+      "effects": "boss_phase_1/2",
+      "trigger": "Existing approximate four-bit thirds10/5; no D2 immunity/add-clear gate."
+    }
+  ],
+  "guide_evidence": "guides.json#fallen-saber",
+  "exclusions": [
+    {
+      "scope": "group1",
+      "decision": "Public-scene group1 is delegated to world audit. Private-scene group1 may be primary-owned under selected private activity policy; exact runtime admission and activation remain unresolved. No blanket exclusion or coverage credit."
+    },
+    {
+      "scope": "alternative/difficulty candidates",
+      "decision": "Rows remain individually unused-unknown unless the exact ordinary builder emits them. Similar names, candidate tiers, suffixes, repeated placements and current wiki variants do not prove ordinary membership."
+    },
+    {
+      "scope": "transport candidates",
+      "decision": "Parent squad/fixed actor joins are explicit; unactivated transport paths remain disabled until route, passenger and cleanup schedule are grounded."
+    },
+    {
+      "scope": "quest aliases",
+      "decision": "Ordinary scope only. Installed alias identity remains registered and tested; no optional controller is enabled merely because the alias is Heroic/Nightfall/quest."
+    }
+  ],
+  "source_verification": {
+    "receipt": "../shared/source-verification.json",
+    "signed_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "all_requested_blocks_verified": true,
+    "source_content_unchanged_from_initial_extraction": true
+  },
+  "ownership": {
+    "resource0_2_count_scope": "Existing private_squads/private_fixed_actors fields count only source resource groups0/2; private-scene group1 is additional and unresolved.",
+    "public_scene_group1": {
+      "squads": 271,
+      "fixed_actors": 41
+    },
+    "private_scene_group1": {
+      "squads": 72,
+      "fixed_actors": 6
+    },
+    "group1_scenes": [
+      {
+        "map_bubble": 0,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 56,
+        "fixed_actors": 5,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 1,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 6,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 2,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 10,
+        "fixed_actors": 2,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 3,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 1,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 4,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 11,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 6,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 43,
+        "fixed_actors": 9,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 7,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 28,
+        "fixed_actors": 6,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 8,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 10,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 9,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 11,
+        "fixed_actors": 1,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 11,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 35,
+        "fixed_actors": 7,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 12,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 49,
+        "fixed_actors": 11,
+        "coverage": "delegated-public-world-audit"
+      },
+      {
+        "map_bubble": 13,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 7,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 18,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 2,
+        "fixed_actors": 3,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 19,
+        "state_index": 0,
+        "source_public": false,
+        "squads": 14,
+        "fixed_actors": 0,
+        "coverage": "private-primary-admission-and-activation-unresolved"
+      },
+      {
+        "map_bubble": 20,
+        "state_index": 0,
+        "source_public": true,
+        "squads": 60,
+        "fixed_actors": 3,
+        "coverage": "delegated-public-world-audit"
+      }
+    ]
+  }
+}

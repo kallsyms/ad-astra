@@ -1,0 +1,1615 @@
+{
+  "format_version": 1,
+  "activity": "a-kell-rising",
+  "catalog": "a-kell-rising",
+  "normal_node": 211,
+  "scenario": "80fe001a",
+  "scenario_sha256": "a7a9803fbded3e37809616841def7143a99e37dbf41683a3c7d63c642f6b6245",
+  "source_complete": true,
+  "roster_complete": true,
+  "candidates_complete": true,
+  "source_complete_scope": "supported F1/F2 rosters, exact fixed-parent bindings and candidate definitions; not complete entity/AI/template/script closure",
+  "consumed_source_receipt": {
+    "scenario_tag": "80fe001a",
+    "source_complete": true,
+    "roster_complete": true,
+    "candidates_complete": true,
+    "missing_candidate_definitions": [],
+    "unresolved": [],
+    "scene_count": 27,
+    "complete_scene_count": 27,
+    "scenario_sha256": "a7a9803fbded3e37809616841def7143a99e37dbf41683a3c7d63c642f6b6245",
+    "consumed_source_tag_count": 3536,
+    "consumed_source_hash_manifest_sha256": "656f31c8d7e6fb7b7548bc301685d4dcf16bb06454d20427d370fb9136ccdc47"
+  },
+  "roster_counts": {
+    "private": {
+      "F1": 63,
+      "F2": 6,
+      "F1_classifications": {
+        "unknown": 43,
+        "activated": 20
+      }
+    },
+    "shared": {
+      "F1": 298,
+      "F2": 46,
+      "F1_classifications": {
+        "unknown": 298
+      }
+    }
+  },
+  "verdict": "Retain the accepted mandatory Walker, pursuit, Skolas and three-defense progression, but flag population as thin: only20 of63 private squad rows have measured builder capability.",
+  "when": "Walker precedes deck Servitor, then Skolas reveal, pursuit support, two Silent Fang, and Guard/Scorch-Cannon defenses. The guide's five-to-ten-minute duration is not a spawn timer.",
+  "unused_review": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition.",
+  "guide_sources": {
+    "sources": [
+      "https://primagames.com/news/destiny-house-wolves-kell-rising"
+    ],
+    "when": [
+      "Heavy-Pike travel leads to the Elder Wolf Walker and supporting enemies.",
+      "The next block is the Wolf High Servitor with Shanks; only afterward does the door expose Skolas.",
+      "Pursuit then passes Exploder/Tracer Shanks and Servitor support, followed by two Silent Fang guarding the cave.",
+      "The later Skolas encounter leads to Wolves' Guard and Dregs, then an onslaught after acquiring the dropped Scorch Cannon."
+    ],
+    "limits": [
+      "The published five-to-ten-minute estimate describes player duration, not an authored spawn timer.",
+      "Unmapped pool and pit squads retain explicit unknown timing; unrelated public regions and transport cohorts remain separate."
+    ]
+  },
+  "groups": [
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "tunnel_dreg_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "tunnel_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_spider_tank_squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:walker"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave1_dreg_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave1_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave1_dreg_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave1_dreg_squads[3]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave2_shank_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave2_shank_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave2_shank_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave2_shank_squads[3]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "deck_servitor_major_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "deck"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "deck_shank_shock_turret_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "deck"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "deck_shank_shock_turret_squads[1]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "deck"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_skiff_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave3_vandal_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave3_vandal_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave3_vandal_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave3_captain_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "6d57825c",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_wave3_captain_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "skolas_squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:dock-skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "flat_dreg_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "flat_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "flat_dreg_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_exploder_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_exploder_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_exploder_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_exploder_squads[3]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_sniper_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "pursuit"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_shank_sniper_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_skiff_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_dreg_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "pursuit"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_dreg_squads[2]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_servitor_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "pursuit"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 27,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_servitor_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 28,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "summit_vandal_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 29,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "summit_vandal_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "summit-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 1,
+      "index": 30,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "summit_captain_major_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "summit-clear"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 1,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "skolas_squad",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:den-skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 3,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "ledge_skiff_squad",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 5,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "ledge_dreg_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 6,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "mesa_captain_spear_squad",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "den-captains"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 7,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "mesa_dreg_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "den-captains"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 8,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "mesa_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 9,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_sniper_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 10,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_sniper_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_exploder_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 12,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_exploder_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 13,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_turret_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 14,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_shank_turret_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 15,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_dreg_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-1"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 16,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_dreg_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_vandal_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 18,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_vandal_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 19,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_vandal_stealth_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-2"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 20,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_vandal_major_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 21,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_vandal_major_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_captain_blade_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 23,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_servitor_major_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 24,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_captain_major_squads[0]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 25,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_captain_major_squads[1]",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising"
+      ],
+      "decision": "43 private rows remain, including pool-wave, tunnel, cliff and pit support. The guide confirms ordinary route resistance, so this is a real population reconstruction backlog, not a claim all unused squads are alternatives. Exact assignment, trigger/kill clocks, AI interfaces and count policy are insufficient for an obvious safe staged addition."
+    },
+    {
+      "key": "a4930efa",
+      "family": 1,
+      "index": 26,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "pit_captain_spear_squads[0]",
+      "existing_activation": "squad_demand",
+      "classification": "activated",
+      "prerequisites": [
+        "defense-3"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "guide-timing.json#a-kell-rising",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "retain source-scoped builder capability; event reachability and native allocation are separate"
+    },
+    {
+      "key": "6d57825c",
+      "family": 2,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_spider_tank_squad__spider_tank",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:walker"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "6d57825c",
+      "family": 2,
+      "index": 17,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 1,
+      "state_index": 0,
+      "name": "pool_skiff_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 2,
+      "index": 11,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "skolas_squad__skolas",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:dock-skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "53a9d3d7",
+      "family": 2,
+      "index": 22,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 6,
+      "state_index": 0,
+      "name": "cliff_skiff_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    },
+    {
+      "key": "a4930efa",
+      "family": 2,
+      "index": 2,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "skolas_squad__skolas",
+      "existing_activation": "fixed_actor",
+      "classification": "activated",
+      "prerequisites": [
+        "fixed:den-skolas"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "positive fixed actor command; parent joined independently"
+    },
+    {
+      "key": "a4930efa",
+      "family": 2,
+      "index": 4,
+      "resource_groups": [
+        2
+      ],
+      "map_bubble": 23,
+      "state_index": 0,
+      "name": "ledge_skiff_squad__pilot",
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "prerequisites": [
+        "parent/controller-specific allocation policy not proven by a zero dynamic demand"
+      ],
+      "evidence": [
+        "../shared/verified-source-receipt.json",
+        "../shared/rosters-summary.json",
+        "scoped-positive-commands.json"
+      ],
+      "decision": "no positive fixed actor command measured; not zero source and not automatically missing alongside dynamic parent"
+    }
+  ],
+  "all_source_rows": "full-reviewed-rows.json.gz (filter activity; includes group1 and fixed-parent proof)",
+  "changes": [],
+  "checks": [
+    "direct ordinary builder capability export for this catalog and all serving scene initializers; canonical normal node only, no alias/event reachability claim",
+    "source/guide review; existing whole-mission acceptance retained; no new production behavior"
+  ],
+  "native_needed": [],
+  "unresolved": [
+    "Recover finite route stages for pool/tunnel/cliff/pit support. Shared group1 has298F1/46F2 in exact source; the embedded36F1/1F2 subset must not be used as its denominator."
+  ],
+  "limits": [
+    "Scene occurrences, authored candidate alternatives and positive builder capabilities are different denominators; none is a retail completeness percentage.",
+    "Group1 is retained separately and is owned by the shared ambient review. No unrequested shared builder capability is labeled a private omission.",
+    "No native claim follows from these offline rows. Statically valid aliases have not been replayed by this finite canonical-node probe."
+  ]
+}

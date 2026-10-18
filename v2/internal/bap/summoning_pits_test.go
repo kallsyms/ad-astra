@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -48,6 +49,107 @@ func TestSummoningPitsAuthoredProjectionAndCheckpoint(t *testing.T) {
 	}
 	if len(commands) != 2 || (*commands[0].State.(SquadSensorState).DesiredMemberCounts)[0] != 0 || !commands[1].State.(ActorSensorState).Enabled {
 		t.Fatal("Phogoth must have one fixed actor, with no dynamic duplicate")
+	}
+}
+
+func TestSummoningPitsColdCampingMonitorsAndOrdinaryRoutes(t *testing.T) {
+	policy := summoningPitsDefinition()
+	scene, err := destinationPackageScene(policy.Catalog, 112)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, err := destinationAdmissionLayout(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: policy.Catalog, Selection: installedStrikeActivities[304].Selection,
+		Role: SelectedAccountPrimaryStream, Definition: policy.Global, Admission: &layout}
+	if _, err := core.buildDestinationSensorSnapshot(112, true, true); err != nil {
+		t.Fatal("cold arena construction", err)
+	}
+	for _, index := range []int{63, 64} {
+		monitor, present := core.MissionAuthority[StorySensorKey{summoningPitsArena, 28, index}].(PlayerMonitorState)
+		if !present || monitor.Filter != nullSensorReference() {
+			t.Fatal("cold constructor omitted the authored participant monitor", index, monitor)
+		}
+	}
+	// These independent source identities/categories belong to ordinary
+	// scenario80d4c07f, not its unused bounty or alternate reinforcement squads.
+	for _, test := range []struct {
+		effect     string
+		index      int
+		categories int
+		selector   int32
+		row        int32
+	}{
+		{"phogoth-anti-camp", 36, 2, 20, 16},
+		{"phogoth-anti-camp-2", 37, 1, 20, 16},
+		{"phogoth-anti-camp-upper", 40, 3, 21, 17},
+	} {
+		key := StorySensorKey{summoningPitsArena, 1, test.index}
+		initial, present := core.MissionAuthority[key].(SquadSensorState)
+		if !present || initial.DesiredMemberCounts == nil || slices.ContainsFunc(*initial.DesiredMemberCounts, func(n int16) bool { return n != 0 }) {
+			t.Fatal("cold constructor activated camping without occupancy", key, initial)
+		}
+		commands, err := summoningPitsEffects(game.Command{Type: "encounter.activate", Objective: test.effect}, nil)
+		if err != nil || len(commands) != 1 {
+			t.Fatal("ordinary optional population projection", test.effect, err)
+		}
+		command := commands[0]
+		resolved, err := command.sensorKey("summoning-pits")
+		demand := command.State.(SquadSensorState)
+		if err != nil || resolved != key || !command.Restart || demand.MemberSelection.CandidateSet != 0 ||
+			len(*demand.DesiredMemberCounts) != test.categories || *demand.Unknown68 != test.selector ||
+			*demand.ObjectiveAttachment != test.row || *demand.AIObjective != (SensorReference{summoningPitsArena, 3, 3}) {
+			t.Fatal("ordinary population lost exact categories or authored routing", test.effect, command)
+		}
+	}
+	for _, count := range []int32{0, 1, 2} {
+		kind, data, accepted := authoredStrikeSenseData(StorySenseRecord{
+			Sensor: StorySensorKey{summoningPitsArena, 28, 63}, Sequence: 1,
+			NativeFields: map[int]uint64{0: uint64(min(count, 1)), 1: 1, 2: uint64(uint32(count) ^ 0x80000000), 3: 0x80000000},
+		}, PlayerMonitorState{Filter: nullSensorReference()})
+		if !accepted || kind != "monitor" || data["count"] != count {
+			t.Fatal("actual monitor adapter changed native popcount semantics", kind, data, accepted)
+		}
+	}
+}
+
+func TestSummoningPitsOptionalLowerHallClearsAndArenaRetirement(t *testing.T) {
+	commands, err := summoningPitsEffects(game.Command{Type: "encounter.activate", Objective: "gate-open"},
+		map[string]any{"travelCleared": map[string]any{"sq_lowerhall_bouncer01": true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range commands {
+		if command.Family != 1 {
+			continue
+		}
+		demand := *command.State.(SquadSensorState).DesiredMemberCounts
+		wantCleared := command.Name == "sq_lowerhall_bouncer01"
+		if slices.ContainsFunc(demand, func(n int16) bool { return (n == 0) != wantCleared }) {
+			t.Fatal("earned optional lower-hall clear was not retained", command.Name, demand)
+		}
+	}
+	for _, effect := range []string{"phogoth-anti-camp-retire", "phogoth-chained", "phogoth-cleanup"} {
+		commands, err := summoningPitsEffects(game.Command{Type: "encounter.activate", Objective: effect}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		retired := 0
+		for _, command := range commands {
+			if command.Name != "sq_anti_camp" && command.Name != "sq_anti_camp_2" && command.Name != "sq_anti_camp_upper" {
+				continue
+			}
+			retired++
+			state := command.State.(SquadSensorState)
+			if !command.Restart || slices.ContainsFunc(*state.DesiredMemberCounts, func(n int16) bool { return n != 0 }) {
+				t.Fatal("unload/new attempt/completion left old camping population", effect, command.Name)
+			}
+		}
+		if retired != 3 {
+			t.Fatal("retirement omitted authored camping group", effect, retired)
+		}
 	}
 }
 

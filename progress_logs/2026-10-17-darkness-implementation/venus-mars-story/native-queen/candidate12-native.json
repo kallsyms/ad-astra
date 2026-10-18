@@ -1,0 +1,99 @@
+{
+  "schema": "d1-native-boundary-receipt-v1",
+  "candidate": 12,
+  "result": "entry_and_restriction_pass; recovery_not_passed",
+  "activity": "QueensRansom215",
+  "host": "a7950x",
+  "server_sha256": "515504164642fd5649f135313742df7365d3bb88f600a0bb8cf961385b9ef905",
+  "source_manifest_sha256": "e84a3f5e9ffe163ee673de80b0b5f4dddac820ea0f26ee9877eb8d597fd69f39",
+  "rpcn_public_identity": "RPCS3_vzMFq3fIFZ/423109",
+  "account_binding": {
+    "cold_source_sha256": "fe645254c41c88b354a9a5df4d68b6fd37599f5b85df982c1af4e8ed1b74cff6",
+    "preboot_sha256": "42698bf6bbfe5e7f68d3cee0c0b66186720b3e92635840e494a2bc8e3ebcfcc6",
+    "delta": "only rpcn_identities.user_id397255\u2192423109; all other49-table row values unchanged",
+    "profile_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51"
+  },
+  "starting_route": "normal Director215\u2192actualCurrent224; qualified three-hop Waking route with ordinary32 boundary; qualified Citadel floor; ordinary movement into enemy fire",
+  "assists": {
+    "guarded_known_floor_hops": true,
+    "vitality_or_super_writes": false,
+    "enemy_or_counter_or_sensor_writes": false,
+    "actual_death": "ordinary enemy damage; deaths1/kills0"
+  },
+  "native_status": {
+    "source_sha256": "5513f7c4405b484d2c3c048e063f277eb72881e30b4d5b9e8cef8590d190031f",
+    "sample_count": 1170,
+    "transitions": [
+      {
+        "wall_timestamp": 1792255731.3613303,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792255785.361109,
+        "restricted": true,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792255925.3004117,
+        "restricted": true,
+        "timer_running": true,
+        "timer_remaining": 3.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      },
+      {
+        "wall_timestamp": 1792255929.3940845,
+        "restricted": false,
+        "timer_running": false,
+        "timer_remaining": 0.0,
+        "timer_total": 4.0,
+        "outside_map_status": false
+      }
+    ],
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen12-entry-death-reset1.jsonl.gz",
+    "artifact_sha256": "df384372409ef0e0843f5b25a8deec9a73a62b119ee3bfae5083418e70268d3b",
+    "memory_writes": 0,
+    "inputs_sent": 0
+  },
+  "final_hud": {
+    "artifact": "progress_logs/2026-10-17-darkness-implementation/venus-mars-story/native-queen/queen12-final-reset2.png",
+    "sha256": "54bc5aa6a45f0676f09f8ead791f8ba31e46c5af961b0a6737eebb6856a1157b",
+    "observation": "Darkness consumed/restarting presentation; no restored control"
+  },
+  "frozen_private_evidence": {
+    "prefix_sha256": "80d4101b2e46cf0e835581fbe8e2e632b13edb78c4844de25d8e83deae173ef8",
+    "consistent_db_sha256": "38ba4f3e48d5cb894a89d9570663c0d8a9158467330b78e54de0cc408acc6792",
+    "complete_stopped_trace_sha256": "cdbadcd10d195389b4e52e984a6b4daa34dfede6b056941c5cfd31d5735736f8",
+    "complete_stopped_db_sha256": "bbd2142d18c4f58c96aca273365b3f3cac2486b2c2d2011bd4034aa286ff0a1b",
+    "location": "a7950x:~/d1-darkness-queen12-20261017; raw private wire remains ignored"
+  },
+  "durable_protocol_evidence": [
+    "progress_logs/2026-10-17-darkness-implementation/shared-runtime/native-diagnostics/queen12-entity-purge-boundary.json",
+    "v2/internal/bap/testdata/queen-checkpoint-old-claim.json"
+  ],
+  "failed_boundary": {
+    "source3": "whole-written firstS17_1377 epoch1/rawkind5/mask28\u2192C1a1391 exact mask; early reload handler rejects old acknowledgement, noS18",
+    "sanitized_server_error": {
+      "at": "2026-10-17T16:52:09.540Z",
+      "connection_role": 3,
+      "message": "withdrawn checkpoint peer cannot change entity authority"
+    },
+    "coalesced_control": "source1387 Current32+Requested32+Flags6 occurs before primary whole acquisition; baseline drops independent Requested demand",
+    "primary_tail": "whole acquisition at1411; Goal0_1417/State4_1422; no finalCurrent32/State5/emptyRequested or fresh epoch1C06",
+    "persistent_state": "revision12; approach/citadel; sceneEpoch2; interruptedtrue; deaths1; no retry/respawn"
+  },
+  "teardown": {
+    "owned_client_and_server": "Exited/Runningfalse/PID0",
+    "rpcs3": "PID53 stopped via standardctl; processes[]/trackedPIDnull/PINE notrunning",
+    "assists_probes_controllers": "none active",
+    "account": "explicit vzMF release sent and acknowledged; no later native rerun"
+  },
+  "acceptance_limit": "Offline acknowledgement/preload repair does not establish native full reset/rearm/control. Targeted new reviewed build required."
+}

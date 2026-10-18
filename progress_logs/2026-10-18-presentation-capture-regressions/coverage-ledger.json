@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "oracle_inventory": "progress_logs/2026-10-18-retail-presentation-captures/activity-coverage.json",
+  "authority": "Original retail bytes and typed native clocks supersede narrative-derived cue anchors.",
+  "activity_kinds_with_selected_ground_truth": 14,
+  "registered_runtime_activity_kinds": 13,
+  "go_owned_producer_activity_kinds": 1,
+  "whole_mission_replays": 0,
+  "qualification": "Implemented bounded cases; final combined acceptance is recorded by coordinator and shared-checks.json. Oracle integrity does not certify executable coverage.",
+  "activities": [
+    {
+      "activity": "a-guardian-rises",
+      "execution_path": "go-owned-producer",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/guardian-brackets.json",
+      "segments_used": [
+        "guardian-weapon-pickup"
+      ],
+      "tests": [
+        "TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication"
+      ],
+      "assertions": [
+        "Original paired controllers 19/23; durable grant retry; source, arguments and fresh native age."
+      ],
+      "observed_or_scope_gaps": [
+        "Original pickup 1199 and the complete native grant/readiness chronology are not replayed; Guardian JavaScript does not own this producer."
+      ]
+    },
+    {
+      "activity": "restoration",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/initial-brackets.json",
+      "segments_used": [
+        "restoration-startup",
+        "restoration-ship-interaction",
+        "restoration-network-interaction"
+      ],
+      "tests": [
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/restoration",
+        "TestEarthMoonRetailRestorationGhostInteractionPresentation"
+      ],
+      "assertions": [
+        "Original Ready-only and Started; stopped constructors; 25 native ticks; owned Ghost pairs."
+      ],
+      "observed_or_scope_gaps": [
+        "Earlier launch/account handshake, approach/combat and the complete ending are outside the bounded cases."
+      ]
+    },
+    {
+      "activity": "the-dark-within",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/initial-brackets.json",
+      "segments_used": [
+        "dark-within-startup",
+        "dark-within-wizard-warning",
+        "dark-within-hive-transition"
+      ],
+      "tests": [
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-within",
+        "TestEarthMoonRetailDarkWithinWizardWarningVolume",
+        "TestEarthMoonRetailDarkWithinHiveCrossingRetainsArmedController"
+      ],
+      "assertions": [
+        "Startup six-controller group includes 6; 25 ticks to landing; original F29:15; crossing does not replay 6."
+      ],
+      "observed_or_scope_gaps": [
+        "Other combat/end speech and the complete reset chronology are not replayed."
+      ]
+    },
+    {
+      "activity": "the-warmind",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/initial-brackets.json",
+      "segments_used": [
+        "warmind-startup",
+        "warmind-array-output-gap"
+      ],
+      "tests": [
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/warmind",
+        "TestEarthMoonRetailWarmindTerminalUpdatesRetainedMusicChoice"
+      ],
+      "assertions": [
+        "25-tick landing; original terminal starts VO at 59173 and updates earned music choice to 3 while retaining age."
+      ],
+      "observed_or_scope_gaps": [
+        "Music choice 1 at 59104 has no qualified causal producer; no timer was invented. Exact terminal-to-wave timing remains unvalidated."
+      ]
+    },
+    {
+      "activity": "the-dark-beyond",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/dark-beyond-brackets.json",
+      "segments_used": [
+        "dark-beyond-startup"
+      ],
+      "tests": [
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond"
+      ],
+      "assertions": [
+        "Captured Retired/playable cutoff; original retained Ready/Started; initial music pair; 25-tick landing."
+      ],
+      "observed_or_scope_gaps": [
+        "Prior movie retirement is a validated cutoff, rather than a replay of the full cinematic input/admission lifecycle. Later mission cues are outside this case."
+      ]
+    },
+    {
+      "activity": "worlds-grave",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+      "segments_used": [
+        "worlds-grave-terminal"
+      ],
+      "tests": [
+        "TestWorldsGraveRetailConsoleDeployKeepsMusicAge"
+      ],
+      "assertions": [
+        "Original owned console; fresh speech 14; retained music choice 15 and age; wrong-role, duplicate and refresh controls."
+      ],
+      "observed_or_scope_gaps": [
+        "Startup controller intervals, earlier music mask producers, later mask 31, stops 12/13 before the terminal and separated final music/outro 2/finished 16 remain oracle-only."
+      ]
+    },
+    {
+      "activity": "last-array",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+      "segments_used": [
+        "last-array-deploy"
+      ],
+      "tests": [
+        "TestLastArrayRetailDeployUpdatesMusicAndRetiresStationSpeech"
+      ],
+      "assertions": [
+        "Original console updates music 19 to mask 15, starts deploy 10 and stops 7/8/9 in exact order; native age and refresh."
+      ],
+      "observed_or_scope_gaps": [
+        "Captured prior music 7 and speech 7/8/9 production/reset replay are outside the case. Later 11/31 and music stops/outro 20/finished 17 ordering remain unresolved."
+      ]
+    },
+    {
+      "activity": "chamber-night",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+      "segments_used": [
+        "chamber-first-scan"
+      ],
+      "tests": [
+        "TestChamberNightRetailFirstCrackUsesOriginalPublicInputOnce"
+      ],
+      "assertions": [
+        "Complete original public Ghost input starts 10; wrong-role, duplicate and refresh controls."
+      ],
+      "observed_or_scope_gaps": [
+        "Startup 6/3 intervals, later 11/12/14/15/16, reset music and ending 22/stop/23/outro 2 remain oracle-only."
+      ]
+    },
+    {
+      "activity": "a-strangers-call",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+      "segments_used": [
+        "strangers-call-public-interaction",
+        "strangers-call-second-sensor-gap"
+      ],
+      "tests": [
+        "TestVenusMarsRetailStrangerSensorsUseOriginalPublicInput"
+      ],
+      "assertions": [
+        "First original public scan starts 9; second starts 11 and does not start 12; complete inputs and duplicates."
+      ],
+      "observed_or_scope_gaps": [
+        "Later 12 is observed 72 ticks after 11; its producer remains unresolved. No 7.2-second timer was added. Earlier combat/travel are outside the cases."
+      ]
+    },
+    {
+      "activity": "ishtar-collective",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/ishtar-brackets.json",
+      "segments_used": [
+        "ishtar-analysis-repeats"
+      ],
+      "tests": [
+        "TestVenusMarsRetailIshtarAnalysisUsesOriginalGhostInput"
+      ],
+      "assertions": [
+        "First original analysis Ghost pair starts 11; duplicate and refresh controls."
+      ],
+      "observed_or_scope_gaps": [
+        "Original analyses after reset epochs 1/2 restart 11. Exact retry rearming remains unresolved and is not certified by the first-case pass."
+      ]
+    },
+    {
+      "activity": "eye-of-a-gate-lord",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/venus-mars-brackets.json",
+      "segments_used": [
+        "eye-conflux-output-gap"
+      ],
+      "tests": [
+        "TestVenusMarsRetailEyeScanAcknowledgesBeforeUnresolvedRouteLine",
+        "TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards"
+      ],
+      "assertions": [
+        "Original public scan starts 8 and does not start 9; explicit committed minotaur cutoff; ownership negatives."
+      ],
+      "observed_or_scope_gaps": [
+        "Later 9 is observed 91 ticks after 8; its producer remains unresolved. No 9.1/10-second timer was added. Earlier kills/travel and the ending are outside this case."
+      ]
+    },
+    {
+      "activity": "exclusion-zone",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/venus-mars-brackets.json",
+      "segments_used": [
+        "exclusion-vent-control"
+      ],
+      "tests": [
+        "TestVenusMarsRetailExclusionVentAndControlKeepSeparateVoices"
+      ],
+      "assertions": [
+        "Distinct original vent/control interactions start 8/11; wrong-role, duplicate and captured response upper bounds."
+      ],
+      "observed_or_scope_gaps": [
+        "Exact multi-second response latency is not established scheduling parity. Earlier admission/combat and the ending are outside these cases."
+      ]
+    },
+    {
+      "activity": "gardens-spire",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/venus-mars-brackets.json",
+      "segments_used": [
+        "garden-spire-wake"
+      ],
+      "tests": [
+        "TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice"
+      ],
+      "assertions": [
+        "Captured prior mask 1 changes to earned mask 3 and retains StartTick; voice 30 rather than 32; ordering and refresh."
+      ],
+      "observed_or_scope_gaps": [
+        "Earlier mask 1 production, exact voice 30 delay and tower/ending inputs remain unresolved. The garden-spire-tower segment is oracle-only."
+      ]
+    },
+    {
+      "activity": "devils-lair",
+      "execution_path": "registered-runtime",
+      "scope": "bounded captured producer/publication segment; no full-mission replay",
+      "fixture": "v2/internal/bap/testdata/retail-presentation/devils-lair-startup-brackets.json",
+      "segments_used": [
+        "devils-lair-startup-refresh"
+      ],
+      "tests": [
+        "TestDevilsLairRetailOpeningAndSnapshotRetainMusicAge",
+        "TestDevilsLairRetailTrashTriggerPublishesVoiceOnce"
+      ],
+      "assertions": [
+        "Ready-only/Started starts music_intro01 argument 0; two opening sites retain age; same-world refresh; original 2665 starts xx40."
+      ],
+      "observed_or_scope_gaps": [
+        "Full Refinery admission is not replayed. Missing xx40 stop, xx45, spatial alarm start, mask 2 with xx70, and mask 4 remain unqualified. Console-to-xx50 and wave-3 alarm/music cleanup have distinct retail ticks without recovered producers. Source-only x120/x130 are not retail validated."
+      ],
+      "additional_fixture": "v2/internal/bap/testdata/retail-presentation/devils-lair-brackets.json",
+      "additional_segment": "devils-lair-refinery"
+    }
+  ],
+  "oracle_only_segments": [
+    "garden-spire-tower",
+    "worlds-grave-startup",
+    "last-array-startup",
+    "chamber-startup"
+  ],
+  "global_gaps": [
+    "No native audibility/subtitle completion or general speech queue semantics are proven by these serving tests.",
+    "Captured source-specific actor/movie/VFX producers remain separate from global narrative controllers.",
+    "A passing producer/order/age case does not imply exact response-latency or complete ending parity."
+  ]
+}

@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     // Controllers and incarnations are authored. Cohort timing and the
     // quantized retreat witnesses reconstruct normal-mode server policy.
@@ -44,6 +45,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("finished");
+        present("complete");
         ctx.emit("activity.complete", {id:"shadow-thief"});
     }
     function enterScene() {
@@ -61,6 +63,7 @@
                 startPhase("warrens", "warrens", "warrens");
             }
         } else if (ctx.state.scene === "ketch" && ctx.state.boardingEarned) {
+            if (ctx.state.phase === "board") present("boarding");
             // A scene allocation owns fresh actor generations. Restore only
             // earned traversal gates; never borrow a departed actor's death.
             ctx.state.finalEntered = false;
@@ -144,6 +147,7 @@
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "approach";
+        ctx.state.presentationArrivalPending = true;
         objective("approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -152,6 +156,10 @@
         common.enterScene(ctx.state, event.id);
         ctx.state.baselines = {};
         enterScene();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.squad", function(event) {
         var required = ctx.state.phase === "warrens" ? warrensGroups :

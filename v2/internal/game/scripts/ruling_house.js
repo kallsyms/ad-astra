@@ -56,12 +56,24 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        // A restored/advanced instance without an old cue journal has not
+        // performed a new landing. Only the first ordinary admission owns it.
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
+            ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
-        if (event.id === "refinery" && ctx.state.servitorACleared) ctx.state.refineryReached = true;
-        if (event.id === "kings-watch" && ctx.state.servitorBCleared) ctx.state.kingsWatchReached = true;
+        if (initialAdmission && event.id === "grottos" &&
+            !ctx.state.grottosReached && !ctx.state.servitorACleared) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
+        if (event.id === "refinery" && ctx.state.servitorACleared && !ctx.state.refineryReached) {
+            ctx.state.refineryReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "refinery_enter_dialog");
+        }
+        if (event.id === "kings-watch" && ctx.state.servitorBCleared && !ctx.state.kingsWatchReached) {
+            ctx.state.kingsWatchReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "command_enter_dialog");
+        }
         restore();
     });
     ctx.on("strike.trigger", function(event) {
@@ -69,6 +81,7 @@
         if (event.name === "grottos" && ctx.state.scene === "grottos" &&
             ctx.state.phase === "reach-grottos" && !ctx.state.grottosReached) {
             ctx.state.grottosReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "grotto_enter_dialog");
         } else if (event.name === "barons" && ctx.state.scene === "kings-watch" &&
                    ctx.state.phase === "reach-barons" && ctx.state.kingsWatchReached &&
                    ctx.state.servitorACleared && ctx.state.servitorBCleared && !ctx.state.baronsReached) {
@@ -83,12 +96,18 @@
         var baron = stage === "barons" && ctx.state.scene === "kings-watch" && barons.indexOf(event.name) >= 0;
         if ((!servitorA && !servitorB && !baron) || !common.observeSquad(ctx, event)) return;
         ctx.state.clearedGroups[event.name] = true;
-        if (servitorA) ctx.state.servitorACleared = true;
-        else if (servitorB) ctx.state.servitorBCleared = true;
+        if (servitorA) {
+            ctx.state.servitorACleared = true;
+            AuthoredStrikeCommon.presentation(ctx, "servitor_a_done_dialog");
+        } else if (servitorB) {
+            ctx.state.servitorBCleared = true;
+            AuthoredStrikeCommon.presentation(ctx, "servitor_b_done_dialog");
+        }
         else if (barons.every(function(name) { return ctx.state.clearedGroups[name] === true; })) {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
             ctx.emit("activity.complete", {id: "ruling-house"});
             ctx.emit("strike.quest.credit", {id: "ruling-house.complete"});
             return;

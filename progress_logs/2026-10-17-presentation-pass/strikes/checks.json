@@ -1,0 +1,41 @@
+{
+  "source_revision": "4e7477728ec64e38763280a72814762070f498fe",
+  "host": "a3950x",
+  "tree": "~/d1-presentation-pass-20261017/strikes-code",
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/game -run \"OrdinaryStrike|Nexus|SummoningPits|DevilsLair|WintersRun|WillOfCrota|Cerberus|DustPalace|BlightedChalice|EchoChamber|FallenSaber|ShieldBrothers|SunlessCell|UndyingMind|ShadowThief\" -count=1",
+      "result": "PASS",
+      "seconds": 4.248
+    },
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"OrdinaryStrikePresentation|AuthoredProjection|AuthoredBindings|DevilsLairProjection|MissionPresentation|MissionSequenceCommands|StoppedSequence\" -count=1",
+      "result": "PASS",
+      "seconds": 1.656
+    },
+    {
+      "command": "Included in full strike game cohort: OrdinaryStrike arrival/reopen/failed delivery, variant isolation, legacy Pits and actual earned Nexus/Winter/Shield restoration negatives",
+      "result": "PASS"
+    },
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"InstalledStrikesStart|CerberusNativeStartup|BlightedChalice|DevilsLairDrain|Echo|FallenSaber|NexusNativeReentry|ShieldBrothersNativeTank|SunlessCellNativeDarkblade|UndyingMindNativeTerminal|OrdinaryStrikePresentation|MissionPresentation\" -count=1",
+      "result": "PASS",
+      "seconds": 13.963
+    },
+    {
+      "command": "GOMAXPROCS=4 go test ./v2/internal/bap -run \"MissionPresentation|MissionSequenceCommands|StoppedSequence\" -count=1",
+      "result": "PASS",
+      "seconds": 2.801,
+      "scope": "Exact final shared guard and added clock/source controls after resync."
+    }
+  ],
+  "native": {
+    "status": "bounded audible corroboration; subtitle and fade timing remain unverified",
+    "receipt": "native-result.json",
+    "owned_teardown": "client/server stopped; owned network removed"
+  },
+  "notes": [
+    "Combined startup/combat regression cohort includes all140 installed-strike startup cases, explicit admitted-scene combat fixture context, stopped Cerberus exact-source constructors and full clock/motion retry bytes.",
+    "No full CI or native playback claim. Coordinator owns combined validation/build."
+  ]
+}

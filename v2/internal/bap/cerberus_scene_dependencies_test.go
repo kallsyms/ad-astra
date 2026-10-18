@@ -64,6 +64,13 @@ func TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization(t *te
 	if core.Role != SelectedAccountPrimaryStream || core.Definition.InitialInsertion != 112 {
 		t.Fatal("test did not use actual ordinary primary admission")
 	}
+	// These two controllers are named in the independent dependency fixture.
+	// The presentation pass supplies stopped constructors for these exact
+	// reviewed lines; the remaining dialogue dependencies stay unarmed.
+	presentation := map[StorySensorKey]string{
+		{0x83f52850, 5, 3}:  "mss02_010_030_trigger._dialog_sequence",
+		{0x83f52850, 5, 12}: "mss02_030_020_trigger._dialog_sequence",
+	}
 	for _, stage := range []struct {
 		name              string
 		reset, initialize bool
@@ -81,10 +88,34 @@ func TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization(t *te
 			for _, record := range stream.Records {
 				counts[record.Key]++
 			}
+			players, err := readInitialSensorRecords(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			selected := 0
 			for _, dependency := range fixture.Dependencies {
 				key, err := dependency.Definition.sensorKey()
 				if err != nil || counts[key] != 1 || oldRecords[key].Bits != 0 {
 					t.Fatal("missing, duplicate, or previously published dependency", key, err)
+				}
+				if name, ok := presentation[key]; ok {
+					if dependency.Definition.Name != name {
+						t.Fatal("reviewed controller changed its independent source", key)
+					}
+					assertPublicSequenceAuthority(t, players[key], SequenceSensorState{
+						StartTick: -1, Marker: SequenceStoppedMarker, Source: nullSensorReference(),
+					})
+					// Complete F5 authority always carries its own reset envelope,
+					// including a refresh (TestLifetimeCommandsResetCompleteAuthority).
+					if bitAt(players[key].Data, 0) != 1 {
+						t.Fatal("stopped controller lost its complete-authority reset", key)
+					}
+					state, ok := core.MissionAuthority[key].(SequenceSensorState)
+					if !ok || state.Marker != SequenceStoppedMarker || state.StartTick != -1 {
+						t.Fatal("reviewed controller acquired active authority", key, state)
+					}
+					selected++
+					continue
 				}
 				for _, record := range stream.Records {
 					if record.Key != key {
@@ -101,9 +132,8 @@ func TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization(t *te
 					t.Fatal("dependency gained a mission command", key)
 				}
 			}
-			players, err := readInitialSensorRecords(body)
-			if err != nil {
-				t.Fatal(err)
+			if selected != len(presentation) {
+				t.Fatal("independent dependency fixture omitted a reviewed controller")
 			}
 			player, err := parsePlayerSensorRecord(players[core.primaryPlayerSensorKey()])
 			if err != nil || player.Authority == nil || player.Authority.CharacterKey != core.Join.Identity.CharacterKey {

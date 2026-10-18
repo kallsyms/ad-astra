@@ -289,11 +289,21 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 				if err := a.project(ctx, game.Command{Type: "activity." + stage, Objective: a.kind}); err != nil {
 					return err
 				}
+				if stage == "player-ready" {
+					if adapter := a.missionAdapter(); adapter != nil && adapter.StartupPresentation != nil && len(adapter.StartupPresentation.InitialCommands) != 0 {
+						if err := a.projectStoryCommands(ctx, "activity.startup-presentation-initial", adapter.StartupPresentation.InitialCommands); err != nil {
+							return err
+						}
+					}
+				}
 			}
 			s.mu.Lock()
 			core.Story.Ready = true
 			s.mu.Unlock()
 			if err := a.ready(ctx); err != nil {
+				return err
+			}
+			if err := a.armStartupPresentation(ctx, s, core); err != nil {
 				return err
 			}
 			if a.group != nil {
@@ -306,6 +316,7 @@ func (a *activityInstance) advanceRetainedStoryStartup(ctx context.Context, s *S
 			}
 			core.Story.Started = true
 			s.mu.Unlock()
+			a.scheduleStartupPresentation(ctx)
 		}
 	}
 	return nil

@@ -33,7 +33,7 @@ func saberShorePublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	}
 	core := &selectedAccountCore{Catalog: spec.Catalog, Role: SelectedAccountPrimaryStream,
 		ClientSceneInitialized: true, Published: true}
-	core.Join.Identity.CharacterKey = 22
+	core.Join = SelectedAccountJoin{ServiceToken: 1, Identity: SelectedAccountJoinIdentity{CharacterKey: 22}}
 	scene, err := destinationPackageScene(spec.Catalog, 120)
 	if err != nil {
 		t.Fatal(err)
@@ -43,9 +43,10 @@ func saberShorePublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	}
 	activity := &activityInstance{id: t.Name(), kind: spec.Catalog, policy: &definition, game: trial.runtime}
 	session := &Session{activity: activity, restorationSocket: 1, selectedCore: core, selectedCoreOwned: true,
-		resourceJoinGeneration: 3, outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{},
+		resourceJoinGeneration: 3, serviceToken: [8]byte{7: 1}, outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{},
 		cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	session.towerBubble.current = &bubbleReference{Index: 120}
+	admitStrikePresentationSceneForTest(t, session)
 	activity.sockets[0] = session
 	key := earnedCheckpointSensor(t, spec.Catalog, saberScenario, "goto_hiveshore_phase_reliquary.gl_hive_door_r", 63)
 	if core.MissionAuthority[key] != (GhostLinkState{}) {

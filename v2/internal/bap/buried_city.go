@@ -282,6 +282,9 @@ func buriedCityObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func buriedCityEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0xc588d132, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return buriedCityObjectiveCommands(command.Objective)

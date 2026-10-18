@@ -13,7 +13,7 @@ func RisingTideDefinition() Definition {
 		Activity: "rising-tide", Source: AuthoredStrikeScript(risingTideSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"battleground", "scan", "lobby", "south", "north", "subway", "gates", "vex", "claim"}},
-			{Type: "encounter.activate", Names: []string{"travel", "refresh", "battleground", "guards", "scan", "lobby", "south", "north", "subway", "claim", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_d_bg_obj_s01", "presentation/seq_d_lobby_dark_s01", "presentation/seq_d_subway_obj_s01", "travel", "refresh", "battleground", "guards", "scan", "lobby", "south", "north", "subway", "claim", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"rising-tide"}},
 			{Type: "activity.results", Names: []string{"rising-tide"}},

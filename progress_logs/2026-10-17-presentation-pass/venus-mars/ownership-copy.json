@@ -1,0 +1,123 @@
+{
+  "status": "prepared_fixture_owned_by_observed_rpcn_identity",
+  "helper": "tools/clone_local_account.py",
+  "source_account": "generated-host",
+  "target_account": "presentation-silent-fang-7kc",
+  "target_character": "presentation-silent-fang-7kc:generated-host:titan-light8",
+  "previous_empty_native_account_preserved": "rpcn-2180e4a2dd7a79be77408a067e1a3f3d",
+  "identity_rows_retargeted": 1,
+  "key_offset": "0x100000000",
+  "offer_baseline": "exact prepared source complete256-slot vector; only House of Wolves expansion enabled",
+  "source_characters_and_items_exact": true,
+  "activity_and_reward_claim_history_unchanged": true,
+  "changed_tables": [
+    {
+      "table": "account_offers",
+      "before": 4,
+      "after": 5
+    },
+    {
+      "table": "accounts",
+      "before": 6,
+      "after": 7
+    },
+    {
+      "table": "character_equipment",
+      "before": 55,
+      "after": 68
+    },
+    {
+      "table": "characters",
+      "before": 4,
+      "after": 5
+    },
+    {
+      "table": "containers",
+      "before": 16,
+      "after": 20
+    },
+    {
+      "table": "items",
+      "before": 104,
+      "after": 128
+    },
+    {
+      "table": "quest_progress",
+      "before": 4,
+      "after": 5
+    },
+    {
+      "table": "rpcn_identities",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "table": "runtime_key_high_water",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "table": "selected_item_references",
+      "before": 104,
+      "after": 128
+    }
+  ],
+  "unchanged_tables": [
+    "account_announcements",
+    "account_currencies",
+    "account_history",
+    "account_preferences",
+    "account_weekly_award_counts",
+    "activity_awards",
+    "activity_checkpoints",
+    "activity_pending_rewards",
+    "activity_pending_stack_awards",
+    "activity_sessions",
+    "api_authorizations",
+    "api_imported_items",
+    "api_item_state",
+    "bounty_claims",
+    "bungie_account_imports",
+    "bungie_imports",
+    "bungie_item_receipts",
+    "character_inventory_state",
+    "debug_events",
+    "game_event_receipts",
+    "game_events",
+    "game_instances",
+    "game_participants",
+    "imported_activity_access",
+    "imported_progressions",
+    "imported_quest_history",
+    "item_plugs",
+    "item_talent_state",
+    "item_talent_upgrades",
+    "item_visual_state",
+    "login_session_keys",
+    "login_sessions",
+    "native_activity_results",
+    "quest_acquisitions",
+    "quest_fact_receipts",
+    "quest_loot_allocations",
+    "quest_loot_counters",
+    "quest_loot_pickups",
+    "quest_progress_events",
+    "quest_purchase_requests",
+    "quest_reward_claims",
+    "quest_vendor_requests",
+    "resource_sequences",
+    "reward_progression_layouts",
+    "reward_progressions",
+    "schema_migrations",
+    "sqlite_sequence",
+    "vendor_purchases",
+    "weekly_award_claims"
+  ],
+  "before_sha256": "b027fbc33437b59321f8b407db88366971a025e993b58d9564adb7fc79006393",
+  "after_sha256": "6108678eb25085cbf04236197ea21d2f300bd4f2e01e69ae4585bd7cf33a0d73",
+  "setup_refusals": [
+    "Clone completed; subsequent obsolete offer-column query rolled back only mapping transaction.",
+    "Previous empty native account has no persisted offer baseline; exact prepared source baseline used instead after checking only223 expansion enabled."
+  ],
+  "limit": "disclosed starting fixture; no earned gameplay or completion claim"
+}

@@ -12,7 +12,7 @@ func AKellRisingDefinition() Definition {
 		Activity: "a-kell-rising", Source: AuthoredStrikeScript(aKellRisingSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"pikes", "pool", "walker", "skolas", "damage", "summit", "summit-clear", "ledge", "pit", "mesa"}},
-			{Type: "encounter.activate", Names: []string{"coves-approach", "walker", "walker-retired", "deck", "dock-approach", "skolas", "dock-flee", "pursuit", "summit-clear", "den-approach", "den-intro", "den-flee", "den-captains", "defense-1", "defense-2", "defense-3"}},
+			{Type: "encounter.activate", Names: []string{"presentation/landing_dialog", "presentation/tank_dialog", "presentation/tank_done_dialog", "presentation/skolas_intro_dialog", "presentation/mission_complete_dialog", "coves-approach", "walker", "walker-retired", "deck", "dock-approach", "skolas", "dock-flee", "pursuit", "summit-clear", "den-approach", "den-intro", "den-flee", "den-captains", "defense-1", "defense-2", "defense-3"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"a-kell-rising"}},
 			{Type: "strike.quest.credit", Names: []string{"a-kell-rising.complete"}},

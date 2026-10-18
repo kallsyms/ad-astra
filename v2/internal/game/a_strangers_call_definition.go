@@ -12,7 +12,7 @@ func AStrangersCallDefinition() Definition {
 		Activity: "a-strangers-call", Source: AuthoredStrikeScript(aStrangersCallSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "defense"}},
-			{Type: "encounter.activate", Names: []string{"sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "wave_1", "wave_2", "wave_3", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/md_vn01_010_60", "presentation/md_vn01_010_80", "presentation/md_vn01_020_60", "sensor_1", "sensor_2", "academy", "entry_clear", "conflux", "wave_1", "wave_2", "wave_3", "finished"}},
 			{Type: "cinematic.activate", Names: []string{"outro"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"a-strangers-call"}},

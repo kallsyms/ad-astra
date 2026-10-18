@@ -50,6 +50,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("echo-finished");
+        common.presentation(ctx, "echo-defeated");
         ctx.emit("activity.complete", {id:"enemy-of-my-enemy"});
         ctx.emit("strike.quest.credit", {id:"enemy-of-my-enemy.complete"});
     }
@@ -111,6 +112,7 @@
             objective("echo");
             effect("echo");
             effect("echo-adds");
+            common.presentation(ctx, "echo-arrived");
         }
     });
     ctx.on("strike.trigger", function(event) {
@@ -145,16 +147,19 @@
         if (terminal) {
             ctx.state.terminalScanned = true;
             ctx.state.phase = "wall";
+            common.presentation(ctx, "terminal-scanned");
             effect("scans");
             effect("doors");
             objective("wall");
         } else if (first) {
             ctx.state.firstStatueScanned = true;
             ctx.state.phase = "other-statues";
+            common.presentation(ctx, "statue-1");
             objective("other-statues");
             armScans();
         } else {
             ctx.state.otherStatuesScanned[event.name] = true;
+            common.presentation(ctx, Object.keys(ctx.state.otherStatuesScanned).length === 1 ? "statue-2" : "statue-3");
             // Retail requires three scans total. Selecting any two distinct
             // authored remaining statues is reconstruction, not recovered RNG.
             if (Object.keys(ctx.state.otherStatuesScanned).length >= 2) {

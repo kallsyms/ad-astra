@@ -97,6 +97,7 @@ func TestShieldBrothersNativeTankDestructionOpensHoldOnceWithoutPlayerCredit(t *
 			primary.selectedCore.MissionAuthority[key] = ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(1))}
 			primary.towerBubble.current = &bubbleReference{Index: 96, Hash: EmptyDefinitionHash}
 			primary.towerBubble.purgeReceived = true
+			admitStrikePresentationSceneForTest(t, primary)
 			activity.sockets[0] = primary
 			if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 				t.Fatal(err)
@@ -187,7 +188,7 @@ func TestShieldBrothersNativeTankDestructionOpensHoldOnceWithoutPlayerCredit(t *
 				t.Fatal("tank destruction changed completion/player stats or retained commands", state)
 			}
 			if !reflect.DeepEqual(door, primary.selectedCore.MissionAuthority[doorKey]) ||
-				!reflect.DeepEqual(published, map[string]int{"objective.activate/deck": 1, "encounter.activate/hold_open": 1}) {
+				!reflect.DeepEqual(published, map[string]int{"objective.activate/deck": 1, "encounter.activate/hold_open": 1, "encounter.activate/presentation/tank-clear": 1}) {
 				t.Fatal("duplicate destruction changed projection or emitted player/quest credit", published)
 			}
 			if _, found, err := store.ActivityAwardReceipt(ctx, instanceID, "mission-complete", character.ID); err != nil || found {

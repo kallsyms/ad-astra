@@ -146,7 +146,7 @@ func TestGardensSpireActualTowerInputPublishesOwnedWorldMotionAndConsumesOnlyInt
 	trial.send("strike.trigger", map[string]any{"name": "rubicon"})
 	trial.send("strike.scene.ready", map[string]any{"id": "mesa"})
 	trial.send("strike.trigger", map[string]any{"name": "mesa"})
-	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
+	join := SelectedAccountJoin{ServiceToken: 1971, Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsGardensSpireActivity,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream, Join: join,
 		PlayerCharacterKey: join.Identity.CharacterKey, Story: &storyMissionState{Ready: true, Started: true}}
@@ -179,6 +179,9 @@ func TestGardensSpireActualTowerInputPublishesOwnedWorldMotionAndConsumesOnlyInt
 		session.restorationWire().current = &bubbleReference{Index: 112, Ordinal: 14}
 		startTriggerAdmissionWriter(t, session)
 	}
+	// This tower-input cutoff assumes the primary is already admitted. Keep
+	// the public-world ownership and duplicate-input controls below intact.
+	admitStrikePresentationSceneForTest(t, primary)
 	if err := activity.drain(t.Context()); err != nil {
 		t.Fatal("normal tower publication", err)
 	}

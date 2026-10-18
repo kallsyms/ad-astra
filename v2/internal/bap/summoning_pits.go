@@ -119,6 +119,10 @@ func summoningPitsInitial(scene packageSceneDefinition) ([]namedSensorInitialSta
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("summoning-pits", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	if scene.MapBubble == 12 {
 		commands = append(commands,
 			storySensorCommand{Role: 1, Registry: summoningPitsGate, Name: "pf_i_door_placement._object_filter", Family: 33, State: interactionTokenFilter(summoningPitsScan)},
@@ -150,6 +154,9 @@ func summoningPitsObject(registry uint32, name string, enabled bool) storySensor
 }
 
 func summoningPitsEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("summoning-pits", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return summoningPitsObjective(command.Objective)
 	}

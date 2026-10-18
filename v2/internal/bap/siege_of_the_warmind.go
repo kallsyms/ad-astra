@@ -171,6 +171,9 @@ func siegeOfTheWarmindObjective(id string) ([]storySensorCommand, error) {
 }
 
 func siegeOfTheWarmindEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("siege-warmind", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return siegeOfTheWarmindObjective(command.Objective)
 	}

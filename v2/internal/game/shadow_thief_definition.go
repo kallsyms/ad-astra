@@ -10,7 +10,7 @@ func ShadowThiefDefinition() Definition {
 		Activity: "shadow-thief", Source: AuthoredStrikeScript(shadowThiefSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "warrens", "board", "eye", "walker", "chase", "taniks"}},
-			{Type: "encounter.activate", Names: []string{
+			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/boarding", "presentation/complete",
 				"launch-tubes", "warrens", "warrens-boss", "warrens-retreat", "lift-open",
 				"eye", "eye-retreat", "walker", "walker-cleared", "chase", "chase-retreat",
 				"final", "final-reinforcements-1", "final-reinforcements-2", "finished",

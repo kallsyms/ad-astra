@@ -14,6 +14,7 @@ func WorldsGraveDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"wisdom", "kranox", "key", "grave", "console", "defend"}},
 			{Type: "encounter.activate", Names: []string{"kranox", "key-earned", "grave-console", "defense-1", "defense-2", "defense-3", "cleanup"}},
+			{Type: "encounter.activate", Names: []string{"presentation/key", "presentation/grave", "presentation/deploy", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"worlds-grave"}},
 			{Type: "strike.quest.credit", Names: []string{"worlds-grave.complete"}},

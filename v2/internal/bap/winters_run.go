@@ -118,6 +118,10 @@ func wintersRunInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("winters-run", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	if scene.MapBubble == 6 {
 		commands = append(commands, wintersRunDeviceInitial(wintersMission, "phase_dock_defend.o_fallen_door"), wintersRunTerminal(false),
 			primarySensorCommand(wintersDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersGhostToken)))
@@ -153,6 +157,9 @@ func wintersRunTerminal(enabled bool) storySensorCommand {
 }
 
 func wintersRunEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("winters-run", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return wintersRunObjectiveState(command.Objective, state)

@@ -16,6 +16,7 @@ func DarkBeyondDefinition() Definition {
 			{Type: "encounter.activate", Names: []string{"accelerator-residents", "defense-1", "defense-2", "accelerator-finished", "anchor-terminal", "dead-guardian", "temple-hive", "temple-court", "final-ghost", "cleanup"}},
 			{Type: "cinematic.activate", Names: []string{"dark-beyond-dead-guardian"}},
 			{Type: "strike.quest.credit", Names: []string{"dark-beyond.complete"}},
+			{Type: "encounter.activate", Names: []string{"presentation/accelerator-scan", "presentation/anchor-scan", "presentation/ghost-detected", "presentation/finished", "presentation/startup-landing"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"dark-beyond"}},
 			{Type: "activity.results", Names: []string{"dark-beyond"}},

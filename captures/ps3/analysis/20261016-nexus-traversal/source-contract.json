@@ -1,0 +1,4344 @@
+{
+  "scenario": "80fe00bf",
+  "scope": "Ordinary Nexus upper N/GEN and entrance cave only. Source identities and available routes; counts and assignments are server reconstruction.",
+  "source_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+  "block_verification": {
+    "tags": 34,
+    "blocks": 8,
+    "issues": []
+  },
+  "controllers": [
+    {
+      "object": "80fe00c7",
+      "name": "obj_engineering_strike",
+      "placed_tag": "80fe1912",
+      "key": "97438d09",
+      "variant": 3,
+      "index": 0,
+      "config_tag": "80fe1935",
+      "descriptor_offset": 1340,
+      "component_class": "80800560",
+      "map_bubble": 7,
+      "sense_schema": "80800830",
+      "auth_schema": "808004fa",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "bc84d041",
+          "4dc4aacb",
+          "2c03bdd4",
+          "bf966620",
+          "b2184b82",
+          "b71ae78b"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 2,
+            "name_hash": "4dc4aacb",
+            "firing_area_sets": [
+              "97438d09:42:38"
+            ]
+          },
+          {
+            "row": 1,
+            "selector": 4,
+            "name_hash": "bf966620",
+            "firing_area_sets": [
+              "97438d09:42:40"
+            ]
+          },
+          {
+            "row": 2,
+            "selector": 3,
+            "name_hash": "2c03bdd4",
+            "firing_area_sets": [
+              "97438d09:42:39"
+            ]
+          },
+          {
+            "row": 3,
+            "selector": 5,
+            "name_hash": "b2184b82",
+            "firing_area_sets": [
+              "97438d09:42:41"
+            ]
+          },
+          {
+            "row": 4,
+            "selector": 6,
+            "name_hash": "b71ae78b",
+            "firing_area_sets": [
+              "97438d09:42:42"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "object": "80fe00c7",
+      "name": "sq_floor2_fallen01",
+      "placed_tag": "80fe1913",
+      "key": "97438d09",
+      "variant": 1,
+      "index": 1,
+      "config_tag": "80fe1967",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe194b",
+      "candidate_members": [
+        {
+          "name_hash": "b2184b82",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ff58cb",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "77bbc7b5",
+                        "77bbc7b4"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "cdd918be",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ff50b7",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 33,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "673c6fad",
+                        "673c6fac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 51,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "51d8578e",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ff50b7",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 33,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "673c6fad",
+                        "673c6fac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 51,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "51d8578e",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe00c7",
+      "name": "sq_floor2_fallen02",
+      "placed_tag": "80fe1914",
+      "key": "97438d09",
+      "variant": 1,
+      "index": 2,
+      "config_tag": "80fe1968",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe194c",
+      "candidate_members": [
+        {
+          "name_hash": "74bdfeeb",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ff58cb",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "77bbc7b5",
+                        "77bbc7b4"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "cdd918be",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ff538d",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "63b78ea4",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4fa072a6",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ff538d",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "63b78ea4",
+                        "811c9dc5",
+                        "811c9dc5"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "49b0f1ea"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4fa072a6",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe00c7",
+      "name": "sq_floor2_fallen03",
+      "placed_tag": "80fe1915",
+      "key": "97438d09",
+      "variant": 1,
+      "index": 3,
+      "config_tag": "80fe1969",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe194f",
+      "candidate_members": [
+        {
+          "name_hash": "b6085328",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 400,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 532,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 568,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 656,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 788,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 824,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe00c7",
+      "name": "sq_floor2_fallen04",
+      "placed_tag": "80fe1916",
+      "key": "97438d09",
+      "variant": 1,
+      "index": 4,
+      "config_tag": "80fe196a",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1951",
+      "candidate_members": [
+        {
+          "name_hash": "b6085328",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 400,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 532,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 568,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 656,
+                  "template": "80ff5967",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 788,
+                      "schema": "80801333",
+                      "component_index": 28,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "da906be8",
+                        "da906be9"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 824,
+                      "schema": "80802b15",
+                      "component_index": 47,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "e9327753",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe00c7",
+      "name": "sq_floor2_fallen05",
+      "placed_tag": "80fe1917",
+      "key": "97438d09",
+      "variant": 1,
+      "index": 5,
+      "config_tag": "80fe196b",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1952",
+      "candidate_members": [
+        {
+          "name_hash": "74bdfeeb",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ff5384",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "77bbc7b5",
+                        "77bbc7b4"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "0b1949a6"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "09d7885e",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ff5384",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "77bbc7b5",
+                        "77bbc7b4"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "0b1949a6"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "09d7885e",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ff5384",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 32,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "77bbc7b5",
+                        "77bbc7b4"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 50,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "a240f8af"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "0b1949a6"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "74bdfeeb"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "09d7885e",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe19b3",
+      "name": "obj_ruins_strike_entrance",
+      "placed_tag": "80fe1a53",
+      "key": "9cf47ad5",
+      "variant": 3,
+      "index": 4,
+      "config_tag": "80fe1a7d",
+      "descriptor_offset": 1116,
+      "component_class": "80800560",
+      "map_bubble": 27,
+      "sense_schema": "80800830",
+      "auth_schema": "808004fa",
+      "ai": {
+        "selectors": [
+          "811c9dc5",
+          "a422eb12"
+        ],
+        "policies": [
+          {
+            "row": 0,
+            "selector": 1,
+            "name_hash": "a422eb12",
+            "firing_area_sets": [
+              "9cf47ad5:42:33",
+              "9cf47ad5:42:34",
+              "9cf47ad5:42:35",
+              "9cf47ad5:42:36"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "object": "80fe19b3",
+      "name": "sq_ruins_ledge01",
+      "placed_tag": "80fe1a54",
+      "key": "9cf47ad5",
+      "variant": 1,
+      "index": 5,
+      "config_tag": "80fe1ab2",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 27,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1a95",
+      "candidate_members": [
+        {
+          "name_hash": "419c2c6e",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe19b3",
+      "name": "sq_ruins_ledge02",
+      "placed_tag": "80fe1a55",
+      "key": "9cf47ad5",
+      "variant": 1,
+      "index": 6,
+      "config_tag": "80fe1ab3",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 27,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1a96",
+      "candidate_members": [
+        {
+          "name_hash": "419c2c6e",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe19b3",
+      "name": "sq_ruins_ledge03",
+      "placed_tag": "80fe1a56",
+      "key": "9cf47ad5",
+      "variant": 1,
+      "index": 7,
+      "config_tag": "80fe1ab4",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 27,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1a97",
+      "candidate_members": [
+        {
+          "name_hash": "419c2c6e",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "object": "80fe19b3",
+      "name": "sq_ruins_ledge04",
+      "placed_tag": "80fe1a57",
+      "key": "9cf47ad5",
+      "variant": 1,
+      "index": 8,
+      "config_tag": "80fe1ab5",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 27,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e",
+      "definition_tag": "80fe1a98",
+      "candidate_members": [
+        {
+          "name_hash": "419c2c6e",
+          "tiers": [
+            [
+              {
+                "placement": {
+                  "offset": 144,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 276,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 312,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 416,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 548,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 584,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ],
+            [
+              {
+                "placement": {
+                  "offset": 688,
+                  "template": "80ffa0a3",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 820,
+                      "schema": "80801333",
+                      "component_index": 31,
+                      "unresolved": true,
+                      "kind": "ai_identity_initialization",
+                      "auxiliary_pointer": null,
+                      "identity_hashes": [
+                        "811c9dc5",
+                        "811c9dc5",
+                        "811c9dc5",
+                        "f7463ead",
+                        "f7463eac"
+                      ],
+                      "native_consumer": "0021f284"
+                    },
+                    {
+                      "offset": 856,
+                      "schema": "80802b15",
+                      "component_index": 53,
+                      "unresolved": true,
+                      "kind": "named_choice_initialization",
+                      "selections": [
+                        {
+                          "slot_hash": "6eecd523",
+                          "choice_hash": "2faa6ba6"
+                        },
+                        {
+                          "slot_hash": "eafbb478",
+                          "choice_hash": "f513963c"
+                        },
+                        {
+                          "slot_hash": "26170c92",
+                          "choice_hash": "b284c948"
+                        }
+                      ],
+                      "selector_hash": "811c9dc5",
+                      "native_consumer": "004a742c"
+                    }
+                  ]
+                },
+                "name_hash": "4e45cfd4",
+                "unknown_08": 3
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "tag": "80fe1934",
+      "areas": [
+        {
+          "key": "97438d09:41:27",
+          "ordinal": 0,
+          "minimum": [
+            -273.5,
+            -284.43011474609375,
+            24.5
+          ],
+          "maximum": [
+            -235.5,
+            -265.5,
+            26.5
+          ],
+          "vertices": [
+            [
+              -273.25,
+              -265.7139892578125,
+              24.5
+            ],
+            [
+              -273.5,
+              -279.25,
+              24.5
+            ],
+            [
+              -264.9183349609375,
+              -279.862060546875,
+              24.5
+            ],
+            [
+              -264.7982177734375,
+              -284.43011474609375,
+              24.5
+            ],
+            [
+              -235.5,
+              -284.0,
+              24.5
+            ],
+            [
+              -235.67771911621094,
+              -270.5,
+              24.5
+            ],
+            [
+              -245.0101318359375,
+              -270.25,
+              24.5
+            ],
+            [
+              -245.01834106445312,
+              -265.5,
+              24.5
+            ],
+            [
+              -248.60202026367188,
+              -265.6094970703125,
+              24.5
+            ],
+            [
+              -248.73043823242188,
+              -270.4759826660156,
+              24.5
+            ],
+            [
+              -256.5,
+              -270.70001220703125,
+              24.5
+            ],
+            [
+              -256.5,
+              -265.5,
+              24.5
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              10,
+              11,
+              0
+            ],
+            [
+              6,
+              7,
+              8
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              6,
+              8,
+              9
+            ],
+            [
+              2,
+              3,
+              5
+            ],
+            [
+              10,
+              0,
+              2
+            ],
+            [
+              10,
+              2,
+              5
+            ],
+            [
+              5,
+              6,
+              9
+            ],
+            [
+              10,
+              5,
+              9
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:28",
+          "ordinal": 1,
+          "minimum": [
+            -239.40000915527344,
+            -349.70001220703125,
+            21.600000381469727
+          ],
+          "maximum": [
+            -230.60000610351562,
+            -319.8000183105469,
+            23.600000381469727
+          ],
+          "vertices": [
+            [
+              -230.60000610351562,
+              -349.70001220703125,
+              21.600000381469727
+            ],
+            [
+              -230.60000610351562,
+              -319.8000183105469,
+              21.600000381469727
+            ],
+            [
+              -239.23843383789062,
+              -319.9422912597656,
+              21.600000381469727
+            ],
+            [
+              -239.40000915527344,
+              -349.6000061035156,
+              21.600000381469727
+            ]
+          ],
+          "triangles": [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:29",
+          "ordinal": 2,
+          "minimum": [
+            -279.5152282714844,
+            -309.3999938964844,
+            24.700000762939453
+          ],
+          "maximum": [
+            -245.965087890625,
+            -285.3000183105469,
+            26.700000762939453
+          ],
+          "vertices": [
+            [
+              -245.97259521484375,
+              -286.2290954589844,
+              24.700000762939453
+            ],
+            [
+              -279.5,
+              -285.3000183105469,
+              24.700000762939453
+            ],
+            [
+              -279.5152282714844,
+              -309.3999938964844,
+              24.700000762939453
+            ],
+            [
+              -270.2544250488281,
+              -309.3999938964844,
+              24.700000762939453
+            ],
+            [
+              -270.2834777832031,
+              -299.915283203125,
+              24.700000762939453
+            ],
+            [
+              -245.965087890625,
+              -299.7039489746094,
+              24.700000762939453
+            ]
+          ],
+          "triangles": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              0
+            ],
+            [
+              4,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:30",
+          "ordinal": 3,
+          "minimum": [
+            -269.3491516113281,
+            -284.9500732421875,
+            39.56449890136719
+          ],
+          "maximum": [
+            -249.9736328125,
+            -275.2425842285156,
+            41.56449890136719
+          ],
+          "vertices": [
+            [
+              -249.9736328125,
+              -275.2425842285156,
+              39.56449890136719
+            ],
+            [
+              -269.3491516113281,
+              -275.5975036621094,
+              39.56449890136719
+            ],
+            [
+              -268.98394775390625,
+              -281.935302734375,
+              39.56449890136719
+            ],
+            [
+              -266.1365661621094,
+              -282.03387451171875,
+              39.56449890136719
+            ],
+            [
+              -260.1181335449219,
+              -284.9500732421875,
+              39.56449890136719
+            ],
+            [
+              -255.3626251220703,
+              -279.4403991699219,
+              39.56449890136719
+            ],
+            [
+              -250.13487243652344,
+              -279.2290344238281,
+              39.56449890136719
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              5,
+              6,
+              0
+            ],
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              5,
+              0,
+              2
+            ],
+            [
+              5,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:31",
+          "ordinal": 4,
+          "minimum": [
+            -265.8865661621094,
+            -299.3087158203125,
+            39.66065216064453
+          ],
+          "maximum": [
+            -260.10052490234375,
+            -281.9564514160156,
+            41.66065216064453
+          ],
+          "vertices": [
+            [
+              -260.1523742675781,
+              -284.8416748046875,
+              39.66065216064453
+            ],
+            [
+              -265.8865661621094,
+              -281.9564514160156,
+              39.66065216064453
+            ],
+            [
+              -265.8823547363281,
+              -289.4827575683594,
+              39.66065216064453
+            ],
+            [
+              -264.84246826171875,
+              -289.5423583984375,
+              39.66065216064453
+            ],
+            [
+              -264.8229675292969,
+              -299.26702880859375,
+              39.66065216064453
+            ],
+            [
+              -260.10052490234375,
+              -299.3087158203125,
+              39.66065216064453
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              5,
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:32",
+          "ordinal": 5,
+          "minimum": [
+            -249.0,
+            -292.5,
+            34.2554817199707
+          ],
+          "maximum": [
+            -235.2407684326172,
+            -270.28973388671875,
+            36.2554817199707
+          ],
+          "vertices": [
+            [
+              -249.0,
+              -270.5918884277344,
+              34.2554817199707
+            ],
+            [
+              -249.0,
+              -292.20001220703125,
+              34.2554817199707
+            ],
+            [
+              -235.2407684326172,
+              -292.5,
+              34.2554817199707
+            ],
+            [
+              -235.79693603515625,
+              -270.28973388671875,
+              34.2554817199707
+            ]
+          ],
+          "triangles": [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:33",
+          "ordinal": 6,
+          "minimum": [
+            -274.40020751953125,
+            -287.5,
+            34.222076416015625
+          ],
+          "maximum": [
+            -249.01406860351562,
+            -275.2463684082031,
+            36.222076416015625
+          ],
+          "vertices": [
+            [
+              -249.01406860351562,
+              -275.3032531738281,
+              34.222076416015625
+            ],
+            [
+              -264.71319580078125,
+              -275.2463684082031,
+              34.222076416015625
+            ],
+            [
+              -264.6600036621094,
+              -279.7579040527344,
+              34.222076416015625
+            ],
+            [
+              -274.3592224121094,
+              -280.0601806640625,
+              34.222076416015625
+            ],
+            [
+              -274.40020751953125,
+              -287.3658142089844,
+              34.222076416015625
+            ],
+            [
+              -249.3859405517578,
+              -287.5,
+              34.222076416015625
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              5,
+              0,
+              2
+            ],
+            [
+              5,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:34",
+          "ordinal": 7,
+          "minimum": [
+            -268.2808532714844,
+            -328.9671325683594,
+            22.114028930664062
+          ],
+          "maximum": [
+            -260.9272766113281,
+            -319.9310302734375,
+            24.114028930664062
+          ],
+          "vertices": [
+            [
+              -268.2206726074219,
+              -320.00262451171875,
+              22.114028930664062
+            ],
+            [
+              -268.2808532714844,
+              -328.949462890625,
+              22.114028930664062
+            ],
+            [
+              -261.0279235839844,
+              -328.9671325683594,
+              22.114028930664062
+            ],
+            [
+              -260.9272766113281,
+              -319.9310302734375,
+              22.114028930664062
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:35",
+          "ordinal": 8,
+          "minimum": [
+            -242.3243408203125,
+            -309.6939392089844,
+            34.42396545410156
+          ],
+          "maximum": [
+            -235.52212524414062,
+            -305.990966796875,
+            36.42396545410156
+          ],
+          "vertices": [
+            [
+              -242.3243408203125,
+              -305.990966796875,
+              34.42396545410156
+            ],
+            [
+              -242.28443908691406,
+              -309.6579284667969,
+              34.42396545410156
+            ],
+            [
+              -235.6405487060547,
+              -309.6939392089844,
+              34.42396545410156
+            ],
+            [
+              -235.52212524414062,
+              -306.0459289550781,
+              34.42396545410156
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:36",
+          "ordinal": 9,
+          "minimum": [
+            -235.42434692382812,
+            -309.6939392089844,
+            34.42396545410156
+          ],
+          "maximum": [
+            -230.42213439941406,
+            -305.990966796875,
+            36.42396545410156
+          ],
+          "vertices": [
+            [
+              -235.42434692382812,
+              -305.990966796875,
+              34.42396545410156
+            ],
+            [
+              -235.3844451904297,
+              -309.6579284667969,
+              34.42396545410156
+            ],
+            [
+              -230.54055786132812,
+              -309.6939392089844,
+              34.42396545410156
+            ],
+            [
+              -230.42213439941406,
+              -306.0459289550781,
+              34.42396545410156
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:37",
+          "ordinal": 10,
+          "minimum": [
+            -249.52407836914062,
+            -309.6939392089844,
+            34.42396545410156
+          ],
+          "maximum": [
+            -242.32212829589844,
+            -306.0149230957031,
+            36.42396545410156
+          ],
+          "vertices": [
+            [
+              -249.52407836914062,
+              -306.0149230957031,
+              34.42396545410156
+            ],
+            [
+              -249.4841766357422,
+              -309.681884765625,
+              34.42396545410156
+            ],
+            [
+              -242.4405517578125,
+              -309.6939392089844,
+              34.42396545410156
+            ],
+            [
+              -242.32212829589844,
+              -306.0459289550781,
+              34.42396545410156
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:43",
+          "ordinal": 11,
+          "minimum": [
+            -275.5162658691406,
+            -303.775634765625,
+            34.334800720214844
+          ],
+          "maximum": [
+            -255.90000915527344,
+            -287.806396484375,
+            36.334800720214844
+          ],
+          "vertices": [
+            [
+              -274.15020751953125,
+              -287.806396484375,
+              34.334800720214844
+            ],
+            [
+              -275.5162658691406,
+              -303.775634765625,
+              34.334800720214844
+            ],
+            [
+              -255.90000915527344,
+              -302.9311218261719,
+              34.334800720214844
+            ],
+            [
+              -256.3000183105469,
+              -288.1507263183594,
+              34.334800720214844
+            ]
+          ],
+          "triangles": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:44",
+          "ordinal": 12,
+          "minimum": [
+            -256.0,
+            -302.8184814453125,
+            34.20000076293945
+          ],
+          "maximum": [
+            -235.6597442626953,
+            -292.3999938964844,
+            36.20000076293945
+          ],
+          "vertices": [
+            [
+              -256.0,
+              -292.3999938964844,
+              34.20000076293945
+            ],
+            [
+              -255.60000610351562,
+              -302.7035217285156,
+              34.20000076293945
+            ],
+            [
+              -236.49627685546875,
+              -302.8184814453125,
+              34.20000076293945
+            ],
+            [
+              -235.6597442626953,
+              -292.8999938964844,
+              34.20000076293945
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:45",
+          "ordinal": 13,
+          "minimum": [
+            -269.0521240234375,
+            -347.9833679199219,
+            20.0
+          ],
+          "maximum": [
+            -245.6300811767578,
+            -325.1029968261719,
+            22.0
+          ],
+          "vertices": [
+            [
+              -259.5,
+              -325.10528564453125,
+              20.0
+            ],
+            [
+              -259.72216796875,
+              -336.3069152832031,
+              20.0
+            ],
+            [
+              -269.0521240234375,
+              -335.64227294921875,
+              20.0
+            ],
+            [
+              -268.74609375,
+              -343.93212890625,
+              20.0
+            ],
+            [
+              -261.7802734375,
+              -347.9833679199219,
+              20.0
+            ],
+            [
+              -245.6300811767578,
+              -347.7861633300781,
+              20.0
+            ],
+            [
+              -245.8192138671875,
+              -325.1029968261719,
+              20.0
+            ]
+          ],
+          "triangles": [
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              6,
+              0,
+              1
+            ],
+            [
+              3,
+              4,
+              6
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              6,
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:46",
+          "ordinal": 14,
+          "minimum": [
+            -269.75,
+            -319.53704833984375,
+            21.799999237060547
+          ],
+          "maximum": [
+            -256.19549560546875,
+            -300.6197509765625,
+            23.799999237060547
+          ],
+          "vertices": [
+            [
+              -256.19549560546875,
+              -319.53704833984375,
+              21.799999237060547
+            ],
+            [
+              -256.46185302734375,
+              -300.6197509765625,
+              21.799999237060547
+            ],
+            [
+              -265.0,
+              -300.6650695800781,
+              21.799999237060547
+            ],
+            [
+              -264.9329528808594,
+              -305.0880126953125,
+              21.799999237060547
+            ],
+            [
+              -269.35162353515625,
+              -305.3411865234375,
+              21.799999237060547
+            ],
+            [
+              -269.75,
+              -319.3999938964844,
+              21.799999237060547
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              4,
+              5,
+              0
+            ],
+            [
+              3,
+              4,
+              0
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:47",
+          "ordinal": 15,
+          "minimum": [
+            -256.018310546875,
+            -319.72998046875,
+            21.600000381469727
+          ],
+          "maximum": [
+            -245.39950561523438,
+            -305.0880126953125,
+            23.600000381469727
+          ],
+          "vertices": [
+            [
+              -245.39950561523438,
+              -319.72998046875,
+              21.600000381469727
+            ],
+            [
+              -245.60267639160156,
+              -305.0880126953125,
+              21.600000381469727
+            ],
+            [
+              -255.51992797851562,
+              -305.3411865234375,
+              21.600000381469727
+            ],
+            [
+              -256.018310546875,
+              -319.5,
+              21.600000381469727
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:48",
+          "ordinal": 16,
+          "minimum": [
+            -245.419921875,
+            -319.72998046875,
+            21.600000381469727
+          ],
+          "maximum": [
+            -231.79949951171875,
+            -313.4880065917969,
+            23.600000381469727
+          ],
+          "vertices": [
+            [
+              -231.79949951171875,
+              -319.72998046875,
+              21.600000381469727
+            ],
+            [
+              -232.00267028808594,
+              -313.4880065917969,
+              21.600000381469727
+            ],
+            [
+              -245.419921875,
+              -313.7411804199219,
+              21.600000381469727
+            ],
+            [
+              -245.2183074951172,
+              -319.5,
+              21.600000381469727
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:49",
+          "ordinal": 17,
+          "minimum": [
+            -229.62841796875,
+            -348.35040283203125,
+            21.799999237060547
+          ],
+          "maximum": [
+            -200.95004272460938,
+            -333.8189392089844,
+            23.799999237060547
+          ],
+          "vertices": [
+            [
+              -228.5240936279297,
+              -348.35040283203125,
+              21.799999237060547
+            ],
+            [
+              -200.97413635253906,
+              -347.96343994140625,
+              21.799999237060547
+            ],
+            [
+              -200.95004272460938,
+              -340.0130920410156,
+              21.799999237060547
+            ],
+            [
+              -204.76963806152344,
+              -340.1272888183594,
+              21.799999237060547
+            ],
+            [
+              -204.63973999023438,
+              -333.8505859375,
+              21.799999237060547
+            ],
+            [
+              -229.62841796875,
+              -333.8189392089844,
+              21.799999237060547
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              0
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:50",
+          "ordinal": 18,
+          "minimum": [
+            -229.0,
+            -334.75,
+            22.5
+          ],
+          "maximum": [
+            -205.35194396972656,
+            -320.36749267578125,
+            24.5
+          ],
+          "vertices": [
+            [
+              -210.8817596435547,
+              -324.129638671875,
+              22.5
+            ],
+            [
+              -210.94268798828125,
+              -320.36749267578125,
+              22.5
+            ],
+            [
+              -218.9696044921875,
+              -320.3918762207031,
+              22.5
+            ],
+            [
+              -219.40342712402344,
+              -324.3142395019531,
+              22.5
+            ],
+            [
+              -228.75343322753906,
+              -324.3500061035156,
+              22.5
+            ],
+            [
+              -229.0,
+              -334.75,
+              22.5
+            ],
+            [
+              -205.35194396972656,
+              -334.1694641113281,
+              22.5
+            ],
+            [
+              -206.475341796875,
+              -324.00616455078125,
+              22.5
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              6,
+              7,
+              0
+            ],
+            [
+              5,
+              6,
+              0
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              5,
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:51",
+          "ordinal": 19,
+          "minimum": [
+            -244.8000030517578,
+            -312.73968505859375,
+            24.700000762939453
+          ],
+          "maximum": [
+            -234.54977416992188,
+            -286.0796813964844,
+            26.700000762939453
+          ],
+          "vertices": [
+            [
+              -234.54977416992188,
+              -286.0796813964844,
+              24.700000762939453
+            ],
+            [
+              -244.8000030517578,
+              -286.54144287109375,
+              24.700000762939453
+            ],
+            [
+              -244.7551727294922,
+              -312.73968505859375,
+              24.700000762939453
+            ],
+            [
+              -234.75404357910156,
+              -312.6242370605469,
+              24.700000762939453
+            ]
+          ],
+          "triangles": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:52",
+          "ordinal": 20,
+          "minimum": [
+            -224.45941162109375,
+            -300.69281005859375,
+            24.5
+          ],
+          "maximum": [
+            -204.017333984375,
+            -273.3141784667969,
+            26.5
+          ],
+          "vertices": [
+            [
+              -204.017333984375,
+              -273.68585205078125,
+              24.5
+            ],
+            [
+              -224.40000915527344,
+              -273.3141784667969,
+              24.5
+            ],
+            [
+              -224.45941162109375,
+              -300.69281005859375,
+              24.5
+            ],
+            [
+              -204.0225372314453,
+              -299.6233825683594,
+              24.5
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:53",
+          "ordinal": 21,
+          "minimum": [
+            -234.63214111328125,
+            -289.7149963378906,
+            24.5
+          ],
+          "maximum": [
+            -224.31686401367188,
+            -269.6353454589844,
+            26.5
+          ],
+          "vertices": [
+            [
+              -224.54942321777344,
+              -269.9847106933594,
+              24.5
+            ],
+            [
+              -234.63214111328125,
+              -269.6353454589844,
+              24.5
+            ],
+            [
+              -234.4537811279297,
+              -289.7149963378906,
+              24.5
+            ],
+            [
+              -224.31686401367188,
+              -289.52325439453125,
+              24.5
+            ]
+          ],
+          "triangles": [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:54",
+          "ordinal": 22,
+          "minimum": [
+            -234.4140625,
+            -294.67791748046875,
+            29.700000762939453
+          ],
+          "maximum": [
+            -225.27719116210938,
+            -275.599609375,
+            31.700000762939453
+          ],
+          "vertices": [
+            [
+              -225.31515502929688,
+              -275.968994140625,
+              29.700000762939453
+            ],
+            [
+              -234.3978271484375,
+              -275.599609375,
+              29.700000762939453
+            ],
+            [
+              -234.4140625,
+              -294.67791748046875,
+              29.700000762939453
+            ],
+            [
+              -225.27719116210938,
+              -294.606201171875,
+              29.700000762939453
+            ]
+          ],
+          "triangles": [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:55",
+          "ordinal": 23,
+          "minimum": [
+            -234.76611328125,
+            -312.7193298339844,
+            24.5
+          ],
+          "maximum": [
+            -204.93980407714844,
+            -300.17138671875,
+            26.5
+          ],
+          "vertices": [
+            [
+              -205.20465087890625,
+              -300.17138671875,
+              24.5
+            ],
+            [
+              -234.53944396972656,
+              -300.742919921875,
+              24.5
+            ],
+            [
+              -234.76611328125,
+              -312.7193298339844,
+              24.5
+            ],
+            [
+              -204.93980407714844,
+              -312.3977966308594,
+              24.5
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:56",
+          "ordinal": 24,
+          "minimum": [
+            -269.5,
+            -284.3933410644531,
+            29.5
+          ],
+          "maximum": [
+            -235.3711395263672,
+            -265.75,
+            31.5
+          ],
+          "vertices": [
+            [
+              -269.5,
+              -265.75,
+              29.5
+            ],
+            [
+              -269.4907531738281,
+              -274.95904541015625,
+              29.5
+            ],
+            [
+              -265.0,
+              -275.0,
+              29.5
+            ],
+            [
+              -264.7730712890625,
+              -284.283203125,
+              29.5
+            ],
+            [
+              -235.5,
+              -284.3933410644531,
+              29.5
+            ],
+            [
+              -235.3711395263672,
+              -275.334716796875,
+              29.5
+            ],
+            [
+              -239.91473388671875,
+              -275.1907958984375,
+              29.5
+            ],
+            [
+              -240.0,
+              -280.0945129394531,
+              29.5
+            ],
+            [
+              -260.1112060546875,
+              -280.0,
+              29.5
+            ],
+            [
+              -260.16229248046875,
+              -265.75,
+              29.5
+            ]
+          ],
+          "triangles": [
+            [
+              9,
+              0,
+              1
+            ],
+            [
+              5,
+              6,
+              7
+            ],
+            [
+              4,
+              5,
+              7
+            ],
+            [
+              9,
+              1,
+              2
+            ],
+            [
+              8,
+              9,
+              2
+            ],
+            [
+              8,
+              2,
+              3
+            ],
+            [
+              3,
+              4,
+              7
+            ],
+            [
+              8,
+              3,
+              7
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:57",
+          "ordinal": 25,
+          "minimum": [
+            -229.75,
+            -347.75079345703125,
+            26.899999618530273
+          ],
+          "maximum": [
+            -200.75,
+            -318.7632141113281,
+            28.899999618530273
+          ],
+          "vertices": [
+            [
+              -229.5,
+              -318.764404296875,
+              26.899999618530273
+            ],
+            [
+              -229.75,
+              -327.85003662109375,
+              26.899999618530273
+            ],
+            [
+              -222.5,
+              -328.10003662109375,
+              26.899999618530273
+            ],
+            [
+              -222.5,
+              -325.7000427246094,
+              26.899999618530273
+            ],
+            [
+              -214.40000915527344,
+              -325.60003662109375,
+              26.899999618530273
+            ],
+            [
+              -214.3000030517578,
+              -327.9000549316406,
+              26.899999618530273
+            ],
+            [
+              -210.00360107421875,
+              -327.9375,
+              26.899999618530273
+            ],
+            [
+              -209.8934326171875,
+              -347.75079345703125,
+              26.899999618530273
+            ],
+            [
+              -200.87759399414062,
+              -347.50079345703125,
+              26.899999618530273
+            ],
+            [
+              -200.75,
+              -338.10003662109375,
+              26.899999618530273
+            ],
+            [
+              -205.25,
+              -338.10003662109375,
+              26.899999618530273
+            ],
+            [
+              -205.25,
+              -318.7632141113281,
+              26.899999618530273
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              8,
+              9,
+              10
+            ],
+            [
+              6,
+              7,
+              8
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              11,
+              0,
+              3
+            ],
+            [
+              11,
+              3,
+              4
+            ],
+            [
+              11,
+              4,
+              6
+            ],
+            [
+              10,
+              11,
+              6
+            ],
+            [
+              10,
+              6,
+              8
+            ]
+          ]
+        },
+        {
+          "key": "97438d09:41:59",
+          "ordinal": 26,
+          "minimum": [
+            -250.11216735839844,
+            -279.8034973144531,
+            39.57485580444336
+          ],
+          "maximum": [
+            -236.5,
+            -271.5,
+            41.57485580444336
+          ],
+          "vertices": [
+            [
+              -236.5,
+              -279.8034973144531,
+              39.57485580444336
+            ],
+            [
+              -236.5,
+              -272.0,
+              39.57485580444336
+            ],
+            [
+              -249.84864807128906,
+              -271.5,
+              39.57485580444336
+            ],
+            [
+              -250.11216735839844,
+              -279.3910217285156,
+              39.57485580444336
+            ]
+          ],
+          "triangles": [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "sets": [
+        {
+          "key": "97438d09:42:38",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 3,
+              "area": "97438d09:41:30"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 4,
+              "area": "97438d09:41:31"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 26,
+              "area": "97438d09:41:59"
+            }
+          ]
+        },
+        {
+          "key": "97438d09:42:39",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 9,
+              "area": "97438d09:41:36"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 8,
+              "area": "97438d09:41:35"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 22,
+              "unresolved": "external_resource_component"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 23,
+              "unresolved": "external_resource_component"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 20,
+              "unresolved": "external_resource_component"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 2,
+              "unresolved": "external_resource_component"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 19,
+              "unresolved": "external_resource_component"
+            },
+            {
+              "component_ordinal": 16777216,
+              "area_ordinal": 10,
+              "unresolved": "external_resource_component"
+            }
+          ]
+        },
+        {
+          "key": "97438d09:42:40",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 19,
+              "area": "97438d09:41:51"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 23,
+              "area": "97438d09:41:55"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 20,
+              "area": "97438d09:41:52"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 16,
+              "area": "97438d09:41:48"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 15,
+              "area": "97438d09:41:47"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 14,
+              "area": "97438d09:41:46"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 2,
+              "area": "97438d09:41:29"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 1,
+              "area": "97438d09:41:28"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 13,
+              "area": "97438d09:41:45"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 7,
+              "area": "97438d09:41:34"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 22,
+              "area": "97438d09:41:54"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 21,
+              "area": "97438d09:41:53"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 9,
+              "area": "97438d09:41:36"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 8,
+              "area": "97438d09:41:35"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 10,
+              "area": "97438d09:41:37"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 12,
+              "area": "97438d09:41:44"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 5,
+              "area": "97438d09:41:32"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 11,
+              "area": "97438d09:41:43"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 6,
+              "area": "97438d09:41:33"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 4,
+              "area": "97438d09:41:31"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 26,
+              "area": "97438d09:41:59"
+            }
+          ]
+        },
+        {
+          "key": "97438d09:42:41",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 11,
+              "area": "97438d09:41:43"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 6,
+              "area": "97438d09:41:33"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 5,
+              "area": "97438d09:41:32"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 12,
+              "area": "97438d09:41:44"
+            }
+          ]
+        },
+        {
+          "key": "97438d09:42:42",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 4,
+              "area": "97438d09:41:31"
+            },
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 26,
+              "area": "97438d09:41:59"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "80fe1a7b",
+      "areas": [
+        {
+          "key": "9cf47ad5:41:37",
+          "ordinal": 0,
+          "minimum": [
+            -99.35358428955078,
+            -106.21149444580078,
+            16.0
+          ],
+          "maximum": [
+            -80.08724212646484,
+            -95.88410186767578,
+            20.0
+          ],
+          "vertices": [
+            [
+              -80.70796966552734,
+              -106.21149444580078,
+              16.0
+            ],
+            [
+              -80.08724212646484,
+              -96.39784240722656,
+              16.0
+            ],
+            [
+              -98.52944946289062,
+              -95.88410186767578,
+              16.0
+            ],
+            [
+              -99.35358428955078,
+              -105.51953887939453,
+              16.0
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "9cf47ad5:41:38",
+          "ordinal": 1,
+          "minimum": [
+            -80.85358428955078,
+            -110.21148681640625,
+            13.0
+          ],
+          "maximum": [
+            -61.587242126464844,
+            -96.48409271240234,
+            19.0
+          ],
+          "vertices": [
+            [
+              -70.63092803955078,
+              -105.90180969238281,
+              13.0
+            ],
+            [
+              -62.207969665527344,
+              -110.21148681640625,
+              13.0
+            ],
+            [
+              -61.587242126464844,
+              -102.39783477783203,
+              13.0
+            ],
+            [
+              -80.02944946289062,
+              -96.48409271240234,
+              13.0
+            ],
+            [
+              -80.85358428955078,
+              -106.1195297241211,
+              13.0
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              4,
+              0
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "9cf47ad5:41:39",
+          "ordinal": 2,
+          "minimum": [
+            -62.453582763671875,
+            -119.90180969238281,
+            11.899996757507324
+          ],
+          "maximum": [
+            -40.78723907470703,
+            -102.18408966064453,
+            17.89999771118164
+          ],
+          "vertices": [
+            [
+              -53.01642608642578,
+              -114.70828247070312,
+              11.899996757507324
+            ],
+            [
+              -47.130924224853516,
+              -119.90180969238281,
+              11.89999771118164
+            ],
+            [
+              -41.707969665527344,
+              -117.71148681640625,
+              11.89999771118164
+            ],
+            [
+              -40.78723907470703,
+              -110.39783477783203,
+              11.89999771118164
+            ],
+            [
+              -61.62944793701172,
+              -102.18408966064453,
+              11.89999771118164
+            ],
+            [
+              -62.453582763671875,
+              -111.81952667236328,
+              11.89999771118164
+            ]
+          ],
+          "triangles": [
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              2,
+              3,
+              5
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              5,
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "9cf47ad5:41:40",
+          "ordinal": 3,
+          "minimum": [
+            -117.75358581542969,
+            -109.01953887939453,
+            16.0
+          ],
+          "maximum": [
+            -98.48724365234375,
+            -95.89784240722656,
+            20.0
+          ],
+          "vertices": [
+            [
+              -99.30796813964844,
+              -105.61149597167969,
+              16.0
+            ],
+            [
+              -98.48724365234375,
+              -95.89784240722656,
+              16.0
+            ],
+            [
+              -114.62945556640625,
+              -102.08409881591797,
+              16.0
+            ],
+            [
+              -117.75358581542969,
+              -109.01953887939453,
+              16.0
+            ]
+          ],
+          "triangles": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              0,
+              2
+            ]
+          ]
+        }
+      ],
+      "sets": [
+        {
+          "key": "9cf47ad5:42:33",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 3,
+              "area": "9cf47ad5:41:40"
+            }
+          ]
+        },
+        {
+          "key": "9cf47ad5:42:34",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 0,
+              "area": "9cf47ad5:41:37"
+            }
+          ]
+        },
+        {
+          "key": "9cf47ad5:42:35",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 1,
+              "area": "9cf47ad5:41:38"
+            }
+          ]
+        },
+        {
+          "key": "9cf47ad5:42:36",
+          "members": [
+            {
+              "component_ordinal": 0,
+              "area_ordinal": 2,
+              "area": "9cf47ad5:41:39"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "tag": "80fe00c7",
+      "sha256": "cfff48d3b961e9e7cf09e5a3ade944998d36e97f607fc15a8bbda9a77da389ff",
+      "size": 2751
+    },
+    {
+      "tag": "80fe1912",
+      "sha256": "b9173d3b5122ea9ef68a89b479bf020cd846d688667aaa4133ab557d55ef6646",
+      "size": 48
+    },
+    {
+      "tag": "80fe1913",
+      "sha256": "00a23a44091862f3ea74f2a912c3ca7fa538236dc1d41367259779425559c2e8",
+      "size": 48
+    },
+    {
+      "tag": "80fe1914",
+      "sha256": "ed955d5ff6d9777ed44ee31d5d036c21b899b32e342beb21d463f3a8e98d26e8",
+      "size": 48
+    },
+    {
+      "tag": "80fe1915",
+      "sha256": "3d9c693d2825db11efd5add00dd9c352ad29f455db964cbff6073a260d96bd5b",
+      "size": 48
+    },
+    {
+      "tag": "80fe1916",
+      "sha256": "bf7a1c957f32876f3904c45a156e8be21d6dc18da6c79b76210e24687238ce85",
+      "size": 48
+    },
+    {
+      "tag": "80fe1917",
+      "sha256": "df07751556247f4d90faa84e2a580595278b49717d3ecbe4a46f276f18b7a46a",
+      "size": 48
+    },
+    {
+      "tag": "80fe1934",
+      "sha256": "cb1495f123bc49a1b444b1847b11451a757af46026db66b8152d1b0c07d74a98",
+      "size": 9701
+    },
+    {
+      "tag": "80fe1935",
+      "sha256": "f741bdfa28b49007c3acd9a1ba1b961c5d3dcce514288ca7cf30bcaef85ab126",
+      "size": 2167
+    },
+    {
+      "tag": "80fe194b",
+      "sha256": "eb2d6ac2920dff9349e77860a69c436b72d76a4bed1993a6b44273a977838110",
+      "size": 1088
+    },
+    {
+      "tag": "80fe194c",
+      "sha256": "3dbe79163f55779aa9b536f8cc5702273343d73f461f763f43503018719cf44e",
+      "size": 1088
+    },
+    {
+      "tag": "80fe194f",
+      "sha256": "bbfbee5c6bbb45c42c90690b26866886d6b8cf0284accbb64a0b2e08c3f975f7",
+      "size": 944
+    },
+    {
+      "tag": "80fe1951",
+      "sha256": "532da81ddae050c94339cebb71b66aad132e73611209a5bab8e6949cc9c54d60",
+      "size": 944
+    },
+    {
+      "tag": "80fe1952",
+      "sha256": "df39b1a9ac3c1bd00cb1550e2b6fe4c600eb185116a7a6342759dd28a027b24c",
+      "size": 992
+    },
+    {
+      "tag": "80fe1967",
+      "sha256": "b2421ec261725ee957850cf26c9039cd6c629c0a711d7e690bfa9a80aa87bbee",
+      "size": 1203
+    },
+    {
+      "tag": "80fe1968",
+      "sha256": "809be24beddd101a64d91c07d38508afe181b9457193121fa41b70171f9294e5",
+      "size": 1203
+    },
+    {
+      "tag": "80fe1969",
+      "sha256": "7153160180e631af2e07051715d2a521a9be4bfb3ec39298aed5244e48745b67",
+      "size": 1203
+    },
+    {
+      "tag": "80fe196a",
+      "sha256": "fc4d4a73bf7e27aeb57166c3abb01fd2fd594f5896da695957c521adfb7cd48d",
+      "size": 1203
+    },
+    {
+      "tag": "80fe196b",
+      "sha256": "bdfc36792a88cb1c710c01a041882e49d3e580078f939b7e084815c4b8acae36",
+      "size": 1203
+    },
+    {
+      "tag": "80fe19b3",
+      "sha256": "94730619937c5eeceadc59f549bfc038ea3122fd1702cd303b1717b35eaaa13c",
+      "size": 1945
+    },
+    {
+      "tag": "80fe1a7b",
+      "sha256": "d7d5ad5e1a4d2fa4a44e8ba616fb4acfa2e1b8e7738132040349ad2302500ebd",
+      "size": 2004
+    },
+    {
+      "tag": "80fe1a7d",
+      "sha256": "42d355f7c68a64fd95341b6f82460638f7de9cb476c7a1a84be3cfefa0d50804",
+      "size": 1642
+    },
+    {
+      "tag": "80fe1a95",
+      "sha256": "1f1bdcae68bffba8a9c65702188fab80e8fb783ba752f45620ef1cba70e4b0a3",
+      "size": 1088
+    },
+    {
+      "tag": "80fe1a96",
+      "sha256": "cbc44d1a8685d90ff925c339c4c929525a639300ffab662589b735341ea02f98",
+      "size": 1088
+    },
+    {
+      "tag": "80fe1a97",
+      "sha256": "0ad14660548e8d6cecfd9ff7fdd1db5c2f46ce55c2607ce482591c8e023d5408",
+      "size": 1088
+    },
+    {
+      "tag": "80fe1a98",
+      "sha256": "cb53ea949bebe6621b26f55ba7a09049972c6aa4ffdf206169799bfbe408007f",
+      "size": 1088
+    },
+    {
+      "tag": "80fe1ab2",
+      "sha256": "1e8dafe0d2e2fc814de19a59a0ebce869920d04a9191483d2e1917f7ed2ca4d7",
+      "size": 1201
+    },
+    {
+      "tag": "80fe1ab3",
+      "sha256": "000182995dc5b366bf9d6911d1daaca8fb5edd267612de907ded64c4ef3d7107",
+      "size": 1201
+    },
+    {
+      "tag": "80fe1ab4",
+      "sha256": "ec046a7acebd8d96d3561ce73120eb310b3436bcbdcdcac5d7517ce02807272f",
+      "size": 1201
+    },
+    {
+      "tag": "80fe1ab5",
+      "sha256": "19bad202f500d263aa7571740831df698e0c09ef04f576abfaeebbe148c6c80d",
+      "size": 1201
+    },
+    {
+      "tag": "80ff5384",
+      "sha256": "137c79300650ebf95f0cb3dde0febd36fb32ba8af79ac5ab7795a780bce866ec",
+      "size": 28676
+    },
+    {
+      "tag": "80ff58cb",
+      "sha256": "4ed6982dc13a12d04efeba815f110d240fd834345088482272bca28f371fab7e",
+      "size": 28676
+    },
+    {
+      "tag": "80ff5967",
+      "sha256": "5d4bcc1ccd5c259b50e04d705401e6fb6ce3e5e5656018adc6b6b5bfeece378f",
+      "size": 28212
+    },
+    {
+      "tag": "80ffa0a3",
+      "sha256": "c59e5582e6efebb4cf0bf2131a39d94468b05d64d127ee697b47d7b027cf2840",
+      "size": 30164
+    }
+  ]
+}

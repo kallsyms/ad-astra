@@ -170,6 +170,9 @@ func fistOfCrotaObjective(id string) ([]storySensorCommand, error) {
 }
 
 func fistOfCrotaEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("fist-of-crota", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return fistOfCrotaObjective(command.Objective)
 	}

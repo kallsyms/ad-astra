@@ -257,6 +257,11 @@ func regicideInitial(scene packageSceneDefinition) ([]namedSensorInitialState, [
 				State: DeviceControllerState{Channels: [3]DeviceControllerChannel{{Revision: 1}, {}, {}}}})
 		}
 	}
+	presentation, err := ttkCampaignPresentationInitial("regicide", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
@@ -266,6 +271,9 @@ func regicideTrigger(trigger regicideTriggerDefinition, enabled bool) storySenso
 }
 
 func regicideEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("regicide", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return regicideObjective(command.Objective, state)

@@ -79,12 +79,14 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "bunker" && ctx.state.phase === "bunker" && event.name === "bunker_approach") {
             ctx.state.bunkerOpened = true;
+            common.presentation(ctx, "bunker-open");
             ctx.state.phase = "bunker-open";
             effect("bunker-open");
             objective("vault");
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "console" &&
                    ctx.state.controlCleared && event.name === "console_approach") {
             ctx.state.consoleActivated = true;
+            common.presentation(ctx, "activate");
             ctx.state.phase = "intro";
             effect("intro");
             objective("defend");
@@ -97,6 +99,7 @@
         if (!cleared(phase)) return;
         if (phase === "hall") {
             ctx.state.hallCleared = true;
+            common.presentation(ctx, "controls");
             ctx.state.phase = "control";
             effect("control");
         } else if (phase === "control") {
@@ -119,6 +122,7 @@
         if (event.name === "omnigul" && ctx.state.scene === "vault" && ctx.state.phase === "intro" &&
             !ctx.state.omnigulRetreated) {
             var observed = ctx.state.actors.omnigul;
+            if (!killed && observed && observed.boundWitness && !observed.retired && observed.bodyVitality > 0) common.presentation(ctx, "omnigul");
             // Guide damage makes Omnigul retreat. <=10 is an explicit
             // reconstructed quantized threshold, not a decoded retail script.
             if (common.actorDead(ctx.state, "omnigul") || observed && observed.boundWitness &&
@@ -134,6 +138,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("finished");
+        common.presentation(ctx, "finished");
         ctx.emit("activity.complete", {id:"siege-warmind"});
     }
     ctx.on("strike.actor", function(event) { actor(event, false); });

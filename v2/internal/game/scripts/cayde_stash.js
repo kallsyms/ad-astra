@@ -46,6 +46,7 @@
         if (ctx.state.scene !== "spire" || ctx.state.phase !== "boss" ||
             !common.actorDead(ctx.state, "echo")) return;
         ctx.state.bossDead = true;
+        common.presentation(ctx, "echo-defeated");
         ctx.state.phase = "cache";
         effect("cache");
         objective("cache");
@@ -114,6 +115,7 @@
         ctx.state.scanSequence = event.sequence;
         if (event.normalizedProgress < 1) return;
         ctx.state.bridgePowered = true;
+        common.presentation(ctx, "bridge-powered");
         ctx.state.phase = "climb";
         effect("bridge");
         objective("climb");
@@ -151,6 +153,7 @@
         if (ctx.state.phase === "elevator" && ctx.state.selectedLift === "" && level === "bottom") {
             ctx.state.selectedLift = lift;
             ctx.state.liftMode = "ascending";
+            common.presentation(ctx, "lift-started");
             effect("lift");
         } else if (ctx.state.phase === "elevator" && ctx.state.selectedLift === lift &&
             ctx.state.liftMode === "ascending" && level === "top") {

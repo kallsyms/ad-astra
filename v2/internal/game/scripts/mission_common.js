@@ -1,6 +1,53 @@
 // Shared mechanics only. Mission scripts own phase gates, completion, rewards,
 // and which squad observations count as witnesses.
 var MissionCommon = {
+    // The registered adapter opts into an independently captured native-tick
+    // interval. The deadline is durable state; its Go timer only wakes this
+    // handler and never delays gameplay objectives behind presentation.
+    bindStartupPresentation: function(ctx) {
+        ctx.on("mission.startup.presentation.armed", function(event) {
+            if (ctx.state.startupPresentation) return;
+            ctx.state.startupPresentation = {
+                deadline:event.deadline, targetTick:event.targetTick,
+                sceneIndex:event.sceneIndex, nativeEpoch:event.nativeEpoch,
+                occurrence:event.occurrence, seed:event.seed, status:"pending"
+            };
+        });
+        ctx.on("mission.startup.presentation.elapsed", function(event) {
+            var pending = ctx.state.startupPresentation;
+            if (!pending || pending.status !== "pending" || event.deadline !== pending.deadline) return;
+            if (event.cancelled === true) { pending.status = "retired"; return; }
+            if (event.atUnixMilli < pending.deadline) return;
+            MissionCommon.presentation(ctx, "startup-landing");
+            pending.issuedObservationEpoch = ctx.state.observationEpoch || 0;
+            pending.status = "issued";
+        });
+    },
+    // One-shot narrative intent belongs to the durable activity, not its
+    // current player observations or checkpoint attempt. The caller still owns
+    // the event/phase predicate and grants the exact presentation/<id> command.
+    // State and command commit atomically; this does not acknowledge playback,
+    // subtitles, per-player hearing or completion of the sequence asset.
+    presentation: function(ctx, id, ownership) {
+        if (typeof id !== "string" || !id) throw new Error("presentation cue needs a name");
+        var key = "presentation/" + id;
+        var cues = ctx.state.presentationCues || (ctx.state.presentationCues = {});
+        if (Object.prototype.hasOwnProperty.call(cues, key)) return false;
+        ownership = ownership || "scene";
+        var source = {owner:ownership};
+        if (ownership === "scene") {
+            if (typeof ctx.state.scene !== "string" || !ctx.state.scene ||
+                !Number.isSafeInteger(ctx.state.sceneEpoch) || ctx.state.sceneEpoch < 0)
+                throw new Error("presentation cue needs its current scene occurrence");
+            source.scene = ctx.state.scene;
+            source.epoch = ctx.state.sceneEpoch;
+        } else if (ownership !== "activity") {
+            throw new Error("invalid presentation ownership");
+        }
+        ctx.emit("encounter.activate", {id:key});
+        cues[key] = source;
+        return true;
+    },
     // A modern target comes only from the server's qualified current-life
     // death event. Shared traversal remains unchanged until its real retry.
     checkpointEventTarget: function(state, event) {

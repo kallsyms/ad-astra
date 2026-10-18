@@ -16,6 +16,7 @@ func newChaliceActorProjectionTrial(t *testing.T, node int16) (*earnedCheckpoint
 	trial := newEarnedCheckpointTrial(t, activityDefinitions[installedStrikeActivities[node].Selection], blightedChaliceSpec())
 	core := &selectedAccountCore{
 		Catalog: trial.activity.Catalog, Role: SelectedAccountPrimaryStream,
+		Join:       SelectedAccountJoin{ServiceToken: uint64(1) << 56},
 		Definition: trial.activity.Global, Published: true, ClientSceneInitialized: true,
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
@@ -60,6 +61,7 @@ func newChaliceActorProjectionTrial(t *testing.T, node int16) (*earnedCheckpoint
 			t.Fatal(err)
 		}
 		session.towerBubble.current = &bubbleReference{Index: current, Ordinal: current, Hash: EmptyDefinitionHash}
+		admitStrikePresentationSceneForTest(t, session)
 	}
 	project := func() []game.Command {
 		t.Helper()

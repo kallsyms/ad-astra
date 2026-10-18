@@ -13,7 +13,7 @@ func BlackGardenDefinition() Definition {
 		Activity: "black-garden", Source: AuthoredStrikeScript(blackGardenSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"valley", "gate-guards", "gate", "catacombs", "upper", "hydra", "lower", "clusters", "conflux", "heart", "worshippers", "progeny-a", "progeny-b"}},
-			{Type: "encounter.activate", Names: []string{"travel", "refresh", "gate", "catacombs", "upper", "cyclops", "hydra", "clusters", "conflux", "heart", "worshippers", "progeny-a", "progeny-b", "progeny-c", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_dialog_valley_teleport", "presentation/seq_dialog_catacombs_wander", "presentation/seq_dialog_uppergarden_kill_complete", "presentation/seq_dialog_lowergarden_kiosk_complete", "travel", "refresh", "gate", "catacombs", "upper", "cyclops", "hydra", "clusters", "conflux", "heart", "worshippers", "progeny-a", "progeny-b", "progeny-c", "finished"}},
 			{Type: "cinematic.activate", Names: []string{"heart"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"black-garden"}},

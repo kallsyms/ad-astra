@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     // Wave membership is server encounter policy over authored controllers.
     // Deposits and boss death are separate native observations, not kill totals.
@@ -26,6 +27,7 @@
         delete ctx.state.blightRefreshFrom;
     }
     function beginHiveWave() {
+        present("runes");
         ctx.state.phase = "hive-wave";
         ctx.state.huskReady = false;
         ctx.state.clearedGroups = {};
@@ -76,6 +78,7 @@
             delete ctx.state.blightRefreshFrom;
             ctx.state.clearedGroups = {};
             ctx.state.clearedBlights = {};
+            present("shrine");
             effect("chalice-shrine-approach");
             objective("chalice-blight");
         }
@@ -88,6 +91,7 @@
         ctx.state.phase = "mission_complete";
         effect("chalice-finished");
         ctx.emit("strike.quest.credit", {id:"chalice.complete"});
+        present("complete");
         ctx.emit("activity.complete", {id:"blighted-chalice"});
     }
     ctx.on("activity.created", function() {

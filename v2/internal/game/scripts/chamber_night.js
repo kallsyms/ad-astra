@@ -24,6 +24,7 @@
         if (ctx.state.wave < waves.length) beginWave(ctx.state.wave + 1);
         else {
             ctx.state.hiveCleared = true;
+            common.presentation(ctx, "shard");
             ctx.state.phase = "investigate-shard";
             effect("shard");
             objective("shard");
@@ -127,6 +128,7 @@
             ["crack-a", "crack-b"].indexOf(event.name) >= 0) {
             if (ctx.state.cracks[event.name]) return;
             ctx.state.cracks[event.name] = true;
+            common.presentation(ctx, cracksDone() ? "scans-complete" : "first-scan");
             effect(cracksDone() ? "cracks-finished" : "cracks");
             if (cracksDone()) ctx.state.phase = "reach-temple";
             objective(cracksDone() ? "temple" : "cracks");
@@ -135,6 +137,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("cleanup");
+            common.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"chamber-night"});
             ctx.emit("strike.quest.credit", {id:"chamber-night.complete"});
         }

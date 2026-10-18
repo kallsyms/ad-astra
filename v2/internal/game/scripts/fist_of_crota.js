@@ -42,11 +42,15 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        var restoring = ctx.state.needsRestore === true;
+        var initialAdmission = !restoring && ctx.state.scene === "" && ctx.state.sceneEpoch === 0 && ctx.state.observationEpoch === 0;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
         restoreScene();
+        if (initialAdmission && event.id === "blast" && !ctx.state.bladeDefeated && !ctx.state.ritualCleared) common.presentation(ctx, "landing");
+        if (!restoring && event.id === "refinery" && !ctx.state.bladeDefeated) common.presentation(ctx, "refinery");
     });
     ctx.on("strike.squad", function(event) {
         if (ctx.state.scene === "refinery" && ctx.state.phase === "ritual" && event.name === ritual) {
@@ -76,6 +80,7 @@
         if (event.name === "blade" && ctx.state.scene === "refinery" &&
             ctx.state.phase === "blade" && ctx.state.ritualCleared && common.actorDead(ctx.state, "blade")) {
             ctx.state.bladeDefeated = true;
+            common.presentation(ctx, "grotto");
             ctx.state.phase = "passage";
             effect("passage");
             return;
@@ -99,6 +104,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("finished");
+        common.presentation(ctx, "finished");
         ctx.emit("activity.complete", {id:"fist-of-crota"});
     }
     ctx.on("strike.actor", function(event) { observeActor(event, false); });

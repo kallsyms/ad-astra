@@ -57,6 +57,8 @@
     }
     function creditCore(name) {
         ctx.state.coreDead[name] = true;
+        var destroyed = Object.keys(ctx.state.coreDead).filter(function(id) { return ctx.state.coreDead[id] === true; }).length;
+        common.presentation(ctx, "core-" + destroyed);
         effect("core-state");
         if (allCoresDead()) {
             ctx.state.phase = "beacon";

@@ -5,6 +5,9 @@ import "fmt"
 // Named story commands target authored controllers. Live state supplies identities,
 // clocks, generations, spawn seeds, statistics and rewards.
 func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("devils-lair", effect); handled {
+		return commands, err
+	}
 	switch effect {
 	case "activity.player-ready/devils-lair":
 		return []storySensorCommand{
@@ -34,18 +37,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "music_intro01",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{
-						0x00000000,
-					},
-					Source: nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "music_intro01", 0, 0),
 
 			{
 				Role:     1,
@@ -70,18 +62,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "music_intro01",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{
-						0x00000000,
-					},
-					Source: nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "music_intro01", 0, 0),
 
 			{
 				Role:     1,
@@ -228,16 +209,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "encounter.activate/devils_lair_refinery_trash":
 		return []storySensorCommand{
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_xx40",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_xx40", 0),
 
 			{
 				Role:     1,
@@ -936,18 +908,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "cue1",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{
-						0x00000001,
-					},
-					Source: nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "cue1", 0, 1),
 
 			{
 				Role:         1,
@@ -1031,16 +992,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_xx50",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_xx50", 0),
 		}, nil
 	case "encounter.activate/devils_lair_refinery_1a":
 		return []storySensorCommand{
@@ -1223,16 +1175,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_xx60",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_xx60", 0),
 
 			{
 				Role:     1,
@@ -1371,16 +1314,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_xx80",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_xx80", 0),
 
 			{
 				Role:     1,
@@ -1755,16 +1689,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				},
 			},
 
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_xx90",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_xx90", 0),
 
 			{
 				Role:     1,
@@ -2781,16 +2706,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "encounter.activate/devils_lair_walker":
 		return []storySensorCommand{
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "s01_x100",
-				Family:   5,
-				State: SequenceSensorState{
-					Arguments: []uint32{},
-					Source:    nullSensorReference(),
-				},
-			},
+			primarySequenceCommand(0xc65adeef, "s01_x100", 0),
 
 			{
 				Role:     1,

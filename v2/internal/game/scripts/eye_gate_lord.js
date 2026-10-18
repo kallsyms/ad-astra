@@ -80,6 +80,9 @@
             !ctx.state.clearedGroups["conflux-guards"] || event.name !== "scan-node" || event.token !== 0xaf82b1e0 || !Number.isInteger(event.serial) || event.serial <= 0 ||
             !Number.isInteger(event.authorityGeneration) || event.authorityGeneration <= 0) return;
         ctx.state.scanned = true;
+        // Retail scan input starts this acknowledgement. The later route
+        // instruction has a separate, still unresolved producer.
+        AuthoredStrikeCommon.presentation(ctx, "md_vn07_010_40");
         ctx.state.phase = "find-steps";
         effect("travel");
         objective("find-steps");
@@ -161,6 +164,7 @@
         // Native AllMatched may describe an empty participant filter.
         if (!Number.isInteger(event.count) || event.count <= 0) return;
         ctx.state.summoned = true;
+        AuthoredStrikeCommon.presentation(ctx, "md_vn07_020_80");
         restoreScene();
     });
     ctx.on("strike.observation.restarted", function() {

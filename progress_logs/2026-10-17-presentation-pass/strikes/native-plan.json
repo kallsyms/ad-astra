@@ -1,0 +1,47 @@
+{
+  "status": "prepared; not launched",
+  "ordinary_activity": "nexus",
+  "director_node": 306,
+  "initial_scene": "commons",
+  "initial_scene_index": 120,
+  "host": "epyc2",
+  "reserved_rpcn_label": "vzMF",
+  "network_subnet": "172.29.253.0/24",
+  "network_overlap_check": "all Docker IPAM subnets checked during preparation; repeat immediately before creation",
+  "profile": "independent copy of stopped earned Undying profile/auth/game DB; no progress seeding",
+  "runtime": "existing custom RPCS3 typeless8205060c; PPU and SPU LLVM",
+  "capture": {
+    "video": "bounded native subtitle screenshots or X11 recording",
+    "audio": "RPCS3 AudioDumper enabled before boot; dedicated cache; finalize WAV on owned emulator shutdown",
+    "transcription": "isolated CPU int8 tiny.en; 2 threads; short landing clip only",
+    "maximum_trial_seconds_after_boot": 600
+  },
+  "target": {
+    "registry": "a8608b10",
+    "family": 5,
+    "index": 6,
+    "sequence": "md_s1_m1_d020",
+    "sequence_resource": "80fe1ef1",
+    "audio_resource": "80fe1f07",
+    "string_bank": "80fe1f0e",
+    "string_hash": "894a9d43",
+    "text_sha256": "cd09ba6e8ed9be99330966611b6bdcf10a16f86e60aadd80764c26daa01cc71a",
+    "authored_duration_seconds": 1.9
+  },
+  "acceptance": [
+    "ordinary Director card306 confirmed before launch",
+    "new source F5 marker0 published only after accepted first scene",
+    "actual intended audio and subtitle match exact installed target",
+    "line appears once at arrival without inherited loading narration duplication",
+    "bounded player input changes in-world view or position; gameplay traffic continues"
+  ],
+  "limits": [
+    "no full strike replay",
+    "no music/camera or unresolved loading narration parity claim",
+    "no combat, progress or sensor edits",
+    "native launch waits for coordinator coherent binary release"
+  ],
+  "eboot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "eboot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "rpcs3_binary_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25"
+}

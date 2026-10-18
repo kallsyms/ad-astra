@@ -177,10 +177,18 @@ func comingWarInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 		commands = append(commands, storySensorCommand{Role: 1, Registry: comingWarBase,
 			Name: "taken_knight_squad__knight", Family: 2, State: ActorSensorState{}})
 	}
+	presentation, err := ttkCampaignPresentationInitial("coming-war", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
 func comingWarEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("coming-war", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return comingWarObjective(command.Objective)

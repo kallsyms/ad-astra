@@ -190,6 +190,9 @@ func theWakeningObjective(id string) ([]storySensorCommand, error) {
 }
 
 func theWakeningEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("the-wakening", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return theWakeningObjective(command.Objective)
 	}

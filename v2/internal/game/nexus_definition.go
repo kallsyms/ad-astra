@@ -10,7 +10,7 @@ var nexusSource string
 func NexusDefinition() Definition {
 	return AuthoredStrikeDefinition(Definition{Activity: "nexus", Source: AuthoredStrikeScript(nexusSource), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"nexus_engineering", "nexus_servitors", "nexus_travel", "nexus_guards", "nexus_boss"}},
-		{Type: "encounter.activate", Names: []string{"nexus_engineering", "nexus_servitors_2", "nexus_engineering_clear", "nexus_dig_site", "nexus_guards", "nexus_boss", "nexus_enforcer", "nexus_adds_1", "nexus_adds_2", "nexus_finished"}},
+		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/servitors", "presentation/upper-open", "presentation/boss-open", "presentation/complete", "nexus_engineering", "nexus_servitors_2", "nexus_engineering_clear", "nexus_dig_site", "nexus_guards", "nexus_boss", "nexus_enforcer", "nexus_adds_1", "nexus_adds_2", "nexus_finished"}},
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "activity.complete", Names: []string{"nexus"}},
 		{Type: "activity.results", Names: []string{"nexus"}},

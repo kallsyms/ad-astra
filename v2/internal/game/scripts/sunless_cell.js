@@ -1,4 +1,5 @@
 (function(ctx, variant) {
+    function present(id) { if (!swordQuest) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var swordQuest = !!(variant && variant.swordQuest);
     // The opening Wizard-clear door is described by the retail guide. These
@@ -40,6 +41,7 @@
         encounter("runes_arm");
         encounter("asylum_guards");
         if (!ctx.state.asylumVisited) {
+            present("runes");
             ctx.state.asylumVisited = true;
             encounter("asylum_initial");
         }
@@ -135,6 +137,7 @@
         ctx.state.phase = "mission_complete";
         encounter("finished");
         ctx.emit("strike.quest.credit", {id:"sunless.complete"});
+        present("complete");
         ctx.emit("activity.complete", {id:"sunless-cell"});
     }
     ctx.on("activity.ready", function() {
@@ -144,6 +147,7 @@
         ctx.state.fountsComplete = false;
         ctx.state.asylumComplete = false;
         ctx.state.asylumGuardClears = {};
+        ctx.state.presentationArrivalPending = true;
         objective("approach", "approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -164,6 +168,10 @@
                 encounter("shriekers");
             }
         }
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.object", function(event) {
         if (ctx.state.phase !== "runes" || ctx.state.scene !== "asylum" ||
@@ -173,6 +181,7 @@
         ctx.state.runes[event.name] = true;
         encounter(event.name);
         if (!ctx.state.runes.rune_left || !ctx.state.runes.rune_right) {
+            present("first-battery");
             ctx.emit("objective.activate", {id:"runes"});
             return;
         }
@@ -242,6 +251,7 @@
             encounter("bridge");
         } else if (event.name === "descended" && ctx.state.phase === "cell_intro") {
             ctx.state.descended = true;
+            present("cell");
             objective("darkblade", "darkblade");
             encounter("darkblade");
         }

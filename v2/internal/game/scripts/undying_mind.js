@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { if (!policy.taken) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var policy = UndyingMindPolicy;
     // Finite populations, wave grouping and health thresholds are explicit
@@ -56,6 +57,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("boss-finished");
+        present("complete");
         ctx.emit("activity.complete", {id:policy.activity});
     }
     function reconcileMorgath() {
@@ -116,6 +118,7 @@
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "travel";
+        ctx.state.presentationArrivalPending = true;
         objective("lower");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -123,6 +126,10 @@
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
         common.enterScene(ctx.state, event.id);
         enterEncounter(false);
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.squad", function(event) {
         if (ctx.state.phase === "boss" && event.name === "sq_named_knight" && ctx.state.morgathStarted) {

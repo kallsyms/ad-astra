@@ -176,6 +176,20 @@ func TestEnemyOfMyEnemyReconnectRestoresEarnedStatuesAndFreshInteraction(t *test
 	if trial.runtime.Snapshot().State["completed"] == true {
 		t.Fatal("re-entry bypassed containment/Echo")
 	}
+	cues := map[string]int{}
+	for _, command := range trial.runtime.Snapshot().Pending {
+		if command.Type == "encounter.activate" {
+			cues[command.Objective]++
+		}
+	}
+	for _, id := range []string{"terminal-scanned", "statue-1", "statue-2", "statue-3"} {
+		if cues["presentation/"+id] != 1 {
+			t.Fatal("re-entry or a duplicate/stale scan changed once-only narrative intent", id, cues)
+		}
+	}
+	if cues["presentation/echo-arrived"] != 0 || cues["presentation/echo-defeated"] != 0 {
+		t.Fatal("statue completion invented a future Echo narrative event", cues)
+	}
 }
 
 func TestEnemyOfMyEnemyDeathRetainsEarnedQuotaAndCountsRealDeath(t *testing.T) {

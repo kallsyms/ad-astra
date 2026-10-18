@@ -173,6 +173,10 @@ func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("fallen-saber", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	switch scene.MapBubble {
 	case 15:
 		// The actual front remains closed under the old target1 command.
@@ -254,6 +258,9 @@ func saberObjectDeviceInitial(name string, open bool) storySensorCommand {
 }
 
 func fallenSaberEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("fallen-saber", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return fallenSaberObjective(command.Objective, state)

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "baseline": "4e7477728ec64e38763280a72814762070f498fe",
+  "source_manifest": "checked-source.json.gz",
+  "uncompressed_source_manifest_sha256": "bd810bdbc38aa49e70e703346d5d6adc93c006f913d36fc9e1b4011e487e3fe1",
+  "source_and_tool_files": 3116,
+  "external_fixture_manifest": "checked-fixtures.json",
+  "verified_external_fixtures": 40,
+  "checks": [
+    {
+      "command": "go test -json ./...",
+      "result": "pass",
+      "host": "epyc2",
+      "passed_packages": 31,
+      "passed_tests_and_subtests": 9401,
+      "skipped_tests": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+          "test": "TestInventoryBrowserFixture"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "test": "TestIndependentAccountsCanWriteConcurrently"
+        }
+      ],
+      "bap_seconds": 199.473
+    },
+    {
+      "command": "go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...",
+      "result": "pass",
+      "host": "epyc2"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools/tests",
+      "result": "pass",
+      "host": "epyc2",
+      "tests": 603,
+      "skipped": 14,
+      "seconds": 3.927,
+      "reuse": "All tool/dependency/fixture hashes unchanged between this passing source5 run and final source6; only Go files and mission_common.js changed."
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run 'TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence|TestStartupPresentation|TestMissionPresentation|TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication|TestEarthMoonRetailStartup' -count=1 -v",
+      "result": "pass",
+      "host": "a3950x",
+      "passed_tests_and_subtests": 44,
+      "race_warnings": 0,
+      "receipt": "shared-checks.json"
+    },
+    {
+      "command": "gofmt -l on all tracked Go files and all manifest Go files",
+      "result": "pass",
+      "manifest_go_files": 1760
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    },
+    {
+      "command": "local Markdown link check for current presentation notes and both new report directories",
+      "result": "pass",
+      "files": 10
+    }
+  ],
+  "limits": [
+    "Bounded producer/cue regressions across14 mission kinds:13 registered-runtime paths and one Go-owned Guardian grant/publication path; zero full-mission replays.",
+    "No RPCS3 launch for this capture-test pass; audible/subtitle acceptance is separate.",
+    "PostgreSQL and browser opt-in suites were not run for these presentation-only changes; their two opt-in tests are reported as skipped.",
+    "No commit, push or GitHub Actions acceptance is claimed."
+  ]
+}

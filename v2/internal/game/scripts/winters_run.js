@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var dockClear = ["dock:sq_fallen01", "dock:sq_fallen02", "dock:sq_vex01", "dock:sq_vex02"];
     var waves = [
@@ -26,6 +27,7 @@
         encounter("dock_open");
     }
     function startArena() {
+        present("cell");
         ctx.state.summonOccupied = false;
         ctx.state.reinforcements = 0;
         objective("arena_clear", "arena_clear");
@@ -41,6 +43,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         encounter("finished");
+        present("complete");
         ctx.emit("activity.complete", {id:"winters-run"});
     }
     ctx.on("activity.ready", function() {
@@ -48,6 +51,7 @@
         common.initialize(ctx.state);
         ctx.state.ready = true;
         ctx.state.dockComplete = false;
+        ctx.state.presentationArrivalPending = true;
         objective("approach", "approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -67,6 +71,10 @@
             ctx.state.ashVisited = true;
             encounter("ash_coves");
         } else if (event.id === "arena" && ctx.state.dockComplete) startArena();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.squad", function(event) {
         var required = ctx.state.phase === "dock_clear" ? dockClear :
@@ -92,6 +100,7 @@
                 encounter("wave_" + ctx.state.wave);
             } else {
                 ctx.state.dockComplete = true;
+                present("open");
                 restoreCompletedDock();
             }
         } else if (ctx.state.phase === "arena_clear" && allClear(arenaClear)) {
@@ -105,6 +114,7 @@
     ctx.on("strike.interaction", function(event) {
         if (!common.accept(ctx.state, event) || ctx.state.phase !== "terminal" || event.name !== "ghost_terminal") return;
         ctx.state.wave = 1;
+        present("locked");
         objective("defense", "defense");
         encounter("wave_1");
     });

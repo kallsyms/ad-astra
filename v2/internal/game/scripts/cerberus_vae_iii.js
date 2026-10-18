@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var approach = ["sq_repair_resident_anchor1"];
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
@@ -52,6 +53,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("valus-finished");
+            present("complete");
             ctx.emit("activity.complete", {id:"cerberus-vae-iii"});
         }
     }
@@ -73,6 +75,7 @@
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "travel";
+        ctx.state.presentationArrivalPending = true;
         objective("garage");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -80,6 +83,10 @@
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
         common.enterScene(ctx.state, event.id);
         enterEncounter();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.interaction", function(event) {
         if (ctx.state.phase !== "garage" || ctx.state.scene !== "mesa" ||

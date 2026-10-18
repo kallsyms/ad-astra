@@ -145,7 +145,7 @@ func TestBuriedCityActualFeedInputPublishesOwnedWorldMotionAndConsumesOnlyIntera
 	trial.send("strike.scene.ready", map[string]any{"id": "hollows"})
 	trial.send("strike.trigger", map[string]any{"name": "city"})
 	trial.send("strike.trigger", map[string]any{"name": "signal"})
-	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
+	join := SelectedAccountJoin{ServiceToken: 1951, Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsBuriedCityActivity,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream, Join: join,
 		PlayerCharacterKey: join.Identity.CharacterKey, Story: &storyMissionState{Ready: true, Started: true}}
@@ -178,6 +178,9 @@ func TestBuriedCityActualFeedInputPublishesOwnedWorldMotionAndConsumesOnlyIntera
 		session.restorationWire().current = &bubbleReference{Index: 48, Ordinal: 6}
 		startTriggerAdmissionWriter(t, session)
 	}
+	// This feed-input cutoff assumes the primary is already admitted. Preserve
+	// the separate public-world input ownership checks below.
+	admitStrikePresentationSceneForTest(t, primary)
 	if err := activity.drain(t.Context()); err != nil {
 		t.Fatal("normal feed publication", err)
 	}

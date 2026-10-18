@@ -12,6 +12,7 @@ func LastArrayDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"reach_ghosts", "recover_ghosts", "station", "defense", "defense_end", "finish"}},
 			{Type: "encounter.activate", Names: []string{"lunar-skirmish", "reach_ghosts", "recover_ghosts", "recover_ghosts_retry", "recovery_exhausted", "ghosts_recovered", "station", "terminal", "wave_1", "wave_2", "wave_3", "finish", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/lunar", "presentation/ghost-search", "presentation/pickup-1", "presentation/pickup-2", "presentation/pickup-3", "presentation/station", "presentation/terminal", "presentation/deploy", "presentation/defense-clear", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"last-array"}},
 			{Type: "activity.results", Names: []string{"last-array"}},

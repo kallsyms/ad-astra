@@ -25,6 +25,7 @@ func echoOptionalPublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activi
 		t.Fatal(err)
 	}
 	core := &selectedAccountCore{Catalog: trial.activity.Catalog, Role: SelectedAccountPrimaryStream,
+		Join:      SelectedAccountJoin{ServiceToken: uint64(1) << 56},
 		Published: true, ClientSceneInitialized: true}
 	if err := trial.spec.adapter().InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
@@ -35,6 +36,7 @@ func echoOptionalPublicationTrial(t *testing.T) (*earnedCheckpointTrial, *activi
 		outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{},
 		cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	session.towerBubble.current = &bubbleReference{Index: current}
+	admitStrikePresentationSceneForTest(t, session)
 	activity.sockets[0] = session
 	return trial, activity, session
 }

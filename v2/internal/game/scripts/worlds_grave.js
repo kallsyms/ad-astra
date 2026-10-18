@@ -26,6 +26,7 @@
     function finishKey() {
         if (ctx.state.keyEarned || ctx.state.clearedActors.kranox !== true || !ctx.state.keyReported) return;
         ctx.state.keyEarned = true;
+        AuthoredStrikeCommon.presentation(ctx, "key");
         ctx.state.phase = "reach-grave";
         effect("key-earned");
         objective("grave");
@@ -71,6 +72,7 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch) return;
         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        var restoring = ctx.state.needsRestore === true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else {
             if (ctx.state.scene === "circle") resetUnfinishedKey();
@@ -79,6 +81,7 @@
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
         restoreCurrentScene();
+        if (!restoring && event.id === "grave" && ctx.state.keyEarned && !ctx.state.ghostDeployed) AuthoredStrikeCommon.presentation(ctx, "grave");
     });
     function acceptActor(event, terminal) {
         if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
@@ -106,6 +109,7 @@
             ctx.state.phase !== "console" || !ctx.state.keyEarned || ctx.state.ghostDeployed ||
             event.name !== "console") return;
         ctx.state.ghostDeployed = true;
+        AuthoredStrikeCommon.presentation(ctx, "deploy");
         beginDefense(1);
     });
     ctx.on("strike.squad", function(event) {
@@ -119,6 +123,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("cleanup");
+            AuthoredStrikeCommon.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"worlds-grave"});
             ctx.emit("strike.quest.credit", {id:"worlds-grave.complete"});
         }

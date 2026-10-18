@@ -65,7 +65,7 @@ func theArchiveDefinition() activityDefinition {
 
 func theArchiveSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "the-archive", Definition: game.TheArchiveDefinition,
-		ResultsPhaseIndex: 4, Initialize: theArchiveInitialize, Effects: theArchiveEffects}
+		ResultsPhaseIndex: 4, Initialize: venusMarsPresentationInitializer(0xa7fdba00, theArchiveInitialize), Effects: theArchiveEffects}
 	for _, mapBubble := range []int32{3, 20, 8, 15, 0, 26} {
 		id := fmt.Sprintf("route-%d", mapBubble)
 		if mapBubble == 0 {
@@ -227,6 +227,9 @@ func theArchiveObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func theArchiveEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0xa7fdba00, command); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		commands, err := theArchiveObjectiveCommands(command.Objective)
 		if err != nil {

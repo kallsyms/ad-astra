@@ -13,7 +13,7 @@ func ExclusionZoneDefinition() Definition {
 		Activity: "exclusion-zone", Source: AuthoredStrikeScript(exclusionZoneSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"vent", "control", "assault", "checkpoint", "console", "key", "monitor"}},
-			{Type: "encounter.activate", Names: []string{"vent", "control", "assault-1", "assault-2", "console", "bracus", "key-earned", "monitor", "travel", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_dialog_plains_vent_complete", "presentation/seq_dialog_plains_control_complete", "presentation/seq_dialog_plains_base_complete", "presentation/seq_dialog_checkpoint_console_complete", "presentation/seq_dialog_checkpoint_loot_complete", "presentation/seq_dialog_valley_monitor_complete", "vent", "control", "assault-1", "assault-2", "console", "bracus", "key-earned", "monitor", "travel", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"exclusion-zone"}},
 			{Type: "activity.results", Names: []string{"exclusion-zone"}},

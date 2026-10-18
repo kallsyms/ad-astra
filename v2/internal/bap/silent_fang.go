@@ -204,6 +204,9 @@ func silentFangSceneMap(snapshot map[string]any) int32 {
 }
 
 func silentFangEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0xa1506a45, command); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return silentFangObjectiveCommands(command.Objective, snapshot)
 	}

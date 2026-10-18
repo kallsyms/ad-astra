@@ -100,6 +100,7 @@
             !Number.isInteger(event.serial) || event.serial <= 0 || event.serial > 4294967295) return;
         ctx.state.corePickupSerial = event.serial;
         ctx.state.coreRecovered = true;
+        AuthoredStrikeCommon.presentation(ctx, "seq_vn02_010_s024");
         ctx.state.phase = "campus";
         effect("campus");
         objective("campus");
@@ -109,6 +110,7 @@
             ctx.state.coreRecovered !== true) return;
         if (ctx.state.phase === "analyze" && event.name === "analyze") {
             ctx.state.analyzed = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_vn02_020_s040");
             beginWave(1);
         }
     });
@@ -120,6 +122,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("finished");
+        AuthoredStrikeCommon.presentation(ctx, "seq_vn02_020_s080");
         ctx.emit("activity.complete", {id:"ishtar-collective"});
     });
     ctx.on("strike.observation.restarted", function() {

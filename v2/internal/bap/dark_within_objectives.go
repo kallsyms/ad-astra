@@ -29,6 +29,9 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 			if owner != ownerKey {
 				return nil
 			}
+			if key == (StorySensorKey{0x8bd80dbe, 29, 15}) && !a.darkWithinWarningSourceCurrent(s, key, owner) {
+				return nil
+			}
 			name := fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)
 			event = game.Event{ID: "sensor/" + name, Type: "sensor.signal", Data: map[string]any{"sensor": name}}
 		} else if report, err := DecodeGhostInteractionReport(x); err == nil && a.darkWithinGhostReportOwned(s, x, report, ownerKey) {
@@ -68,5 +71,16 @@ func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Sess
 }
 
 func darkWithinSignal(key StorySensorKey) bool {
-	return key.Variant == 29 && (key.Key == 0xff4a0c1a && (key.Index == 13 || key.Index == 14) || key.Key == 0x41d61614 && key.Index >= 47 && key.Index <= 55)
+	return key.Variant == 29 && (key.Key == 0xff4a0c1a && (key.Index == 13 || key.Index == 14) ||
+		key.Key == 0x41d61614 && key.Index >= 47 && key.Index <= 55 || key.Key == 0x8bd80dbe && key.Index == 15)
+}
+
+func (a *activityInstance) darkWithinWarningSourceCurrent(s *Session, key StorySensorKey, owner uint64) bool {
+	if a.game == nil || a.game.Snapshot().State["phase"] != "combat" || !a.ownsRoutedWorldSensor(s, key, owner) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	wire := s.restorationWire()
+	return wire.current != nil && wire.current.Index == 64 && missionAdmittedPlayerReady(s.selectedCore, wire)
 }

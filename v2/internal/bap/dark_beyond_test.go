@@ -480,7 +480,17 @@ func TestDarkBeyondCapabilitiesResolveOnlyAuthoredControllers(t *testing.T) {
 			if projectAuthoredStrikeCommonCapability(t, spec, capability.Type, name) {
 				continue
 			}
-			commands, err := darkBeyondEffects(game.Command{Type: capability.Type, Objective: name}, nil)
+			var commands []storySensorCommand
+			var err error
+			if capability.Type == "encounter.activate" && name == "presentation/startup-landing" {
+				policy := darkBeyondDefinition().Mission.StartupPresentation
+				if policy == nil {
+					t.Fatal("startup capability lacks its registered policy")
+				}
+				commands = policy.Commands
+			} else {
+				commands, err = darkBeyondEffects(game.Command{Type: capability.Type, Objective: name}, nil)
+			}
 			if err != nil {
 				t.Fatal(err)
 			}

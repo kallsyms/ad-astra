@@ -1,0 +1,137 @@
+{
+  "baseline": "4e7477728ec64e38763280a72814762070f498fe",
+  "host": "a3950x",
+  "source_directory": "~/d1-presentation-pass-20261017/shared/source",
+  "shared_source_sha256": {
+    "v2/internal/bap/activity.go": "d6490958a1ca5992660ad3048daf41f0c36e373614534b3de7455033ef4e9df9",
+    "v2/internal/bap/authored_strike.go": "ee44ca62a4fae6cd057e7c8fb660bcb0b201a81833403fe0910291b93fb7a0a3",
+    "v2/internal/bap/mission_interaction_participant.go": "04e79d0e3b75db3527383f874cd9a4926617352d2765e40ec74bad09fa364c36",
+    "v2/internal/bap/mission_presentation.go": "7fe18784fd76017d72adeacfc79bd4f2986182ccbd46eec69d871d967f1dc648",
+    "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+    "v2/internal/bap/mission_presentation_commands_test.go": "f5975b0fd4caddccc5caa4d6ebaa6f59fd2c345e9924d32c8e7b0807368051ae",
+    "v2/internal/bap/mission_presentation_test.go": "b1d93514871a73c6ae17a2ef96d5d31566caf203ccf3289ca5c8cc26ff877589",
+    "v2/internal/game/scripts/authored_strike.js": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+    "v2/internal/game/scripts/mission_common.js": "7a43bfe63f0d25518b4b41834274ef1fd6e169b2cc9f63c2c55177b9e5c44a03",
+    "v2/internal/game/authored_presentation_test.go": "b94e0d9d63010ee6d6b8704f8ffac5d2713418ec65a4e1a8caf7395016542386"
+  },
+  "remote_hashes_match": true,
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap -run \"TestMissionPresentation|TestStoppedSequenceInitialCommands|TestMissionSequenceCommands\" -count=1 -v",
+      "status": "pass",
+      "package_seconds": 1.473,
+      "tests": 7
+    },
+    {
+      "command": "go test ./v2/internal/game -run TestAuthoredPresentation -count=1 -v",
+      "status": "pass",
+      "package_seconds": 0.216,
+      "tests": 3
+    },
+    {
+      "command": "go test -race ./v2/internal/bap ./v2/internal/game -run \"TestMissionPresentation|TestAuthoredPresentation|TestStoppedSequenceInitialCommands|TestMissionSequenceCommands|TestMissionInteraction|TestStoryDeliveryRetriesFailedRoleBatchWithoutReapplying\" -count=1 -v",
+      "status": "pass",
+      "package_seconds": {
+        "bap": 17.153,
+        "game": 2.829
+      },
+      "race_warnings": 0
+    },
+    {
+      "command": "go test -race ./v2/internal/bap -run TestMissionPresentationRetrySeparatesObservationRestartFromNativeReset -count=1 -v",
+      "status": "pass",
+      "package_seconds": 13.378,
+      "subtests": [
+        "observation-only retry retains frozen cue",
+        "native reset retires old cue and preserves newer stopped constructor"
+      ],
+      "race_warnings": 0
+    },
+    {
+      "command": "gofmt of owned Go files; git diff --check",
+      "status": "pass"
+    }
+  ],
+  "independent_review": {
+    "owner": "presentation_ttk",
+    "status": "approved common code and five lifecycle fixes",
+    "suite_passes": 518,
+    "package_seconds": {
+      "game": 1.501,
+      "bap": 8.305
+    }
+  },
+  "earlier_failed_control": {
+    "status": "retained in ignored run evidence",
+    "finding": "An intermediate remote snapshot still had Queen landing emitted at activity.ready before scene binding; strict scene source guard rejected it. The full current source was resynchronized after lane moved landing to qualified first scene-ready; the existing interaction-readiness regression then passed with race."
+  },
+  "native": {
+    "rpcs3_run": false,
+    "ghidra": "existing destiny project; readOnly/noanalysis; no saved changes",
+    "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "bounded_functions": [
+      "00c8d7e0..00c8d988",
+      "00c8d988..00c8dd40",
+      "00c8dff0..00c8e164",
+      "00c8e164..00c8e32c",
+      "00455008..0045519c",
+      "005f9548"
+    ]
+  },
+  "limits": [
+    "No common native audio/subtitle/VFX acceptance claimed.",
+    "No new global dialogue priority, interruption, hearing or completion semantics.",
+    "Uncertain-prefix cancellation does not retract audio already executed.",
+    "Existing Results deadline is award-relative30seconds; delayed final cue can be clipped.",
+    "Root owns coherent full-tree validation; no commit or push."
+  ],
+  "source_cohort": "Initial lifecycle implementation; admission correction has a separate exact-source cohort below.",
+  "admission_correction": {
+    "finding": "Real installed-strike startup was blocked by interaction-only active/initial Goal/restriction-floor requirements applied to optional presentation.",
+    "shared_source_sha256": {
+      "v2/internal/bap/activity.go": "d6490958a1ca5992660ad3048daf41f0c36e373614534b3de7455033ef4e9df9",
+      "v2/internal/bap/authored_strike.go": "ee44ca62a4fae6cd057e7c8fb660bcb0b201a81833403fe0910291b93fb7a0a3",
+      "v2/internal/bap/mission_interaction_participant.go": "c4e2195a8c60c385289c5e7408d1aa9f68ee191383004f7ef0895730bc0cfa48",
+      "v2/internal/bap/mission_presentation.go": "8c6a138c4cd6f82c6798e92a0f7c590ebd3fa44ec819d81f08ffef57a3401958",
+      "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+      "v2/internal/bap/mission_presentation_commands_test.go": "f5975b0fd4caddccc5caa4d6ebaa6f59fd2c345e9924d32c8e7b0807368051ae",
+      "v2/internal/bap/mission_presentation_test.go": "04455324ab089ca4addcd754f18fbbd636a247c61db7d52cdded7b73ebe5a133",
+      "v2/internal/game/scripts/authored_strike.js": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+      "v2/internal/game/scripts/mission_common.js": "7a43bfe63f0d25518b4b41834274ef1fd6e169b2cc9f63c2c55177b9e5c44a03",
+      "v2/internal/game/authored_presentation_test.go": "b94e0d9d63010ee6d6b8704f8ffac5d2713418ec65a4e1a8caf7395016542386"
+    },
+    "remote_hashes_match": true,
+    "checks": [
+      {
+        "command": "go test ./v2/internal/bap -run \"TestMissionPresentation|TestInstalledStrikesStartFromGeneratedAdmission\" -count=1 -v",
+        "status": "pass",
+        "package_seconds": 7.675,
+        "installed_startup_subtests": 140,
+        "source_note": "Candidate before final comment and ten additional negative controls; final exact source covered by the independent review below."
+      },
+      {
+        "command": "go test -race ./v2/internal/bap -run \"TestMissionPresentation|TestInstalledStrikesStartFromGeneratedAdmission|TestMissionInteraction\" -count=1 -v",
+        "status": "pass",
+        "package_seconds": 117.677,
+        "top_level_passes": 10,
+        "passes_including_subtests": 162,
+        "installed_startup_subtests": 140,
+        "readiness_negative_subtests": 10,
+        "race_warnings": 0
+      }
+    ],
+    "independent_review": {
+      "owner": "presentation_ttk",
+      "status": "approved final admission predicate and source/clock controls; no blockers",
+      "top_level_passes": 195,
+      "passes_including_subtests": 533,
+      "package_seconds": {
+        "game": 1.402,
+        "bap": 9.836
+      },
+      "report": "progress_logs/2026-10-17-presentation-pass/ttk/shared-review.md"
+    },
+    "policy": "Use exact source-scene admission and Ready/Started/reset freshness; preserve owning nonterminal Playing clock and resumed Goal; cumulative scoreboard pause is distinct from F5 sensor publication age. No queue bypass or interaction weakening."
+  }
+}

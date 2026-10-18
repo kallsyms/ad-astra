@@ -71,6 +71,11 @@
     });
     ctx.on("sensor.signal", function (event) {
         if (ctx.state.interrupted) return;
+        // Retail47321 reports the exact installed pt_d_o3_s016_start volume;
+        //47324 starts its warning. Travel time and Wizard health are not gates.
+        if (ctx.state.phase === "combat" && event.sensor === "8bd80dbe:29:15") {
+            MissionCommon.presentation(ctx, "wizard-warning");
+        }
         // Interior trigger signals have their own encounter responses. They do
         // not count as kills or automatically finish the objective.
         if ((ctx.state.phase === "enter_hive" || ctx.state.phase === "combat") && /^41d61614:29:(4[7-9]|5[0-5])$/.test(event.sensor)) {

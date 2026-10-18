@@ -122,6 +122,10 @@ func nexusInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, [
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("nexus", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	switch scene.MapBubble {
 	case 7:
 		commands = append(commands, nexusDoorInitial())
@@ -152,6 +156,9 @@ func nexusDoor(open bool) storySensorCommand {
 }
 
 func nexusEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("nexus", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return nexusObjective(command.Objective, snapshot)
 	}

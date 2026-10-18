@@ -219,6 +219,9 @@ func wolvesGambitObjective(state map[string]any) ([]storySensorCommand, error) {
 }
 
 func wolvesGambitEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x38ad3280, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return wolvesGambitObjective(state)

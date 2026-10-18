@@ -56,16 +56,23 @@
         ctx.state.clearedGroups = {};
     });
     ctx.on("activity.ready", function() {
-        if (ctx.state.phase === "loading") objective("lower");
+        if (ctx.state.phase !== "loading") return;
+        objective("lower");
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        // A restored/advanced instance without an old cue journal has not
+        // performed a new landing. Only the first ordinary admission owns it.
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
+            ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (initialAdmission && event.id === "ruins" &&
+            !ctx.state.lowerReached && !ctx.state.liftActivated) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
         restore();
     });
     ctx.on("strike.trigger", function(event) {
@@ -73,8 +80,14 @@
         if (ctx.state.scene === "juncture" && event.name === "lower" && !ctx.state.lowerReached)
             ctx.state.lowerReached = true;
         else if (ctx.state.scene === "terminus" && ctx.state.liftActivated) {
-            if (event.name === "ascend" && !ctx.state.ascended) ctx.state.ascended = true;
-            else if (event.name === "chasm" && ctx.state.ascended && !ctx.state.chasmCrossed) ctx.state.chasmCrossed = true;
+            if (event.name === "ascend" && !ctx.state.ascended) {
+                ctx.state.ascended = true;
+                AuthoredStrikeCommon.presentation(ctx, "grav_enter_dialog");
+            }
+            else if (event.name === "chasm" && ctx.state.ascended && !ctx.state.chasmCrossed) {
+                ctx.state.chasmCrossed = true;
+                AuthoredStrikeCommon.presentation(ctx, "jump_end_dialog");
+            }
             else if (event.name === "boss" && ctx.state.upperCleared && !ctx.state.bossReached) ctx.state.bossReached = true;
             else return;
         } else return;
@@ -94,7 +107,10 @@
         if (!allCleared(phase)) return;
         if (phase === "lower-clear") ctx.state.lowerCleared = true;
         else if (phase === "upper-clear") ctx.state.upperCleared = true;
-        else ctx.state.servitorsCleared = true;
+        else {
+            ctx.state.servitorsCleared = true;
+            AuthoredStrikeCommon.presentation(ctx, "skolas_spawn_dialog");
+        }
         restore();
     });
     ctx.on("strike.actor", function(event) {
@@ -121,6 +137,7 @@
             Number.isInteger(previousSequence) && event.sequence > previousSequence) {
             ctx.state.completed = true;
             ctx.state.phase = "complete";
+            AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
             ctx.emit("activity.complete", {id:"queens-ransom"});
             ctx.emit("strike.quest.credit", {id:"queens-ransom.complete"});
         }

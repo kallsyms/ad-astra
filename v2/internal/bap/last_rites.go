@@ -192,6 +192,11 @@ func lastRitesInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 			commands = append(commands, primarySensorCommand(key.Key, controller.Name, controller.Variant, state))
 		}
 	}
+	presentation, err := ttkCampaignPresentationInitial("last-rites", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
@@ -211,6 +216,9 @@ func lastRitesHusk(active, delivered bool) []storySensorCommand {
 }
 
 func lastRitesEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("last-rites", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return lastRitesObjective(command.Objective, state)

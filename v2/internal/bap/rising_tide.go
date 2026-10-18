@@ -315,6 +315,9 @@ func risingTideObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func risingTideEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x04e6ac69, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		commands, err := risingTideObjectiveCommands(command.Objective)

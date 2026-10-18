@@ -1,0 +1,80 @@
+{
+  "status": "native_landing_unaccepted_pre_director_ui_stall",
+  "host": "a3950x",
+  "namespace": "d1-presentation-venus-mars-20261017",
+  "server_binary_sha256": "78f13b061bf888ec7860e779c681e02a58e89e356e97c6a81faea8d8af00339d",
+  "custom_rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "patched_elf_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "native_character": "reserved7KC Titan level40/light8 observed at character select and Orbit",
+  "director217_launched": false,
+  "divide96_admitted": false,
+  "landing_sequence_emitted": false,
+  "audio_subtitle_acceptance": false,
+  "audio_backend": "Cubeb using container-local ALSA default null; callback drives native dump; no host audio service changed",
+  "audio_setup_attempts": [
+    "Cubeb without device stopped before title/mission",
+    "Null renderer stopped before title/mission; no callback/dump claim",
+    "ALSA callback qualified; one growing file per boot"
+  ],
+  "subtitles": "Enabled through ordinary first-run menu on corrected account",
+  "liveness": {
+    "frame": "Mars destination notice unchanged across bounded Cross attempts; title retained18.32FPS",
+    "pine": "running alone did not establish game advance",
+    "bap_seconds_without_new_traffic_at_check": 295.56,
+    "thread_observation": "main PPU waiting; RSX and six SPUs busy; no root cause inferred"
+  },
+  "ordinary_stop_shortcut": "Ctrl+E sent once to exact tracked title; status remained running, no ambiguous retry",
+  "teardown": {
+    "rpcs3_status": "not running; no tracked PID or processes before container stop",
+    "containers": [
+      {
+        "name": "d1-presentation-venus-mars-20261017-server",
+        "running": false,
+        "exit_code": 0
+      },
+      {
+        "name": "d1-presentation-venus-mars-20261017-client",
+        "running": false,
+        "exit_code": 137
+      }
+    ],
+    "other_processes_untouched": true,
+    "no_new_live_run": true
+  },
+  "evidence_shots": {
+    "owner-actual-character.png": {
+      "sha256": "331fcc16e02a879f744e926fe389c7a6edcb5547a54a4a31f47e6647f22184f5",
+      "bytes": 648097
+    },
+    "orbit-ready2.png": {
+      "sha256": "c10c500cfd15b1279abca52ebf225378cbba85ff11ec0f4119ec31eeca93be8e",
+      "bytes": 622624
+    },
+    "destination-hover.png": {
+      "sha256": "3f9e7c575db500b5303cedde9c4a03e47fa79181f17365eb328817b5f2c21c13",
+      "bytes": 668064
+    },
+    "orbit-after-mars.png": {
+      "sha256": "a83142bc0f8a3a556abe026c528ba8d2598d410e06fbbc8cec74627ed3b12080",
+      "bytes": 661204
+    },
+    "orbit-after-mars2.png": {
+      "sha256": "a83142bc0f8a3a556abe026c528ba8d2598d410e06fbbc8cec74627ed3b12080",
+      "bytes": 661204
+    }
+  },
+  "audio_bulk_remote_only": [
+    {
+      "file": "client/upper/audio_NPUB31202_2026_10_18_07_04_41.wav",
+      "bytes": 464599096,
+      "header_zero": true
+    },
+    {
+      "file": "client/upper/audio_NPUB31202_2026_10_18_07_25_54.wav",
+      "bytes": 943087672,
+      "header_zero": true
+    }
+  ],
+  "audio_limit": "No target speech occurred. Process termination left unfinalized zero headers; raw menu payload is not cue acceptance and was not transcribed.",
+  "bulk_root": "a3950x:~/d1-presentation-pass-20261017/venus-mars-native"
+}

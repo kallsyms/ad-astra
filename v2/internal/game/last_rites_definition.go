@@ -12,7 +12,7 @@ func LastRitesDefinition() Definition {
 		Activity: "last-rites", Source: AuthoredStrikeScript(lastRitesSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"abyss", "husk", "deposit", "bridge", "hallway", "coffin", "survive", "extract"}},
-			{Type: "encounter.activate", Names: []string{"restore", "finished"}},
+			{Type: "encounter.activate", Names: []string{"restore", "finished", "presentation/exposed", "presentation/extracted"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"last-rites"}},
 			{Type: "strike.quest.credit", Names: []string{"last-rites.complete"}},

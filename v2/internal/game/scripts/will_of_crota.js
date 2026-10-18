@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     // Original Dark Below route: entering the first defense starts it. The
     // authored but unused Terrestrial Ghost is not an extra interaction gate.
     // Counts and subwave boundaries are reconstruction policy. Native AI and
@@ -34,6 +35,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         ctx.emit("objective.complete", {id:"omnigul"});
+        present("complete");
         ctx.emit("activity.complete", {id:"will-of-crota"});
     }
     ctx.on("activity.created", function() {
@@ -44,7 +46,10 @@
         ctx.state.hillsideThrallsStarted = false;
     });
     ctx.on("activity.ready", function() {
-        if (ctx.state.phase === "loading") objective("reach_terrestrial", "track");
+        if (ctx.state.phase === "loading") {
+            ctx.state.presentationArrivalPending = true;
+            objective("reach_terrestrial", "track");
+        }
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || ctx.state.interrupted || event.id === ctx.state.scene ||
@@ -59,6 +64,10 @@
             restoreCompletedTerrestrial();
         } else if (event.id === "jovian" && ctx.state.phase === "reach_jovian") {
             objective("jovian_door", "jovian");
+        }
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
         }
     });
     ctx.on("strike.squad", function(event) {
@@ -106,6 +115,7 @@
         // chamber's own trigger, after the Ghost door, starts the final actor.
         if (event.name === "final_chamber") {
             ctx.emit("objective.complete", {id:"pursuit"});
+            present("boss");
             objective("omnigul", "omnigul");
             ctx.state.bossReinforcements = 0;
             ctx.emit("encounter.activate", {id:"omnigul"});

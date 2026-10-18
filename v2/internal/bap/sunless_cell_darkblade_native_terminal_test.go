@@ -87,6 +87,7 @@ func TestSunlessCellNativeDarkbladeTerminalCompletesAndAwardsOnce(t *testing.T) 
 	primary.selectedCore.MissionAuthority[key] = ActorSensorState{Enabled: true, Generation: &generation}
 	primary.towerBubble.current = &bubbleReference{Index: 24, Hash: EmptyDefinitionHash}
 	primary.towerBubble.purgeReceived = true
+	admitStrikePresentationSceneForTest(t, primary)
 	activity.sockets[0] = primary
 	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 		t.Fatal(err)

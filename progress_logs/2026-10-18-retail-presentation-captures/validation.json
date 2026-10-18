@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "source_freeze_date": "2026-10-18",
+  "checks": [
+    {
+      "command": "python3 -m unittest tools.tests.test_capture_presentation_timeline",
+      "result": "PASS",
+      "tests": 11
+    },
+    {
+      "command": "python3 -m py_compile tools/capture_presentation_timeline.py",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check -- tools/README.md",
+      "result": "PASS"
+    }
+  ],
+  "files": [
+    {
+      "path": "tools/capture_presentation_timeline.py",
+      "sha256": "ace78384964353d8d5461ea8d9f53ca94e1782713645b5cf5ed28a3479eca957",
+      "bytes": 20034
+    },
+    {
+      "path": "tools/tests/test_capture_presentation_timeline.py",
+      "sha256": "23c89a237a4ac012339682c3dfad63d17d90ea1f9f54589172eeb2aecc8bd5bc",
+      "bytes": 11133
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "52389a4b0f325dad11eb952d40924c09128a9c490a1f7e1307e7101d8845a3ce",
+      "bytes": 429236
+    },
+    {
+      "path": "progress_logs/2026-10-18-retail-presentation-captures/bracket-specifications.json",
+      "sha256": "4c6371c2ced060aee1d846965e468518b9a110e19990d799650983d2942c8d69",
+      "bytes": 17329
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/dark-beyond-brackets.json",
+      "sha256": "910cbcd83c400f959b7c0b60167b267976554efb996c257180ddec1f7038e046",
+      "bytes": 158614
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/devils-lair-brackets.json",
+      "sha256": "d844b5cab344ce62b067d14801b0a466d0a26230ba109263ab92fd906d8bbb5f",
+      "bytes": 720712
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/devils-lair-startup-brackets.json",
+      "sha256": "7739e2951208e76f145956e7fdab5f8a1fa7b6fe0e27721928e3385d1df4dfa1",
+      "bytes": 387108
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+      "sha256": "7bd37a0c6936b0d61f4f5a2c32350f32540f8a7274b8ac4127949aef8c808910",
+      "bytes": 848906
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/guardian-brackets.json",
+      "sha256": "b17189987e371461845f8c15dd666c214144f7b3454ec8ffc6ef62b6b40010b3",
+      "bytes": 302197
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/initial-brackets.json",
+      "sha256": "d5022bfa86f2e91d27a9201d4ca21dd714d0898f4cad7d4cabf6b62979bfa809",
+      "bytes": 1101460
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/ishtar-brackets.json",
+      "sha256": "999fa495eaacd3d19dede5d56a1838af5573f99850cf87a9538404520ae0f755",
+      "bytes": 184768
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/venus-mars-brackets.json",
+      "sha256": "49aea76daf62f42151a2da289ea6df3dbbe7ec475a4b7d610b99a1b32638aefd",
+      "bytes": 636645
+    }
+  ],
+  "fixture_files": 8,
+  "segments": 25,
+  "anchors": 1056,
+  "full_python_and_go_integration": "coordinator owned; not claimed by extraction receipt",
+  "warmind_terminal_clarification": {
+    "original_pcap_sha256": "af2d3ff7d2a8e270e32fc8806651f2c8b3e8d2ddadaee3a9fc954a24318f9ba3",
+    "corrected_derivative_sha256": "d8ff4d7888642f675fd584f00b84466b79f19a09c005d33aac06bf3b90bd7a18",
+    "prior_fixture_sha256": "a93a96bbe0030e579f243a78ce287c04bdb4a45ba3dd09c6ad3ce6997a9802d9",
+    "fixture_sha256": "d5022bfa86f2e91d27a9201d4ca21dd714d0898f4cad7d4cabf6b62979bfa809",
+    "voice_anchor_id": "s0:c13:f59173:i447:o152152:r0",
+    "voice_frame_order": 59173,
+    "start_tick": 5386,
+    "header_sequence": 5387,
+    "record_sha256": "e6643f8aabd719d1880b1fe3edacc4cdf60359c452aaf436eda7b45b19828854",
+    "output_inner_sha256": "31fb163d9238043d20cf353e3b5d31756fdda6150ede5416b0054759d4bed1c0",
+    "earlier_59164": "Two original S05 packets have F12/F15 and F32/F15 respectively; no F5 authority. Existing VO observation59173 promoted from context to explicit requested boundary; raw source bytes unchanged."
+  }
+}

@@ -83,7 +83,7 @@ func ishtarCollectiveSpec() authoredStrikeSpec {
 	return authoredStrikeSpec{
 		Catalog: "ishtar-collective", Definition: game.IshtarCollectiveDefinition, ResultsPhaseIndex: 4,
 		Scenes:     []authoredStrikeScene{cliffs, campus},
-		Initialize: ishtarCollectiveInitialize, Effects: ishtarCollectiveEffects,
+		Initialize: venusMarsPresentationInitializer(0x7e8804eb, ishtarCollectiveInitialize), Effects: ishtarCollectiveEffects,
 	}
 }
 
@@ -155,6 +155,9 @@ func ishtarCollectiveInitialize(scene packageSceneDefinition) ([]namedSensorInit
 }
 
 func ishtarCollectiveEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x7e8804eb, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return ishtarCollectiveObjective(command.Objective)

@@ -166,7 +166,7 @@ func chamberNightInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	life := chamberNightLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, chamberNightMission, chamberNightHelper, chamberNightTemple, chamberNightRitual, chamberNightGrave},
+		Registries: []uint32{storyCommonRegistry, chamberNightMission, chamberNightHelper, chamberNightTemple, chamberNightRitual, chamberNightGrave, 0xf385d0ca},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -299,6 +299,9 @@ func chamberNightObjectiveCommands(id string, snapshot map[string]any) ([]storyS
 }
 
 func chamberNightEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("chamber-night", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return chamberNightObjectiveCommands(command.Objective, snapshot)
 	}

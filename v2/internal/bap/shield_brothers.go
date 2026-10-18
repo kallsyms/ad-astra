@@ -151,6 +151,10 @@ func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("shield-brothers", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	device := func(registry uint32, name string, open bool) {
 		target := float32(0)
 		if open {
@@ -194,6 +198,9 @@ func shieldBrothersInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 }
 
 func shieldBrothersEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("shield-brothers", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return shieldBrothersObjectiveState(command.Objective, state)

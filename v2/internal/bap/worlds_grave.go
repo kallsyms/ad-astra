@@ -129,7 +129,7 @@ func worldsGraveConsole(enabled bool) []storySensorCommand {
 func worldsGraveInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := worldsGraveLifetime(0)
 	life.MapBubble = scene.MapBubble
-	registries := []uint32{storyCommonRegistry, worldsGraveMission, worldsGraveHelper, worldsGraveRoom}
+	registries := []uint32{storyCommonRegistry, worldsGraveMission, worldsGraveHelper, worldsGraveRoom, 0xe2388efa}
 	if scene.Public == nil || !*scene.Public {
 		registries = append(registries, worldsGraveCircle, worldsGraveHall)
 	}
@@ -220,6 +220,9 @@ func worldsGraveObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func worldsGraveEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("worlds-grave", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return worldsGraveObjectiveCommands(command.Objective)
 	}

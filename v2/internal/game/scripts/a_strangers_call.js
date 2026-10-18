@@ -63,16 +63,21 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "coast" && ctx.state.phase === "sensor_1" && event.name === "sensor_1") {
             ctx.state.sensor1Complete = true;
+            AuthoredStrikeCommon.presentation(ctx, "md_vn01_010_60");
             ctx.state.phase = "sensor_2";
             effect("sensor_2");
             objective("sensor_2");
         } else if (ctx.state.scene === "coast" && ctx.state.phase === "sensor_2" && event.name === "sensor_2") {
             ctx.state.sensor2Complete = true;
+            // Retail acknowledges this scan before its later route line.
+            // That follow-up has a separate, still unresolved producer.
+            AuthoredStrikeCommon.presentation(ctx, "md_vn01_010_80");
             ctx.state.phase = "academy";
             effect("academy");
             objective("academy");
         } else if (ctx.state.scene === "academy" && ctx.state.phase === "conflux" && event.name === "conflux") {
             ctx.state.confluxComplete = true;
+            AuthoredStrikeCommon.presentation(ctx, "md_vn01_020_60");
             beginWave(1);
         }
     });

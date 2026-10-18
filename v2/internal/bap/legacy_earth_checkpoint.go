@@ -12,7 +12,7 @@ import (
 // scene observation and true-wipe reconstruction are added here; ordinary
 // refresh/reconnect must not run a checkpoint reset or restart surviving NPCs.
 func legacyEarthCheckpointAdapter(kind string) *missionAdapter {
-	return &missionAdapter{
+	adapter := &missionAdapter{
 		ReconcileScene: func(ctx context.Context, a *activityInstance, s *Session) error {
 			if a == nil || a.game == nil || s == nil || s.closed.Load() {
 				return nil
@@ -58,6 +58,22 @@ func legacyEarthCheckpointAdapter(kind string) *missionAdapter {
 				Type: "legacy.observation.restarted"})
 		},
 	}
+	if kind == "dark-within" {
+		// The capture-qualified wizard warning is an earned one-shot owned by
+		// lunar Current64. Ordinary legacy effects keep their existing path.
+		scenes := []authoredStrikeScene{{ID: "lunar", Index: 64}}
+		adapter.Project = func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
+			if handled, err := activity.preflightMissionPresentation(command, state, scenes); handled || err != nil {
+				return err
+			}
+			commands, err := storyEffectCommands(command.Type + "/" + command.Objective)
+			if err != nil {
+				return err
+			}
+			return activity.projectMissionPresentationCommands(ctx, command, state, commands, scenes)
+		}
+	}
+	return adapter
 }
 
 func (a *activityInstance) reconcileLegacyEarthCheckpoint(ctx context.Context, s *Session) error {
@@ -168,7 +184,13 @@ func initializeLegacyEarthCheckpointScene(core *selectedAccountCore, kind string
 	if err != nil {
 		return err
 	}
-	return core.initializeMissionScene(source, annotations, storySceneFilters(kind, source.MapBubble))
+	if err := core.initializeMissionScene(source, annotations, storySceneFilters(kind, source.MapBubble)); err != nil {
+		return err
+	}
+	if adapter := core.missionAdapter(); adapter != nil && adapter.InitializeScene != nil {
+		return adapter.InitializeScene(core, source)
+	}
+	return nil
 }
 
 // Legacy event IDs formerly used a phase and native sequence alone. A true

@@ -48,7 +48,7 @@ func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
 	trial.send("strike.scene.ready", map[string]any{"id": "bunker"})
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsExclusionZoneActivity,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream,
-		Join:               SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}},
+		Join:               SelectedAccountJoin{ServiceToken: 1931, Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}},
 		PlayerCharacterKey: interaction.Player.CharacterKey, Story: &storyMissionState{Ready: true, Started: true}}
 	scene, err := destinationPackageScene(definition.Catalog, 144)
 	if err != nil {
@@ -71,6 +71,9 @@ func TestExclusionZoneNativeVentInputPublishesOpenAndControl(t *testing.T) {
 	primary.activity = activity
 	primary.towerBubble.active, primary.towerBubble.purgeReceived = true, true
 	primary.towerBubble.current = &bubbleReference{Index: 144, Ordinal: 18, Hash: 0x4398aad3}
+	// The captured input starts after admission; explicitly retain that
+	// Current/newer player/playing-clock boundary in this local cutoff.
+	admitStrikePresentationSceneForTest(t, primary)
 	startTriggerAdmissionWriter(t, primary)
 	if err := activity.drain(t.Context()); err != nil {
 		t.Fatal("normal first-vent publication", err)

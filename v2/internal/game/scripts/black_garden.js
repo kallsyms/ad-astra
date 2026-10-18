@@ -203,6 +203,8 @@
         }
         if (field && !ctx.state[field]) {
             ctx.state[field] = true;
+            if (field === "gateEntered") AuthoredStrikeCommon.presentation(ctx, "seq_dialog_valley_teleport");
+            else if (field === "catacombsReached") AuthoredStrikeCommon.presentation(ctx, "seq_dialog_catacombs_wander");
             restore();
         }
     });
@@ -213,6 +215,7 @@
             restore();
         } else if (ctx.state.phase === "conflux" && event.name === "conflux" && ctx.state.westScanned && ctx.state.eastScanned) {
             ctx.state.confluxScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_lowergarden_kiosk_complete");
             restore();
         }
     });
@@ -243,7 +246,10 @@
         if (!common.actorDead(ctx.state, event.name) || ctx.state.clearedActors[event.name]) return;
         ctx.state.clearedActors[event.name] = true;
         if (event.name === "cyclops") ctx.state.cyclopsDefeated = true;
-        else if (event.name === "hydra") ctx.state.hydraDefeated = true;
+        else if (event.name === "hydra") {
+            ctx.state.hydraDefeated = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_uppergarden_kill_complete");
+        }
         else if (event.name === "progeny-c") {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";

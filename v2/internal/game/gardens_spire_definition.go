@@ -13,7 +13,7 @@ func GardensSpireDefinition() Definition {
 		Activity: "gardens-spire", Source: AuthoredStrikeScript(gardensSpireSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"rubicon", "mesa", "tower", "gatehouse", "wall", "ambush", "gate", "warbase", "preboss", "ascend", "wake", "primus", "claim"}},
-			{Type: "encounter.activate", Names: []string{"travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"gardens-spire"}},
 			{Type: "activity.results", Names: []string{"gardens-spire"}},

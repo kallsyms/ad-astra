@@ -42,6 +42,12 @@ func (a *activityInstance) missionInteractionParticipantCurrent(member missionCh
 // The existing exact latch is accepted, but none of its looser scene-observation
 // load allowances replace these active-life gates.
 func missionInteractionPlayerReady(core *selectedAccountCore, wire *towerBubbleState) bool {
+	return missionAdmittedPlayerReady(core, wire) && !core.Senses[core.primaryPlayerSensorKey()].PlayerState.Core.Unknown0A
+}
+
+// Keep the interaction admission/freshness inspection separate from its living
+// player check. Presentation has its own scene-admission predicate.
+func missionAdmittedPlayerReady(core *selectedAccountCore, wire *towerBubbleState) bool {
 	if core == nil || wire == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
 		!core.ClientSceneInitialized || core.PeerWithdrawn || core.Story == nil || !core.Story.Started ||
 		core.PendingMissionSceneLoad != nil || core.Load.GoalPhase != 0 || core.Publication.loadPending() ||
@@ -55,6 +61,6 @@ func missionInteractionPlayerReady(core *selectedAccountCore, wire *towerBubbleS
 		latch != nil && latch.current == *wire.current && latch.epoch == wire.sensorEpoch
 	return player.Sequence != 0 && player.PlayerState != nil && player.LoadEpoch == wire.sensorEpoch &&
 		player.PlayerState.Core.ContentOrdinal == wire.current.Index>>3 && player.PlayerState.Core.Ready() &&
-		player.PlayerState.Core.Started() && !player.PlayerState.Core.Unknown0A &&
+		player.PlayerState.Core.Started() &&
 		fresh
 }

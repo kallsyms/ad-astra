@@ -15,44 +15,48 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
-	wolvesPreload             *wolvesGambitDoorPreload
-	actorCohorts              map[string]*authoredStrikeActorCohortState
-	cinematic                 *missionCinematicState
-	checkpointAdmission       *int8
-	lastPatrolSerial          *uint32
-	patrolMission             *patrolMissionState
-	publicEvents              *patrolPublicEvents
-	storyApplied              map[string]bool
-	storyPending              map[string]*storyDeliveryPlan
-	mu                        activityMutex
-	group                     *missionGroup
-	id, owner                 string
-	kind                      string
-	selection                 DirectorSelection
-	policy                    *activityDefinition // Immutable catalog policy captured for this exact launch alias.
-	game                      *game.Instance
-	startedAt                 time.Time
-	gameplayCompletedAt       time.Time
-	resultsScheduled          bool
-	resultsDeadline           time.Time
-	resultsOwner              *Session
-	resultsGeneration         uint64
-	resultsDelivered          bool
-	lastSenseStatus           [4]time.Time // activity lock; bounded liveness during active simulation
-	sockets                   [4]*Session
-	streams                   [4]towerBubbleState // accessed with the corresponding Session.mu held
-	missionTimer              *time.Timer
-	missionTimerID            string
-	missionTimerGeneration    uint64
-	devilsInteraction         devilsInteractionEvidence
-	checkpoint                checkpointSession
-	checkpointLife            missionCheckpointLife
-	playerLifecycle           *missionPlayerLifecycleEvidence
-	processingPlayerLifecycle bool
-	respawnRestriction        *missionRespawnRestrictionPublication
-	retired                   bool
-	projectingCommands        bool
-	guardianCompletionRunning bool
+	wolvesPreload                 *wolvesGambitDoorPreload
+	actorCohorts                  map[string]*authoredStrikeActorCohortState
+	cinematic                     *missionCinematicState
+	checkpointAdmission           *int8
+	lastPatrolSerial              *uint32
+	patrolMission                 *patrolMissionState
+	publicEvents                  *patrolPublicEvents
+	storyApplied                  map[string]bool
+	storyPending                  map[string]*storyDeliveryPlan
+	presentationRetired           map[string]bool // Handled stale one-shot intent; separate from successful wire delivery.
+	mu                            activityMutex
+	group                         *missionGroup
+	id, owner                     string
+	kind                          string
+	selection                     DirectorSelection
+	policy                        *activityDefinition // Immutable catalog policy captured for this exact launch alias.
+	game                          *game.Instance
+	startedAt                     time.Time
+	gameplayCompletedAt           time.Time
+	resultsScheduled              bool
+	resultsDeadline               time.Time
+	resultsOwner                  *Session
+	resultsGeneration             uint64
+	resultsDelivered              bool
+	lastSenseStatus               [4]time.Time // activity lock; bounded liveness during active simulation
+	sockets                       [4]*Session
+	streams                       [4]towerBubbleState // accessed with the corresponding Session.mu held
+	missionTimer                  *time.Timer
+	missionTimerID                string
+	missionTimerGeneration        uint64
+	startupPresentationTimer      *time.Timer
+	startupPresentationGeneration uint64
+	startupPresentationRetryAt    time.Time
+	devilsInteraction             devilsInteractionEvidence
+	checkpoint                    checkpointSession
+	checkpointLife                missionCheckpointLife
+	playerLifecycle               *missionPlayerLifecycleEvidence
+	processingPlayerLifecycle     bool
+	respawnRestriction            *missionRespawnRestrictionPublication
+	retired                       bool
+	projectingCommands            bool
+	guardianCompletionRunning     bool
 }
 
 func (s *Session) missionInstance() *activityInstance {
@@ -125,6 +129,7 @@ func (s *Session) selectMissionInstance(ctx context.Context, selected bool, laun
 		old.checkpoint.cancel()
 		old.cancelRespawnRestriction()
 		old.cancelMissionDeadline()
+		old.cancelStartupPresentationTimer()
 		old.retired = true
 		old.leaveMissionGroup()
 		if party != nil && party.committed {
@@ -214,6 +219,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		}
 		coordinator.scheduleRestorationScan(ctx)
 		coordinator.scheduleWarmindScan(ctx)
+		coordinator.scheduleStartupPresentation(ctx)
 		if adapter := coordinator.missionAdapter(); adapter != nil && adapter.Schedule != nil {
 			adapter.Schedule(ctx, coordinator)
 		}

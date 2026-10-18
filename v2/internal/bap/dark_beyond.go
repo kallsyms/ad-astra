@@ -44,6 +44,12 @@ func darkBeyondLifetime(index int32) ActivityLifetimeState {
 func darkBeyondDefinition() activityDefinition {
 	spec := darkBeyondSpec()
 	adapter := spec.adapter()
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(0xd66ce681, "seq_music_intro", 0),
+			primarySequenceCommand(0xd66ce681, "seq_music_accelerator", 0, 1),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(0xd66ce681, "seq_d_o1_s01", 0)}}
 	adapter.Startup = &destinationStartupDefinition{
 		CinematicRegistry: darkBeyondMission, CinematicName: "phase_intro_cin.pf_cine_109_mnr._cinematic",
 		ObjectiveRegistry: darkBeyondMission, ObjectiveName: "phase_1_accelerator.pf_gen_obj_explore._player_objective",
@@ -115,7 +121,7 @@ func darkBeyondSpec() authoredStrikeSpec {
 func darkBeyondInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := darkBeyondLifetime(0)
 	life.MapBubble = scene.MapBubble
-	registries := []uint32{storyCommonRegistry, darkBeyondMission, darkBeyondAccelerator, darkBeyondTemple}
+	registries := []uint32{storyCommonRegistry, darkBeyondMission, darkBeyondAccelerator, darkBeyondTemple, 0xd66ce681}
 	// Anchor's public resource group1 belongs to the current world service.
 	// Private scene hosting remains separate from these authored resource groups.
 	if scene.Public == nil || !*scene.Public {
@@ -127,6 +133,13 @@ func darkBeyondInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	for index, command := range commands {
+		if command.Registry == 0xd66ce681 && command.Family == 5 && command.Name == "seq_music_accelerator" {
+			// Original535 constructs this controller stopped with choice0.
+			// Established authority survives the ordinary initializer unchanged.
+			commands[index] = primarySequenceCommand(0xd66ce681, command.Name, SequenceStoppedMarker, 0)
+		}
 	}
 	// Initial construction creates no actors and grants no interaction token.
 	// Phase effects supply explicit first admission after native player readiness.
@@ -217,6 +230,9 @@ func darkBeyondTempleGateCommands(snapshot map[string]any, phase string) []story
 }
 
 func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("dark-beyond", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return darkBeyondObjectiveCommands(command.Objective)
 	}

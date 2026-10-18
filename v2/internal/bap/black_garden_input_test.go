@@ -95,7 +95,7 @@ func blackGardenLowerInputTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	trial.send("strike.scene.ready", map[string]any{"id": "lower"})
 	trial.send("strike.trigger", map[string]any{"name": "lower"})
 	_, _, interaction := blackGardenEncodedInteractionInput(t, 0x2d8f17df)
-	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
+	join := SelectedAccountJoin{ServiceToken: 2011, Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsBlackGardenActivity, Definition: definition.Global,
 		Role: SelectedAccountPrimaryStream, Join: join, PlayerCharacterKey: join.Identity.CharacterKey, Story: &storyMissionState{Ready: true, Started: true}}
 	scene, err := destinationPackageScene(definition.Catalog, 104)
@@ -118,6 +118,9 @@ func blackGardenLowerInputTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	primary.activity = activity
 	primary.restorationWire().active, primary.restorationWire().purgeReceived = true, true
 	primary.restorationWire().current = &bubbleReference{Index: 104, Ordinal: 13}
+	// This local Input fixture starts after admission; supply its omitted
+	// Current/newer player/playing-clock boundary before publishing narration.
+	admitStrikePresentationSceneForTest(t, primary)
 	startTriggerAdmissionWriter(t, primary)
 	if err := activity.drain(t.Context()); err != nil {
 		t.Fatal("actual current cluster publication", err)

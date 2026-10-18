@@ -1,4 +1,5 @@
 (function(ctx, options) {
+    function present(id) { if (!options.sleeperQuest) MissionCommon.presentation(ctx, id); }
     options = options || {};
     var common = AuthoredStrikeCommon;
     // Reconstructed occupied maximum budget, independent of native capture.
@@ -162,6 +163,7 @@
         ctx.emit("objective.complete", {id:"saber"});
         ctx.emit("strike.quest.credit", {id:"saber.complete"});
         if (options.sleeperQuest) ctx.emit("strike.quest.credit", {id:"saber.sleeper"});
+        present("complete");
         ctx.emit("activity.complete", {id:"fallen-saber"});
     }
     ctx.on("activity.created", function() {
@@ -174,7 +176,10 @@
         ctx.state.arcHallCleared = {};
     });
     ctx.on("activity.ready", function() {
-        if (ctx.state.phase === "loading") objective("reach_warsat", "approach");
+        if (ctx.state.phase === "loading") {
+            ctx.state.presentationArrivalPending = true;
+            objective("reach_warsat", "approach");
+        }
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || ctx.state.interrupted || event.id === ctx.state.scene ||
@@ -196,6 +201,10 @@
             if (ctx.state.arcHallStarted) ctx.emit("encounter.activate", {id:"arc_hall"});
         }
         else if (event.id === "arena" && ctx.state.phase === "reach_arena") beginArena();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.monitor", function(event) {
         if (!common.accept(ctx.state, event) || event.name !== "warsat_ring" ||
@@ -243,6 +252,7 @@
         if (event.normalizedProgress >= 1) {
             ctx.state.shoreScanComplete = true;
             ctx.emit("objective.complete", {id:"shore_scan"});
+            present("warsat-access");
             objective("reach_bunker", "reach_bunker");
         }
     });

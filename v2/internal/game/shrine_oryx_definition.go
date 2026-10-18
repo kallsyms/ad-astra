@@ -14,6 +14,7 @@ func ShrineOryxDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hellmouth", "baron", "wisdom", "shrine", "hive", "ghost", "sardok", "core"}},
 			{Type: "encounter.activate", Names: []string{"baron", "baron-retired", "wisdom", "shrine-approach", "chamber", "ghost", "sardok", "reinforcements-1", "reinforcements-2", "core"}},
+			{Type: "encounter.activate", Names: []string{"presentation/baron", "presentation/shrine", "presentation/ghost", "presentation/deploy", "presentation/core", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"shrine-oryx"}},
 			{Type: "activity.results", Names: []string{"shrine-oryx"}},

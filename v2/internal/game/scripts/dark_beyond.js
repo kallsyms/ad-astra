@@ -27,6 +27,7 @@
     function checkActors() {
         if (ctx.state.phase === "temple-hive" && allActors(gateHive)) {
             ctx.state.hiveCleared = true;
+            AuthoredStrikeCommon.presentation(ctx, "ghost-detected");
             ctx.state.phase = "temple-court";
             effect("temple-court");
             objective("wizard");
@@ -114,9 +115,11 @@
     ctx.on("strike.interaction", function(event) {
         if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
         if (ctx.state.scene === "accelerator" && ctx.state.phase === "scan-accelerator" && event.name === "accelerator-scan") {
+            AuthoredStrikeCommon.presentation(ctx, "accelerator-scan");
             beginDefense(1);
         } else if (ctx.state.scene === "anchor" && ctx.state.phase === "scan-anchor" && event.name === "anchor-scan" && ctx.state.acceleratorComplete) {
             ctx.state.anchorScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "anchor-scan");
             ctx.state.phase = "reach-temple";
             objective("temple");
         } else if (ctx.state.scene === "temple" && ctx.state.phase === "find-guardian" && event.name === "dead-guardian" && ctx.state.anchorScanned) {
@@ -127,6 +130,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("cleanup");
+            AuthoredStrikeCommon.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"dark-beyond"});
             ctx.emit("strike.quest.credit", {id:"dark-beyond.complete"});
         }

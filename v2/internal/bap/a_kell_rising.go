@@ -244,6 +244,9 @@ func aKellRisingEarnedDoor(snapshot map[string]any) []storySensorCommand {
 }
 
 func aKellRisingEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x77151182, command); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return aKellRisingObjectiveCommands(command.Objective)
 	}

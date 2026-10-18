@@ -19,6 +19,7 @@ func missionCommonScriptWithDeathGuard(source, guard string) string {
 	return missionCommonSource + `
 (function(ctx) {
     MissionCommon.bindDeathStatistics(ctx, ` + guard + `);
+    MissionCommon.bindStartupPresentation(ctx);
 ` + source + `
 (ctx);
 })`

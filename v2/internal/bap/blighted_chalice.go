@@ -176,6 +176,10 @@ func blightedChaliceInitial(scene packageSceneDefinition) ([]namedSensorInitialS
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("blighted-chalice", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	device := func(registry uint32, name string, open bool) {
 		target := float32(0)
 		if open {

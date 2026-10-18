@@ -11,6 +11,7 @@ const (
 	lastArrayMission       uint32 = 0xead551eb
 	lastArrayUpper         uint32 = 0x41d61611
 	lastArrayRoom          uint32 = 0x85639457
+	lastArrayPresentation  uint32 = 0xf9e600a7
 	lastArrayRecoveryWorld uint32 = 0x34e80eed
 	// F35 definition+50 becomes the spawned drop's80800cb6 Target.
 	lastArrayGhostPickupToken uint32 = 0xda728072
@@ -158,7 +159,7 @@ func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialStat
 	life := lastArrayLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, lastArrayMission, lastArrayUpper, lastArrayRoom},
+		Registries: []uint32{storyCommonRegistry, lastArrayMission, lastArrayUpper, lastArrayRoom, lastArrayPresentation},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -198,6 +199,21 @@ func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialStat
 }
 
 func lastArrayEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" && command.Objective == "presentation/deploy" {
+		// July26 original terminal interaction18648 precedes this exact batch
+		// at18653. An argument update keeps the live cue's activation clock;
+		// the three station speech controllers are explicitly retired.
+		return []storySensorCommand{
+			primarySequenceCommand(lastArrayPresentation, "seq_m_cue1", 0, 15),
+			primarySequenceCommand(lastArrayPresentation, "seq_d_o2_s02", 0),
+			stopSequenceCommand(lastArrayPresentation, "seq_d_o2_s01"),
+			stopSequenceCommand(lastArrayPresentation, "seq_d_o2_s014"),
+			stopSequenceCommand(lastArrayPresentation, "seq_d_o2_s016"),
+		}, nil
+	}
+	if commands, handled := earthMoonPresentationCommands("last-array", command); handled {
+		return commands, nil
+	}
 	switch command.Type {
 	case "objective.activate":
 		return lastArrayObjective(command.Objective)

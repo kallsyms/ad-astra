@@ -126,7 +126,7 @@ func shrineOryxInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := shrineOryxLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, shrineOryxMission, shrineOryxGatehouse, shrineOryxWisdom, shrineOryxReactor},
+		Registries: []uint32{storyCommonRegistry, shrineOryxMission, shrineOryxGatehouse, shrineOryxWisdom, shrineOryxReactor, 0x917e8c7e},
 		Lifetime:   life, EnableTriggers: false,
 	})
 	if err != nil {
@@ -221,6 +221,9 @@ func shrineOryxObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func shrineOryxEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("shrine-oryx", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return shrineOryxObjectiveCommands(command.Objective)
 	}

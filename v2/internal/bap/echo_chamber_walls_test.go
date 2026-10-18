@@ -207,7 +207,7 @@ func TestEchoWallPublicationFailedWriteRetriesFrozenLeg(t *testing.T) {
 	conn := session.conn.(*storyPartialWriteConn)
 	conn.fail = true
 	first, err := runEchoOptionalPublication(t, session, func(ctx context.Context) error { return trial.spec.adapter().Project(ctx, activity, command, state) })
-	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 1 || len(activity.storyPending) != 1 {
+	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 2 || first[1].Key != activityScoreboardKey || len(activity.storyPending) != 1 {
 		t.Fatal("failed motion lost frozen publication", first, err)
 	}
 	before := echoWallAuthority(t, session, 0)
@@ -216,8 +216,13 @@ func TestEchoWallPublicationFailedWriteRetriesFrozenLeg(t *testing.T) {
 	}
 	conn.fail = false
 	retry, err := runEchoOptionalPublication(t, session, session.resumePendingMissionPublications)
-	if err != nil || len(retry) != 1 || len(activity.storyPending) != 0 || first[0].Key != retry[0].Key || first[0].Bits != retry[0].Bits || !bytes.Equal(first[0].Data, retry[0].Data) {
+	if err != nil || len(retry) != len(first) || len(activity.storyPending) != 0 {
 		t.Fatal("retry rebuilt motion ID/bytes/revision", err)
+	}
+	for index := range first {
+		if first[index].Key != retry[index].Key || first[index].Bits != retry[index].Bits || !bytes.Equal(first[index].Data, retry[index].Data) {
+			t.Fatal("retry changed the frozen motion or admitted world clock", index)
+		}
 	}
 	_, err = runEchoOptionalPublication(t, session, func(ctx context.Context) error { return trial.spec.adapter().Project(ctx, activity, command, state) })
 	if err != nil || !reflect.DeepEqual(echoWallAuthority(t, session, 0), before) {

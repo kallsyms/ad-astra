@@ -166,7 +166,9 @@ func (s missionPublicationStage) responseWithWorldState(wire *towerBubbleState, 
 	body := s.body
 	records := append([]orderedInitialSensorRecord(nil), s.records...)
 	var changed map[StorySensorKey]missionSensorState
-	if s.worldTick && len(s.sequences) != 0 {
+	// Sequence activation belongs to the final published header even on older
+	// Guardian stages that retain their command-count reservation policy.
+	if len(s.sequences) != 0 {
 		var err error
 		changed, err = s.bindSequencePublications(records, prior, wire.sensorSequence)
 		if err != nil {

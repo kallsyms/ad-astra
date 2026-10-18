@@ -1,0 +1,67 @@
+{
+  "baseline_revision": "4e7477728ec64e38763280a72814762070f498fe",
+  "scope": "13 ordinary PS3 1.24 Earth/Moon activities; 45 new speech policies,9 empty-choice earned outro stingers,3 early corrections",
+  "remote_checkout": "a3950x:~/d1-presentation-pass-20261017/earth-moon",
+  "final_checks": [
+    {
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run \"Test(EarthMoon|LastArray|DarkBeyond|WorldsGrave|SwordCrota|ChamberNight|ShrineOryx|FistOfCrota|SiegeOfTheWarmind|Wakening)\" -count=1",
+      "status": "pass",
+      "game_seconds": 1.622,
+      "bap_seconds": 6.564
+    },
+    {
+      "command": "go test ./v2/internal/bap -run \"Test(GuardianWeaponGrantKeepsIdentityAndRetriesPublication|RestorationHardwareProgression|RestorationNamedBindingsAndDockFixtures|DarkWithin.*|StoryStartupCombinedAndSeparateFeedback|StoryDeliveryRetriesFailedRoleBatchWithoutReapplying)$\" -count=1",
+      "status": "pass",
+      "bap_seconds": 6.385
+    },
+    {
+      "command": "gofmt on owned Go files; git diff --check",
+      "status": "pass"
+    }
+  ],
+  "failed_controls_and_preparation": [
+    "Initial parallel snapshot could not compile while shared/TTK symbols were in progress; resynced coherent shared files and passed.",
+    "Broader isolated checkout initially lacked tracked root testdata/capture fixtures; copied only required tracked fixtures and passed unchanged tests.",
+    "Exploratory LastArray scene-ready before opening-ready was refused by the existing phase/ready policy; retained as a negative presentation control rather than weakening that gameplay guard. Ordinary authenticated cold-admission tests remain positive."
+  ],
+  "native_validation": "not run by this lane, per coordinator reservation/scope; audio timing/subtitle correctness remain unverified",
+  "owned_files_sha256": {
+    "notes/earth-moon-presentation.md": "d3c419916549b2498180f962f658e2c8b40c8430d3937ef2a73be1ebffb4cd14",
+    "progress_logs/2026-10-17-presentation-pass/earth-moon/README.md": "9f5090cf8805d7acc2132635476093c10e09e0dbc0a37f5c5cf6e4a4fe4e1d97",
+    "progress_logs/2026-10-17-presentation-pass/earth-moon/finale-timelines.json": "a8b2900ad502abcfc6f6be72f0622ee73ca3691a8cd8b41e0c2a3ef2ce584698",
+    "progress_logs/2026-10-17-presentation-pass/earth-moon/full-binding-review.json": "a42e2ffcc536d4dd38cabdd0e4175fa1b7a3df814d0286e8cbd1df97b3afd6f4",
+    "v2/internal/bap/chamber_night.go": "49c31218c2a2605a2ddc79ce1af44737c652f3334d862580c94e498139aaa089",
+    "v2/internal/bap/dark_beyond.go": "03a76543f385572531ec926bf7cde94c990838838d36368d26c80e190f0990a0",
+    "v2/internal/bap/earth_moon_presentation.go": "834b38d166a19872cb262aec28ab88be971929a2775f298ef42872d53d8f2509",
+    "v2/internal/bap/earth_moon_presentation_test.go": "93774e96be5239a7683b45aeb45e56a43fe89d47d0d4a25a21fc5d09529b0183",
+    "v2/internal/bap/fist_of_crota.go": "c7c18933f4d2fba112411d7dbba4a8d74c01824a7ccfe0e1c2c5ba7f28aa24ef",
+    "v2/internal/bap/guardian_effect_commands.go": "5cfc420f7879f8cb7d5921989ba005439d149ba48fc468396f2dcb680882d974",
+    "v2/internal/bap/last_array.go": "943d118fab404ffffdce302290ec31aeb3fcf70cc588d42ba5b6fc40a6b21c14",
+    "v2/internal/bap/shrine_oryx.go": "fb09db55084efcd224b9bffadd9a888eb82264c8bfb9a791864e0bb9a6e68c08",
+    "v2/internal/bap/siege_of_the_warmind.go": "cba3c6ce0837f3764b6e3484c4adf31667486f60d6ee7097c0aa16265aa063d8",
+    "v2/internal/bap/story_effect_commands.go": "d94ce854a82f3d8bb2317b6d0c470a6c9ba9352fe2794100ed48ea1a2c6af527",
+    "v2/internal/bap/sword_crota.go": "b6f67f613353d521cc83042c4ec27a2aad14c365f1be8e61c5f89a877b258989",
+    "v2/internal/bap/testdata/earth-moon-presentation-source.json": "3dfe37d5163660332c00dfba3e54e44128925e9a7e1bee50009140cee784cc62",
+    "v2/internal/bap/the_wakening.go": "453802e049357ca7f6ae863ab82965f9e3d3142610982792efad78e03e749d21",
+    "v2/internal/bap/worlds_grave.go": "4c30a61d86f4c51ce692793da8a9c9bc27aa03657902af26c04440c8805471d7",
+    "v2/internal/game/chamber_night_definition.go": "6a74a5368f44d446c6a75f18d656cb0de1acd48093fced52866337943cb11e16",
+    "v2/internal/game/dark_beyond_definition.go": "36d72bd95a3a452c8278cd03b6a18519758faf19afa56b9aa801f084c07305f5",
+    "v2/internal/game/earth_moon_presentation_test.go": "084825eb808fe954f928ed83d64237369377657548d2d081cfd319fb3444e4de",
+    "v2/internal/game/fist_of_crota_definition.go": "fe920deef85326574c3be087b2d40361a88e4fc87a806e319c2ad3e9aaccea1e",
+    "v2/internal/game/last_array_definition.go": "48c665411230d1e06cf91a0899c2b4906a06da5a1ffde65f2a54c1348ae22823",
+    "v2/internal/game/scripts/chamber_night.js": "6a74625fb4ccb1d9e0417b379a013d34263ecbf2d2934473fc8057c543401720",
+    "v2/internal/game/scripts/dark_beyond.js": "661ec13590ed104cb53f47d7fda62f60a2b79d574aa261fb59209320680074f7",
+    "v2/internal/game/scripts/fist_of_crota.js": "e83760048a59fe1cb64b592097b6046ec4e06158016bbc03afbbd7d3889cdf7c",
+    "v2/internal/game/scripts/last_array.js": "83681d003d1e237ab644c8012d031bd10bf0a7f1c5cc9b232887be093506f2be",
+    "v2/internal/game/scripts/shrine_oryx.js": "2ef9d51a977f6aa16538b10fe543df1dec230b4032e8f4bd0d909286d260b300",
+    "v2/internal/game/scripts/siege_of_the_warmind.js": "ecd4aa16beac22a921f0bf71d96905eb29dbd236ba8a0ea90cc06035f53b8b72",
+    "v2/internal/game/scripts/sword_crota.js": "02a6ec11ebdd57cbfe05f5daf6f6c5195b7835f4de2525a44e1cb6a3a5cd75f8",
+    "v2/internal/game/scripts/the_wakening.js": "0ea039e24ea3abe903147a4963e6d4e856c5782dabce1f947367824f46a43904",
+    "v2/internal/game/scripts/worlds_grave.js": "ca6e2e0fc2d6de020e115303b794c12d5dbc8f3322e22308b8e4e6e022eea8e6",
+    "v2/internal/game/shrine_oryx_definition.go": "00ab8fd43b4a0bd930406b85cec944a232b65a33cf3e386dd69b207bd8fdcc95",
+    "v2/internal/game/siege_of_the_warmind_definition.go": "d32feaea3dd6dcbc4a428e4a284a9385f7ce52195f9232d4efe8eccd6f9d6396",
+    "v2/internal/game/sword_crota_definition.go": "b592c98aa247022fe63005ad102a2793a16c98997c70711d54f406fd3195acd8",
+    "v2/internal/game/the_wakening_definition.go": "5b7ee1e96d2396ec5c885305ba1fe68f7dcb69a725e760b9003cc21ce8a2b630",
+    "v2/internal/game/worlds_grave_definition.go": "b79ec2cb587f72a98cbd0adcae947a0940776f3a32d40b5562d9c5cd13d768b7"
+  }
+}

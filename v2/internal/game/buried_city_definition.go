@@ -13,7 +13,7 @@ func BuriedCityDefinition() Definition {
 		Activity: "buried-city", Source: AuthoredStrikeScript(buriedCitySource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"city", "signal", "feed", "skyscraper", "ascend", "overwatch", "recon", "cabal", "machine"}},
-			{Type: "encounter.activate", Names: []string{"travel", "refresh", "city", "signal", "feed", "office", "atrium", "overwatch", "recon", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major", "machine", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_d_downtown_obj_s02", "presentation/seq_d_penthouse_obj_s03", "travel", "refresh", "city", "signal", "feed", "office", "atrium", "overwatch", "recon", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major", "machine", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"buried-city"}},
 			{Type: "activity.results", Names: []string{"buried-city"}},

@@ -18,7 +18,7 @@ func WolvesGambitDefinition() Definition {
 		Source:   AuthoredStrikeScript(fmt.Sprintf("var WolvesOracleWindowDurationMillis = %d;\n", WolvesOracleWindowDurationMillis) + wolvesGambitSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"current"}},
-			{Type: "encounter.activate", Names: []string{"current", "oracle-reset"}},
+			{Type: "encounter.activate", Names: []string{"presentation/landing_dialog", "presentation/warp_ruins_enter_dialog", "presentation/raid_bridge_enter_dialog", "presentation/fallen_kill_dialog", "presentation/mission_done_dialog", "current", "oracle-reset"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"wolves-gambit"}},
 			{Type: "strike.quest.credit", Names: []string{"wolves-gambit.complete"}},

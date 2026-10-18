@@ -115,10 +115,12 @@
             effect("lair-support");
         } else if (ctx.state.scene === "cinders" && ctx.state.guardsCleared && ctx.state.phase === "find-draksis" && event.name === "dock" && !ctx.state.dockReached) {
             ctx.state.dockReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "md_vn06_010_50");
             effect("dock");
         } else if (ctx.state.scene === "ketch" && ctx.state.boardingCleared && ctx.state.phase === "assault-throne") {
             if (event.name === "ketch-entry" && !ctx.state.ketchEntered) {
                 ctx.state.ketchEntered = true;
+                AuthoredStrikeCommon.presentation(ctx, "md_vn06_020_20");
                 effect("interior");
             } else if (event.name === "throne" && ctx.state.ketchEntered && !ctx.state.throneReached) {
                 ctx.state.throneReached = true;

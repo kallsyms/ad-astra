@@ -45,10 +45,16 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        // A restored/advanced instance without an old cue journal has not
+        // performed a new landing. Only the first ordinary admission owns it.
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
+            ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (initialAdmission && event.id === "divide" &&
+            !ctx.state.breachReached && !ctx.state.highwayReached) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
         restore();
     });
     ctx.on("strike.trigger", function(event) {
@@ -56,9 +62,11 @@
         if (event.name === "breach" && ctx.state.scene === "breach" &&
             ctx.state.phase === "reach-breach" && !ctx.state.breachReached) {
             ctx.state.breachReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "traps_dialog");
         } else if (event.name === "highway" && ctx.state.scene === "highway" &&
                    ctx.state.phase === "reach-highway" && ctx.state.breachReached && !ctx.state.highwayReached) {
             ctx.state.highwayReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "highway_enter_dialog");
         } else return;
         restore();
     });
@@ -76,6 +84,7 @@
                 ctx.state.completed = true;
                 ctx.state.phase = "mission_complete";
                 effect("finished");
+                AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
                 ctx.emit("activity.complete", {id: "the-silent-fang"});
                 ctx.emit("strike.quest.credit", {id: "the-silent-fang.complete"});
                 return;

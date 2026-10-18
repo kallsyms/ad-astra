@@ -7731,3 +7731,94 @@ discovery. The caller must separately bracket actual primary Current64, own
 fresh live F12 and wire ownership; neither F4 Enabled nor wire SIM establishes
 the unmeasured native entity-path authority or activity-mask predicate. See the
 [consumer/source contract](../progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/receipt.json).
+
+## Sequence audio, subtitles and visual-effect dependencies
+
+`package_sequence_graph.py` joins exact F5 sequence entities to their component
+event namespaces, audio descriptors, English subtitle hashes and visual-effect
+program identities. It follows decoded dependencies and retains source SHA256s;
+unknown event payloads, alternate selection, mission producers and spatial
+bindings remain explicit. Default output contains subtitle hashes and text
+digests. Use `--include-text` only for ignored research output.
+
+```sh
+python3 tools/package_sequence_graph.py \
+  --tags /path/to/verified-sequence-tags --root 8127630e \
+  --output /tmp/sequence-graph.json
+```
+
+Repeated `--tags` directories must agree on every repeated tag's class and bytes.
+`--roots-json` accepts a tag-ID array or an object keyed by tag ID. To retain
+controller definitions and their own scene scopes, supply the compact audit's
+`--bindings-inventory binding-inventory.json.gz` and optional repeated
+`--catalog`. Controller parameter tables preserve each name, value and predicate
+reference separately: authority arguments are allowed-choice bitmasks, with the
+highest native-eligible bit selected. The tables do not supply mission input
+masks or original timing policy.
+
+`sequence_source_prepare.py` creates a fresh metadata cohort from a previously
+manifest-selected package view. It verifies registered filenames and compressed
+block SHA1 before each extraction round, then follows supported sequence,
+component, audio/subtitle and effect dependencies. It leaves bulk audio/video
+and referenced media payloads unextracted.
+
+```sh
+python3 tools/sequence_source_prepare.py \
+  --packages /path/to/manifest-package-view \
+  --manifest-report /path/to/manifest-package-view.json \
+  --tag-meta /path/to/tag_meta --library-dir /path/to/oodle-library-directory \
+  --roots-json /path/to/sequence-root-ids.json \
+  --output-dir /tmp/new-sequence-metadata
+```
+
+The output directory must be new. `sequence-graph.json`, extraction requests,
+integrity receipts and `receipt.json` retain the bounded cohort provenance.
+An empty metadata frontier does not close unknown patterns, effect programs,
+native speech priority or original server scheduling. See the
+[October17 source pass](../progress_logs/2026-10-17-presentation-pass/assets/README.md)
+for schema/native anchors, source counts, examples and checks.
+
+### Original capture presentation timelines
+
+`capture_presentation_timeline.py` extracts original F5 authorities, complete
+selected-account inputs and S05 output packets from corrected decrypted capture
+JSONL. It preserves activation ticks separately from publication sequence and
+packet timestamps, including argument-only updates, stops, retained snapshots,
+reset flags, epochs, stream owners, lifetime records and original S02 globals.
+Original C2a subtype4 selections qualify the activity variant independently of
+the C15 Current ordinal. No mission scripts are read and no input cause or
+server timer is inferred.
+
+```sh
+python3 tools/capture_presentation_timeline.py /path/to/decrypted_bap.jsonl \
+  --segment-id original-retail-scope --connection 1 \
+  --first-frame 4090 --last-frame 4165 \
+  --original-pcap captures/ps3/traffic/20260727-105633/traffic.pcap \
+  --output /tmp/original-presentation.json
+```
+
+`--bracket-spec` accepts a JSON list with `id`, `conn_index`, `anchor_frames`
+and inclusive `input_windows`. Optional `input_connections` retains paired
+public producers while F5 boundaries remain on their original primary stream;
+`prior_sensor` and `context_input_frames` retain explicit prior observations.
+Every F5 record in a retained S05 output receives an anchor, including records
+outside the requested primary milestones. Account admission/profile payloads
+are omitted. Other selected input kinds remain available even when their role
+is unknown. First active observations and reset snapshots are not relabelled as
+starts. Classification compares connection/epoch history and does not decode
+an unproved resource lifetime transition.
+
+`record_payload_hex` contains MSB-aligned record bytes with zero right padding;
+`record_sha256` hashes those exact bytes. `record_integer_sha256` retains the
+older sensor helper's separate right-aligned integer-byte digest. Input/output
+`inner_sha256` hashes the complete emitted `inner_hex`; client inner bytes
+include the four-byte request selector, while `schema_hex` excludes it.
+`timestamp_us` is integer Unix capture time, not the F5 clock.
+
+Use original retail/hardware recordings as oracles. Generated custom-server
+trials remain useful diagnostics but cannot establish retail expectations.
+See the [capture inventory and limits](../progress_logs/2026-10-18-retail-presentation-captures/README.md),
+[per-activity coverage](../progress_logs/2026-10-18-retail-presentation-captures/activity-coverage.md)
+and [canonical bounded fixtures](../v2/internal/bap/testdata/retail-presentation/).
+Run `python3 -m unittest tools.tests.test_capture_presentation_timeline` for
+original-byte, clock, role, malformed-input and bracket-integrity checks.

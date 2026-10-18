@@ -764,6 +764,8 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 							Family: 44,
 							Index:  88}})}},
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_90", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+			// Retail1238 starts both controllers after the first rifle grant.
+			// The installed subtitle alone does not qualify a different producer.
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
 		}, nil
 	case "corridor-entry":

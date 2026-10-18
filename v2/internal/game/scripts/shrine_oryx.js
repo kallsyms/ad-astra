@@ -92,6 +92,7 @@
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "shrine" ||
             !ctx.state.frigorisDefeated || ctx.state.shrineReached || event.name !== "shrine-approach") return;
         ctx.state.shrineReached = true;
+        common.presentation(ctx, "shrine");
         restore();
     });
     ctx.on("strike.interaction", function(event) {
@@ -99,6 +100,7 @@
             ctx.state.phase !== "weaken-shrine" || !ctx.state.chamberCleared ||
             ctx.state.ghostDeployed || event.name !== "ghost") return;
         ctx.state.ghostDeployed = true;
+        common.presentation(ctx, "deploy");
         restore();
     });
     function actor(event, terminal) {
@@ -124,8 +126,13 @@
             });
         }
         if (!common.actorDead(ctx.state, event.name)) return;
-        if (baron) ctx.state.frigorisDefeated = true;
-        else ctx.state.sardokDefeated = true;
+        if (baron) {
+            ctx.state.frigorisDefeated = true;
+            common.presentation(ctx, "baron");
+        } else {
+            ctx.state.sardokDefeated = true;
+            common.presentation(ctx, "core");
+        }
         restore();
     }
     ctx.on("strike.actor", function(event) { actor(event, false); });
@@ -144,6 +151,7 @@
         if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
         if (!chamberGroups.every(function(name) { return ctx.state.clearedGroups[name] === true; })) return;
         ctx.state.chamberCleared = true;
+        common.presentation(ctx, "ghost");
         restore();
     });
     ctx.on("strike.object", function(event) {
@@ -206,6 +214,7 @@
             object.authorityGeneration !== pending.generation || !ctx.state.coreRemovalObserved) return;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        common.presentation(ctx, "finished");
         ctx.emit("activity.complete", {id:"shrine-oryx"});
     });
     ctx.on("shrine-oryx.core-terminal.invalidated", function(event) {

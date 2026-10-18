@@ -27,7 +27,7 @@ func undyingMindDefinition(taken, requireMorgath bool) Definition {
 		objectives = append(objectives, "lower-polyps", "lower-taken-boss", "upper-polyps", "upper-necro")
 		encounters = append(encounters, "lower-polyps", "lower-taken-boss", "upper-polyps", "upper-necro", "morgath")
 	} else {
-		encounters = append(encounters, "lower-wave-1", "lower-wave-2", "lower-wave-3")
+		encounters = append(encounters, "presentation/arrival", "presentation/complete", "lower-wave-1", "lower-wave-2", "lower-wave-3")
 	}
 	source := fmt.Sprintf("var UndyingMindPolicy = {taken:%t, requireMorgath:%t, morgathCombatant:0x915f60d2, activity:%q};\n", taken, requireMorgath, activity)
 	definition := Definition{Activity: activity, Source: AuthoredStrikeScript(source + undyingMindSource), Commands: []CommandCapability{

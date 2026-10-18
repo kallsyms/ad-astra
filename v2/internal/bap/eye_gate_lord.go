@@ -116,7 +116,7 @@ func eyeGateLordSpec() authoredStrikeSpec {
 		ResultsPhaseIndex: 4, Scenes: scenes,
 		ActorCohorts: []authoredStrikeActorCohort{{ID: "transfer-gates", Scene: "campus",
 			Actors: []string{"gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06"}, TerminalClass: authoredStrikeActorCohortGateObject}},
-		Initialize: gateLordInitialize, Effects: gateLordEffects}
+		Initialize: venusMarsPresentationInitializer(0x3854b365, gateLordInitialize), Effects: gateLordEffects}
 }
 
 func gateLordInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
@@ -240,6 +240,9 @@ func gateLordApplyCheckpointSpawn(life *ActivityLifetimeState, state map[string]
 }
 
 func gateLordEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x3854b365, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return gateLordObjectiveCommands(command.Objective, state)

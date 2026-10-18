@@ -92,6 +92,7 @@
         } else if (ctx.state.scene === "lobby" && ctx.state.scanScanned) {
             if (event.name === "lobby" && ctx.state.phase === "lobby" && !ctx.state.lobbyReached) {
                 ctx.state.lobbyReached = true;
+                AuthoredStrikeCommon.presentation(ctx, "seq_d_lobby_dark_s01");
                 changed = true;
             } else if (event.name === "south" && ctx.state.lobbyReached && !ctx.state.southReached) {
                 ctx.state.southReached = true;
@@ -112,6 +113,7 @@
         if (ctx.state.scene === "battleground" && ctx.state.phase === "scan" && event.name === "scan" &&
             ctx.state.battlegroundReached && ctx.state.guardsCleared && !ctx.state.scanScanned) {
             ctx.state.scanScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_bg_obj_s01");
             choose("reach-lobby", "travel", "lobby");
         } else if (ctx.state.scene === "subway" && ctx.state.phase === "claim" && event.name === "claim" &&
             ctx.state.subwayReached && ctx.state.gatesCleared && ctx.state.subwayCleared && !ctx.state.claimScanned) {
@@ -119,6 +121,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_subway_obj_s01");
             ctx.emit("activity.complete", {id: "rising-tide"});
         }
     });

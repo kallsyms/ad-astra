@@ -13,21 +13,22 @@ import (
 type missionAdapter struct {
 	// inventorySpec retains the exact computed declarations for read-only offline
 	// audits. Gameplay continues to use the adapter's existing resolved closures.
-	inventorySpec     *authoredStrikeSpec
-	Definition        func() game.Definition
-	Startup           *destinationStartupDefinition
-	Cinematics        []missionCinematicDefinition
-	CombatInput       bool
-	Input             func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error
-	ReconcileScene    func(context.Context, *activityInstance, *Session) error
-	WorldSceneRole    func(*selectedAccountCore, int32) int
-	Project           func(context.Context, *activityInstance, game.Command, map[string]any) error
-	Schedule          func(context.Context, *activityInstance)
-	Resume            func(context.Context, *activityInstance, string) error
-	PrepareResults    bool
-	CompletionRewards func(instanceID, characterID, className string, level int) ([]uint16, error)
-	SceneGlobals      func(packageSceneDefinition) (packageSceneDefinition, error)
-	InitializeScene   func(*selectedAccountCore, packageSceneDefinition) error
+	inventorySpec       *authoredStrikeSpec
+	Definition          func() game.Definition
+	Startup             *destinationStartupDefinition
+	StartupPresentation *missionStartupPresentationPolicy
+	Cinematics          []missionCinematicDefinition
+	CombatInput         bool
+	Input               func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error
+	ReconcileScene      func(context.Context, *activityInstance, *Session) error
+	WorldSceneRole      func(*selectedAccountCore, int32) int
+	Project             func(context.Context, *activityInstance, game.Command, map[string]any) error
+	Schedule            func(context.Context, *activityInstance)
+	Resume              func(context.Context, *activityInstance, string) error
+	PrepareResults      bool
+	CompletionRewards   func(instanceID, characterID, className string, level int) ([]uint16, error)
+	SceneGlobals        func(packageSceneDefinition) (packageSceneDefinition, error)
+	InitializeScene     func(*selectedAccountCore, packageSceneDefinition) error
 }
 
 func (a *activityInstance) activityDefinition() (activityDefinition, bool) {
@@ -76,6 +77,20 @@ func (d activityDefinition) gameDefinition() (game.Definition, bool) {
 // Drain, then supply it to every projection, including completion/results.
 // Adapters must never call Snapshot from their projection callback.
 func (a *activityInstance) missionProjector(state map[string]any) func(context.Context, game.Command) error {
+	if adapter := a.missionAdapter(); adapter != nil && adapter.StartupPresentation != nil {
+		return func(ctx context.Context, command game.Command) error {
+			if command.Type == "encounter.activate" && command.Objective == "presentation/startup-landing" {
+				return a.projectStartupPresentation(ctx, command, state, adapter.StartupPresentation)
+			}
+			if command.Type == "cinematic.activate" {
+				return a.projectMissionCinematic(ctx, command)
+			}
+			if adapter.Project != nil {
+				return adapter.Project(ctx, a, command, state)
+			}
+			return a.projectStoryCommand(ctx, command)
+		}
+	}
 	if adapter := a.missionAdapter(); adapter != nil && adapter.Project != nil {
 		return func(ctx context.Context, command game.Command) error {
 			if command.Type == "cinematic.activate" {

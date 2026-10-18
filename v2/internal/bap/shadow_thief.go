@@ -153,6 +153,10 @@ func shadowThiefInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("shadow-thief", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, name := range shadowThiefDoors {
 		for _, controller := range scene.Sensors {
 			if controller.Key == "c33d6bb8" && controller.Variant == 4 && controller.Name == name {
@@ -196,6 +200,9 @@ func shadowThiefObjective(name string) ([]storySensorCommand, error) {
 }
 
 func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("shadow-thief", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return shadowThiefObjective(command.Objective)
 	}

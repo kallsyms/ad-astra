@@ -14,6 +14,7 @@
             squad.generation !== terminal.authorityGeneration ||
             !Array.isArray(squad.consumedByTemplate) || squad.consumedByTemplate[1] < 1) return;
         ctx.state.banukDefeated = true;
+        common.presentation(ctx, "banuk");
         ctx.state.phase = "reach-gatehouse";
         effect("banuk-cleared");
         objective("gatehouse");
@@ -23,6 +24,7 @@
         if (ctx.state.clearedActors["overlook-knight"] !== true || ctx.state.clearedActors.wizard !== true ||
             !introGroups.every(function(name) { return ctx.state.clearedGroups[name] === true; })) return;
         ctx.state.introCleared = true;
+        common.presentation(ctx, "claim");
         ctx.state.phase = "claim-sword";
         effect("sword");
         objective("sword");
@@ -38,6 +40,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("cleanup");
+        common.presentation(ctx, "finished");
         ctx.emit("activity.complete", {id:"sword-crota"});
         ctx.emit("strike.quest.credit", {id:"sword-crota.complete"});
     }
@@ -130,6 +133,7 @@
             object.parentIsSelectedCharacter !== true || !object.parentPlayerSensor ||
             object.parentCharacterKey === "0000000000000000") return;
         ctx.state.swordClaimed = true;
+        common.presentation(ctx, "equip");
         ctx.state.phase = "princes";
         effect("princes");
         objective("princes");

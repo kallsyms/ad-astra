@@ -36,6 +36,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         project();
+        AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
         ctx.emit("activity.complete", {id:"wolves-gambit"});
         ctx.emit("strike.quest.credit", {id:"wolves-gambit.complete"});
     }
@@ -86,10 +87,16 @@
         if (!ctx.state.ready || ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        // A restored/advanced instance without an old cue journal has not
+        // performed a new landing. Only the first ordinary admission owns it.
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
+            ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (initialAdmission && event.id === "ruins" &&
+            !ctx.state.ruinsReached && !ctx.state.vaultReached) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
         if (!ctx.state.oraclesCleared) resetOracles();
         restoreScene();
     });
@@ -97,10 +104,12 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "ruins" && ctx.state.phase === "ruins-approach" && event.name === "ruins-arrival") {
             ctx.state.ruinsReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "warp_ruins_enter_dialog");
             restoreScene();
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "vault-approach" &&
                    ctx.state.ruinsReached && event.name === "vault-arrival") {
             ctx.state.vaultReached = true;
+            AuthoredStrikeCommon.presentation(ctx, "raid_bridge_enter_dialog");
             restoreScene();
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "opening-approach" &&
                    ctx.state.vaultReached && event.name === "oracle-arrival") {
@@ -138,6 +147,7 @@
             return;
         }
         ctx.state.oraclesCleared = true;
+        AuthoredStrikeCommon.presentation(ctx, "fallen_kill_dialog");
         ctx.state.oracleWindowDeadline = 0;
         restoreScene();
     });

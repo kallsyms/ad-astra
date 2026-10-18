@@ -274,3 +274,37 @@ The later teardown death and second wire/DB reset are retained honestly.
 See [the pinned proof](../captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/README.md)
 for native phase ordering, player ownership, assistance and exact scope. This
 is a solo Refinery acceptance, not cooperative strike or full-strike coverage.
+
+## Retail presentation boundaries
+
+The original July 27/29 hardware streams are the presentation oracle. The
+independent fixtures under `v2/internal/bap/testdata/retail-presentation/`
+retain complete original S05 output, original client input bytes and immutable
+compound-frame record IDs. A frame number alone can identify different
+messages in the same packet. The real-runtime Lair cases cover the original
+Ready-only/Started opening boundary, the owned trash-volume voice trigger,
+duplicate observations and retained activation age during snapshot refresh.
+They do not replay the complete Refinery admission handshake or later combat.
+
+The complete original July 27 primary epoch-0 timeline has 11 fresh F5 starts,
+two retained-argument updates and three stops. Current production omits fresh
+`s01_xx45`, `s01_xx70` and spatial `m02_alarm` starts, `cue1` parameter changes
+to masks 2 and 4, and the explicit `s01_xx40` stop. The two music updates retain
+the first activation tick; mask 4 is the captured third choice, not mask 3.
+The alarm start and stop both preserve source `3c3ec728:44:55`.
+
+Current console and final-cleanup command groups also collapse distinct retail
+publications. Native clocks separate the barrier music/dialogue starts by 30
+ticks and the final dialogue/alarm stop/music stop by 20 then 30 ticks. Matching
+object retirement generations are present before several later cue changes,
+but substantial additional delay remains unexplained. Family-4 State is an
+object generation and HasLiveEntity false alone is not a retirement or motion
+completion proof: the original cage reports no entity before the server asks
+for its next disabled generation. No timer or partial acknowledgement policy
+is inferred from these gaps.
+
+The October 17 `s01_x120` Lair-arrival and `s01_x130` terminal additions remain
+installed-source-supported reconstruction. The original captures do not
+establish their late triggers/timing; incomplete capture silence is not an
+absence oracle. See the [bounded comparison and exact anchors](../progress_logs/2026-10-18-presentation-capture-regressions/devils-lair-review.md)
+for executable scope, omissions and unresolved ordering.

@@ -8,6 +8,9 @@ import (
 )
 
 func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("blighted-chalice", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return blightedChaliceObjectiveState(command.Objective, snapshot)
 	}

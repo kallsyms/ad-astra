@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     // Capture-supported composition/order, conservative server policy for
     // subwave boundaries. Retail overlap/timers are not recovered. No elapsed
     // time, cumulative kill count or initial clear state completes an encounter.
@@ -92,6 +93,7 @@
         ctx.emit("encounter.activate", {id:"devils_lair_refinery_" + id});
     }
     function startScene(scene, epoch) {
+        var firstLairArrival = scene === "lair" && ctx.state.phase === "reach_lair";
         delete ctx.state.checkpointTarget;
         delete ctx.state.checkpointPending;
         var walkerPresented = scene === "blast" && ctx.state.walkerApproachEpoch === ctx.state.sceneEpoch;
@@ -112,6 +114,7 @@
             ctx.emit("encounter.activate", {id:"devils_lair_walker"});
         }
         if (scene === "lair") {
+            if (firstLairArrival) present("lair");
             objective("sepiks_guards", "devils_lair_sepiks_guards");
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks_guards"});
         }
@@ -240,6 +243,7 @@
             ctx.state.phase = "mission_complete";
             ctx.state.sepiksReinforcements = null;
             ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
+            present("complete");
             ctx.emit("activity.complete", {id:"devils-lair"});
         }
     });

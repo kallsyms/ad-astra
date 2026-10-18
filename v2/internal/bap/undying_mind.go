@@ -199,6 +199,10 @@ func (p undyingMindPolicy) initial(scene packageSceneDefinition) ([]namedSensorI
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial(p.catalog, scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, object := range p.polyps() {
 		if object.Map == scene.MapBubble {
 			commands = append(commands, undyingMindBoundObject(object, false))
@@ -245,6 +249,9 @@ func undyingMindBoundObject(object undyingMindPolyp, enabled bool) storySensorCo
 }
 
 func (p undyingMindPolicy) effects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands(p.catalog, command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return p.objectiveState(command.Objective, state)
 	}

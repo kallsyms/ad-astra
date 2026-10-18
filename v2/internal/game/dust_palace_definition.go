@@ -6,7 +6,9 @@ import _ "embed"
 var dustPalaceSource string
 
 func DustPalaceDefinition() Definition {
-	return dustPalaceDefinition("dust-palace", dustPalaceSource)
+	definition := dustPalaceDefinition("dust-palace", dustPalaceSource)
+	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/complete"}})
+	return definition
 }
 
 func dustPalaceDefinition(activity, source string) Definition {

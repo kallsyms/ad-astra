@@ -31,6 +31,7 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	}
 	advance(NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
 	core := primary.selectedCore
+	narrative := StorySensorKey{enemyOfMyEnemyNarrative, 5, 7}
 	if core.Catalog != "enemy-of-my-enemy" || core.Startup == nil || core.Startup.CinematicKey != nil {
 		t.Fatal("normal constructor selected another startup")
 	}
@@ -69,6 +70,12 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 		}
 	}
 	advance(startupPlayerSensorRequest(t, join, player, 1, 2, true, true))
+	if !core.VisitedSensors[narrative] {
+		t.Fatal("cold serving constructor omitted the installed narrative controller")
+	}
+	if sequence, ok := core.MissionAuthority[narrative].(SequenceSensorState); !ok || sequence.Marker != SequenceStoppedMarker || sequence.StartTick != -1 {
+		t.Fatal("cold serving constructor started terminal dialogue before its scan", core.MissionAuthority[narrative])
+	}
 	if !core.Published || !core.Story.Started || !core.Startup.Complete || activity.game.Snapshot().State["scene"] != "hull" || activity.game.Snapshot().State["phase"] != "weaken" {
 		t.Fatal("actual Started failed to admit first mission scene", activity.game.Snapshot())
 	}
@@ -120,6 +127,9 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	if activity.game.Snapshot().State["terminalScanned"] == true {
 		t.Fatal("partial scan earned terminal interaction")
 	}
+	if sequence := core.MissionAuthority[narrative].(SequenceSensorState); sequence.Marker != SequenceStoppedMarker {
+		t.Fatal("stale/partial native scan started dialogue", sequence)
+	}
 	advance(NewSelectedAccountRequest(primary.serviceToken, SAKind06, saberShoreSenseBody(key, 3, demand.RestartRevision, 1.05), 0))
 	state := activity.game.Snapshot().State
 	if state["terminalScanned"] != true || state["phase"] != "wall" || state["scene"] != "hold" || state["completed"] == true || state["firstStatueScanned"] == true {
@@ -127,6 +137,14 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	}
 	if core.MissionAuthority[key].(GhostLinkState).Enabled {
 		t.Fatal("completed terminal remained enabled")
+	}
+	started, ok := core.MissionAuthority[narrative].(SequenceSensorState)
+	if !ok || started.Marker != 0 || started.StartTick < 0 || started.Source != nullSensorReference() {
+		t.Fatal("actual leased scan failed to publish its installed narrative sequence", started)
+	}
+	advance(NewSelectedAccountRequest(primary.serviceToken, SAKind06, saberShoreSenseBody(key, 4, demand.RestartRevision, 1.05), 0))
+	if sequence := core.MissionAuthority[narrative].(SequenceSensorState); !reflect.DeepEqual(sequence, started) {
+		t.Fatal("duplicate native scan restarted authored dialogue", sequence, started)
 	}
 }
 

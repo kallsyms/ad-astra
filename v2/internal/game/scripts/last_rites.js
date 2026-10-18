@@ -23,6 +23,7 @@
     }
     function extractedEssence(at) {
         ctx.state.coffinScanned = true;
+        common.presentation(ctx, "exposed");
         ctx.state.phase = "survive";
         beginSurvival(at);
         restore();
@@ -158,6 +159,7 @@
         ctx.state.extractionSequence = event.sequence;
         if (event.count === 0) return;
         ctx.state.extracted = true;
+        common.presentation(ctx, "extracted");
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         ctx.emit("encounter.activate", {id:"finished"});

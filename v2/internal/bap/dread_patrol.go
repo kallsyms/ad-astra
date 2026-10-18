@@ -262,6 +262,9 @@ func dreadPatrolObjective(state map[string]any) []storySensorCommand {
 }
 
 func dreadPatrolEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := dreadPatrolPresentation(command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return dreadPatrolObjective(state), nil

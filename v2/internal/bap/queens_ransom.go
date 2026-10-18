@@ -247,6 +247,9 @@ func queensRansomCapture(snapshot map[string]any) ([]storySensorCommand, error) 
 }
 
 func queensRansomEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x532e5a33, command); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		commands, err := queensRansomObjectiveCommands(command.Objective)
 		if err != nil {

@@ -11,9 +11,13 @@ var AuthoredStrikeCommon = {
         state.objects = {};
         state.carryRevisions = {};
         state.carryRecoveryRequests = {};
+        state.presentationCues = {};
         state.interrupted = false;
         state.completed = false;
         state.stats = {kills:0, primary:0, precision:0, deaths:0};
+    },
+    presentation: function(ctx, id, ownership) {
+        return MissionCommon.presentation(ctx, id, ownership);
     },
     accept: function(state, event) {
         return !state.completed && !state.interrupted && event.scene === state.scene &&

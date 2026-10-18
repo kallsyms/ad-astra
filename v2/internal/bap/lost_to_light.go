@@ -285,6 +285,11 @@ func lostToLightInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 			storySensorCommand{Role: 1, Registry: lostLightChamber, Name: "invulnerable_hop_on", Family: 24,
 				State: HolderSensorState{Filter: nullSensorReference()}})
 	}
+	presentation, err := ttkCampaignPresentationInitial("lost-to-light", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
@@ -299,6 +304,9 @@ func lostToLightCrystal(enabled bool) storySensorCommand {
 }
 
 func lostToLightEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("lost-to-light", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return lostToLightObjective(command.Objective, state)

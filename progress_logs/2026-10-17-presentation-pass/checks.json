@@ -1,0 +1,80 @@
+{
+  "go-tests3": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./..."
+    ],
+    "exit_code": 0,
+    "seconds": 220.354,
+    "source_manifest": "integration-source3.json"
+  },
+  "staticcheck3": {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "seconds": 38.446,
+    "source_manifest": "integration-source3.json"
+  },
+  "python-tools": {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests"
+    ],
+    "exit_code": 0,
+    "seconds": 4.51
+  },
+  "build2": {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/home/nickgregory/d1-presentation-pass-20261017/integration/d1-v2-server2",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 10.479,
+    "binary_sha256": "78f13b061bf888ec7860e779c681e02a58e89e356e97c6a81faea8d8af00339d"
+  },
+  "go_counts": {
+    "test_and_subtest_results": {
+      "pass": 9333,
+      "skip": 2
+    },
+    "skipped_tests": [
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+        "test": "TestInventoryBrowserFixture"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "test": "TestIndependentAccountsCanWriteConcurrently"
+      }
+    ],
+    "passed_packages": 31
+  },
+  "date": "2026-10-18",
+  "baseline": "4e7477728ec64e38763280a72814762070f498fe",
+  "source_manifest_sha256": "152dfb52effebbef5358c78aef07a9e3e9af147aabbe5347f0223c684a1c7579",
+  "native_binary_sha256": "78f13b061bf888ec7860e779c681e02a58e89e356e97c6a81faea8d8af00339d",
+  "binary_relation": "Build2 production source equals final source3; only five test fixtures changed afterward.",
+  "formatting": {
+    "manifest_go_files": 1751,
+    "result": "pass"
+  },
+  "diff_check": "pass",
+  "limits": [
+    "No push requested; this is not a claim of remote GitHub Actions acceptance.",
+    "PostgreSQL and browser opt-in integration suites were not run for this presentation-only pass.",
+    "Native acceptance is recorded separately in the two lane reports."
+  ]
+}

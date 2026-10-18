@@ -170,6 +170,10 @@ func (policy dustPalacePolicy) initial(scene packageSceneDefinition) ([]namedSen
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial(policy.Catalog, scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, console := range policy.Consoles {
 		if console.MapBubble != scene.MapBubble {
 			continue
@@ -206,6 +210,9 @@ func (policy dustPalacePolicy) consoleCommands(number int, enabled bool) []story
 }
 
 func (policy dustPalacePolicy) effects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands(policy.Catalog, command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return policy.objective(command.Objective)
 	}

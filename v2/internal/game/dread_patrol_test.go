@@ -198,6 +198,20 @@ func TestDreadPatrolRaceDistinctCheckpointsDecayAndRetry(t *testing.T) {
 	if trial.run.Snapshot().State["raceComplete"] != true {
 		t.Fatal("earned race lost after death")
 	}
+	cues := map[string]int{}
+	for _, command := range trial.run.Snapshot().Pending {
+		if command.Type == "encounter.activate" {
+			cues[command.Objective]++
+		}
+	}
+	for _, id := range []string{"beacon-0", "scout-complete", "beacon-1", "race-complete"} {
+		if cues["presentation/"+id] != 1 {
+			t.Fatal("race retry, duplicate pickup or death replayed narrative intent", id, cues)
+		}
+	}
+	if cues["presentation/beacon-2"] != 0 || cues["presentation/hunt-complete"] != 0 {
+		t.Fatal("race completion invented a later patrol's narrative event", cues)
+	}
 }
 
 func TestDreadPatrolHuntRequiresBlightsFiniteCohortsAndIndependentBossKill(t *testing.T) {

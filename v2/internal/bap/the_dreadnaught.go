@@ -162,10 +162,18 @@ func theDreadnaughtInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 			}
 		}
 	}
+	presentation, err := ttkCampaignPresentationInitial("the-dreadnaught", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
 func theDreadnaughtEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("the-dreadnaught", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return theDreadnaughtObjective(command.Objective)

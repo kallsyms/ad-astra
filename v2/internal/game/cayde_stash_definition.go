@@ -12,7 +12,7 @@ func CaydeStashDefinition() Definition {
 		Activity: "cayde-stash", Source: AuthoredStrikeScript(caydeStashSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "spire", "elevator", "bridge", "scan", "climb", "boss", "cache"}},
-			{Type: "encounter.activate", Names: []string{"elevator", "lift", "scan", "bridge", "climb", "boss", "cache"}},
+			{Type: "encounter.activate", Names: []string{"elevator", "lift", "scan", "bridge", "climb", "boss", "cache", "presentation/lift-started", "presentation/bridge-powered", "presentation/echo-defeated"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"cayde-stash"}},
 			{Type: "strike.quest.credit", Names: []string{"cayde-stash.complete"}},

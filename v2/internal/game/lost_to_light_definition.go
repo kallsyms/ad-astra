@@ -13,7 +13,7 @@ func LostToLightDefinition() Definition {
 		Activity: "lost-to-light", Source: AuthoredStrikeScript(lostToLightSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"travel", "weaken", "crystal", "escape", "relic", "exit"}},
-			{Type: "encounter.activate", Names: []string{"restore", "finished"}},
+			{Type: "encounter.activate", Names: []string{"restore", "finished", "presentation/crystal", "presentation/door-1", "presentation/door-2", "presentation/door-3", "presentation/exit"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"lost-to-light"}},
 			{Type: "strike.quest.credit", Names: []string{"lost-to-light.complete"}},

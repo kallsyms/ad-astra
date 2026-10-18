@@ -195,10 +195,20 @@ func enemyOfMyEnemyInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 			commands = append(commands, storySensorCommand{Role: 1, Registry: key.Key, Name: controller.Name, Family: controller.Variant, State: state})
 		}
 	}
+	presentation, err := stoppedSequenceInitialCommands(scene, enemyOfMyEnemyNarrative,
+		"_seq_scan_cabal_terminal", "_seq_scan_statue_1", "_seq_scan_statue_2", "_seq_scan_statue_3",
+		"_seq_taken_boss_spawns", "_seq_taken_boss_defeated")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
 func enemyOfMyEnemyEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := enemyOfMyEnemyPresentation(command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return enemyOfMyEnemyObjective(command.Objective, state)

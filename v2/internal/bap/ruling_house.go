@@ -206,6 +206,9 @@ func rulingHouseObjectiveCommands(id string, snapshot map[string]any) ([]storySe
 }
 
 func rulingHouseEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x0f0a7e94, command); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return rulingHouseObjectiveCommands(command.Objective, snapshot)
 	}

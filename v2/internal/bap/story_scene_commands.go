@@ -12,6 +12,12 @@ func (core *selectedAccountCore) initializeStoryScene(scene packageSceneDefiniti
 	if adapter := core.missionAdapter(); adapter != nil && adapter.InitializeScene != nil {
 		return adapter.InitializeScene(core, scene)
 	}
+	return core.initializeLegacyStoryScene(scene)
+}
+
+// Legacy activity adapters extend these existing encounter defaults with their
+// own named presentation constructors without copying the shared scene policy.
+func (core *selectedAccountCore) initializeLegacyStoryScene(scene packageSceneDefinition) error {
 	if core.Story == nil {
 		return nil
 	}

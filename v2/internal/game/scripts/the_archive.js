@@ -35,6 +35,7 @@
             ctx.state.clearedWaves[String(wave)] = true;
             if (wave === 1 || wave === 2) {
                 ctx.state.phase = "repair-" + wave;
+                AuthoredStrikeCommon.presentation(ctx, wave === 1 ? "seq_vn05_020_s070" : "seq_vn05_020_s100");
                 effect(ctx.state.phase);
                 objective(ctx.state.phase);
             } else if (wave === 3) beginDefense(4);
@@ -111,23 +112,28 @@
         if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
         if (ctx.state.scene === "hall" && ctx.state.phase === "access" && ctx.state.hallCleared && event.name === "access") {
             ctx.state.accessOpened = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_vn05_010_s070");
             ctx.state.phase = "reach-vault";
             effect("vault");
             objective("vault");
         } else if (ctx.state.scene === "vault" && ctx.state.accessOpened) {
             if (ctx.state.phase === "core" && event.name === "core" && !ctx.state.ghostDeployed) {
                 ctx.state.ghostDeployed = true;
+                AuthoredStrikeCommon.presentation(ctx, "seq_vn05_020_s040");
                 beginDefense(1);
             } else if (ctx.state.phase === "repair-1" && event.name === "repair-1" && !ctx.state.repairs[0]) {
                 ctx.state.repairs[0] = true;
+                AuthoredStrikeCommon.presentation(ctx, "seq_vn05_020_s090");
                 beginDefense(2);
             } else if (ctx.state.phase === "repair-2" && event.name === "repair-2" && !ctx.state.repairs[1]) {
                 ctx.state.repairs[1] = true;
+                AuthoredStrikeCommon.presentation(ctx, "seq_vn05_020_s110");
                 beginDefense(3);
             } else if (ctx.state.phase === "extract" && ctx.state.defenseComplete && ctx.state.repairs[0] && ctx.state.repairs[1] && event.name === "extract") {
                 ctx.state.completed = true;
                 ctx.state.phase = "mission_complete";
                 effect("finished");
+                AuthoredStrikeCommon.presentation(ctx, "seq_vn05_020_s130");
                 ctx.emit("activity.complete", {id: "the-archive"});
             }
         }

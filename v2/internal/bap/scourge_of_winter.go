@@ -67,7 +67,7 @@ func scourgeOfWinterDefinition() activityDefinition {
 
 func scourgeOfWinterSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "scourge-of-winter", Definition: game.ScourgeOfWinterDefinition,
-		ResultsPhaseIndex: 4, Initialize: scourgeInitialize, Effects: scourgeEffects}
+		ResultsPhaseIndex: 4, Initialize: venusMarsPresentationInitializer(0x9ed3bc2b, scourgeInitialize), Effects: scourgeEffects}
 	for _, route := range []struct {
 		ID  string
 		Map int32
@@ -231,6 +231,9 @@ func scourgeObjectiveCommands(id string, state map[string]any) ([]storySensorCom
 }
 
 func scourgeEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x9ed3bc2b, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return scourgeObjectiveCommands(command.Objective, state)

@@ -297,6 +297,9 @@ func blackGardenObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func blackGardenEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0xe44359c7, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return blackGardenObjectiveCommands(command.Objective)

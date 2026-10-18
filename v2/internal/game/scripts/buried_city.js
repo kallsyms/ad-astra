@@ -137,6 +137,7 @@
         if (ctx.state.scene === "hollows" && ctx.state.phase === "feed" && event.name === "feed" &&
             ctx.state.cityReached && ctx.state.signalLocated && !ctx.state.feedScanned) {
             ctx.state.feedScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_downtown_obj_s02");
             choose("enter-atrium", "travel", "skyscraper");
         } else if (ctx.state.scene === "penthouse" && ctx.state.phase === "machine" && event.name === "machine" &&
             ctx.state.feedScanned && ctx.state.officeCleared && ctx.state.atriumTraversed && ctx.state.room1Cleared &&
@@ -146,6 +147,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_penthouse_obj_s03");
             ctx.emit("activity.complete", {id: "buried-city"});
         }
     });

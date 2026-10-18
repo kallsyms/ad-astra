@@ -16,6 +16,7 @@
     function finishKey() {
         if (ctx.state.keyEarned || !ctx.state.keyReported || ctx.state.clearedActors.bracus !== true) return;
         ctx.state.keyEarned = true;
+        AuthoredStrikeCommon.presentation(ctx, "seq_dialog_checkpoint_loot_complete");
         ctx.state.phase = "reach-valley";
         effect("key-earned");
         objective("monitor");
@@ -101,14 +102,17 @@
         if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
         if (ctx.state.scene === "bunker" && ctx.state.phase === "vent" && event.name === "vent" && !ctx.state.ventOpened) {
             ctx.state.ventOpened = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_plains_vent_complete");
             ctx.state.phase = "control";
             effect("control");
             objective("control");
         } else if (ctx.state.scene === "bunker" && ctx.state.phase === "control" && event.name === "control" && ctx.state.ventOpened && !ctx.state.controlHacked) {
             ctx.state.controlHacked = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_plains_control_complete");
             beginAssault(1);
         } else if (ctx.state.scene === "checkpoint" && ctx.state.phase === "console" && event.name === "console" && ctx.state.assaultComplete && !ctx.state.consoleScanned) {
             ctx.state.consoleScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_checkpoint_console_complete");
             ctx.state.phase = "bracus";
             effect("bracus");
             objective("key");
@@ -116,6 +120,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_valley_monitor_complete");
             ctx.emit("activity.complete", {id: "exclusion-zone"});
         }
     });
@@ -132,6 +137,7 @@
         if (ctx.state.assaultWave === 1) beginAssault(2);
         else {
             ctx.state.assaultComplete = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_dialog_plains_base_complete");
             ctx.state.phase = "reach-checkpoint";
             effect("travel");
             objective("checkpoint");

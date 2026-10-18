@@ -276,7 +276,7 @@ func TestFallenSaberEarnedShoreMotionRetriesFrozenDelivery(t *testing.T) {
 		return activity.policy.Mission.Input(ctx, activity, session,
 			SelectedAccountRequest{Kind: SAKind06, Body: bodies[len(bodies)-1]})
 	})
-	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 2 || len(activity.storyPending) != 1 ||
+	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 3 || first[2].Key != activityScoreboardKey || len(activity.storyPending) != 1 ||
 		trial.runtime.Snapshot().State["shoreScanComplete"] != true {
 		t.Fatal("failed earned-motion publication lost its frozen effect", first, err)
 	}

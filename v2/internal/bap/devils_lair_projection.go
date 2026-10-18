@@ -3,13 +3,20 @@ package bap
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
+var devilsLairPresentationScenes = []authoredStrikeScene{
+	{ID: "refinery", Index: 152},
+	{ID: "blast", Index: 16},
+	{ID: "lair", Index: 168},
+}
+
 func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command) error {
 	var state map[string]any
-	if c.Type == "results.prepare" || c.Type == "results.present" {
+	if c.Type == "results.prepare" || c.Type == "results.present" || c.Type == "encounter.activate" && strings.HasPrefix(c.Objective, "presentation/") {
 		state = a.game.Snapshot().State
 	}
 	return a.projectDevilsLairState(ctx, c, state)
@@ -17,6 +24,9 @@ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command
 
 // Drain supplies its immutable snapshot because it holds the game mutex.
 func (a *activityInstance) projectDevilsLairState(ctx context.Context, c game.Command, state map[string]any) error {
+	if handled, err := a.preflightMissionPresentation(c, state, devilsLairPresentationScenes); handled || err != nil {
+		return err
+	}
 	effect := c.Type + "/" + c.Objective
 	if c.Type == "results.prepare" || c.Type == "results.present" {
 		if state["postgameControllerPhase"] != "complete" {
@@ -50,7 +60,7 @@ func (a *activityInstance) projectDevilsLairState(ctx context.Context, c game.Co
 		}
 		commands = append(retired, commands...)
 	}
-	return a.projectStoryCommands(ctx, effect+"/"+c.ID, commands)
+	return a.projectMissionPresentationCommands(ctx, c, state, commands, devilsLairPresentationScenes)
 }
 
 // The late encounter remains the documented reconstruction policy. Only its

@@ -98,7 +98,7 @@ func aStrangersCallSpec() authoredStrikeSpec {
 		Catalog: "a-strangers-call", Definition: game.AStrangersCallDefinition, ResultsPhaseIndex: 6,
 		Scenes: []authoredStrikeScene{{ID: "intro", Index: 161, Bindings: []authoredStrikeBinding{player}}, coast, academy,
 			{ID: "outro", Index: 65, Bindings: []authoredStrikeBinding{player}}},
-		Initialize: aStrangersCallInitialize, Effects: aStrangersCallEffects,
+		Initialize: venusMarsPresentationInitializer(0x529d4bdc, aStrangersCallInitialize), Effects: aStrangersCallEffects,
 	}
 }
 
@@ -147,6 +147,9 @@ func aStrangersCallInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 }
 
 func aStrangersCallEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x529d4bdc, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return aStrangersCallObjective(command.Objective)

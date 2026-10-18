@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     // Package categories/routes are authored. The three-wave grouping and
     // finite four reinforcement rounds reconstruct the retail walkthrough;
     // exact population counts and overlap are explicit server policy.
@@ -16,7 +17,11 @@
     // Retail repeatedly pressures campers. Its original timer is unrecovered;
     // use the same explicit 30-second recurrence policy as the Nexus enforcer.
     var antiCampRespawnMilliseconds = 30000;
-    function effect(name) { ctx.emit("encounter.activate", {id:name}); }
+    function effect(name) {
+        ctx.emit("encounter.activate", {id:name});
+        var cue = {"gate-wave-2":"wave-2", "gate-wave-3":"wave-3"}[name];
+        if (cue) present(cue);
+    }
     function objective(name) { ctx.emit("objective.activate", {id:name}); }
     function arenaActive() {
         ensureOptionalPopulations();
@@ -83,6 +88,7 @@
         forgetCampingObservations();
         ctx.state.phase = "mission_complete";
         effect("phogoth-cleanup");
+        present("complete");
         ctx.emit("activity.complete", {id:"summoning-pits"});
     }
     function enterEncounter() {
@@ -96,6 +102,7 @@
                 effect("gate-restore-" + ctx.state.gateWave);
                 objective("defend-gate");
             } else {
+                if (ctx.state.phase === "reach-gate") present("gate");
                 ctx.state.phase = "deploy-ghost";
                 ctx.state.gateWave = 0;
                 effect("gate-approach");
@@ -107,6 +114,7 @@
         } else if (ctx.state.scene === "pits" && ctx.state.gateComplete) {
             // A scene unload ends the arena attempt. Its new actor and
             // reinforcement cohorts must have fresh death/clear witnesses.
+            if (!ctx.state.bossStarted && ctx.state.phase === "reach-phogoth") present("chained");
             ctx.state.bossStarted = true;
             ctx.state.bossReleased = false;
             ctx.state.phase = "phogoth-chained";
@@ -130,6 +138,7 @@
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "reach-gate";
+        ctx.state.presentationArrivalPending = true;
         objective("reach-gate");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -141,10 +150,15 @@
         }
         AuthoredStrikeCommon.enterScene(ctx.state, event.id);
         enterEncounter();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.interaction", function(event) {
         if (!AuthoredStrikeCommon.accept(ctx.state, event) || event.name !== "gate-ghost" ||
             ctx.state.scene !== "gatehouse" || ctx.state.phase !== "deploy-ghost") return;
+        present("deploy");
         objective("defend-gate");
         gateWave(1);
     });
@@ -171,6 +185,7 @@
             if (ctx.state.gateWave < gateWaves.length) gateWave(ctx.state.gateWave + 1);
             else {
                 ctx.state.gateComplete = true;
+                present("gate-open");
                 ctx.state.phase = "reach-phogoth";
                 effect("gate-open");
                 objective("reach-phogoth");

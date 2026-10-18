@@ -81,6 +81,7 @@ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- s.retryGuardianWeapon(ctx, req) }()
 	batch := nextStoryBatch(t, ctx, s)
+	earthMoonAssertGuardianRetailPair(t, batch)
 	if err := finishStoryBatch(s, batch); err != nil {
 		t.Fatal(err)
 	}

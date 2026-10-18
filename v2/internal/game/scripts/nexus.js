@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var guards = ["guard_1", "guard_2", "guard_3", "guard_4", "guard_5", "guard_6"];
     // Retail recurs while players remain on the ledge. Its exact interval is
@@ -24,6 +25,7 @@
     function startEngineering() {
         if (ctx.state.engineeringComplete) return;
         ctx.state.servitorStage = 1;
+        present("servitors");
         objective("servitors", "nexus_servitors");
         ctx.emit("encounter.activate", {id:"nexus_engineering"});
     }
@@ -44,6 +46,7 @@
         delete ctx.state.enforcerDeadline;
         ctx.state.phase = "mission_complete";
         ctx.emit("encounter.activate", {id:"nexus_finished"});
+        present("complete");
         ctx.emit("activity.complete", {id:"nexus"});
     }
     ctx.on("activity.ready", function() {
@@ -52,6 +55,7 @@
         ctx.state.ready = true;
         ctx.state.engineeringComplete = false;
         ctx.state.clearedApproachGroups = {};
+        ctx.state.presentationArrivalPending = true;
         objective("approach", "nexus_engineering");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -68,6 +72,10 @@
             startArena();
         } else if (event.id === "dig_site") {
             ctx.emit("encounter.activate", {id:"nexus_dig_site"});
+        }
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
         }
     });
     ctx.on("strike.squad", function(event) {
@@ -103,8 +111,10 @@
             }
             ctx.state.engineeringComplete = true;
             ctx.emit("encounter.activate", {id:"nexus_engineering_clear"});
+            present("upper-open");
             objective("travel", "nexus_travel");
         } else {
+            present("boss-open");
             objective("boss", "nexus_boss");
             ctx.emit("encounter.activate", {id:"nexus_boss"});
             spawnEnforcer();

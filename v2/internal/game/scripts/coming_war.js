@@ -7,6 +7,7 @@
         if (ctx.state.phase !== "survive" || !ctx.state.syrokDead ||
             !arenaSquads.every(function(name) { return ctx.state.arenaClears[name]; })) return;
         ctx.state.phase = "escape";
+        common.presentation(ctx, "abort");
         effect("arena-finished");
         effect("escape");
         objective("escape");
@@ -55,6 +56,8 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.phase === "infiltrate" && ctx.state.scene === "impactsite" && event.name === "enter-base") {
             ctx.state.phase = "investigate";
+            ctx.state.baseEntered = true;
+            common.presentation(ctx, "base-entered");
             objective("investigate");
         } else if (ctx.state.phase === "investigate" && ctx.state.scene === "base" && event.name === "investigate") {
             ctx.state.investigated = true;

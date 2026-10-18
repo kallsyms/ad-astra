@@ -13,6 +13,7 @@ func SwordCrotaDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"hellmouth", "banuk", "gatehouse", "clear", "sword", "princes"}},
 			{Type: "encounter.activate", Names: []string{"banuk", "banuk-cleared", "intro", "sword", "princes", "cleanup"}},
+			{Type: "encounter.activate", Names: []string{"presentation/banuk", "presentation/claim", "presentation/equip", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"sword-crota"}},
 			{Type: "strike.quest.credit", Names: []string{"sword-crota.complete"}},

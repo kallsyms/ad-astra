@@ -194,10 +194,18 @@ func caydeStashInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 		door.State, door.DeviceTargets = state, nil
 		commands = append(commands, door)
 	}
+	presentation, err := ttkCampaignPresentationInitial("cayde-stash", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
 func caydeStashEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("cayde-stash", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return caydeStashObjective(command.Objective, state)

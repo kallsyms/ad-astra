@@ -14,6 +14,7 @@ func TheWakeningDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"temple", "selection", "hall", "soul"}},
 			{Type: "encounter.activate", Names: []string{"temple", "temple-open", "grave", "grave-open", "twist", "cave", "hall", "ogre", "wakers", "soul", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/wakers", "presentation/crystal", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"the-wakening"}},
 			{Type: "activity.results", Names: []string{"the-wakening"}},

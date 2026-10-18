@@ -110,10 +110,16 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        // A restored/advanced instance without an old cue journal has not
+        // performed a new landing. Only the first ordinary admission owns it.
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
+            ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (initialAdmission && event.id === "coves" &&
+            !ctx.state.poolReached && !ctx.state.walkerDestroyed) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
         if (ctx.state.scene === "dock" && ctx.state.skolasDamaged && !ctx.state.dockSkolasRemoved)
             effect("skolas");
         restore();
@@ -122,11 +128,16 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "coves" && !ctx.state.poolReached) {
             if (event.name === "pikes") ctx.state.pikesReached = true;
-            else if (event.name === "pool") ctx.state.poolReached = true;
+            else if (event.name === "pool") {
+                ctx.state.poolReached = true;
+                AuthoredStrikeCommon.presentation(ctx, "tank_dialog");
+            }
             else return;
         } else if (ctx.state.scene === "dock" && ctx.state.deckCleared) {
-            if (event.name === "skolas-approach" && !ctx.state.skolasApproached)
+            if (event.name === "skolas-approach" && !ctx.state.skolasApproached) {
                 ctx.state.skolasApproached = true;
+                AuthoredStrikeCommon.presentation(ctx, "skolas_intro_dialog");
+            }
             else if (event.name === "summit" && ctx.state.dockSkolasRemoved && !ctx.state.summitReached)
                 ctx.state.summitReached = true;
             else return;
@@ -147,6 +158,7 @@
             else common.observeDestruction(ctx.state, event);
             if (!common.actorDead(ctx.state, "walker")) return;
             ctx.state.walkerDestroyed = true;
+            AuthoredStrikeCommon.presentation(ctx, "tank_done_dialog");
             restore();
         } else if (ctx.state.scene === "dock" && ctx.state.skolasApproached && event.name === "skolas" && kind === "sense") {
             var previous = ctx.state.actors.skolas;
@@ -193,6 +205,7 @@
             if (ctx.state.defenseCompleted === 3) {
                 ctx.state.completed = true;
                 ctx.state.phase = "complete";
+                AuthoredStrikeCommon.presentation(ctx, "mission_complete_dialog");
                 ctx.emit("activity.complete", {id:"a-kell-rising"});
                 ctx.emit("strike.quest.credit", {id:"a-kell-rising.complete"});
                 return;

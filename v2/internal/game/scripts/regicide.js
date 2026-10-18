@@ -54,9 +54,10 @@
             // Each unique source actor earns its own current-life terminal.
             if (ctx.state.henchmenDead[name] === true) return;
             ctx.state.henchmenDead[name] = true;
-            if (ctx.state.henchmenDead.taaun && ctx.state.henchmenDead.baxx)
+            if (ctx.state.henchmenDead.taaun && ctx.state.henchmenDead.baxx) {
+                common.presentation(ctx, "henchmen-defeated");
                 phase("tower-portal");
-            else restore();
+            } else restore();
         } else if (name === "oryx" && ctx.state.phase === "oryx" && ctx.state.scene === "altar") {
             ctx.state.oryxDead = true;
             ctx.state.phase = "outro";

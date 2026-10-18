@@ -1,0 +1,84 @@
+{
+  "recorded_at_utc": "2026-10-18T08:08:19Z",
+  "status": "ready_for_coordinator_integration",
+  "production_changes": [],
+  "files": [
+    {
+      "path": "v2/internal/bap/devils_lair_retail_presentation_test.go",
+      "sha256": "019dc6696e45818a62e3442b80983bf31319140fbdbcc6e51d31ba9c367f6a84"
+    },
+    {
+      "path": "notes/devils-lair-runtime.md",
+      "sha256": "d150880a957449c5a0e711f31fbdab3bc3cf9934aaff31efc89374f59b84b1a4"
+    },
+    {
+      "path": "progress_logs/2026-10-18-presentation-capture-regressions/devils-lair-review.md",
+      "sha256": "d9373b6ae71ace1d51eae10f5874318aaf9da6b38f18bc48277e119894f89ad8"
+    }
+  ],
+  "independent_fixtures": [
+    "v2/internal/bap/testdata/retail-presentation/devils-lair-startup-brackets.json",
+    "v2/internal/bap/testdata/retail-presentation/devils-lair-brackets.json",
+    "progress_logs/2026-10-18-retail-presentation-captures/ordered-f5-observations.json.gz"
+  ],
+  "checks": [
+    {
+      "command": "go test ./v2/internal/bap -run '^TestDevilsLairRetail' -count=1 -v",
+      "host": "a3950x",
+      "checkout": "~/d1-presentation-pass-20261017/strikes-code",
+      "result": "PASS",
+      "package_seconds": 1.396,
+      "cases": 2,
+      "qualification": "Final test delta afterward adds xx45 to the explicit watch scope and removes a redundant assertion; coordinator owns final exact-tree full checks."
+    },
+    {
+      "mutation": "remove s01_xx40 from its trash trigger effect",
+      "command": "go test ./v2/internal/bap -run '^TestDevilsLairRetailTrashTriggerPublishesVoiceOnce$' -count=1 -v",
+      "result": "expected_failure",
+      "failure": "retail controller transition count 0/1",
+      "source_restored": true
+    },
+    {
+      "mutation": "also start s01_xx40 at opening player-ready",
+      "command": "go test ./v2/internal/bap -run '^TestDevilsLairRetailOpeningAndSnapshotRetainMusicAge$' -count=1 -v",
+      "result": "expected_failure",
+      "failure": "opening unexpectedly co-dispatched another watched controller",
+      "source_restored": true
+    },
+    {
+      "check": "scratch production source restoration",
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "local_and_remote_sha256": "0190b0c5e54a302a1010251ccd8f720515ca510e3c5fbf8ddffd06fcfaa1e76b",
+      "result": "PASS"
+    },
+    {
+      "check": "gofmt, owned-file whitespace and git diff --check",
+      "result": "PASS"
+    }
+  ],
+  "final_combined_validation": "coordinator_owned; lane frozen during common StartupPresentation interface integration",
+  "executable_scope": [
+    "original Ready-only input cannot start music",
+    "original Started input starts captured intro controller with fresh native activation sample",
+    "two existing opening command sites retain one activation",
+    "unchanged original owned trash incident produces exact captured voice controller",
+    "wrong-source original incident does not produce a cue",
+    "duplicate inputs and later snapshots retain activation age",
+    "explicit shared watch scope rejects unexpected co-dispatch"
+  ],
+  "known_missing_authority_transitions": [
+    {"controller": "s01_xx40", "operation": "stop", "original_frame": 3615},
+    {"controller": "s01_xx45", "operation": "start", "original_frame": 4093},
+    {"controller": "m02_alarm", "operation": "start", "original_frame": 5181, "source": "3c3ec728:44:55"},
+    {"controller": "cue1", "operation": "retained_argument_update", "arguments": [2], "original_frame": 5187},
+    {"controller": "s01_xx70", "operation": "start", "original_frame": 5187},
+    {"controller": "cue1", "operation": "retained_argument_update", "arguments": [4], "original_frame": 6187}
+  ],
+  "limits": [
+    "No full Refinery admission handshake replay in the executable case.",
+    "Later wave and serial cleanup timing producers remain unresolved; no partial alarm gate or timer policy was added.",
+    "F4 retirement acknowledgement requires matching disabled published generation; HasLiveEntity false alone is insufficient.",
+    "Lair-arrival and terminal additions remain source-supported reconstruction without original late retail timing coverage.",
+    "No new native launch, commit or push."
+  ]
+}

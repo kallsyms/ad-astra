@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-18",
+  "status": "bounded audible corroboration; subtitle and fade timing remain unverified",
+  "activity": "nexus",
+  "ordinary_director_node": 306,
+  "activity_hash": 3292305210,
+  "observed_card": "The Nexus; Level14; Easy",
+  "host": "epyc2",
+  "identity_label": "vzMF",
+  "character": "existing Titan40, Light300; no reseeding or assists",
+  "server_binary_sha256": "78f13b061bf888ec7860e779c681e02a58e89e356e97c6a81faea8d8af00339d",
+  "server_source": "Coordinator source3 production; final five changes since build were test fixtures only.",
+  "rpcs3_binary_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "eboot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "eboot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "target": {
+    "registry": "a8608b10",
+    "family": 5,
+    "index": 6,
+    "sequence": "md_s1_m1_d020",
+    "sequence_resource": "80fe1ef1",
+    "audio_resource": "80fe1f07",
+    "string_bank": "80fe1f0e",
+    "string_hash": "894a9d43",
+    "text_sha256": "cd09ba6e8ed9be99330966611b6bdcf10a16f86e60aadd80764c26daa01cc71a",
+    "expected_paraphrase": "Ghost tells the squad to find the Nexus."
+  },
+  "publication": {
+    "receipt": "native-f5-receipt.json",
+    "stopped_constructors": 3,
+    "starts": 1,
+    "active_record": {
+      "arguments": null,
+      "bits": 99,
+      "connection": 1,
+      "frame_order": 382,
+      "frame_ts": 1792307501.5332289,
+      "line": 386,
+      "marker": 0,
+      "present": true,
+      "record_hex": "e0000059000811c9dc500fffe0",
+      "record_sha256": "b9c3b97d53880f2f2d3ff52ab466f566646cceff910f4cecaeb8570ff23c22fc",
+      "reset": true,
+      "sensor_epoch": 0,
+      "sensor_sequence": 357,
+      "source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "start_tick": 356
+    },
+    "trace_sha256": "75efbe3c07f0f43e6d33184434aefa2b5500f974b36058e7c5583ee4895df940"
+  },
+  "audio": {
+    "origin": "Actual native cellAudio AudioDumper output; not separately extracted installed speech.",
+    "ignored_trial_root": "epyc2:/home/nickgregory/d1-presentation-pass-20261017/strikes/native-nexus",
+    "clip": "evidence/arrival-cue-870-883.wav",
+    "clip_range_in_original_dump_seconds": [
+      870,
+      883
+    ],
+    "clip_duration_seconds": 13,
+    "clip_format": "PCM signed16 mono16000Hz",
+    "clip_sha256": "d573e03c0f727bcf4cbfaf293d304ea5a3b7bc885bf6a1d19cee0762d3b3f040",
+    "original": "client/profile/audio_NPUB31202_2026_10_18_07_03_48.wav",
+    "original_sha256": "e7c1d6a7975b95e99e231f620bb647493a085680da39cdd7ede7d6bf2ae0076c",
+    "original_bytes": 381427768,
+    "header_limit": "Standard process stop left the reserved56-byte header zero. Original preserved unchanged. Derived clip reads the native float payload explicitly.",
+    "source_format_proof": "Closed native reset fragment06:59:13 carries IEEEfloat32/stereo48000Hz header; custom AudioDumper reserves56 bytes and writes host-native little-endian floats.",
+    "decode_arguments": "-f f32le -ar48000 -ac2 -skip_initial_bytes56 -ss870; output -t13 -ac1 -ar16000 -c:a pcm_s16le",
+    "asr": "Unprompted tiny.en, CPU int8,2 threads, condition_on_previous_text=false; PCM/numpy input bypassed a PyAV metadata_errors incompatibility.",
+    "asr_comparison": "The go/find phrase matches the asset; the final Nexus noun was misrecognized as next in the broader excerpt and next piece in the13-second clip.",
+    "asr_target_segment_in_broader_excerpt_seconds": [
+      123.2,
+      130.2
+    ],
+    "broader_excerpt_original_start_seconds": 750,
+    "duplicates": "One target-like segment in the750\u2013990s excerpt; earlier Vanguard loading speech is separate. One active F5 publication and one durable arrival intent.",
+    "timing_limit": "Dump sample offsets are not wall-time alignment or retail-duration proof; private ALSA null consumption and emulator timing can differ."
+  },
+  "subtitles": {
+    "status": "not accepted",
+    "reason": "The target publication falls during fade-to-black and persistent Level Up UI. Captured arrival frames do not show the target text. Separate loading narration subtitles were visible.",
+    "fade_frame": "native-arrival-fade.png",
+    "fade_frame_unix": 1792307503.1499367,
+    "first_world_frame": "native-commons.png",
+    "first_world_frame_unix": 1792307505.1503031
+  },
+  "input_response": {
+    "action": "Right stick x0.85/y0 for1.0 second after Commons entry",
+    "observed": "View turned from the lit corridor pillars toward the dark side wall; player remained in Commons, no combat or progress edits.",
+    "before": "shots/in-world-before.png",
+    "after": "shots/in-world-turn.png",
+    "before_sha256": "a2f048d490ab844e5c94e0c7ca92c35194e5e4e76d54f92e7929c00dce779273",
+    "after_sha256": "50df4326bc66da258485d51daf856a10440ff1c1a30fee0c729dc0fa3515beb2"
+  },
+  "headless_audio": {
+    "renderer": "Cubeb",
+    "dump_to_file": true,
+    "private_alsa_config": "pcm.!default { type null hint { show on description \"Owned Nexus audio output\" } }",
+    "start_environment": {
+      "ALSA_CONFIG_PATH": "/run/client/alsa-null.conf",
+      "XDG_CONFIG_HOME": "/run/client",
+      "DISPLAY": ":99",
+      "RPCS3_BIN": "/run/rpcs3"
+    },
+    "proof": "Private snd_pcm_open(default)=0; native Using backend alsa and Opened audio backend48000Hz/float32/stereo; one growing dump.",
+    "null_limit": "NullAudioBackend never invokes backend_write_callback, leaving backend_active false. audio_ringbuffer.enqueue returns before commit_data/AudioDumper despite mixing.",
+    "stop_limit": "Prefer ordinary emulator Stop and confirm header finalization before process termination; this trial used standard process stop and kept the original payload for explicit decoding.",
+    "changes": "Owned config/environment only. No host audio service, package, emulator patch, memory assist or original template change."
+  },
+  "teardown": {
+    "unix": 1792307925.7071626,
+    "owned_client_running": false,
+    "owned_server_running": false,
+    "owned_network_removed": true,
+    "owned_emulator_stopped_with_standard_tool": true,
+    "no_memory_or_progress_assists": true,
+    "capture_files_preserved": true,
+    "containers_preserved_stopped": true
+  },
+  "scope_limit": "One ordinary Nexus landing only; no full strike, outros, music/camera parity, exact subtitle timing or all53 native playback claim.",
+  "timing": {
+    "working_audio_boot_utc": "2026-10-18T07:03:48Z",
+    "director_launch_accepted_utc": "2026-10-18T07:10:02.822Z",
+    "arrival_publication_utc": "2026-10-18T07:11:41.5332289Z",
+    "server_stopped_utc": "2026-10-18T07:12:58.121291464Z",
+    "client_stopped_utc": "2026-10-18T07:13:08.119213742Z",
+    "working_audio_runtime_seconds": 560.119,
+    "pre_director_setup": "Initial wrapper certificate/tool/XDG paths and headless renderer setup were corrected before any activity launch; those attempts are separate from the single Director activity trial."
+  }
+}

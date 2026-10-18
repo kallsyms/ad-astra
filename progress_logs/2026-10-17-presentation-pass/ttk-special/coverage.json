@@ -1,0 +1,1728 @@
+{
+  "format_version": 1,
+  "date": "2026-10-17",
+  "base_revision": "4e7477728ec64e38763280a72814762070f498fe",
+  "scope": "All11TTK/special gameplay plus6cinematic appendix activities; ordinary installed PS3 1.24 variants.",
+  "coverage_counts": {
+    "activities": 17,
+    "gameplay_activities": 11,
+    "cinematic_activities": 6,
+    "activities_with_new_cues": 9,
+    "new_authored_sequence_starts": 30
+  },
+  "audit_anchor": "progress_logs/2026-10-17-dialogue-darkness-audit/ttk-special-story/activities.json",
+  "source_fixture": "v2/internal/bap/testdata/ttk-presentation-source.json",
+  "asset_event_audio_subtitle_joins": "progress_logs/2026-10-17-presentation-pass/assets/sequence-metadata.json.gz",
+  "common_semantics": "Marker0 starts after exact255stopped constructor. Native publication clock, durable outbox, frozen retries and once-per-instance cue latch are shared. Asset owns internal delays/alternatives. No per-player heard history or exact retail global queue priority claimed.",
+  "activities": [
+    {
+      "kind": "coming-war",
+      "title": "The Coming War",
+      "nodes": [
+        232
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "base-entered",
+        "abort"
+      ],
+      "dialogue_subtitles": "Eris joins after the actual base-entry trigger; earned Syrok plus arena clear starts the abort-order asset.",
+      "music_stingers_ambience": "The two installed alarm-volume controls remain unresolved; no arbitrary music or alarm start.",
+      "scripted_vfx_animation_environment": "Existing doors, actor/pattern producers and Taken reveal remain distinct; exact guiding-light/elevator FX bindings are unresolved.",
+      "camera_cinematic_handoffs": "Existing opening and closing F6 bookends own their internal speech, VFX and cameras; no extra speech issued over either film.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-coming-war-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war-opening-cinematic",
+          "role": "Opening-film context.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-coming-war-closing-cinematic",
+          "role": "Closing-film context, separate from gameplay.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 133,
+        "all_f5_rows": 37,
+        "f5_registries": [
+          "15823806",
+          "1702136e",
+          "b38f4748",
+          "c07cc82c"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "coming-war",
+          "registry": "1702136e",
+          "family": 5,
+          "index": 1,
+          "name": "phm_dks_990_050_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24
+          ],
+          "config": "812a767d",
+          "config_sha256": "64608852c44243b93f6b5f995ae3cc57140738c5828d6cac16c0b842e229897a",
+          "sequence": "812a7694",
+          "duration_seconds": 10.420000076293945,
+          "mode": 2
+        },
+        {
+          "catalog": "coming-war",
+          "registry": "1702136e",
+          "family": 5,
+          "index": 9,
+          "name": "phm_dks_990_140_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24
+          ],
+          "config": "812a7685",
+          "config_sha256": "2403d62ea24a89619e6029b068d4a49f04217718115c0211a5290ba9b4f5dd4a",
+          "sequence": "812a769c",
+          "duration_seconds": 8.515000343322754,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "handoff": "New abort cue lasts8.515s, before earned exfil; independent existing F6 outro can supersede. No new completion cue.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "cayde-stash",
+      "title": "Cayde\u2019s Stash",
+      "nodes": [
+        238
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "lift-started",
+        "bridge-powered",
+        "echo-defeated"
+      ],
+      "dialogue_subtitles": "The selected lower-lift monitor, accepted gantry scan and qualified owned Echo terminal start exact matching assets.",
+      "music_stingers_ambience": "Elevator random-monologue selection and mission music remain unresolved; no forced random branch.",
+      "scripted_vfx_animation_environment": "Existing measured lift and bridge device authority remains; their native motion/audio is preserved. Optional card/secret-room response producers remain unresolved.",
+      "camera_cinematic_handoffs": "The separate Hangar Stakes successor owns the cinematic. Local dummy F6 is not activated.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/cayde-stash",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-cayde-stash-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.destinypedia.com/Cayde%27s_Stash",
+          "role": "Optional room/card, Echo alternatives, Daily Heroic caveat and successor hangar film.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 785,
+        "all_f5_rows": 535,
+        "f5_registries": [
+          "0eac8b67",
+          "1142d37d",
+          "358ebae1",
+          "3d2fa81a",
+          "5bf0aa06",
+          "7c2845cf",
+          "c5394763",
+          "d2c22dcf",
+          "dc9b54a6",
+          "eb6a66ed",
+          "ed3c5b0a",
+          "ee6dd1f3"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "cayde-stash",
+          "registry": "1142d37d",
+          "family": 5,
+          "index": 8,
+          "name": "cdm_ele_010_080_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152,
+            160,
+            168
+          ],
+          "config": "80cc1279",
+          "config_sha256": "d64401fbe75f40bc35c4e89ebce0825c66a086e7e3ff71a5c0e6cf02fbda3054",
+          "sequence": "80cc12a1",
+          "duration_seconds": 11.192000389099121,
+          "mode": 2
+        },
+        {
+          "catalog": "cayde-stash",
+          "registry": "1142d37d",
+          "family": 5,
+          "index": 23,
+          "name": "cdm_ele_010_136_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152,
+            160,
+            168
+          ],
+          "config": "80cc1288",
+          "config_sha256": "6d72e3b373a440b63dfbffd720ff078333017b4bc9c4f15e6c103676797c56f3",
+          "sequence": "80cc12b0",
+          "duration_seconds": 7.828999996185303,
+          "mode": 0
+        },
+        {
+          "catalog": "cayde-stash",
+          "registry": "1142d37d",
+          "family": 5,
+          "index": 25,
+          "name": "cdm_ele_010_150_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152,
+            160,
+            168
+          ],
+          "config": "80cc128a",
+          "config_sha256": "543ceeae253ba0a3137fdc29abed3a3d2efa40aa7a7d98e433bc4a7536ed5b2c",
+          "sequence": "80cc12b2",
+          "duration_seconds": 12.568000793457031,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "handoff": "New Echo response lasts12.568s before cache interaction. Cache can complete independently; existing Hangar film successor remains separate. No new completion cue.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "the-dreadnaught",
+      "title": "The Dreadnaught",
+      "nodes": [
+        272
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "core-1",
+        "core-2",
+        "core-3"
+      ],
+      "dialogue_subtitles": "Actual current-life destruction of one, two and three scanned cores starts the corresponding authored progress asset.",
+      "music_stingers_ambience": "No arbitrary score/stinger added. The third-core weapon-down asset is separate from the following route instruction.",
+      "scripted_vfx_animation_environment": "Existing scan/shield/shell and reveal/platform controllers remain. Local core59/60 effects and guiding-light choreography are unresolved.",
+      "camera_cinematic_handoffs": "Existing landing and dustoff F6 policies remain. Dustoff asset contents versus earlier ship-arrival banter/order remain unresolved.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-dreadnaught",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-dreadnaught-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 245,
+        "all_f5_rows": 56,
+        "f5_registries": [
+          "0c6ea3a4",
+          "368a1501",
+          "45de78dc",
+          "5476e5b1",
+          "9e7d3c02",
+          "e57d6be6"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "the-dreadnaught",
+          "registry": "5476e5b1",
+          "family": 5,
+          "index": 12,
+          "name": "tch0070_ghost_dialogue",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127110b",
+          "config_sha256": "e35164cee12293a0c07601965211368323307eb3cd1e993d93128069aec597d6",
+          "sequence": "8127112f",
+          "duration_seconds": 9.135000228881836,
+          "mode": 0
+        },
+        {
+          "catalog": "the-dreadnaught",
+          "registry": "5476e5b1",
+          "family": 5,
+          "index": 13,
+          "name": "tch0080_ghost_dialogue",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127110c",
+          "config_sha256": "04ea773394c3b7f3500dd66c01e1c3857554ae5c007cc71e7e0bde76ac47e1d9",
+          "sequence": "81271130",
+          "duration_seconds": 4.26200008392334,
+          "mode": 0
+        },
+        {
+          "catalog": "the-dreadnaught",
+          "registry": "5476e5b1",
+          "family": 5,
+          "index": 17,
+          "name": "tch0100_ghost_dialogue",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "81271110",
+          "config_sha256": "cbd7dee97361514ca7d61f231bcb0744c04fe8ec5715d44e90cd19b42a69a47d",
+          "sequence": "81271134",
+          "duration_seconds": 1.5180000066757202,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "handoff": "New last-core report lasts1.518s before beacon and Goliath. Existing post-tank dustoff F6 remains independent. No new completion cue.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "enemy-of-my-enemy",
+      "title": "Enemy of My Enemy",
+      "nodes": [
+        251
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "terminal-scanned",
+        "statue-1",
+        "statue-2",
+        "statue-3",
+        "echo-arrived",
+        "echo-defeated"
+      ],
+      "dialogue_subtitles": "Accepted terminal/three distinct statue scans, finite containment clear and actual owned Echo terminal start exact event-named assets.",
+      "music_stingers_ambience": "Ending-music, ship-door SFX and complete/reminder sequence schedule remain unresolved; no added overlap or guessed delay.",
+      "scripted_vfx_animation_environment": "Ta\u2019aun transformation, rupture repulsion and thrall animation/FX producers remain unresolved; no duplicate actor/pattern cue.",
+      "camera_cinematic_handoffs": "No added F6/camera takeover. Last Echo dialogue may overlap normal completion/result timing until native audio validation.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/enemy-of-my-enemy",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-enemy-my-enemy-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 216,
+        "all_f5_rows": 58,
+        "f5_registries": [
+          "14d44d70",
+          "9368148a",
+          "c4a08a41",
+          "e57d6be6"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 7,
+          "name": "_seq_scan_cabal_terminal",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "812762f3",
+          "config_sha256": "35d523ee12bce7afa56d3aff0d50c0c5bdbc9cf9a220c59f059af30bf2b537e8",
+          "sequence": "8127630e",
+          "duration_seconds": 19.020000457763672,
+          "mode": 0
+        },
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 13,
+          "name": "_seq_scan_statue_1",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "812762f9",
+          "config_sha256": "21f6c9be08632d6218868cb315f048dc60b498a66584d8c1ab4ff69ae26b4f74",
+          "sequence": "81276314",
+          "duration_seconds": 5.926000118255615,
+          "mode": 0
+        },
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 14,
+          "name": "_seq_scan_statue_2",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "812762fa",
+          "config_sha256": "ab7110c84bfaf61e0d6fc9f66f9791dfe38bf11226def25b7b81c7e752e5d2c4",
+          "sequence": "81276315",
+          "duration_seconds": 6.3379998207092285,
+          "mode": 0
+        },
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 15,
+          "name": "_seq_scan_statue_3",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "812762fb",
+          "config_sha256": "6efd92f8e1e720818df0a80b4eaa076f5bd969bdabad47461155143c75bf23f7",
+          "sequence": "81276316",
+          "duration_seconds": 5.723999977111816,
+          "mode": 0
+        },
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 22,
+          "name": "_seq_taken_boss_spawns",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "81276302",
+          "config_sha256": "05e9a65d6b1141fe0d6aed1dd3dfcb17b5827a50cfc62266acc2b3235cfcd727",
+          "sequence": "8127631d",
+          "duration_seconds": 8.272000312805176,
+          "mode": 0
+        },
+        {
+          "catalog": "enemy-of-my-enemy",
+          "registry": "9368148a",
+          "family": 5,
+          "index": 23,
+          "name": "_seq_taken_boss_defeated",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "81276303",
+          "config_sha256": "f507f9e5080f7f59375cf579254acd55c75c0708426f9a77451a74c6e1c20a89",
+          "sequence": "8127631e",
+          "duration_seconds": 19.83799934387207,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "sequence": "8127631e",
+        "authored_duration_seconds": 19.83799934387207,
+        "handoff": "New cue precedes activity.complete; ordinary30s Results window; no next movie.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "lost-to-light",
+      "title": "Lost to Light",
+      "nodes": [
+        235
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "crystal",
+        "door-1",
+        "door-2",
+        "door-3",
+        "exit"
+      ],
+      "dialogue_subtitles": "Accepted crystal interaction, each earned lock-door approach and actual exit trigger start the corresponding matching assets.",
+      "music_stingers_ambience": "Music/ambush stingers and reminder cadence remain unresolved. Black Spindle/Variks sequence branch is explicitly excluded.",
+      "scripted_vfx_animation_environment": "Existing Baxx lifetime, crystal, tomb-husk deposits and lock-device paths remain. Transformation and comms FX are asset/native consumers, not separately fabricated.",
+      "camera_cinematic_handoffs": "No F6/camera handoff added. Final restored-communications asset is subject to native result timing validation.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/lost-to-light",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-lost-light-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/tips/destiny-age-triumph-best-places-farm-hive-wizards",
+          "role": "Explicit Lost to Light Darkness/checkpoint report.",
+          "version_limit": "March2017 later D1; Wizard segment unspecified, not exact1.24 boundary.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 501,
+        "all_f5_rows": 328,
+        "f5_registries": [
+          "25211add",
+          "28edd4dd",
+          "c37ff456",
+          "e95e66c4",
+          "ff0bf112"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "lost-to-light",
+          "registry": "28edd4dd",
+          "family": 5,
+          "index": 6,
+          "name": "dialog_40_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            8,
+            16,
+            24,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112
+          ],
+          "config": "80d56180",
+          "config_sha256": "2f385a9298cf7b048ae5d411ce8af176a8e9e68dbfb886e896380455ad3257de",
+          "sequence": "80d561a2",
+          "duration_seconds": 28.94099998474121,
+          "mode": 0
+        },
+        {
+          "catalog": "lost-to-light",
+          "registry": "28edd4dd",
+          "family": 5,
+          "index": 12,
+          "name": "dialog_90_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            8,
+            16,
+            24,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112
+          ],
+          "config": "80d56186",
+          "config_sha256": "73ec2cca748a7e687231bb1a737bed49f764e3e55cfa6674fb097ba458d11d76",
+          "sequence": "80d561a8",
+          "duration_seconds": 2.9830000400543213,
+          "mode": 1
+        },
+        {
+          "catalog": "lost-to-light",
+          "registry": "28edd4dd",
+          "family": 5,
+          "index": 16,
+          "name": "dialog_120_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            8,
+            16,
+            24,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112
+          ],
+          "config": "80d5618a",
+          "config_sha256": "6c29a3b6f7778b9b9b97dbb067c3ab2330e4a6315a38036ddbdffef2255f49df",
+          "sequence": "80d561ac",
+          "duration_seconds": 3.61299991607666,
+          "mode": 1
+        },
+        {
+          "catalog": "lost-to-light",
+          "registry": "28edd4dd",
+          "family": 5,
+          "index": 20,
+          "name": "dialog_130_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            8,
+            16,
+            24,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112
+          ],
+          "config": "80d5618e",
+          "config_sha256": "4e5fd77d968f98b5aaeb6af6c37231938aca6ee1ca603e361a52ddddd8a006ba",
+          "sequence": "80d561b0",
+          "duration_seconds": 3.8320000171661377,
+          "mode": 1
+        },
+        {
+          "catalog": "lost-to-light",
+          "registry": "28edd4dd",
+          "family": 5,
+          "index": 24,
+          "name": "dialog_150_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            8,
+            16,
+            24,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112
+          ],
+          "config": "80d56192",
+          "config_sha256": "b69f0dad9d1c5e08db4be8cf44a0904eec4c8ffb7a4c1e20b19799b70f9b7e9e",
+          "sequence": "80d561b4",
+          "duration_seconds": 13.388999938964844,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "sequence": "80d561b4",
+        "authored_duration_seconds": 13.388999938964844,
+        "handoff": "New cue precedes activity.complete; ordinary30s Results window; no next movie.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "promethean-code",
+      "title": "The Promethean Code",
+      "nodes": [
+        274
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "codes-ready",
+        "codes-downloaded"
+      ],
+      "dialogue_subtitles": "The actual last control-room quota enables the codes instruction; accepted code scan starts the normal Eris return instruction.",
+      "music_stingers_ambience": "Mission score/ambience remains unresolved; no start based solely on entering a scene.",
+      "scripted_vfx_animation_environment": "Existing door/scanner/environment paths remain. Secret Voluspa branch030 sequences and optional monitor receive no ordinary-campaign credit.",
+      "camera_cinematic_handoffs": "No fabricated cinematic or duration gate. Normal final asset chosen from020 branch, not secret030 branch.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-promethean-code",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-promethean-code-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 771,
+        "all_f5_rows": 523,
+        "f5_registries": [
+          "0e629db4",
+          "0eac8b67",
+          "358ebae1",
+          "3d2fa81a",
+          "7c2845cf",
+          "c5394763",
+          "d2c22dcf",
+          "d60c346f",
+          "dc9b54a6",
+          "eb6a66ed",
+          "ed3c5b0a",
+          "ee6dd1f3"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "promethean-code",
+          "registry": "0e629db4",
+          "family": 5,
+          "index": 8,
+          "name": "cdm_tur_020_050_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152,
+            160,
+            168
+          ],
+          "config": "80cc159b",
+          "config_sha256": "e998c90ed2a00920b0d8318c834d1478b7169afe5a6e1e3efa3c4d042d26b1c5",
+          "sequence": "80cc15b4",
+          "duration_seconds": 2.2360000610351562,
+          "mode": 0
+        },
+        {
+          "catalog": "promethean-code",
+          "registry": "0e629db4",
+          "family": 5,
+          "index": 10,
+          "name": "cdm_tur_020_065_dialogue_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152,
+            160,
+            168
+          ],
+          "config": "80cc159d",
+          "config_sha256": "1c5b2fc22b8870cb0261a6d960f204659dbc512686d94735b487a7790de7be89",
+          "sequence": "80cc15b6",
+          "duration_seconds": 7.456999778747559,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "sequence": "80cc15b6",
+        "authored_duration_seconds": 7.456999778747559,
+        "handoff": "New cue precedes activity.complete; ordinary30s Results window; no next movie.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "last-rites",
+      "title": "Last Rites",
+      "nodes": [
+        265
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "exposed",
+        "extracted"
+      ],
+      "dialogue_subtitles": "Accepted coffin extraction starts the exposure/transmat-failure asset; the qualified actual final extraction callback starts the rescue response.",
+      "music_stingers_ambience": "Deathsinger chanting, ambient score and exact survival/VO synchronization remain unresolved;180s remains gameplay reconstruction.",
+      "scripted_vfx_animation_environment": "Existing cloak/husk/bridge/coffin/extraction state remains. Incantation, teleport and performance producers are not duplicated.",
+      "camera_cinematic_handoffs": "No new camera takeover or arbitrary delay. Rescue speech completion versus normal Results remains a native timing boundary.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/last-rites",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-last-rites-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 109,
+        "all_f5_rows": 50,
+        "f5_registries": [
+          "04c4619a",
+          "2879c98c",
+          "6828d1a7",
+          "7cfedd66"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "last-rites",
+          "registry": "2879c98c",
+          "family": 5,
+          "index": 18,
+          "name": "mnm_svr_010_170_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            16,
+            32
+          ],
+          "config": "81096080",
+          "config_sha256": "6ad9d0b5d9f93569ab18ba64e07be54a94b7c0f8f8bbd4b256fb1111f35dc50a",
+          "sequence": "8109609d",
+          "duration_seconds": 17.77400016784668,
+          "mode": 0
+        },
+        {
+          "catalog": "last-rites",
+          "registry": "2879c98c",
+          "family": 5,
+          "index": 24,
+          "name": "mnm_svr_010_200_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            16,
+            32
+          ],
+          "config": "81096086",
+          "config_sha256": "ea3d1c4e3d411e51529bfabddc5fb3f4a9eefc107c0440592a6d991b19a053de",
+          "sequence": "810960a3",
+          "duration_seconds": 15.0,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "sequence": "810960a3",
+        "authored_duration_seconds": 15.0,
+        "handoff": "New cue precedes activity.complete; ordinary30s Results window; no next movie.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "regicide",
+      "title": "Regicide",
+      "nodes": [
+        270
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "henchmen-defeated"
+      ],
+      "dialogue_subtitles": "Both independent owned Ta\u2019aun/Baxx terminals start the Ghost worthiness response.",
+      "music_stingers_ambience": "Oryx combat taunt alternates, score changes and squelch remain unresolved; AI/native/movie speech is not duplicated.",
+      "scripted_vfx_animation_environment": "Existing portals, bridge, Oryx phases and environmental paths remain. No forcing every numbered Oryx cue on encounter entry.",
+      "camera_cinematic_handoffs": "Existing Oryx lethal-to-F6 ending and retirement policy owns the camera and Eris sword scene.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/regicide",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://primagames.com/news/destiny-taken-king-regicide-story-mission",
+          "role": "Contemporary September2015 normal route/mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 294,
+        "all_f5_rows": 74,
+        "f5_registries": [
+          "0e42addb",
+          "45de78dc",
+          "4e8d6ed0",
+          "9caeadd0",
+          "a8d24bcb",
+          "d07a6888",
+          "e57d6be6"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "regicide",
+          "registry": "a8d24bcb",
+          "family": 5,
+          "index": 11,
+          "name": "top0110_dialogue",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "81271c7e",
+          "config_sha256": "42cc33bae19e4de7340a98c5ddc0be54f53cd1dab371378cd4ca3d8304f095d3",
+          "sequence": "81271cb0",
+          "duration_seconds": 6.3480000495910645,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "handoff": "New henchmen response lasts6.348s, before later Oryx fight. Existing final F6 owns Oryx/Eris outro; no duplicate final cue.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "first-firewall",
+      "title": "The First Firewall",
+      "nodes": [
+        260
+      ],
+      "status": "unresolved",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "No mission dialogue trigger is newly claimed; sparse web descriptions do not establish silence.",
+      "music_stingers_ambience": "All three installed roots join80801f00 to audio resources80cc3c96,80ac2a1f,80cc3c97. Names alone do not prove exact musical/control meaning or trigger; held for native calibration.",
+      "scripted_vfx_animation_environment": "Existing vault lights/controls/doors and four formations remain; exact light-event timing is unresolved.",
+      "camera_cinematic_handoffs": "No authored film/camera handoff found in assigned narrative candidates; no cinematic introduced.",
+      "retail_references": [
+        {
+          "url": "https://www.destinypedia.com/The_First_Firewall",
+          "role": "Gameplay-only transcript: signal\u2192console/outage\u2192waves\u2192boss\u2192power.",
+          "version_limit": "No spoken text; not audio absence proof.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://gameranx.com/features/id/30823/article/destiny-the-taken-king-guide-how-to-get-sleeper-simulant/",
+          "role": "October8,2015 quest mechanics/formation order.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 722,
+        "all_f5_rows": 496,
+        "f5_registries": [
+          "0eac8b67",
+          "1a6154a3",
+          "358ebae1",
+          "3d2fa81a",
+          "7c2845cf",
+          "869be095",
+          "c2348fd9",
+          "c5394763",
+          "d2c22dcf",
+          "dc9b54a6",
+          "eb6a66ed",
+          "ed3c5b0a",
+          "ee6dd1f3"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "shadow-call",
+      "title": "Shadow Call",
+      "nodes": [
+        240
+      ],
+      "status": "unresolved",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "All three dedicated roots contain808007aa audio/subtitle-shaped events, but their bank80a5e9f0 lacks exact hashes885eac0a,b13b4633,e46d1e9c. This is unresolved localization, not nonverbal proof.",
+      "music_stingers_ambience": "Primary audio80cc1f4f/50/51 exists; exact speech/music function and race-event join remain unresolved.",
+      "scripted_vfx_animation_environment": "Existing gantry, countdown, chest/Wizard and timeout paths remain; no speculative race cue.",
+      "camera_cinematic_handoffs": "No film/camera handoff introduced. Current native timeout acceptance is separate from presentation parity.",
+      "retail_references": [
+        {
+          "url": "https://destiny.fandom.com/wiki/Shadow_Call",
+          "role": "Gameplay-only transcript/search result;4min chest+Wizards.",
+          "version_limit": "Direct access robots-blocked; search extraction used, no voice transcript.",
+          "accessed": "2026-10-17"
+        },
+        {
+          "url": "https://www.shacknews.com/article/91643/destiny-the-taken-king---how-to-get-the-sleeper-simulant-exotic-fusion-rifle",
+          "role": "October7,2015 quest mechanics.",
+          "version_limit": "D1 reference; narrative order does not establish exact PS3 1.24 trigger/timing or numeric IDs.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 718,
+        "all_f5_rows": 492,
+        "f5_registries": [
+          "0eac8b67",
+          "358ebae1",
+          "3d2fa81a",
+          "45b25feb",
+          "683d842a",
+          "7c2845cf",
+          "be7daf71",
+          "c5394763",
+          "d2c22dcf",
+          "dc9b54a6",
+          "eb6a66ed",
+          "ed3c5b0a",
+          "ee6dd1f3"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "dread-patrol",
+      "title": "Dread Patrol",
+      "nodes": [
+        234
+      ],
+      "status": "implemented",
+      "new_sequence_ids": [
+        "beacon-0",
+        "beacon-1",
+        "beacon-2",
+        "scout-complete",
+        "race-complete",
+        "hunt-complete"
+      ],
+      "dialogue_subtitles": "Actual three beacon interactions, qualified scout timer, earned race completion and genuine final hunt/Balvog completion start authored responses.",
+      "music_stingers_ambience": "Generic public patrol/attract/ping/music producers remain separate. Two incoming resources are null placeholders; no cue invented.",
+      "scripted_vfx_animation_environment": "Existing scout monitor, race/Haste, beacons and blight/boss authority remain. Environmental/patrol producer parity outside these responses is unresolved.",
+      "camera_cinematic_handoffs": "No extra cinematic/camera added. The final authored outro response is subject to normal Results/audio timing validation.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/dread-patrol",
+          "role": "Dialogue order, paraphrased below.",
+          "version_limit": "D1 Taken King transcript; recorded2016/2017 except Dread Patrol2021. No executable timing proof.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 245,
+        "all_f5_rows": 14,
+        "f5_registries": [
+          "2fe3797f",
+          "45de78dc",
+          "4e8d6ed0",
+          "e57d6be6"
+        ],
+        "review_limit": "Full scoped binding inventory, including non-narrative local/public event controllers; dedicated candidates are not a spoken-line denominator."
+      },
+      "new_sources": [
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 7,
+          "name": "plant0sight_breach_phase.plant_beacon0._completion_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127cca8",
+          "config_sha256": "b6fea3c18011a4d58827ddc3cff13f630e1155561bfa140e3054acf1d5d35442",
+          "sequence": "8127ccbf",
+          "duration_seconds": 7.107999801635742,
+          "mode": 0
+        },
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 15,
+          "name": "plant1_wall_phase.plant_beacon1._completion_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127ccb7",
+          "config_sha256": "320a4e36470ec4ce88e32469c716472ccc5eee45b2a36e3f573e49dbceb7c1ec",
+          "sequence": "8127ccc2",
+          "duration_seconds": 11.723999977111816,
+          "mode": 0
+        },
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 44,
+          "name": "plant2_core_phase.plant_beacon2._completion_sequence",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127ccae",
+          "config_sha256": "2cad58ef9b958a8ad78bc6f6f25294b82d4919543ffc51e145e41638db358fbf",
+          "sequence": "8127ccc0",
+          "duration_seconds": 11.093999862670898,
+          "mode": 0
+        },
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 4,
+          "name": "plant0sight_breach_phase._sequence_sighting_outro",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127cca5",
+          "config_sha256": "37c58037644aab6105118d4fd651f404fe7f72ffa31ddc1ace5c5dc275609f7a",
+          "sequence": "8127ccbd",
+          "duration_seconds": 12.246999740600586,
+          "mode": 0
+        },
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 16,
+          "name": "race_wall_phase._sequence_race_outro",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127ccaf",
+          "config_sha256": "b4533f4069706ac41a91a5446ed10be5a28d7aef706ec81041a15f2f07a6eab8",
+          "sequence": "8127ccc1",
+          "duration_seconds": 11.859000205993652,
+          "mode": 0
+        },
+        {
+          "catalog": "dread-patrol",
+          "registry": "2fe3797f",
+          "family": 5,
+          "index": 0,
+          "name": "_outro",
+          "auth_schema": "808029a1",
+          "scenes": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            64,
+            72,
+            80,
+            88,
+            96,
+            104,
+            112,
+            120,
+            128,
+            136,
+            144,
+            152
+          ],
+          "config": "8127ccb8",
+          "config_sha256": "1a160bb77fa032e44fd46f719bca4a7a17405027407c1b248ae1565be4654f6c",
+          "sequence": "8127ccc3",
+          "duration_seconds": 12.746999740600586,
+          "mode": 0
+        }
+      ],
+      "completion_timing": {
+        "sequence": "8127ccc3",
+        "authored_duration_seconds": 12.746999740600586,
+        "handoff": "New cue precedes activity.complete; ordinary30s Results window; no next movie.",
+        "limit": "Shared Results window starts at durable completion-award issue time, not playback ACK. Delayed writes/clock age or independent movie takeover can reduce audible time. No arbitrary wait or full-playback acceptance inferred."
+      }
+    },
+    {
+      "kind": "awoken",
+      "title": "The Awoken",
+      "nodes": [
+        183
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Two declared films4af77757:F6:0/1 in package order; separate retirement guards. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-awoken",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Two original D1 films; first Queen audience, not Key Awaits.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "speaker",
+      "title": "The Speaker",
+      "nodes": [
+        164
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Declared796b3b8c:F6:0; existing result-before-playback policy. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-speaker",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Original D1 Speaker meeting; D2 Red War scenes excluded.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "key-awaits",
+      "title": "A Key Awaits",
+      "nodes": [
+        192
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Declared4af77754:F6:0; existing owned film retirement continuation. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/a-key-awaits",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Original D1 second Queen audience, separate from Awoken.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "heroes-return",
+      "title": "A Hero\u2019s Return",
+      "nodes": [
+        203
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Declared5c6751f4:F6:0; existing Black Garden ending successor. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/the-black-garden",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "Black Garden transcript includes successor cinematic; separate activity identity.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "hangar-stakes",
+      "title": "Hangar Stakes",
+      "nodes": [
+        226
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Declared0329a724:F6:0; existing Cayde\u2019s Stash successor. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.destinypedia.com/Cayde%27s_Stash",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "D1 post-Cayde hangar scene, not D2 Tower content.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    },
+    {
+      "kind": "city-arrival",
+      "title": "City Arrival",
+      "nodes": [
+        162
+      ],
+      "status": "already_film_owned",
+      "new_sequence_ids": [],
+      "dialogue_subtitles": "Declared2fe7dbe6:F6:0/1; existing two-phase City camera/film policy. Movie-internal speech/subtitles are asset-owned; audible playback remains unobserved in this pass.",
+      "music_stingers_ambience": "Movie score/stingers remain in the declared cinematic asset; no per-line or music commands added.",
+      "scripted_vfx_animation_environment": "Movie animation, effects and environment are asset-owned; no extra gameplay sequence issued.",
+      "camera_cinematic_handoffs": "Existing F6 activation/readiness/skip/retirement lifecycle remains. No new film payload or camera takeover.",
+      "retail_references": [
+        {
+          "url": "https://www.ishtar-collective.net/transcripts/a-guardian-rises",
+          "role": "Paraphrased internal film cue groups.",
+          "version_limit": "D1 transcript2015.09.09 closing section; D2 New Light excluded.",
+          "accessed": "2026-10-17"
+        }
+      ],
+      "retail_review": "Revisited transcript/guide event order2026-10-17. No new video timestamps or audible native acceptance are claimed.",
+      "installed_review": {
+        "raw_binding_rows": 0,
+        "all_f5_rows": 0,
+        "f5_registries": [],
+        "review_limit": "Normalized cinematic catalogs/current F6 consumers reviewed; these appendix rows were not in the refreshed raw-source inventory cohort."
+      },
+      "new_sources": []
+    }
+  ]
+}

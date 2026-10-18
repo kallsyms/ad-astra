@@ -128,6 +128,7 @@
         if (ctx.state.scene === "mesa" && ctx.state.phase === "tower" && event.name === "tower" &&
             ctx.state.rubiconReached && ctx.state.mesaReached && !ctx.state.towerScanned) {
             ctx.state.towerScanned = true;
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_o1_s08");
             choose("reach-gatehouse", "travel", "gatehouse");
         } else if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate" && event.name === "gate" &&
             ctx.state.clearedAmbushes["1"] && ctx.state.clearedAmbushes["2"] && ctx.state.clearedAmbushes["3"] && !ctx.state.gateScanned) {
@@ -138,6 +139,7 @@
             ctx.state.prebossCleared && ctx.state.ascended && !ctx.state.wakeScanned) {
             ctx.state.wakeScanned = true;
             choose("primus", "primus", "primus");
+            AuthoredStrikeCommon.presentation(ctx, "seq_d_o3_s08");
         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "claim" && event.name === "claim" &&
             ctx.state.wakeScanned && ctx.state.primusDefeated && !ctx.state.claimScanned) {
             ctx.state.claimScanned = true;

@@ -107,10 +107,12 @@
         if ((ctx.state.scene === "grave" && door <= 2 || ctx.state.scene === "temple" && door === 3) &&
             ctx.state.crystalCollected && ctx.state.phase === "approach-" + door && event.name === "door-" + door) {
             ctx.state.doorApproached[door] = true;
+            common.presentation(ctx, "door-" + door);
             restore();
         } else if (ctx.state.scene === "temple" && ctx.state.phase === "exit" &&
                    door === 4 && event.name === "exterior") {
             ctx.state.completed = true;
+            common.presentation(ctx, "exit");
             ctx.state.phase = "mission_complete";
             ctx.emit("encounter.activate", {id:"finished"});
             ctx.emit("activity.complete", {id:"lost-to-light"});
@@ -140,6 +142,7 @@
         if (!object || !object.interactionAccepted) return;
         if (event.name === "crystal" && ctx.state.scene === "chamber" && ctx.state.phase === "crystal") {
             ctx.state.crystalCollected = true;
+            common.presentation(ctx, "crystal");
             restore();
             return;
         }

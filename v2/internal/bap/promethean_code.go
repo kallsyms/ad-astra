@@ -140,10 +140,18 @@ func prometheanCodeInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 			commands = append(commands, storySensorCommand{Role: 1, Registry: key.Key, Name: controller.Name, Family: controller.Variant, State: state})
 		}
 	}
+	presentation, err := ttkCampaignPresentationInitial("promethean-code", scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, presentation...)
 	return annotations, commands, nil
 }
 
 func prometheanCodeEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ttkCampaignPresentation("promethean-code", command, state); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return prometheanCodeObjective(command.Objective, state)

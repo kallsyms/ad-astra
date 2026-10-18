@@ -146,7 +146,7 @@ func TestRisingTideActualConfluxInputPublishesOwnedWorldMotionAndConsumesOnlyInt
 	trial.send("strike.trigger", map[string]any{"name": "battleground"})
 	trial.send("strike.squad", map[string]any{"name": "cloud_d_dropship_encounter._squad[0]", "generation": 1,
 		"authorityGeneration": 1, "quota": []int{3, 1}, "consumedByTemplate": []int{3, 1}})
-	join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
+	join := SelectedAccountJoin{ServiceToken: 1991, Identity: SelectedAccountJoinIdentity{CharacterKey: interaction.Player.CharacterKey}}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Selection: marsRisingTideActivity,
 		Definition: definition.Global, Role: SelectedAccountPrimaryStream, Join: join,
 		PlayerCharacterKey: join.Identity.CharacterKey, Story: &storyMissionState{Ready: true, Started: true}}
@@ -179,6 +179,9 @@ func TestRisingTideActualConfluxInputPublishesOwnedWorldMotionAndConsumesOnlyInt
 		session.restorationWire().current = &bubbleReference{Index: 8, Ordinal: 1}
 		startTriggerAdmissionWriter(t, session)
 	}
+	// This conflux-input cutoff assumes the primary is already admitted. Keep
+	// the public-world ownership and duplicate-input controls below intact.
+	admitStrikePresentationSceneForTest(t, primary)
 	if err := activity.drain(t.Context()); err != nil {
 		t.Fatal("normal scan publication", err)
 	}

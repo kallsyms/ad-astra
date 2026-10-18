@@ -89,12 +89,14 @@
         if (ctx.state.scene !== "chamber" || !ctx.state.graveCleared) return;
         if (event.name === "ogre" && ctx.state.phase === "ogre" && common.actorDead(ctx.state, "ogre")) {
             ctx.state.ogreCleared = true;
+            common.presentation(ctx, "wakers");
             restoreScene();
         } else if (event.name === "soul" && ctx.state.phase === "soul" && ctx.state.wakersCleared &&
                    common.actorDead(ctx.state, "soul")) {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            common.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"the-wakening"});
         }
     }
@@ -108,6 +110,7 @@
         // This is one finite four-key proof. No individual Waker terminal or
         // incident ordering is assigned to its indistinguishable wire tuple.
         ctx.state.wakersCleared = true;
+        common.presentation(ctx, "crystal");
         restoreScene();
     });
     ctx.on("strike.observation.restarted", function() {

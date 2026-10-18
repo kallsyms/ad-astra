@@ -291,11 +291,26 @@ func gardensSpireObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func gardensSpireEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x3d68033c, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return gardensSpireObjectiveCommands(command.Objective)
 	case "encounter.activate":
-		return gardensSpirePopulation(command.Objective, snapshot)
+		commands, err := gardensSpirePopulation(command.Objective, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		if (command.Objective == "primus" || command.Objective == "claim" || command.Objective == "refresh") &&
+			snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
+			snapshot["ascended"] == true && snapshot["wakeScanned"] == true {
+			// Ordinary197's owned wake input changes the existing music mask
+			// 1 to 3 without restarting it. The preceding mask1 start remains
+			// outside this bounded policy; restoration retains the earned mask.
+			commands = append([]storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0, 3)}, commands...)
+		}
+		return commands, nil
 	default:
 		return nil, nil
 	}

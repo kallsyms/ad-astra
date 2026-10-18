@@ -1,0 +1,19 @@
+{
+  "result": "refused incomplete initial audit allowlist",
+  "changed_tables": [
+    "account_offers",
+    "character_inventory_state",
+    "characters",
+    "item_talent_state",
+    "items",
+    "quest_progress",
+    "quest_progress_events",
+    "runtime_key_high_water",
+    "selected_item_references"
+  ],
+  "unqualified_tables": [
+    "character_inventory_state",
+    "runtime_key_high_water"
+  ],
+  "resolution": "Read supported GrantItem bookkeeping: reference_order.go allocates one item order; runtime_keys.go allocates one item runtime key. Qualify those exact increments below rather than ignoring other changes."
+}

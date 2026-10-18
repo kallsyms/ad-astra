@@ -6,6 +6,8 @@ import "fmt"
 // clocks, generations, spawn seeds, statistics and rewards.
 func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 	switch effect {
+	case "encounter.activate/presentation/wizard-warning":
+		return []storySensorCommand{primarySequenceCommand(0x8bd80dbe, "seq_d_o3_s016", 0)}, nil
 	case "encounter.activate/restoration_checkpoint_entry":
 		return legacyEarthCheckpointEntryCommands("restoration")
 	case "encounter.activate/dark_checkpoint_entry":
@@ -60,13 +62,9 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				State: SequenceSensorState{Marker: 0,
 					Arguments: []uint32{},
 					Source:    nullSensorReference()}},
-			{Role: 1,
-				Registry: 0x8bd80dbe,
-				Name:     "seq_d_o2_s04",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{},
-					Source:    nullSensorReference()}},
+			// Retail45006 starts this controller alongside the three travel
+			// sequences above. Its text alone does not establish a later gate.
+			primarySequenceCommand(0x8bd80dbe, "seq_d_o2_s04", 0),
 			{Role: 1,
 				Registry: 0x8bd80dbe,
 				Name:     "seq_m_intro",
@@ -228,13 +226,6 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:         "players[0]",
 				Family:       12,
 				PlayerTokens: resourcePointer([]uint32{0x31cad01c})},
-			{Role: 1,
-				Registry: 0x8bd80dbe,
-				Name:     "seq_d_o1_s015",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{},
-					Source:    nullSensorReference()}},
 		}, nil
 	case "activity.opening-objective/warmind":
 		return []storySensorCommand{
@@ -243,13 +234,6 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:     "cosmo_m2_phase00_delta_n.obj_m2_o1._player_objective",
 				Family:   32,
 				State:    PlayerObjectiveState{Phase: 1}},
-			{Role: 1,
-				Registry: 0x82945a01,
-				Name:     "seq_d_o1_s01",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{},
-					Source:    nullSensorReference()}},
 		}, nil
 	case "activity.opening-objective/restoration":
 		return []storySensorCommand{

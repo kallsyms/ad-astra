@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "baseline_revision": "4e7477728ec64e38763280a72814762070f498fe",
+  "manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+  "sequence_roots": 1145,
+  "all_prior_missing_roots_resolved": true,
+  "source_tags": 3845,
+  "source_classes": {
+    "80800734": 1145,
+    "80800861": 1150,
+    "8080080a": 1305,
+    "8080035a": 55,
+    "808008be": 55,
+    "80800576": 1,
+    "80801c40": 67,
+    "80801a6a": 67
+  },
+  "metadata_frontier_empty": true,
+  "full_subtitle_text_retained": false,
+  "counts_are_not_dialogue_coverage": true,
+  "event_frames": {
+    "triggers:808003ab": 111,
+    "triggers:80800765": 111,
+    "one_shots:80801f00": 216,
+    "triggers:80800691": 211,
+    "triggers:808007b0": 892,
+    "sustained:808006ce": 6,
+    "one_shots:8080237e": 1,
+    "one_shots:80802b6b": 1,
+    "triggers:80800403": 56,
+    "one_shots:808007aa": 1199,
+    "one_shots:80800445": 1,
+    "one_shots:8080037a": 80,
+    "one_shots:80801a6d": 7,
+    "one_shots:808028a6": 13,
+    "one_shots:808003bb": 8,
+    "one_shots:80800604": 2,
+    "triggers:80800757": 1,
+    "one_shots:808007a2": 1,
+    "one_shots:8080052f": 3,
+    "one_shots:80801b64": 1
+  },
+  "subtitle_joins": {
+    "non_null_bank_triples": 1287,
+    "resolved_english_triples": 1159
+  },
+  "controller_parameter_definitions": 91,
+  "nonempty_controller_parameter_definitions": 72,
+  "metadata_gzip_sha256": "9720f7e6f06adbbb076996b7f402bde5bb2501ac987f20805b7919445a3ccca9",
+  "metadata_json_sha256": "0c33835ded4474f2636e8c4bb20c50d6028df1a818f5c7b4e9778033aecff97a",
+  "tool_source_sha256": {
+    "tools/package_event_graph.py": "ea796aab5aaeb0ae2c707b2af5c6fa454db52f282998e14dc6a63aea9e9aed8c",
+    "tools/package_sequence_graph.py": "74431f8f75647d4752bf3c4cf7f59a74e03330409589bdf41f49b54312eb4c8c",
+    "tools/sequence_source_prepare.py": "5b0d556669da64b1b5c31078d87db4a1364d6fde3f319970df2ec3b290840a2f",
+    "tools/tests/test_package_sequence_graph.py": "41239b2e32e538bdf9f46d8a1a0a1f04371763ff735a7ee0f324c5d178528d5a"
+  },
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tools/tests -p 'test_package_sequence_graph.py'",
+      "result": "passed",
+      "tests": 12
+    },
+    {
+      "command": "python3 -m unittest discover -s tools/tests -p 'test_package_encounter_graph.py'",
+      "result": "passed",
+      "tests": 27
+    },
+    {
+      "command": "sequence_source_prepare.py all1145 roots, fresh complete-v2 cohort",
+      "result": "passed",
+      "rounds": 4,
+      "compressed_block_issues": 0
+    },
+    {
+      "command": "independent raw config+58 check for strike-presentation-source.json",
+      "result": "passed",
+      "bindings": 53,
+      "all_config_sha256_match": true,
+      "nonempty_parameter_tables": 0,
+      "fixture": "v2/internal/bap/testdata/strike-presentation-source.json",
+      "fixture_sha256": "f144d3ac052188b26c973ff58d237e85e4445f2953c61a5b3abd72f6ed0592d6",
+      "final_identity_delta": {
+        "catalog": "sunless-cell",
+        "cue": "cell",
+        "name": "seq_hss_pan_040_20",
+        "registry": "822c64ec",
+        "family": 5,
+        "index": 11,
+        "config_tag": "81276aad",
+        "config_sha256": "44b90ced7c9aae8c5f1984c62ca32390e027767d1a5862a8135937b48cc8d5a3",
+        "sequence_resource": "81276ac0",
+        "parameter_count": 0,
+        "all53_revalidated": true
+      }
+    }
+  ],
+  "native_trials_run": false
+}

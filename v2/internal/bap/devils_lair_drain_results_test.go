@@ -58,6 +58,15 @@ func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
 			a.sockets[0] = primary
 			primary.selectedCore = &selectedAccountCore{Catalog: "devils-lair", Join: SelectedAccountJoin{ServiceToken: 1}, MissionAuthority: map[StorySensorKey]missionSensorState{}}
 			prepareMissionResourcesForTest(t, main, primary, "devils-lair")
+			if stage == "completion" {
+				// This cutoff starts with a living, Started player in Sepiks'
+				// admitted scene; its original terminal squad body stays intact.
+				core := primary.selectedCore
+				core.Role, core.Published, core.ClientSceneInitialized = SelectedAccountPrimaryStream, true, true
+				core.Selection, core.Definition = devilsLairActivity, activityDefinitions[devilsLairActivity].Global
+				primary.restorationWire().current = &bubbleReference{Index: 168, Ordinal: 168, Hash: EmptyDefinitionHash}
+				admitStrikePresentationSceneForTest(t, primary)
+			}
 			if stage == "results" {
 				// This cutoff starts after completion published its countdown.
 				// Restore that owned clock alongside the mission-complete state.

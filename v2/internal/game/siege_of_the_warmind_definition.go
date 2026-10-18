@@ -14,6 +14,7 @@ func SiegeOfTheWarmindDefinition() Definition {
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"bunker", "vault", "console", "defend", "might"}},
 			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/bunker-open", "presentation/controls", "presentation/activate", "presentation/omnigul", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"siege-warmind"}},
 			{Type: "activity.results", Names: []string{"siege-warmind"}},

@@ -8,6 +8,14 @@ proofs do not establish their campaign completion. The September10 sections
 below remain historical sensor/bootstrap evidence; their replay/debug-event and
 pending-completion statements do not describe current serving behavior.
 
+October 17 presentation work now joins selected dialogue and music sequences to
+installed assets and earned mission events. See [mission presentation](mission-presentation.md)
+for native playback semantics, durable cue ownership and validation limits, and
+the [activity review](../progress_logs/2026-10-17-presentation-pass/README.md)
+for coverage. The older statement below about absent dialogue describes the
+September 10 prototype; it is not the current implementation. Full retail cue
+coverage, speech priority and exact audiovisual timing remain separate questions.
+
 ## Current live result (September 10)
 
 **Restoration now advances from RECON THE CRASH SITE to ACCESS COSMODROME

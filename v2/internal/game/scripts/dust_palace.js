@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { if (!configuredPolicy) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var flayers = ["arc-flayer", "solar-flayer", "void-flayer"];
     // Membership and ordering are reconstructed policy over the original
@@ -86,6 +87,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("flayers-finished");
+            present("complete");
             ctx.emit("activity.complete", {id:activity});
         } else effect("flayer-reinforcements-" + deaths);
     }
@@ -106,6 +108,7 @@
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "travel";
+        ctx.state.presentationArrivalPending = true;
         objective("reach-palace");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -114,6 +117,10 @@
         common.enterScene(ctx.state, event.id);
         if (configuredPolicy) ctx.state.activeBlights = {};
         enterEncounter();
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.interaction", function(event) {
         if (ctx.state.phase !== "deploy-ghost" || event.name !== "console-" + ctx.state.gate ||

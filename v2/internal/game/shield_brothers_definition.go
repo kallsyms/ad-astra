@@ -23,7 +23,7 @@ func shieldBrothersDefinition(shotgunQuest bool) Definition {
 	}
 	definition := Definition{Activity: "shield-brothers", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "tank", "deck", "arena", "scan", "brothers"}},
-		{Type: "encounter.activate", Names: []string{"hold_approach", "tank", "tank_adds", "hold_open", "deck", "arena_initial",
+		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/tank", "presentation/tank-clear", "presentation/scan", "presentation/complete", "hold_approach", "tank", "tank_adds", "hold_open", "deck", "arena_initial",
 			"scan_arm", "arena_reset", "melee", "melee_resume", "melee_retreat", "intermission_1",
 			"mortar", "mortar_resume", "mortar_retreat", "intermission_2",
 			"joint", "melee_empowered", "mortar_empowered", "finished"}},

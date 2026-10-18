@@ -33,7 +33,7 @@ func fallenSaberDefinition(sleeperQuest bool) Definition {
 	definition := Definition{Activity: "fallen-saber", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "warsat_deploy", "warsat", "shore_scan", "reach_bunker", "bunker", "coolant", "carry", "arena", "saber"}},
 		{Type: "objective.complete", Names: []string{"warsat", "shore_scan", "bunker", "coolant", "carry", "saber"}},
-		{Type: "encounter.activate", Names: []string{"warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
+		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/warsat-access", "presentation/complete", "warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "strike.quest.credit", Names: []string{"saber.complete"}},
 		{Type: "activity.complete", Names: []string{"fallen-saber"}},

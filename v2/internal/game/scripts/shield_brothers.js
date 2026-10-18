@@ -1,4 +1,5 @@
 (function(ctx, variant) {
+    function present(id) { if (!shotgunQuest) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var shotgunQuest = !!(variant && variant.shotgunQuest);
     var cohorts = {
@@ -34,6 +35,7 @@
         ctx.state.phase = "mission_complete";
         encounter("finished");
         ctx.emit("strike.quest.credit", {id:"shield.complete"});
+        present("complete");
         ctx.emit("activity.complete", {id: "shield-brothers"});
     }
     function startJoint() {
@@ -94,6 +96,7 @@
         ctx.state.ready = true;
         ctx.state.tankComplete = false;
         ctx.state.brotherDeaths = {};
+        ctx.state.presentationArrivalPending = true;
         objective("approach", "approach");
     });
     ctx.on("strike.quest.kill", function(event) {
@@ -116,6 +119,7 @@
             if (ctx.state.tankComplete) {
                 restoreCompletedHold();
             } else {
+                present("tank");
                 objective("tank", "tank");
                 encounter("hold_approach");
                 encounter("tank");
@@ -128,11 +132,16 @@
             if (ctx.state.arenaStarted) resumeArena();
             else startArena();
         }
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
+        }
     });
     ctx.on("strike.object", function(event) {
         if (ctx.state.phase !== "scan" || event.name !== "scan") return;
         var object = common.observeObject(ctx.state, event);
         if (!object || !object.interactionAccepted) return;
+        present("scan");
         objective("melee", "brothers");
         encounter("melee");
     });
@@ -157,6 +166,7 @@
             common.observeActor(ctx.state, event);
             if (common.actorDead(ctx.state, "tank")) {
                 ctx.state.tankComplete = true;
+                present("tank-clear");
                 restoreCompletedHold();
             }
             return;
@@ -175,6 +185,7 @@
             common.observeKill(ctx.state, event);
             if (common.actorDead(ctx.state, "tank")) {
                 ctx.state.tankComplete = true;
+                present("tank-clear");
                 restoreCompletedHold();
             }
             return;
@@ -200,6 +211,7 @@
         if (ctx.state.scene === "hold") {
             if (ctx.state.tankComplete) restoreCompletedHold();
             else {
+                present("tank");
                 objective("tank", "tank");
                 encounter("tank");
                 encounter("tank_adds");

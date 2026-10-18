@@ -108,7 +108,7 @@ func swordCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := swordCrotaLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, swordCrotaMission, swordCrotaHelper, swordCrotaRoom},
+		Registries: []uint32{storyCommonRegistry, swordCrotaMission, swordCrotaHelper, swordCrotaRoom, 0x861cc3e2},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -200,6 +200,9 @@ func swordCrotaObjectiveCommands(id string, snapshot map[string]any) ([]storySen
 }
 
 func swordCrotaEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := earthMoonPresentationCommands("sword-crota", command); handled {
+		return commands, nil
+	}
 	if command.Type == "objective.activate" {
 		return swordCrotaObjectiveCommands(command.Objective, snapshot)
 	}

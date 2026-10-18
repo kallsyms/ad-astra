@@ -116,6 +116,10 @@ func willOfCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("will-of-crota", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	if scene.MapBubble == 9 {
 		commands = append(commands, willOfCrotaDoorInitial(willTerrestrial, "o_basement_door01", false), willOfCrotaDoorInitial(willScenario, "phase02.o_auto_door02", false))
 		for _, name := range []string{"o_fallen_laser01", "o_fallen_laser02", "o_fallen_laser03", "o_fallen_blockinggrid01", "o_fallen_blockinggrid02"} {
@@ -163,6 +167,9 @@ func willOfCrotaDoor(registry uint32, name string, open bool) storySensorCommand
 }
 
 func willOfCrotaEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("will-of-crota", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return willOfCrotaObjective(command.Objective)
 	}

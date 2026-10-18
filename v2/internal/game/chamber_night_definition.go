@@ -15,6 +15,7 @@ func ChamberNightDefinition() Definition {
 			{Type: "objective.activate", Names: []string{"cracks", "temple", "gate", "grave", "ritual", "witches", "hive", "shard"}},
 			{Type: "encounter.activate", Names: []string{"cracks", "cracks-finished", "gate", "temple-open", "ritual-approach", "witches", "wave-1", "wave-2", "wave-3", "shard", "cleanup"}},
 			{Type: "cinematic.activate", Names: []string{"chamber-night-gate"}},
+			{Type: "encounter.activate", Names: []string{"presentation/first-scan", "presentation/scans-complete", "presentation/shard", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"chamber-night"}},
 			{Type: "strike.quest.credit", Names: []string{"chamber-night.complete"}},

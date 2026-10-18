@@ -72,6 +72,7 @@
         ctx.state.cleared[stage + ":" + event.name] = true;
         if (!clear(stage)) return;
         ctx.state[stage + "Cleared"] = true;
+        if (stage === "depths") common.presentation(ctx, "codes-ready");
         var next = {bunker:"enter-mine", entry:"hall", hall:"depths", depths:"codes"}[stage];
         ctx.state.phase = next;
         objective(next);
@@ -99,6 +100,7 @@
             return;
         }
         ctx.state.codesScanned = true;
+        common.presentation(ctx, "codes-downloaded");
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         effect("scans");

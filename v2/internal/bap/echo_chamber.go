@@ -215,6 +215,10 @@ func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("echo-chamber", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, charge := range echoChamberAllCharges() {
 		if charge.MapBubble == scene.MapBubble {
 			commands = append(commands, echoChamberChargeCommands(charge, false)...)
@@ -258,6 +262,9 @@ func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 }
 
 func echoChamberEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("echo-chamber", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return echoChamberObjective(command.Objective, state)

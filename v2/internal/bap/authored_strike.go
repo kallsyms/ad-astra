@@ -340,6 +340,9 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 			return activity.reconcileAuthoredStrikeScene(ctx, session, scenes)
 		},
 		Project: func(ctx context.Context, activity *activityInstance, command game.Command, snapshot map[string]any) error {
+			if handled, err := activity.preflightMissionPresentation(command, snapshot, spec.Scenes); handled || err != nil {
+				return err
+			}
 			var commands []storySensorCommand
 			var err error
 			if command.Type == "strike.quest.credit" {
@@ -374,7 +377,7 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 			if err != nil {
 				return err
 			}
-			if len(spec.Carries) != 0 {
+			if len(spec.Carries) != 0 && !(command.Type == "encounter.activate" && strings.HasPrefix(command.Objective, "presentation/")) {
 				scenes, err := bindings()
 				if err != nil {
 					return err
@@ -385,7 +388,7 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 				}
 				commands = append(commands, carryCommands...)
 			}
-			return activity.projectStoryCommands(ctx, command.Type+"/"+command.Objective+"/"+command.ID, commands)
+			return activity.projectMissionPresentationCommands(ctx, command, snapshot, commands, spec.Scenes)
 		},
 		InitializeScene: spec.initializeScene,
 		Resume: func(ctx context.Context, activity *activityInstance, transportID string) error {

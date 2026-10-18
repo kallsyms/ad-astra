@@ -127,6 +127,10 @@ func cerberusInitial(scene packageSceneDefinition) ([]namedSensorInitialState, [
 	if err != nil {
 		return nil, nil, err
 	}
+	commands, err = ordinaryStrikePresentationInitial("cerberus-vae-iii", scene, commands)
+	if err != nil {
+		return nil, nil, err
+	}
 	// Both doors use authored device channels. A later target update preserves
 	// the actor allocation, unlike disabling the door object to remove geometry.
 	if scene.MapBubble == 9 {
@@ -160,6 +164,9 @@ func cerberusGarage(enabled bool) []storySensorCommand {
 }
 
 func cerberusEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := ordinaryStrikePresentationCommands("cerberus-vae-iii", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
 	if command.Type == "objective.activate" {
 		return cerberusObjective(command.Objective)
 	}

@@ -1,0 +1,115 @@
+{
+  "host": "a3950x",
+  "isolated_checkout": "~/d1-presentation-pass-20261017/ttk-special-code",
+  "base_revision": "4e7477728ec64e38763280a72814762070f498fe",
+  "command": "go test -json ./v2/internal/game ./v2/internal/bap -run Test(TTKPresentation|ComingWar|Cayde|TheDreadnaught|EnemyOfMyEnemy|LostToLight|PrometheanCode|LastRites|Regicide|DreadPatrol|MissionPresentation|MissionSequenceCommands|StoppedSequence|AuthoredPresentation) -count=1",
+  "passed_tests_and_subtests": 518,
+  "passed_top_level_tests": 192,
+  "failures": [],
+  "packages": [
+    {
+      "Time": "2026-10-18T06:27:45.981766459Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Elapsed": 1.501
+    },
+    {
+      "Time": "2026-10-18T06:28:05.015801386Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 8.305
+    }
+  ],
+  "important_passing_tests": [
+    "TestEnemyOfMyEnemyReconnectRestoresEarnedStatuesAndFreshInteraction",
+    "TestAuthoredPresentationKeepsOneDurableIntentAcrossRetryAndReopen",
+    "TestAuthoredPresentationDoesNotLatchRejectedOrUncommittedCue",
+    "TestAuthoredPresentationLazyOlderStateAndQualifiedNegativeEvents",
+    "TestDreadPatrolRaceDistinctCheckpointsDecayAndRetry",
+    "TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle",
+    "TestStoppedSequenceInitialCommandsRequireExactPrimarySources",
+    "TestMissionSequenceCommandsKeepAgeAndFreezeStopStartRetry",
+    "TestMissionPresentationColdReadinessDoesNotRetireFirstCue",
+    "TestMissionPresentationQueuedCrossingCannotWriteOrBlockNextCommand",
+    "TestMissionPresentationStaleOutboxPrecedesClearedEarnedPredicate",
+    "TestMissionPresentationDeadOwnedPlayerAndCarryChangesRemainSeparate",
+    "TestMissionPresentationRetirementPreservesLateWrittenPrefix",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/coming-war/phm_dks_990_050_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/coming-war/phm_dks_990_140_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/cayde-stash/cdm_ele_010_080_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/cayde-stash/cdm_ele_010_136_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/cayde-stash/cdm_ele_010_150_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/the-dreadnaught/tch0070_ghost_dialogue",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/the-dreadnaught/tch0080_ghost_dialogue",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/the-dreadnaught/tch0100_ghost_dialogue",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_scan_cabal_terminal",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_scan_statue_1",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_scan_statue_2",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_scan_statue_3",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_taken_boss_spawns",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/enemy-of-my-enemy/_seq_taken_boss_defeated",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/lost-to-light/dialog_40_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/lost-to-light/dialog_90_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/lost-to-light/dialog_120_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/lost-to-light/dialog_130_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/lost-to-light/dialog_150_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/promethean-code/cdm_tur_020_050_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/promethean-code/cdm_tur_020_065_dialogue_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/last-rites/mnm_svr_010_170_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/last-rites/mnm_svr_010_200_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/regicide/top0110_dialogue",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/plant0sight_breach_phase.plant_beacon0._completion_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/plant1_wall_phase.plant_beacon1._completion_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/plant2_core_phase.plant_beacon2._completion_sequence",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/plant0sight_breach_phase._sequence_sighting_outro",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/race_wall_phase._sequence_race_outro",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource/dread-patrol/_outro",
+    "TestTTKPresentationColdServingControllersMatchInstalledSource",
+    "TestTTKPresentationRejectsUnearnedAndUnknownEvents",
+    "TestTTKPresentationGlobalAgeSurvivesNextSceneConstructor"
+  ],
+  "shared_source_hashes": [
+    {
+      "path": "v2/internal/bap/mission_presentation.go",
+      "sha256": "7fe18784fd76017d72adeacfc79bd4f2986182ccbd46eec69d871d967f1dc648"
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation_commands.go",
+      "sha256": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687"
+    },
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "d6490958a1ca5992660ad3048daf41f0c36e373614534b3de7455033ef4e9df9"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike.go",
+      "sha256": "ee44ca62a4fae6cd057e7c8fb660bcb0b201a81833403fe0910291b93fb7a0a3"
+    },
+    {
+      "path": "v2/internal/bap/mission_interaction_participant.go",
+      "sha256": "04e79d0e3b75db3527383f874cd9a4926617352d2765e40ec74bad09fa364c36"
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation_commands_test.go",
+      "sha256": "f5975b0fd4caddccc5caa4d6ebaa6f59fd2c345e9924d32c8e7b0807368051ae"
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation_test.go",
+      "sha256": "c594172e9b6949c8b530b626bd6ef3cf92a2f1486d9f0a4eff71ee1ce53245ec"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "sha256": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e"
+    },
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "sha256": "7a43bfe63f0d25518b4b41834274ef1fd6e169b2cc9f63c2c55177b9e5c44a03"
+    },
+    {
+      "path": "v2/internal/game/authored_presentation_test.go",
+      "sha256": "b94e0d9d63010ee6d6b8704f8ffac5d2713418ec65a4e1a8caf7395016542386"
+    }
+  ],
+  "native_audio_observation": "No TTK native launch; coordinator assigned common live checks to strike/Venus lanes.",
+  "limits": "Focused source and serving/lifecycle checks only; coordinator owns final coherent repository validation, staticcheck and database matrix."
+}

@@ -63,6 +63,7 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         project(false);
+        common.presentation(ctx, "hunt-complete");
         ctx.emit("activity.complete", {id:"dread-patrol"});
     }
     function decayRace(at) {
@@ -120,6 +121,7 @@
             if (!object || !object.hasLiveEntity || !object.interactionAccepted) return;
             ctx.state.beacons[beacon] = true;
             if (beacon === 1) ctx.state.raceArmed = true;
+            common.presentation(ctx, "beacon-" + beacon);
             restore();
             return;
         }
@@ -158,6 +160,7 @@
             (event.name.indexOf("race-gold-") === 0 ? policy.goldCharge : policy.normalCharge));
         if (ctx.state.raceCharge >= policy.raceTarget) {
             ctx.state.raceComplete = true;
+            common.presentation(ctx, "race-complete");
             ctx.state.raceDeadline = 0;
             ctx.state.timerRevision++;
             restore();
@@ -174,6 +177,7 @@
             event.deadline === ctx.state.scoutDeadline && ctx.state.scoutDeadline > 0 &&
             event.atUnixMilli >= ctx.state.scoutDeadline) {
             ctx.state.scoutComplete = true;
+            common.presentation(ctx, "scout-complete");
             ctx.state.scoutDeadline = 0;
             ctx.state.timerRevision++;
             restore();

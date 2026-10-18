@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "raw_log": "/home/nickgregory/d1-presentation-pass-20261017/shared/retail-shared-final7-normal.log",
+      "sha256": "6bb1cb48634d4e266e7e3f9565fd7bc3cc8045cff7f973b003a89076c1fd7995",
+      "pass_top_level": 38,
+      "pass_including_subtests": 94,
+      "fail": 0,
+      "race_warnings": 0,
+      "package": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t4.470s",
+      "command": "go test ./v2/internal/bap -run 'TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence|TestStartupPresentation|TestMissionPresentation|TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication|TestEarthMoonRetail|TestChamberNightRetail|TestWorldsGraveRetail|TestLastArrayRetail|TestVenusMarsRetail|TestRetailPresentation|TestDevilsLairRetail|TestEarthMoonDarkness|TestDarkBeyondCapabilities' -count=1 -v"
+    },
+    {
+      "raw_log": "/home/nickgregory/d1-presentation-pass-20261017/shared/retail-shared-final7-race.log",
+      "sha256": "781e4178e8f27044aa358f43f72abf8c3469be0acdeb03928b5433282f78a41a",
+      "pass_top_level": 21,
+      "pass_including_subtests": 44,
+      "fail": 0,
+      "race_warnings": 0,
+      "package": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t39.641s",
+      "command": "go test -race ./v2/internal/bap -run 'TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence|TestStartupPresentation|TestMissionPresentation|TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication|TestEarthMoonRetailStartup' -count=1 -v"
+    }
+  ],
+  "shared_source_sha256": {
+    "v2/internal/bap/retail_presentation_harness_test.go": "e6246c92d513e81d6b1c9670a6ffc5896ded162ba6e72d846fa0f1a98fdd7e90",
+    "v2/internal/bap/retail_presentation_test.go": "edb421a9d017ee7c1a16a1a1872e6c7fb5818ebc6893f2273aa6de148e465226",
+    "v2/internal/bap/mission_startup_presentation.go": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+    "v2/internal/bap/mission_startup_presentation_test.go": "3cea2b744ae030cc1649509f05d98c71cb7e6e150bba9e075f21b22e735ae324",
+    "v2/internal/bap/mission_presentation.go": "358af68f88b15223a107b0c2c4191823e6dc2dabeb6a08f49fe8626a20912870",
+    "v2/internal/bap/mission_adapter.go": "e48b3c8bbad0e890fd15934b2a827b0b4d8edb879a731642da97fdd5c1f8c3e5",
+    "v2/internal/bap/activity.go": "ba41e1f4b55dd2b1519167ed2331e544cbe2779871f0e982d7bbbe9bc26ee855",
+    "v2/internal/bap/story_generation.go": "c43e98002bfe7666850c4cb68af2e8cf4ce4b3e3c70657b60b20b52667a016e6",
+    "v2/internal/bap/legacy_earth_checkpoint.go": "61b3f6d222bc3a89a41136f43e967cb9655bfd64676d695dbf77fbc39a1630bb",
+    "v2/internal/bap/mission_publication_stages.go": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef",
+    "v2/internal/bap/story_scene_commands.go": "20cdd62d08aed02405a3e075088fae1c47bdc3626521a827a7f8abf9c0ed2ef3",
+    "v2/internal/game/mission_common.go": "7362124b888fd7f66ba1359d7fff0f25114c25ea9d99ed3fd3be5c8ad6f7dacf",
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d"
+  },
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "host": "a3950x",
+  "checkout": "~/d1-presentation-pass-20261017/shared/source",
+  "status": "PASS",
+  "limits": [
+    "Focused checks are not whole-mission replay or native listening acceptance.",
+    "Coordinator owns exact combined full Go/staticcheck/Python checks.",
+    "The phase-publication control runs before Guardian to exercise ordinary lazy catalog initialization outside Guardian's unchanged ten-second account context. No test timeout was relaxed."
+  ],
+  "formatting": "Twelve shared Go files are gofmt-clean; git diff --check passes. Shared JavaScript uses the existing source format."
+}

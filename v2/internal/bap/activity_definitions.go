@@ -209,7 +209,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		restorationActivity: {
-			Mission: legacyEarthCheckpointAdapter("restoration"), Checkpoints: legacyEarthCheckpointPolicy("restoration"),
+			Mission: restorationPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("restoration"),
 			RespawnRestriction:         earthMoonRespawnRestriction("restoration"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "restoration",
@@ -233,7 +233,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		darkWithinActivity: {
-			Mission: legacyEarthCheckpointAdapter("dark-within"), Checkpoints: legacyEarthCheckpointPolicy("dark-within"),
+			Mission: darkWithinPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("dark-within"),
 			RespawnRestriction:         earthMoonRespawnRestriction("dark-within"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "dark-within",
@@ -257,7 +257,7 @@ func builtinActivityDefinitions() map[DirectorSelection]activityDefinition {
 		},
 
 		warmindActivity: {
-			Mission: legacyEarthCheckpointAdapter("warmind"), Checkpoints: legacyEarthCheckpointPolicy("warmind"),
+			Mission: warmindPresentationAdapter(), Checkpoints: legacyEarthCheckpointPolicy("warmind"),
 			RespawnRestriction:         earthMoonRespawnRestriction("warmind"),
 			PrimaryHostsPrivateGlobals: true,
 			Kind:                       "warmind",

@@ -1,4 +1,5 @@
 (function(ctx) {
+    function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var guards = ["sq_charge_guard[0]", "sq_charge_guard[1]"];
     var initial = ["sq_initial_harpies[0]", "sq_initial_harpies[1]"];
@@ -97,6 +98,7 @@
         ctx.emit("objective.activate", {id: id});
     }
     function startSouthernCharge() {
+        if (ctx.state.southernGate === 0) present("arc-source");
         objective("southern_charge", "bring_charge");
         encounter("southern_charge");
     }
@@ -125,6 +127,7 @@
             encounter("boss");
             encounter("boss_adds_resume");
         } else if (ctx.state.arenaCleared) {
+            present("capacitor");
             objective("initial_charge", "disrupt");
             encounter("initial_charge");
         } else {
@@ -153,6 +156,7 @@
         ctx.state.bossWindowRevision = 0;
         closeBossWindow();
         ctx.state.cleared = {};
+        ctx.state.presentationArrivalPending = true;
         objective("approach", "campus");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -184,6 +188,10 @@
             }
         } else if (event.id === "tracker" && ctx.state.northernGate) {
             enterArena();
+        }
+        if (ctx.state.presentationArrivalPending) {
+            present("arrival");
+            delete ctx.state.presentationArrivalPending;
         }
     });
     ctx.on("strike.squad", function(event) {
@@ -260,6 +268,7 @@
             objective("travel", "tracker");
             encounter("north_open");
         } else if (ctx.state.phase === "initial_charge") {
+            present("first-deposit");
             ctx.state.bossAdmitted = true;
             ctx.state.bossWallsAllocated = true;
             ctx.state.bossRoute = 0;
@@ -337,6 +346,7 @@
         closeBossWindow();
         common.refreshCarryAuthorization(ctx);
         encounter("finished");
+        present("complete");
         ctx.emit("activity.complete", {id: "echo-chamber"});
     }
     ctx.on("strike.actor", function(event) {

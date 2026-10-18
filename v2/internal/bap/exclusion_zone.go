@@ -70,7 +70,7 @@ func exclusionZoneDefinition() activityDefinition {
 
 func exclusionZoneSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "exclusion-zone", Definition: game.ExclusionZoneDefinition,
-		ResultsPhaseIndex: 5, Initialize: exclusionZoneInitialize, Effects: exclusionZoneEffects}
+		ResultsPhaseIndex: 5, Initialize: venusMarsPresentationInitializer(0x11b7a83e, exclusionZoneInitialize), Effects: exclusionZoneEffects}
 	for mapBubble := int32(0); mapBubble < 29; mapBubble++ {
 		id := fmt.Sprintf("route-%d", mapBubble)
 		switch mapBubble {
@@ -261,6 +261,9 @@ func exclusionZoneObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func exclusionZoneEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := venusMarsPresentationCommands(0x11b7a83e, command); handled {
+		return commands, err
+	}
 	switch command.Type {
 	case "objective.activate":
 		return exclusionZoneObjectiveCommands(command.Objective)

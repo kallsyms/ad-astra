@@ -62,12 +62,17 @@
         if (ctx.state.ready || ctx.state.completed) return;
         ctx.state.ready = true;
         if (ctx.state.phase === "loading") ctx.state.phase = "reach_ghosts";
+        if (ctx.state.sceneEpoch === 1 && ctx.state.observationEpoch === 0 && ctx.state.scene === "mothyards" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "landing");
         resumeScene();
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 && ctx.state.observationEpoch === 0;
         common.enterScene(ctx.state, event.id);
+        if (initialAdmission && event.id === "mothyards" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "landing");
+        if (event.id === "lunar_upper" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "lunar");
+        if (event.id === "array" && ctx.state.phase === "station" && ctx.state.recoveredGhosts === 3) common.presentation(ctx, "station");
         // This event is emitted only after the fresh owned primary reports
         // Current and Ready/Started. Opening-ready is a once-only receipt and
         // is not dispatched again after an observation restart.
@@ -78,6 +83,7 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "skywatch" && ctx.state.phase === "reach_ghosts" && event.name === "find_ghosts") {
             ctx.state.phase = "recover_ghosts";
+            common.presentation(ctx, "ghost-search");
             recoveryQuota();
             effect("recover_ghosts");
             objective("recover_ghosts");
@@ -86,6 +92,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("finished");
+            common.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"last-array"});
         }
     });
@@ -103,6 +110,7 @@
         if (pickups[serial]) return;
         pickups[serial] = true;
         ctx.state.recoveredGhosts++;
+        common.presentation(ctx, "pickup-" + ctx.state.recoveredGhosts);
         if (ctx.state.recoveredGhosts !== 3) return;
         ctx.state.phase = "station";
         effect("ghosts_recovered");
@@ -112,6 +120,7 @@
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "array") return;
         if (ctx.state.phase === "terminal" && event.name === "terminal") {
             ctx.state.terminalComplete = true;
+            common.presentation(ctx, "deploy");
             beginWave(1);
         }
     });
@@ -140,6 +149,7 @@
         if (!required.every(function(name) { return ctx.state.currentClears[name]; })) return;
         if (ctx.state.phase === "station") {
             ctx.state.stationCleared = true;
+            common.presentation(ctx, "terminal");
             ctx.state.phase = "terminal";
             objective("station");
             effect("terminal");
@@ -147,6 +157,7 @@
             beginWave(ctx.state.wave + 1);
         } else {
             ctx.state.defenseComplete = true;
+            common.presentation(ctx, "defense-clear");
             ctx.state.phase = "finish";
             objective("finish");
             effect("finish");

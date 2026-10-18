@@ -23,7 +23,7 @@ func sunlessCellDefinition(swordQuest bool) Definition {
 	}
 	definition := Definition{Activity: "sunless-cell", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "asylum", "runes", "defense", "crypts", "cell_intro", "darkblade"}},
-		{Type: "encounter.activate", Names: []string{"founts", "founts_reset", "founts_open", "asylum_initial", "asylum_guards", "runes_arm", "rune_left", "rune_right", "runes_complete",
+		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/runes", "presentation/first-battery", "presentation/cell", "presentation/complete", "founts", "founts_reset", "founts_open", "asylum_initial", "asylum_guards", "runes_arm", "rune_left", "rune_right", "runes_complete",
 			"wave_1", "wave_2", "wave_3", "wave_4", "asylum_open", "after_door", "shriekers", "bridge", "cell_reset",
 			"darkblade", "boss_adds_1", "boss_adds_2", "boss_adds_3", "enrage", "finished"}},
 		{Type: "activity.stats", Names: []string{"current"}},

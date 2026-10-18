@@ -27,6 +27,7 @@ func newEchoBossProjectionTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 	}
 	core := &selectedAccountCore{
 		Catalog: trial.activity.Catalog, Role: SelectedAccountPrimaryStream,
+		Join:       SelectedAccountJoin{ServiceToken: uint64(1) << 56},
 		Definition: trial.activity.Global, Admission: &layout,
 		Selection: installedStrikeActivities[294].Selection,
 		Published: true, ClientSceneInitialized: true,
@@ -48,6 +49,7 @@ func newEchoBossProjectionTrial(t *testing.T) (*earnedCheckpointTrial, *activity
 		cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext()),
 	}
 	session.towerBubble.current = &bubbleReference{Index: current, Hash: EmptyDefinitionHash}
+	admitStrikePresentationSceneForTest(t, session)
 	activity := &activityInstance{
 		kind: trial.activity.Kind, policy: &trial.activity, game: trial.runtime,
 		sockets: [4]*Session{session},
